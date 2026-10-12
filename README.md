@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# airlock: Prototype
 
-## Getting Started
+Clickable prototype of **airlock**, the closed B2B ordering platform for Acme Foods:
+Customer App (Design A · Classic is the approved direction), Admin console, and public
+website concepts.
 
-First, run the development server:
+Front-end only. There is no backend, database or real authentication; all state is
+in-memory and resets on reload. The product itself is described in the wiki (`../wiki/`).
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4, framer-motion. Next.js 16
+has breaking changes, so read `AGENTS.md` before changing framework-level code.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | Screen |
+| ----- | ------ |
+| `/` | Overview |
+| `/mobile/app` | Customer App, Design A · Classic (approved) |
+| `/mobile/app-2`, `/mobile/app-3` | Customer App, Designs B and C (reference) |
+| `/admin/console` | Admin console |
+| `/website/home`, `/home-2`, `/home-3` | Website concepts A, B, C |
 
-## Learn More
+Demo sign-ins are pre-filled and not validated. In the Customer App, pick **Copper Pot Kitchen**
+or **Saltwater Fish Bar** on the login screen.
 
-To learn more about Next.js, take a look at the following resources:
+## Build & deploy (static export)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build                                  # → out/
+cd out && zip -qr -X ../airlock-amplify.zip . -x '*.DS_Store'
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Upload `airlock-amplify.zip` to AWS Amplify (Deploy without Git) or any static host.
 
-## Deploy on Vercel
+## Data
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `data/CUSTOMER SAMPLE.xlsx`: Acme's per-client product and price sheet.
+- `node scripts/import-client-data.mjs` regenerates `src/lib/client-data.ts` from it
+  (requires `python3`). Don't edit `client-data.ts` by hand.
+- `public/media/`: product photography and brand logos.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Prototype limitations (good to know)
+
+- The Customer App and Admin console **don't share data**: an order placed in the app does
+  not appear in the console, and console edits don't reach the app.
+- Sign-in screens don't check credentials.
+- The Acme Assistant is a fixed script, not AI (`src/lib/agent-classic-flow.ts`).
+- Order references are random, client-side `AC-######`.
+- Order status labels differ between the console and the app; the wiki uses Placed /
+  Acknowledged / Dispatched / Delivered.
+
+## Other folders
+
+- `mockups/`: the original static HTML mockups (admin + mobile).
+- `.cursor/skills/acme-premium-design/`: design rules for AI-assisted UI work.
