@@ -1,0 +1,60 @@
+# Decision Log
+
+A record of **what Acme asked for, what we agreed, and why**. It covers client emails,
+meeting notes and calls.
+
+It's more than a message archive. Every entry turns a conversation into clear decisions
+that change what we build.
+
+## How to read it
+
+- One file per conversation, named by date: `YYYY-MM-DD-short-title.md`.
+- Newest decisions win. If a decision here disagrees with a product page or the proposal,
+  **follow the decision** until that page is updated.
+- Each decision says which proposal section it changes and which wiki pages need updating.
+
+## Decision status
+
+| Status | Meaning |
+| ------ | ------- |
+| ✅ **Agreed** | Clear and accepted. Build it this way |
+| ❓ **Needs clarification** | We know the direction, but a detail must be confirmed with Acme before building |
+| 📝 **Wiki updated** | The product pages now reflect this decision |
+| ❌ **Not doing** | Discussed and rejected (keep it here so nobody asks again) |
+
+## Adding an entry
+
+Copy this into a new file:
+
+```markdown
+# <Title>
+
+**Date:** 9 Sep 2026 · **With:** names (company) · **Channel:** email / meeting / call
+
+## Summary
+One or two lines.
+
+## Decisions
+
+### D1 · Short title
+- **Proposal:** §x.x: what it said
+- **Acme said:** their words
+- **Decision:** what we will do
+- **Status:** ✅ Agreed / ❓ Needs clarification
+- **Wiki to update:** product/…
+
+## Open questions
+- …
+
+## Next steps
+- …
+```
+
+Keep it short. Money, invoices and commercial terms **never** go here; those live
+outside the wiki.
+
+## Entries
+
+| Date | Entry |
+| ---- | ----- |
+| 9 Sep 2026 | [Acme's remarks on the proposal](2026-09-09-acme-remarks-on-proposal.md) |
