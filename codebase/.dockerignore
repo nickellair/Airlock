@@ -1,0 +1,16 @@
+# Keep the build context small and secrets out of images.
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/.expo
+**/coverage
+**/src/generated
+.git
+.env
+.env.*
+!.env.example
+**/*.log
+.DS_Store
+# The mobile app is never containerized (iOS builds need macOS/Xcode).
+apps/mobile

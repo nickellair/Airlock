@@ -58,3 +58,4 @@ outside the wiki.
 | Date | Entry |
 | ---- | ----- |
 | 9 Sep 2026 | [Acme's remarks on the proposal](2026-09-09-acme-remarks-on-proposal.md) |
+| 13 Oct 2026 | [Tooling bootstrap for the three-app codebase](2026-10-13-tooling-bootstrap.md) |

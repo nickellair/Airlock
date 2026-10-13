@@ -1,0 +1,49 @@
+# Backing services only, on purpose.
+#
+# The API and admin run natively via `pnpm dev` for fast reload; they are
+# containerized for CI and production via their Dockerfiles, which is where
+# dev/prod parity actually matters. The mobile app cannot be containerized at
+# all (iOS builds need macOS/Xcode) — its parity is held by EAS build profiles.
+# This asymmetry is deliberate and documented in wiki/engineering/readme.md.
+
+name: airlock
+
+services:
+  postgres:
+    # Pin the major to match production exactly; a mismatch here is the most
+    # common silent dev/prod-parity break there is.
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: acme
+      POSTGRES_PASSWORD: acme_local_dev_only
+      POSTGRES_DB: airlock
+    ports:
+      # 5433 on the host: an unrelated dev_postgres container on this machine
+      # already owns 5432. Inside the compose network the port is still 5432.
+      - "5433:5432"
+    volumes:
+      # Postgres 18+ wants a single mount at /var/lib/postgresql (not .../data),
+      # which keeps pg_upgrade --link working across major versions.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U acme -d airlock"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Catches the OTP emails the product needs, so nobody can accidentally mail a
+  # real Acme client from a dev machine. UI at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    environment:
+      MP_MAX_MESSAGES: 500
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+volumes:
+  postgres-data:

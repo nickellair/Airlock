@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Turborepo
+.turbo/
+
+# Env — never commit real config (12-factor III)
+.env
+.env.*
+!.env.example
+
+# Expo / React Native generated native projects (CNG owns these)
+codebase/apps/mobile/ios/
+codebase/apps/mobile/android/
+.expo/
+
+# Prisma
+codebase/apps/api/prisma/*.db
+
+# Logs & coverage
+*.log
+coverage/
+
+# macOS
+.DS_Store
+
+# Prisma generates TypeScript source; it is build output.
+codebase/apps/api/src/generated/

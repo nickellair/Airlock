@@ -1,0 +1,43 @@
+// Deliberately minimal: enough to prove migrations run end to end. The real
+// data model follows the wiki (wiki/product/02-core-concepts.md) and should be
+// designed before this grows.
+
+// Prisma 7 generates TypeScript source rather than a prebuilt client, so the
+// output must sit inside the compiled tree. It is generated, never committed.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Prisma 7 no longer accepts `url` here: the connection string lives in
+// prisma.config.ts for migrations, and reaches the client via a driver adapter.
+datasource db {
+  provider = "postgresql"
+}
+
+/// Mirrors orderStatusSchema in @app/contracts. Keep the two in step.
+enum OrderStatus {
+  placed
+  acknowledged
+  dispatched
+  delivered
+}
+
+/// Acme's business clients. Invite-only: there is no self sign-up.
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Order {
+  /// Human-facing reference, e.g. AC-841205.
+  reference String      @id
+  status    OrderStatus @default(placed)
+  clientId  String
+  client    Client      @relation(fields: [clientId], references: [id])
+  placedAt  DateTime    @default(now())
+
+  @@index([clientId])
+}

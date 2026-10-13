@@ -14,6 +14,8 @@ business clients.
 | 🖥️ [Product › Admin Panel](product/04-admin-panel.md) | Every screen of the Acme staff panel |
 | ✨ [Product › AI Assistant](product/05-ai-assistant.md) | What the assistant does, says and never does |
 | 🎨 [Product › Look & feel](product/06-look-and-feel.md) | Colours, fonts, style, do's and don'ts |
+| 🛠️ [Engineering](engineering/readme.md) | How the codebase is built, and why. 12-factor, parity exceptions, gotchas |
+| 💻 [Engineering › Development](engineering/development/readme.md) | Set up a machine and run the apps. **Start here to write code** |
 | 🗂️ [Decision log](decision-log/) | What Acme asked for after the proposal, and what we agreed. **Read this before building** |
 | 📎 [Client materials](client-materials/) | Acme's brief, product catalogue, brochure, company profile |
 

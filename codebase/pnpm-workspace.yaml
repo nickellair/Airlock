@@ -1,0 +1,61 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# One React for the whole workspace. Expo SDK 57 pins React tightly and is the
+# least flexible consumer, so it chooses the version; Next tolerates 19.2.3.
+# Two copies of React in one bundle causes "Invalid hook call" with no useful
+# stack trace. Verify with: pnpm why react
+# One ESLint major too: eslint-config-expo bundles an eslint-plugin-react that
+# ESLint 10 breaks ("contextOrFilename.getFilename is not a function"), and
+# eslint-config-next is on 9. Pin until both configs support 10.
+overrides:
+  eslint: 9.39.5
+  react: 19.2.3
+  react-dom: 19.2.3
+  "@types/react": 19.2.4
+
+# --- pnpm settings ---
+# These live here, not in .npmrc: pnpm 10.6+ reads its own settings from this
+# file, and silently ignores .npmrc for them. One file, one source of truth.
+
+# React Native's Metro bundler cannot follow pnpm's symlinked node_modules.
+# Hoisting trades pnpm's strict isolation for a mobile app that resolves
+# modules. Changing this breaks apps/mobile confusingly. See wiki/engineering.
+nodeLinker: hoisted
+
+# Refuse to install on a Node that doesn't satisfy package.json "engines".
+engineStrict: true
+
+# Pin exact versions so "works on my machine" stays debuggable.
+saveExact: true
+
+# The React Native ecosystem has inconsistent peer ranges; warn, don't block.
+strictPeerDependencies: false
+
+# Added by create-expo-app: lets freshly published Expo packages through the
+# minimum-release-age supply-chain check.
+minimumReleaseAgeExclude:
+  - "@expo/cli@57.0.29"
+  - "@expo/fingerprint@0.20.14"
+  - "@expo/inline-modules@0.1.8"
+  - "@expo/local-build-cache-provider@57.0.9"
+  - "@expo/prebuild-config@57.0.18"
+  - babel-preset-expo@57.0.15
+  - expo-modules-autolinking@57.0.15
+  - expo-modules-core@57.0.22
+  - expo-modules-jsi@57.1.2
+  - expo@57.0.28
+
+# pnpm 12 requires postinstall scripts to be approved explicitly, and this is
+# the only place it reads them from: not .npmrc, and not the "pnpm" field in
+# package.json (pnpm 12 ignores that outright). "onlyBuiltDependencies" from
+# older pnpm docs is gone. Add an entry with `pnpm approve-builds <pkg>` rather
+# than by hand, and only after checking why the package needs a postinstall.
+allowBuilds:
+  "@prisma/client": true
+  "@prisma/engines": true
+  esbuild: true
+  prisma: true
+  unrs-resolver: true
+  workerd: false
