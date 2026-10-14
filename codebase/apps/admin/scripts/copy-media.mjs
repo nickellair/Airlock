@@ -8,7 +8,7 @@
  * roughly 23 of them. Copying the folder wholesale would put 66MB into every
  * `docker build` of the admin image, forever, for files nothing renders.
  *
- * Run after build-fixtures.mjs. Safe to re-run.
+ * Run after the API's build-fixtures.mjs. Safe to re-run.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -16,7 +16,8 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.resolve(here, "..");
-const FIXTURES = path.join(APP, "src/lib/data/fixtures");
+// The fixtures live with the database now; the images stay here.
+const FIXTURES = path.resolve(APP, "../api/prisma/seed-data");
 const SOURCE = path.resolve(APP, "../../../prototype/public");
 const DEST = path.join(APP, "public");
 

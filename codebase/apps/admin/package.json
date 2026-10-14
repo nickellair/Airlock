@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "check:tokens": "! grep -rniE '#[0-9a-f]{3,8}' src --include='*.tsx' --include='*.ts'",
     "test": "vitest run",
-    "fixtures": "node scripts/build-fixtures.mjs && node scripts/copy-media.mjs"
+    "fixtures:media": "node scripts/copy-media.mjs"
   },
   "dependencies": {
     "@app/contracts": "workspace:*",

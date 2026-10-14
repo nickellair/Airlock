@@ -5,11 +5,11 @@ import {
   productSchema,
   staffSchema,
 } from "@app/contracts";
-import approvedJson from "../fixtures/approved.json";
-import clientsJson from "../fixtures/clients.json";
-import ordersJson from "../fixtures/orders.json";
-import productsJson from "../fixtures/products.json";
-import staffJson from "../fixtures/staff.json";
+import approvedJson from "../../../../../api/prisma/seed-data/approved.json";
+import clientsJson from "../../../../../api/prisma/seed-data/clients.json";
+import ordersJson from "../../../../../api/prisma/seed-data/orders.json";
+import productsJson from "../../../../../api/prisma/seed-data/products.json";
+import staffJson from "../../../../../api/prisma/seed-data/staff.json";
 
 /**
  * The generated fixtures, parsed through the contract schemas once at module
@@ -20,7 +20,10 @@ import staffJson from "../fixtures/staff.json";
  * fixture drift and contract drift both fail loudly at startup instead of
  * quietly becoming `any` somewhere in a component.
  *
- * Regenerate with:  node scripts/build-fixtures.mjs && node scripts/copy-media.mjs
+ * The files live in apps/api/prisma/seed-data: the database owns the dev
+ * dataset, and this mock borrows it until the admin talks to the real API.
+ *
+ * Regenerate with:  pnpm fixtures  (from codebase/)
  */
 export const PRODUCTS = productSchema.array().parse(productsJson);
 export const CLIENTS = clientSchema.array().parse(clientsJson);
