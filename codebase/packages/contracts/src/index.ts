@@ -18,3 +18,4 @@ export * from "./staff.js";
 export * from "./order.js";
 export * from "./order-status.js";
 export * from "./order-rules.js";
+export * from "./views.js";

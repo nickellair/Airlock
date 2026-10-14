@@ -1,0 +1,96 @@
+import type { Division } from "./product.js";
+import type { OrderStatus } from "./order.js";
+import type { Role } from "./staff.js";
+
+/**
+ * The shapes list endpoints return.
+ *
+ * These are joins and aggregates rather than domain truth, which is why they
+ * are kept apart from the entity schemas in this package. They live here
+ * because the API returns them and the admin renders them, so both sides need
+ * the type — and a parity test can then compare the two implementations
+ * directly.
+ *
+ * They are interfaces rather than zod schemas on purpose: nothing validates a
+ * response against them, so a schema would be unused ceremony.
+ */
+
+/** One page of results, as a list endpoint would return it. */
+export interface Page<T> {
+  rows: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export const PAGE_SIZE = 50;
+
+export interface OrderListItem {
+  reference: string;
+  status: OrderStatus;
+  clientId: string;
+  clientName: string;
+  branchLabel: string;
+  placedAt: string;
+  itemCount: number;
+  /** Subtotal + VAT, so the table shows what the client was quoted. */
+  estimatedTotalFils: number;
+  soNumber?: string;
+}
+
+export interface ClientSummary {
+  id: string;
+  code: string;
+  name: string;
+  contactName: string;
+  email: string;
+  status: "active" | "inactive";
+  approvedCount: number;
+  addressCount: number;
+}
+
+export interface ProductRow {
+  id: string;
+  code: string;
+  name: string;
+  division: Division;
+  category: string;
+  packing: string;
+  unit: string;
+  basePriceFils: number;
+  imageUrl?: string;
+  status: "active" | "inactive";
+  /** How many clients have this product in their approved range. */
+  clientCount: number;
+}
+
+export interface ApprovedProductRow {
+  productId: string;
+  code: string;
+  name: string;
+  packing: string;
+  unit: string;
+  imageUrl?: string;
+  basePriceFils: number;
+  clientPriceFils: number;
+  moq?: number;
+  /** True when this client pays something other than the base price. */
+  isCustomPrice: boolean;
+}
+
+export interface ClientAccessRow {
+  clientId: string;
+  clientName: string;
+  clientCode: string;
+  clientPriceFils: number;
+}
+
+export interface StaffRow {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  status: "active" | "inactive";
+  lastSignInAt?: string;
+  permissionCount: number;
+}
