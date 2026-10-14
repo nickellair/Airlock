@@ -1,21 +1,41 @@
-// Deliberately minimal: enough to prove migrations run end to end. The real
-// data model follows the wiki (wiki/product/02-core-concepts.md) and should be
-// designed before this grows.
+// The airlock data model. Mirrors @app/contracts; the product itself is
+// described in wiki/product/02-core-concepts.md.
+//
+// The rules this schema is built on:
+//  - surrogate cuid keys; business codes are unique columns, never keys,
+//    because codes get corrected and a rename must not cascade
+//  - money is an integer number of fils, never a float and never a Decimal
+//  - everything a client was shown is frozen onto the order at placement
+//  - history tables are append-only and purpose-built
+//  - timestamps are timestamptz: an order's day is a Dubai day, not the host's
+//
+// Enum or text? Enum when the value set is part of the domain's definition and
+// the values are valid identifiers. Text when the values are content people
+// edit, or when they contain spaces — a Prisma enum would then need @map on
+// every value plus a name-to-value mapping table in application code forever.
+// That is why division, category and tag are text, validated by their zod
+// schemas at the API edge.
 
-// Prisma 7 generates TypeScript source rather than a prebuilt client, so the
-// output must sit inside the compiled tree. It is generated, never committed.
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
 }
 
-// Prisma 7 no longer accepts `url` here: the connection string lives in
-// prisma.config.ts for migrations, and reaches the client via a driver adapter.
 datasource db {
   provider = "postgresql"
 }
 
-/// Mirrors orderStatusSchema in @app/contracts. Keep the two in step.
+// ------------------------------------------------------------------ enums
+
+/// active | inactive. Shared by Client, Product and Staff: same concept, same
+/// two values, rendered by one component in the admin.
+enum RecordStatus {
+  active
+  inactive
+}
+
+/// Mirrors orderStatusSchema. Decision D7 may collapse this to two values;
+/// the transitions live in @app/contracts/order-status, not here.
 enum OrderStatus {
   placed
   acknowledged
@@ -23,21 +43,373 @@ enum OrderStatus {
   delivered
 }
 
-/// Acme's business clients. Invite-only: there is no self sign-up.
-model Client {
-  id        String   @id @default(cuid())
-  name      String
-  createdAt DateTime @default(now())
-  orders    Order[]
+/// Fixed. "No custom roles. The staff roles are fixed."
+enum Role {
+  Administrator
+  Sales
+  Operations
 }
 
-model Order {
-  /// Human-facing reference, e.g. AC-841205.
-  reference String      @id
-  status    OrderStatus @default(placed)
-  clientId  String
-  client    Client      @relation(fields: [clientId], references: [id])
-  placedAt  DateTime    @default(now())
+/// The six permission switches, on top of the role. Fixed.
+enum Permission {
+  manageProducts
+  manageClients
+  managePricing
+  viewOrders
+  updateOrderStatus
+  manageUsers
+}
 
-  @@index([clientId])
+/// What an AddressVersion row records.
+enum AddressChange {
+  created
+  updated
+  removed
+}
+
+// ------------------------------------------------------------------ staff
+
+model Staff {
+  id          String       @id @default(cuid())
+  name        String
+  email       String       @unique
+  role        Role
+  permissions Permission[]
+  status      RecordStatus @default(active)
+
+  /// The contract's `hasPassword` is this being non-null. A password is
+  /// optional and admin-panel only. The credential itself arrives with the
+  /// auth phase; this column survives it and is what the "your password was
+  /// changed" security email is sent from.
+  passwordSetAt DateTime? @db.Timestamptz(6)
+
+  /// TODO(auth phase): denormalised from the sign-in history table that does
+  /// not exist yet. The Users list shows it today.
+  lastSignInAt DateTime? @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  managedClients Client[]
+  addressChanges AddressVersion[]
+  orderEvents    OrderEvent[]
+
+  /// listStaff() sorts by name; the status filter is the next thing this list
+  /// will grow.
+  @@index([status, name])
+}
+
+// ----------------------------------------------------------------- clients
+
+/// A client is a business, never an individual. Invite-only: Acme creates every
+/// one, and one client can never see another client's anything.
+model Client {
+  id String @id @default(cuid())
+
+  /// C-CPK-001. The key the Clients import matches on.
+  code String @unique
+  name String
+
+  contactName String @default("")
+  /// Globally unique: the import's error is "Email already used by another
+  /// client".
+  email       String @unique
+  phone       String @default("")
+  /// Free text, e.g. "30 days from invoice".
+  paymentTerms String @default("")
+
+  accountManagerId String?
+  accountManager   Staff?  @relation(fields: [accountManagerId], references: [id], onDelete: SetNull)
+
+  /// An inactive client cannot sign in. Clients are deactivated, never deleted.
+  status RecordStatus @default(active)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  addresses Address[]
+  approved  ApprovedProduct[]
+  orders    Order[]
+
+  /// listClients() filters on status and sorts by name; countActiveClients()
+  /// is an index-only count.
+  @@index([status, name])
+  @@index([accountManagerId])
+}
+
+/// A delivery address, called a branch in conversation. An order is tied to
+/// exactly one. Only an Administrator may change these (decision D3).
+model Address {
+  id       String @id @default(cuid())
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  /// The current values. Every value this address has ever held is in
+  /// AddressVersion; these columns are the latest, kept here so that
+  /// (clientId, label) can be a real unique key for the import.
+  label       String
+  line        String
+  area        String @default("")
+  siteContact String @default("")
+  phone       String @default("")
+
+  /// Soft delete. Removing a branch must not lose its history, and because the
+  /// addresses import matches on client code + label, a removed branch that is
+  /// re-imported has to resolve back to this row rather than a new one — so
+  /// addAddress revives a removed row instead of inserting.
+  removedAt DateTime? @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  versions AddressVersion[]
+  orders   Order[]
+
+  /// The Delivery-addresses import match key.
+  @@unique([clientId, label])
+  /// listAddresses(clientId) and ClientSummary.addressCount, live rows only.
+  @@index([clientId, removedAt])
+}
+
+/// An immutable snapshot of an address at one point in time.
+///
+/// Append-only: "every add, edit and remove, with who and when. Old versions
+/// are never lost." There is deliberately no update or delete path — the
+/// repository exposes neither — because orders freeze a pointer to one of
+/// these rows, so editing one would retro-edit an order.
+model AddressVersion {
+  id        String  @id @default(cuid())
+  addressId String
+  address   Address @relation(fields: [addressId], references: [id], onDelete: Cascade)
+
+  /// 1-based and dense, per address.
+  version Int
+  change  AddressChange
+
+  label       String
+  line        String
+  area        String @default("")
+  siteContact String @default("")
+  phone       String @default("")
+
+  changedAt DateTime @default(now()) @db.Timestamptz(6)
+  /// Nullable so deactivating a staff member never blocks history;
+  /// changedByName is frozen and always present.
+  changedById   String?
+  changedBy     Staff?  @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  changedByName String
+
+  /// The orders that froze this exact version.
+  orders Order[]
+
+  @@unique([addressId, version])
+  @@index([addressId, changedAt])
+  @@index([changedById])
+}
+
+// --------------------------------------------------------------- catalogue
+
+model Product {
+  id String @id @default(cuid())
+
+  /// PC-BRB. The key the Products and Product-photos imports match on.
+  code String @unique
+  name String
+  /// Required by the customer app's search, which matches name, code or brand.
+  brand String @default("")
+
+  /// Text, not a Prisma enum: the values contain spaces ("Acme Frozen"), which
+  /// are not valid Prisma identifiers. Validated by divisionSchema at the API
+  /// edge. Decision D1 may remove one, and the reorderable "Manage sections"
+  /// screen will eventually need these to be rows — see the README.
+  division String
+  /// Free text; the Products import auto-creates a new category under a known
+  /// division.
+  category String
+
+  packing       String @default("")
+  unit          String
+  basePriceFils Int
+
+  imageUrl String?
+  /// Text for the same reason as division: "Best seller", "Chef's pick".
+  /// Validated by productTagSchema at the edge. Nothing queries or groups by
+  /// it, and no real product uses it yet.
+  tag      String?
+  /// In units (decision D4). A client's own MOQ overrides this.
+  moq      Int?
+
+  /// Inactive products are hidden from clients but kept.
+  status RecordStatus @default(active)
+  /// Soft delete: "past orders keep their copy of the product". The admin
+  /// steers staff to Inactive first; Remove writes this, never a DELETE.
+  archivedAt DateTime? @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  approved   ApprovedProduct[]
+  orderLines OrderLine[]
+
+  /// listProducts({division}) and the division tab counts.
+  @@index([division, name])
+  /// catalogueSnapshot() rolls total-and-active up per division.
+  @@index([division, status])
+  /// listProducts({category}).
+  @@index([category, name])
+  /// listProducts({status}) and getDashboardSummary().totalProducts.
+  @@index([status, name])
+  @@index([archivedAt])
+}
+
+/// A client's approved range: the product they may order and the price Acme
+/// agreed with them. The heart of the product.
+///
+/// A composite natural key, not a surrogate: there is no business code here to
+/// get corrected, and it is the Approved-products import match key.
+model ApprovedProduct {
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  /// Fixed for the client; only Acme changes it. May differ from the product's
+  /// base price — that is the point.
+  clientPriceFils Int
+  moq             Int?
+
+  /// Per-client overrides. Acme's sheets carry a UOM (packing) and REMARKS
+  /// (unit) column per client; when set, the client's values win.
+  packing String?
+  unit    String?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  @@id([clientId, productId])
+  /// listClientAccess(productId) and ProductRow.clientCount.
+  @@index([productId])
+}
+
+// ------------------------------------------------------------------ orders
+
+model Order {
+  id String @id @default(cuid())
+
+  /// AC-841205, generated by the app. The API's public key for an order, and
+  /// what every data-layer function already takes.
+  reference String @unique
+
+  status OrderStatus @default(placed)
+
+  clientId String
+  /// Restrict: clients are deactivated, never deleted, so a delete here is a
+  /// bug and should fail loudly rather than orphan the ledger.
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  /// Which branch this went to, for grouping and filtering. Nullable because
+  /// a branch can be removed; what was actually delivered to never becomes
+  /// unknown, because that lives in addressVersion.
+  addressId String?
+  address   Address? @relation(fields: [addressId], references: [id], onDelete: SetNull)
+
+  /// The frozen delivery address: a pointer to an immutable row. Restrict
+  /// makes the snapshot unkillable. AddressVersion has to exist anyway for the
+  /// history requirement, so freezing this way costs no extra storage and
+  /// cannot disagree with the history view.
+  addressVersionId String
+  addressVersion   AddressVersion @relation(fields: [addressVersionId], references: [id], onDelete: Restrict)
+
+  /// Frozen at placement, computed once by orderTotals() in @app/contracts.
+  /// Immutable, because every input to them is immutable. Stored rather than
+  /// derived because the order book sorts and filters on the total, and
+  /// "sum the lines then apply one rounded VAT" is not expressible in a query.
+  /// A CHECK constraint pins the arithmetic; a test pins agreement with
+  /// orderTotals().
+  subtotalFils Int
+  vatFils      Int
+  totalFils    Int
+  /// The VAT rate in force, in basis points (500 = 5%). Makes the three
+  /// numbers above self-describing if the UAE rate ever moves.
+  vatRateBps   Int @default(500)
+
+  /// Typed by Acme when acknowledging. Unique so a future generator (decision
+  /// D5) cannot collide with a hand-typed value; nullable and mutable because
+  /// reference numbers "can be corrected at any time".
+  soNumber String? @unique
+
+  placedAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  lines  OrderLine[]
+  events OrderEvent[]
+
+  /// listOrders({}) newest-first, listRecentOrders(), the dashboard's day and
+  /// week ranges.
+  @@index([placedAt(sort: Desc)])
+  /// listOrders({status}), countOrdersByStatus(), and
+  /// countAwaitingAcknowledgement() — which runs on every page render for the
+  /// sidebar badge.
+  @@index([status, placedAt(sort: Desc)])
+  /// listOrdersForClient(clientId, query).
+  @@index([clientId, placedAt(sort: Desc)])
+  /// Both FKs are indexed explicitly: Postgres does not index them for you,
+  /// and without these the Restrict and SetNull checks are sequential scans.
+  @@index([addressVersionId])
+  @@index([addressId])
+}
+
+/// A line on a placed order, frozen and never updated. Editing a product or a
+/// price must not rewrite history.
+model OrderLine {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  /// Render order. Without it, row order is whatever Postgres feels like.
+  position Int
+
+  /// Nullable: a product may be hard-deleted one day. The frozen copy below is
+  /// what the order renders from, so this link is a convenience — "reorder
+  /// this item" — never the source of what is displayed.
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  // --- the frozen copy ---
+  /// code and imageUrl go beyond what the wiki lists as frozen, because the
+  /// order panel displays both and products can be removed.
+  code     String
+  name     String
+  brand    String  @default("")
+  packing  String  @default("")
+  unit     String
+  imageUrl String?
+
+  quantity      Int
+  unitPriceFils Int
+
+  @@unique([orderId, position])
+  @@index([productId])
+}
+
+/// "Acknowledged by Sam · 16 Jun, 10:42". Append-only.
+model OrderEvent {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  at DateTime @default(now()) @db.Timestamptz(6)
+
+  /// The actor is not always staff — "Placed by Copper Pot Kitchen" is the client,
+  /// who has no Staff row. byName is frozen and always present, so history
+  /// still reads correctly after a staff member is deactivated.
+  byStaffId String?
+  byStaff   Staff?  @relation(fields: [byStaffId], references: [id], onDelete: SetNull)
+  byName    String
+
+  action String
+
+  @@index([orderId, at])
+  @@index([byStaffId])
 }
