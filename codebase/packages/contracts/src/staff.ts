@@ -32,6 +32,25 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   manageUsers: "Manage Users",
 };
 
+/**
+ * What each role can do before anyone touches the individual switches.
+ *
+ * Shared because both the admin panel and the API create staff accounts and
+ * must agree on the starting point.
+ */
+export const DEFAULT_PERMISSIONS: Record<Role, Permission[]> = {
+  Administrator: [
+    "manageProducts",
+    "manageClients",
+    "managePricing",
+    "viewOrders",
+    "updateOrderStatus",
+    "manageUsers",
+  ],
+  Sales: ["manageClients", "managePricing", "viewOrders", "updateOrderStatus"],
+  Operations: ["viewOrders", "updateOrderStatus"],
+};
+
 export const staffStatusSchema = z.enum(["active", "inactive"]);
 export type StaffStatus = z.infer<typeof staffStatusSchema>;
 

@@ -31,6 +31,13 @@ export const productSchema = z.object({
   id: z.string().min(1),
   code: productCodeSchema,
   name: z.string().min(1, "Name is required"),
+  /**
+   * The brand, e.g. "Pantry". Required by the customer app's search, which
+   * matches "name, code or brand" — the wiki's product field table omits it,
+   * which is a gap rather than an intention. Decision D1 also assumes Pantry
+   * survives as a brand once it stops being a division.
+   */
+  brand: z.string().default(""),
   division: divisionSchema,
   category: z.string().min(1),
   /** How it is packed, e.g. "10 x 1kg / carton". Display only. */

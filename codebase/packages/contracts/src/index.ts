@@ -16,3 +16,5 @@ export * from "./product.js";
 export * from "./approved-product.js";
 export * from "./staff.js";
 export * from "./order.js";
+export * from "./order-status.js";
+export * from "./order-rules.js";

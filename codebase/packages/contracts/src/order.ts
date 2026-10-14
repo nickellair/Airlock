@@ -28,6 +28,20 @@ export const orderLineSchema = z.object({
   productId: z.string().min(1),
   /** Frozen copy of the product name at the time of ordering. */
   name: z.string().min(1),
+  /**
+   * Frozen copy of the product code and photo.
+   *
+   * The wiki lists only name, packing, price and quantity as frozen, but the
+   * order panel *displays* the code and the photo, and products can be
+   * removed. Without these, deleting a product silently changes how a
+   * long-delivered order looks — which is the thing "past orders keep their
+   * copy of the product" exists to prevent.
+   *
+   * Optional for now so orders written before this field existed still parse.
+   */
+  code: z.string().optional(),
+  imageUrl: z.string().optional(),
+  brand: z.string().default(""),
   /** Frozen copy of the packing description. */
   packing: z.string().default(""),
   unit: z.string().min(1),
