@@ -2,6 +2,7 @@ import { countActiveClients } from "./clients";
 import { countAwaitingAcknowledgement, listOrders } from "./orders";
 import { catalogueSnapshot } from "./products";
 import { db } from "./mock/db";
+import { businessDate, recentBusinessDates } from "@/lib/domain/business-day";
 import type { OrderListItem } from "./view-models";
 
 /**
@@ -23,18 +24,16 @@ export interface DashboardSummary {
 export async function getDashboardSummary(
   now: Date,
 ): Promise<DashboardSummary> {
-  const startOfToday = new Date(now);
-  startOfToday.setHours(0, 0, 0, 0);
+  // Day boundaries are Dubai's, not the host's. See lib/domain/business-day.
+  const today = businessDate(now);
+  const thisWeek = recentBusinessDates(now, 7);
 
-  const startOfWeek = new Date(startOfToday);
-  startOfWeek.setDate(startOfWeek.getDate() - 6);
-
-  const placedSince = (from: Date) =>
-    db.orders.filter((order) => new Date(order.placedAt) >= from).length;
+  const placedOn = (matches: (date: string) => boolean) =>
+    db.orders.filter((order) => matches(businessDate(order.placedAt))).length;
 
   return {
-    ordersToday: placedSince(startOfToday),
-    ordersThisWeek: placedSince(startOfWeek),
+    ordersToday: placedOn((date) => date === today),
+    ordersThisWeek: placedOn((date) => thisWeek.has(date)),
     awaitingAcknowledgement: await countAwaitingAcknowledgement(),
     activeClients: await countActiveClients(),
     totalProducts: db.products.length,
