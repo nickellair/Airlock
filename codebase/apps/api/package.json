@@ -14,7 +14,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "oxlint --type-aware src/ test/ prisma/",
+    "lint": "oxlint --type-aware src/ test/ prisma/ && pnpm check:no-raw-sql",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
@@ -30,7 +30,8 @@
     "db:check": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
     "db:reset": "prisma migrate reset --force && prisma db seed",
     "db:seed": "prisma db seed",
-    "db:verify": "pnpm db:check && vitest run --config vitest.config.e2e.ts round-trip invariants"
+    "db:verify": "pnpm db:check && vitest run --config vitest.config.e2e.ts round-trip invariants scope",
+    "check:no-raw-sql": "node scripts/check-no-raw-sql.mjs"
   },
   "dependencies": {
     "@app/contracts": "workspace:*",
