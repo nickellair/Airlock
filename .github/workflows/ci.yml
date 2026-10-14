@@ -1,0 +1,118 @@
+name: CI
+
+# prototype/ is a frozen design reference and wiki/ is prose: neither can break
+# the build, so documentation edits do not burn CI minutes. This is only safe
+# because the workspace root is codebase/ — see wiki/engineering.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["prototype/**", "wiki/**", "**/*.md"]
+  pull_request:
+    paths-ignore: ["prototype/**", "wiki/**", "**/*.md"]
+
+defaults:
+  run:
+    working-directory: codebase
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # CI inherits the asdf pin rather than duplicating the version.
+          node-version-file: codebase/.tool-versions
+          cache: pnpm
+          cache-dependency-path: codebase/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      # Turbo's local cache, as a plain build artifact. Deliberately not
+      # remote caching: that would ship a client's build output to a third
+      # party, which is Acme's decision and not a dev convenience.
+      - uses: actions/cache@v4
+        with:
+          path: codebase/.turbo
+          key: turbo-${{ runner.os }}-${{ hashFiles('codebase/pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ hashFiles('codebase/pnpm-lock.yaml') }}-
+            turbo-${{ runner.os }}-
+
+      # Covers lint, typecheck, test, build and the Node-version consistency
+      # assertion across every workspace. Needs no database.
+      - run: pnpm check
+
+  database:
+    name: Migrate, seed and verify
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: acme
+          POSTGRES_PASSWORD: acme_ci
+          POSTGRES_DB: airlock
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U acme -d airlock"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # No .env file exists in CI; the environment is the source of truth.
+      DATABASE_URL: postgresql://acme:acme_ci@localhost:5432/airlock?schema=public
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: codebase/.tool-versions
+          cache: pnpm
+          cache-dependency-path: codebase/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      # @app/contracts must be built before the seed can import it.
+      - run: pnpm --filter @app/contracts build
+
+      - run: pnpm db:generate
+
+      # migrate deploy, not migrate dev: this is the release-phase command and
+      # it fails rather than inventing a migration.
+      - name: Apply migrations
+        run: pnpm db:deploy
+
+      - name: Seed
+        run: pnpm db:seed
+
+      # Seeding twice must change nothing. Every step keys on a natural key,
+      # and the two append-only tables are guarded.
+      - name: Seed again (idempotency)
+        run: pnpm db:seed
+
+      # Drift detection plus the round-trip, invariant and scope suites. This
+      # is the gate that catches "edited the schema, forgot the migration".
+      - run: pnpm db:verify
+
+  images:
+    name: Build production images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Builds the real production artifacts. Nothing is pushed: the point is
+      # that the only path to production cannot rot unnoticed.
+      - name: Build the API image
+        run: docker build -f apps/api/Dockerfile -t airlock-api:ci .
+
+      - name: Build the admin image
+        run: docker build -f apps/admin/Dockerfile -t airlock-admin:ci .
