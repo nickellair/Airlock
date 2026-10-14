@@ -1,8 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { SearchIcon } from "@/components/icons";
-import { Kbd } from "@/components/ui/kbd";
+import { CommandPalette } from "@/components/domain/command-palette/command-palette";
 
 /**
  * The sticky header: page title, then the global search trigger.
@@ -36,16 +35,7 @@ export function TopBar() {
         <p className="mt-0.5 text-xs text-muted">{subtitle}</p>
       </div>
 
-      {/* Opens the command palette, which arrives with the ⌘K work. */}
-      <button
-        type="button"
-        disabled
-        className="flex items-center gap-2 rounded-control border border-border bg-card px-3 py-2 text-[13px] text-muted disabled:opacity-60"
-      >
-        <SearchIcon size={15} />
-        Search anything
-        <Kbd>⌘K</Kbd>
-      </button>
+      <CommandPalette />
     </header>
   );
 }
