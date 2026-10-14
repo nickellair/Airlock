@@ -1,0 +1,128 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { permissionSchema, roleSchema } from "@app/contracts";
+import { requireSession } from "@/lib/auth/session";
+import {
+  addStaff,
+  setStaffStatus,
+  updateStaff,
+} from "@/lib/data/staff.mutations";
+import { actionError, actionSuccess, type ActionState } from "@/lib/forms";
+
+const detailsSchema = z.object({
+  staffId: z.string().min(1),
+  name: z.string().trim().min(1, "Name is required"),
+  email: z.string().trim().email("Enter a valid work email"),
+  role: roleSchema,
+});
+
+const newStaffSchema = detailsSchema.omit({ staffId: true });
+
+async function requireManageUsers() {
+  const session = await requireSession();
+  if (!session.permissions.includes("manageUsers")) {
+    return null;
+  }
+  return session;
+}
+
+function fieldErrors(error: z.ZodError): Record<string, string[]> {
+  const errors: Record<string, string[]> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path.at(0) ?? "form");
+    errors[key] = [...(errors[key] ?? []), issue.message];
+  }
+  return errors;
+}
+
+/** Save a staff member's details, role and permission switches. */
+export async function saveStaffAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  if (!(await requireManageUsers())) {
+    return actionError("You do not have permission to manage users.");
+  }
+
+  const parsed = detailsSchema.safeParse({
+    staffId: formData.get("staffId"),
+    name: formData.get("name"),
+    email: formData.get("email"),
+    role: formData.get("role"),
+  });
+
+  if (!parsed.success) {
+    return actionError("Check the highlighted fields.", fieldErrors(parsed.error));
+  }
+
+  // Several checkboxes share the name, so read all of them.
+  const permissions = permissionSchema
+    .array()
+    .catch([])
+    .parse(formData.getAll("permissions"));
+
+  const result = await updateStaff(parsed.data.staffId, {
+    ...parsed.data,
+    permissions,
+  });
+
+  if (!result.ok) {
+    return actionError(
+      result.reason === "email-taken"
+        ? "Another user already has that email address."
+        : "That user no longer exists.",
+    );
+  }
+
+  revalidatePath("/users");
+  return actionSuccess("Saved");
+}
+
+/** Invite a new staff member. No password is ever set here. */
+export async function addStaffAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  if (!(await requireManageUsers())) {
+    return actionError("You do not have permission to manage users.");
+  }
+
+  const parsed = newStaffSchema.safeParse({
+    name: formData.get("name"),
+    email: formData.get("email"),
+    role: formData.get("role"),
+  });
+
+  if (!parsed.success) {
+    return actionError("Check the highlighted fields.", fieldErrors(parsed.error));
+  }
+
+  const result = await addStaff(parsed.data);
+
+  if (!result.ok) {
+    return actionError("Another user already has that email address.");
+  }
+
+  revalidatePath("/users");
+  redirect(`/users?user=${result.id}`);
+}
+
+/**
+ * Activate or deactivate. Deactivation is confirmed in the UI first, and the
+ * self-deactivation rule is re-checked server side.
+ */
+export async function setStaffStatusAction(formData: FormData): Promise<void> {
+  const session = await requireManageUsers();
+  if (!session) return;
+
+  const staffId = String(formData.get("staffId") ?? "");
+  const status = formData.get("status") === "inactive" ? "inactive" : "active";
+
+  await setStaffStatus(staffId, status, session.id);
+
+  revalidatePath("/users");
+  redirect(`/users?user=${staffId}`);
+}

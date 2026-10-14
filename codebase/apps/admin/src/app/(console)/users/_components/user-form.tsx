@@ -1,0 +1,105 @@
+"use client";
+
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import {
+  PERMISSION_LABELS,
+  PERMISSIONS,
+  roleSchema,
+  type Permission,
+  type Role,
+} from "@app/contracts";
+import { Button } from "@/components/ui/button";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { SelectField, Switch, TextField } from "@/components/ui/field";
+import { FormStatus } from "@/components/ui/form-status";
+import { IDLE } from "@/lib/forms";
+import { saveStaffAction } from "../actions";
+
+/**
+ * Details, role and the six permission switches, saved together.
+ *
+ * The switches are real checkboxes sharing one name, so the action reads them
+ * with `formData.getAll("permissions")` — no client state to keep in step.
+ */
+function SaveButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <Button type="submit" variant="primary" disabled={pending}>
+      {pending ? "Saving…" : "Save changes"}
+    </Button>
+  );
+}
+
+export function UserForm({
+  staffId,
+  name,
+  email,
+  role,
+  permissions,
+}: {
+  staffId: string;
+  name: string;
+  email: string;
+  role: Role;
+  permissions: Permission[];
+}) {
+  const [state, formAction] = useActionState(saveStaffAction, IDLE);
+  const errors = state.status === "error" ? state.fieldErrors : undefined;
+
+  return (
+    <form action={formAction} className="space-y-4">
+      <input type="hidden" name="staffId" value={staffId} />
+
+      <TextField
+        label="Name"
+        name="name"
+        defaultValue={name}
+        error={errors?.name?.at(0)}
+        required
+      />
+      <TextField
+        label="Work email"
+        name="email"
+        type="email"
+        defaultValue={email}
+        error={errors?.email?.at(0)}
+        required
+      />
+      <SelectField
+        label="Role"
+        name="role"
+        defaultValue={role}
+        error={errors?.role?.at(0)}
+        hint="Roles are fixed. Use the switches below for exceptions."
+      >
+        {roleSchema.options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </SelectField>
+
+      <fieldset>
+        <Eyebrow as="legend">Permissions</Eyebrow>
+        <div className="mt-1 divide-y divide-border">
+          {PERMISSIONS.map((permission) => (
+            <Switch
+              key={permission}
+              name="permissions"
+              value={permission}
+              label={PERMISSION_LABELS[permission]}
+              defaultChecked={permissions.includes(permission)}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="flex items-center gap-3">
+        <SaveButton />
+        <FormStatus state={state} />
+      </div>
+    </form>
+  );
+}
