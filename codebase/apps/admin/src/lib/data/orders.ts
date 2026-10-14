@@ -1,4 +1,9 @@
-import { orderTotals, type Order } from "@app/contracts";
+import {
+  orderStatusSchema,
+  orderTotals,
+  type Order,
+  type OrderStatus,
+} from "@app/contracts";
 import { db } from "./mock/db";
 import { matches, paginate, type OrderQuery } from "./queries";
 import type { OrderListItem, Page } from "./view-models";
@@ -64,6 +69,22 @@ export async function listOrdersForClient(
   query: OrderQuery,
 ): Promise<Page<OrderListItem>> {
   return listOrders({ ...query, client: clientId });
+}
+
+/** Totals per status, for the order book's filter chips. */
+export async function countOrdersByStatus(): Promise<{
+  total: number;
+  byStatus: Record<OrderStatus, number>;
+}> {
+  const byStatus = Object.fromEntries(
+    orderStatusSchema.options.map((status) => [status, 0]),
+  ) as Record<OrderStatus, number>;
+
+  for (const order of db.orders) {
+    byStatus[order.status] += 1;
+  }
+
+  return { total: db.orders.length, byStatus };
 }
 
 /** How many orders are waiting to be acknowledged — the sidebar badge. */

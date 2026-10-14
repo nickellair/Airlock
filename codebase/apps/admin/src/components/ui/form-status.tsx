@@ -1,9 +1,5 @@
+import type { ActionState } from "@/lib/forms";
 import { cn } from "@/lib/utils/cn";
-
-export type ActionState =
-  | { status: "idle" }
-  | { status: "success"; message: string }
-  | { status: "error"; message: string; fieldErrors?: Record<string, string[]> };
 
 /**
  * The short "Saved" confirmation the spec asks for after every change, and the
