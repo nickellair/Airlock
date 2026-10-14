@@ -29,7 +29,8 @@
     "fixtures": "node scripts/build-fixtures.mjs",
     "db:check": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
     "db:reset": "prisma migrate reset --force && prisma db seed",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "db:verify": "pnpm db:check && vitest run --config vitest.config.e2e.ts round-trip invariants"
   },
   "dependencies": {
     "@app/contracts": "workspace:*",

@@ -25,6 +25,7 @@
     "db:seed": "pnpm --filter api db:seed",
     "db:generate": "pnpm --filter api db:generate",
     "db:check": "pnpm --filter api db:check",
+    "db:verify": "pnpm --filter api db:verify",
     "db:deploy": "pnpm --filter api db:deploy",
     "db:reset": "pnpm --filter api db:reset",
     "db:studio": "pnpm --filter api db:studio",
