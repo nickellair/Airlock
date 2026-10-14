@@ -6,5 +6,13 @@
  *    It has to bundle under Metro for the mobile app.
  *  - Define a schema once here; validate with it at the API edge and infer
  *    types from it on both clients.
+ *  - Money is integer fils everywhere. See money.ts.
  */
+export * from "./money.js";
+export * from "./ids.js";
+export * from "./address.js";
+export * from "./client.js";
+export * from "./product.js";
+export * from "./approved-product.js";
+export * from "./staff.js";
 export * from "./order.js";

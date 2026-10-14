@@ -1,8 +1,15 @@
 import { z } from "zod";
+import { addressSchema } from "./address.js";
+import { filsSchema } from "./money.js";
+import { orderReferenceSchema, soNumberSchema } from "./ids.js";
 
 /**
  * Order lifecycle, in the wording the wiki uses (wiki/product/02-core-concepts).
- * The admin console and the customer app must agree on these labels.
+ * These four names are used everywhere — admin panel, customer app, emails.
+ *
+ * Decision D7 proposes collapsing this to just Placed and Delivered, but it is
+ * still unresolved, so all four remain. Consumers should read the flow from
+ * their own config module rather than branching on these values directly.
  */
 export const orderStatusSchema = z.enum([
   "placed",
@@ -12,25 +19,46 @@ export const orderStatusSchema = z.enum([
 ]);
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
 
-/** Every order gets a unique reference, e.g. AC-841205. */
-export const orderReferenceSchema = z
-  .string()
-  .regex(/^AC-\d{6}$/, "Order reference must look like AC-841205");
-export type OrderReference = z.infer<typeof orderReferenceSchema>;
-
+/**
+ * A line on a placed order. The product's name, packing and price are copied
+ * here when the order is placed and never updated afterwards: editing a product
+ * or a price must not rewrite history.
+ */
 export const orderLineSchema = z.object({
   productId: z.string().min(1),
+  /** Frozen copy of the product name at the time of ordering. */
+  name: z.string().min(1),
+  /** Frozen copy of the packing description. */
+  packing: z.string().default(""),
+  unit: z.string().min(1),
   quantity: z.number().int().positive(),
-  /** Price in fils (AED minor units) — integers only, never floats. */
-  unitPriceFils: z.number().int().nonnegative(),
+  /** Frozen price in fils (AED minor units) — integers only, never floats. */
+  unitPriceFils: filsSchema,
 });
 export type OrderLine = z.infer<typeof orderLineSchema>;
+
+/** One entry in an order's history: who changed what, and when. */
+export const orderEventSchema = z.object({
+  at: z.iso.datetime(),
+  /** Display name of the staff member, e.g. "Sam". */
+  by: z.string().min(1),
+  /** What happened, e.g. "Acknowledged". */
+  action: z.string().min(1),
+});
+export type OrderEvent = z.infer<typeof orderEventSchema>;
 
 export const orderSchema = z.object({
   reference: orderReferenceSchema,
   status: orderStatusSchema,
   clientId: z.string().min(1),
+  /** The one address this order is delivered to. */
+  addressId: z.string().min(1),
+  /** Frozen copy of that address as it was when the order was placed. */
+  address: addressSchema,
   lines: z.array(orderLineSchema).min(1),
-  placedAt: z.string().datetime(),
+  placedAt: z.iso.datetime(),
+  /** Set by Acme when the order is acknowledged. */
+  soNumber: soNumberSchema.optional(),
+  history: z.array(orderEventSchema).default([]),
 });
 export type Order = z.infer<typeof orderSchema>;
