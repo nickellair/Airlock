@@ -35,8 +35,18 @@ export async function listClients(
   return paginate(filtered, query.page);
 }
 
+/**
+ * Reads return copies, never live references into the mock store.
+ *
+ * Without this a caller holds the very object the mutations write to, so a
+ * snapshot taken before an edit silently changes underneath them — and worse,
+ * a component could mutate application data by accident. A real API hands back
+ * fresh JSON on every call, so copying here also keeps the mock honest about
+ * what the seam will behave like.
+ */
 export async function getClient(clientId: string): Promise<Client | null> {
-  return db.clients.find((client) => client.id === clientId) ?? null;
+  const client = db.clients.find((candidate) => candidate.id === clientId);
+  return client ? structuredClone(client) : null;
 }
 
 export async function listAddresses(clientId: string): Promise<Address[]> {

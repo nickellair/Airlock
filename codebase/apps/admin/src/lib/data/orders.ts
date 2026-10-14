@@ -59,8 +59,10 @@ export async function listOrders(
   return paginate(filtered, query.page);
 }
 
+/** A copy, not a live reference — see the note in clients.ts. */
 export async function getOrder(reference: string): Promise<Order | null> {
-  return db.orders.find((order) => order.reference === reference) ?? null;
+  const order = db.orders.find((candidate) => candidate.reference === reference);
+  return order ? structuredClone(order) : null;
 }
 
 /** Orders for one client, for the client page's Orders tab. */

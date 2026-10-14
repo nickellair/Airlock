@@ -23,6 +23,8 @@ export async function listStaff(): Promise<StaffRow[]> {
     .map(toRow);
 }
 
+/** A copy, not a live reference — see the note in clients.ts. */
 export async function getStaff(staffId: string): Promise<Staff | null> {
-  return db.staff.find((member) => member.id === staffId) ?? null;
+  const member = db.staff.find((candidate) => candidate.id === staffId);
+  return member ? structuredClone(member) : null;
 }
