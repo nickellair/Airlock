@@ -1,36 +1,217 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# airlock — Admin panel
 
-## Getting Started
+The web panel Acme staff use to manage clients, the catalogue and the order book.
 
-First, run the development server:
+The product is described in [`wiki/product/04-admin-panel.md`](../../../wiki/product/04-admin-panel.md);
+how the monorepo is put together is in [`wiki/engineering`](../../../wiki/engineering/readme.md).
+This file covers only what is specific to this app.
+
+## Running it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd codebase
+cp .env.example .env
+pnpm bootstrap     # install, start Postgres + Mailpit, migrate, build
+pnpm dev           # admin on http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+If something else already owns port 3000, set `PORT_ADMIN=3002` in `.env`.
+Postgres is on **5433**, not 5432 — the engineering wiki explains why.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+| ------- | ------------ |
+| `pnpm --filter admin dev` | Just this app |
+| `pnpm --filter admin test` | Vitest |
+| `pnpm --filter admin fixtures` | Regenerate sample data from Acme's spreadsheet |
+| `pnpm --filter admin check:tokens` | Fail if a raw hex value crept into a component |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Visit [`/ui`](http://localhost:3000/ui) for a page showing every design-system
+primitive in every variant. It is a development reference, not a product screen.
 
-## Learn More
+## There is no backend yet
 
-To learn more about Next.js, take a look at the following resources:
+This app renders **sample data**, not a database. Everything flows through one
+module — [`src/lib/data`](src/lib/data) — whose functions have the signatures a
+real API client will have: async, one serializable argument, returning
+`@app/contracts` types.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/lib/data/
+  orders.ts  clients.ts  products.ts  staff.ts    reads
+  *.mutations.ts                                  writes
+  queries.ts                                      URL params -> typed filters
+  view-models.ts                                  shapes the screens render
+  mock/db.ts                                      the stand-in store
+  mock/fixtures/*.json                            generated sample data
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**To move to the real API,** replace the bodies in `orders.ts`, `clients.ts`,
+`products.ts` and `staff.ts` with `fetch` calls, point the `*.mutations.ts`
+files at the API, and delete `mock/`. Nothing in `src/app` or `src/components`
+should need to change — that is the whole point of the arrangement, and the
+rule that keeps it true is: **only `lib/data` may import from `mock/` or
+`fixtures/`.**
 
-## Deploy on Vercel
+Two things to know about the mock store:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **It is process-local and resets.** Edits are lost when the dev server
+  restarts or hot-reloads, and are not shared between server instances. A demo
+  deployment must therefore run a single instance.
+- **Reads return copies.** `getClient` and friends `structuredClone` their
+  result, so a caller cannot accidentally mutate application state — and the
+  mock behaves like a network boundary, which is what it is standing in for.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### The sample data
+
+Generated from Acme's own price sheet (`scripts/data/CUSTOMER SAMPLE.xlsx`)
+by `scripts/build-fixtures.mjs`: **223 products, 2 clients, 8 branches, 254
+approved lines**. Real product names and real agreed prices, which is what
+exposes layout problems that ten tidy rows never would.
+
+```bash
+pnpm --filter admin fixtures    # regenerate, then copy referenced images
+```
+
+- **Order dates are anchored to the day you generate them**, so the dashboard's
+  "orders today" and the date filters have something to show. Regenerating on a
+  different day therefore rewrites every date — expect a wide diff. Within one
+  day the output is byte-identical, and `ACME_FIXTURE_DATE=2026-06-16` pins it.
+- **The orders and their history are invented.** The spreadsheet has no order
+  data. Products, clients, branches and prices are Acme's.
+- **Only referenced images are copied** (23 files, ~6MB). The prototype's media
+  folder is 66MB; `scripts/copy-media.mjs` takes just what the fixtures point at.
+
+## How the screens are built
+
+**State lives in the URL.** Filters, search text, page number, which panel is
+open, which tab is active — all search params or route segments. That is why the
+tables and panels are server components with no client state, why every view is
+shareable, and why the dashboard can link straight to "orders waiting for
+acknowledgement".
+
+**`"use client"` appears only on leaf components** under `components/` or a
+route's `_components/`, never on a `page.tsx` or `layout.tsx`. Today that is the
+filters, the forms, the overlay shells, the sidebar and the command palette —
+about five small files. Everything else renders on the server.
+
+**Durable sub-navigation is a route; transient overlays are a search param.**
+A client's four tabs are four routes. An order panel is `?order=AC-841205`.
+
+**Tables paginate at 50 rows, filtered server-side.** No virtualization: it
+would force the tables client-side and break both Cmd+F and table semantics,
+and a few hundred rows does not need it. If Acme's catalogue grows to tens of
+thousands, the server-side filtering is already the right foundation.
+
+### Next.js 16 constraints worth knowing
+
+`cacheComponents` is enabled, which has bitten this app three times:
+
+1. **`new Date()` throws at build time** in anything that could be prerendered.
+   Call `await connection()` first — see `_components/greeting.tsx`.
+2. **`usePathname()` must be inside `<Suspense>`.** It is request-time URL data,
+   so the sidebar, top bar and tab bars are each wrapped.
+3. **Routes stay mounted and hidden** rather than unmounting, so an overlay held
+   in `useState` reappears on Back. Another reason overlays live in the URL.
+
+Most routes build as **◐ Partial Prerender**: the shell is static HTML and the
+data streams in.
+
+### Design tokens
+
+Colours, fonts, radii and shadows are defined once in
+[`src/app/globals.css`](src/app/globals.css) in three tiers — raw palette,
+semantic per-theme values, then `@theme inline` to expose them to Tailwind.
+**`@theme inline` is load-bearing**: plain `@theme` bakes values into utilities
+and theme switching silently stops working.
+
+That file is the only place a hex literal belongs. An ESLint rule and
+`pnpm check:tokens` both fail on hexes and on off-scale radii like
+`rounded-2xl`, because in the prototype roughly 15 raw hex values leaked into
+components despite a tokens-only rule.
+
+**Only the Light theme is built.** Semi-dark and Dark are specified, and the
+token layer is structured for them: add a `[data-theme="..."]` block in
+`globals.css` and read the cookie in `src/lib/theme.ts`. That function is the
+entire change surface. Note that reading a cookie in the root layout opts every
+route out of prerendering — a deliberate trade when the time comes.
+
+## Product decisions encoded here
+
+Settled decisions are applied directly in the code:
+
+- **D6 — picklist and invoice numbers are gone.** No fields, columns, display or
+  search. The spec's §3 still describes them and even says the dispatch step
+  asks for them; the decision log is newer and wins. `lib/domain/order-status.ts`
+  and the order book both carry comments saying so. **Please do not "fix" them
+  back.** A test asserts no fixture contains either word.
+- **D3 — only an Administrator may change a delivery address.** Enforced in the
+  Server Action, not just hidden in the UI.
+
+Unresolved decisions are isolated so flipping one is a located edit:
+
+| Decision | Where it lives | To flip |
+| -------- | -------------- | ------- |
+| D1 · drop the Acme Pantry division | `lib/config/decisions.ts` | Change the list; divisions are read from data elsewhere |
+| D5 · SO number system-generated | `lib/config/decisions.ts` | `SO_NUMBER_IS_STAFF_ENTERED` |
+| D7 · two statuses, not four | `lib/domain/order-status.ts` | Delete the two middle entries from `ORDER_STATUS_FLOW` |
+
+The order status flow is also the one business rule this app enforces: the
+server recomputes the next status rather than accepting one from the form, so a
+stale page cannot skip Acknowledged. The prototype allowed any status at any
+time and said so on screen.
+
+**One correction to the prototype:** it displayed order statuses as "Requested"
+and "Confirmed" and had no Dispatched state at all. The spec requires the four
+names — Placed, Acknowledged, Dispatched, Delivered — everywhere, so the labels
+come from the domain module. Worth mentioning to Acme, since it is a visible
+difference from the approved design.
+
+Money is **integer fils** everywhere. It becomes a decimal in exactly two
+places: parsing what someone typed (`parseAedToFils`) and formatting for display
+(`formatAed`). VAT is computed once on the subtotal, never per line, by
+`orderTotals()` in `@app/contracts` so all three apps agree.
+
+## Not built yet
+
+Present in the spec, absent here — mostly because the prototype has no design
+for them, so there was nothing to port:
+
+- **Import & export** (spec §9) — templates, the five-step preview import, Acme's
+  own xlsx price-sheet format, photo upload by filename, export this-view /
+  everything. The largest remaining piece of admin work.
+- **Announcements** (§6) and **My account** (§8), including the theme switcher UI.
+- **Sign-in history** (§7) and the date-range filter on the order book.
+- **Real authentication.** `/sign-in` is UI only; `lib/auth/session.ts` returns a
+  fixed Administrator. Replacing it is one function.
+- **Product photo upload with square crop** (§5a).
+- **MOV** (decision D4) and bulk "send welcome emails" on the client list.
+
+## Testing
+
+```bash
+pnpm --filter admin test
+```
+
+77 tests, covering the things worth covering: the status flow, money formatting
+and parsing, URL-query parsing, the staff and client business rules, search, and
+**fixture integrity** — that every approved line and order line resolves to a
+real product, every order address belongs to its client, all money is integer,
+and every referenced image exists on disk.
+
+Deliberately not tested: snapshots of screen markup, and the mock data layer
+itself, which is throwaway.
+
+**Known gaps in verification, stated plainly:**
+
+- **No accessibility audit has been run.** The components were built with
+  keyboard and screen-reader behaviour in mind — native `<dialog>` for overlays
+  so focus trapping and Escape come from the browser, real `<table>` semantics,
+  labelled fields, `aria-current` on navigation, combobox roles on the palette —
+  but none of that has been checked with axe or a screen reader. The known
+  weak point is the command palette, which is the one widget with hand-rolled
+  ARIA.
+- **Server Action submissions were verified by unit test, not by clicking.**
+  The mutation logic is well covered; the wiring between a form submit and its
+  action has not been exercised in a browser.
+- **No end-to-end tests.** Playwright would be the natural next step, and
+  visual-regression screenshots against the prototype would suit a design port.
