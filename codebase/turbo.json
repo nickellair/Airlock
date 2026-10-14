@@ -12,6 +12,11 @@
       "outputs": ["src/generated/**"]
     },
 
+    "db:seed": {
+      "dependsOn": ["^build", "db:generate"],
+      "cache": false
+    },
+
     "build": {
       "dependsOn": ["^build", "db:generate"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
