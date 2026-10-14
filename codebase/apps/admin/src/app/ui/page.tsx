@@ -106,11 +106,15 @@ export default function UiReferencePage() {
         <Card>
           <Tabs
             label="Example sections"
-            activeHref="/ui"
             items={[
-              { href: "/ui", label: "Details" },
-              { href: "/ui#a", label: "Addresses", count: 7 },
-              { href: "/ui#p", label: "Approved products", count: 195 },
+              { href: "/ui", label: "Details", active: true },
+              { href: "/ui#a", label: "Addresses", count: 7, active: false },
+              {
+                href: "/ui#p",
+                label: "Approved products",
+                count: 195,
+                active: false,
+              },
             ]}
           />
           <p className="px-5 py-6 text-sm text-muted">Tab panel content.</p>
