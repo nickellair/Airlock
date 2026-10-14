@@ -1,0 +1,148 @@
+import type { PrismaClient } from "../../generated/prisma/client.js";
+import type { Scope } from "./client-scope.js";
+import { ForbiddenScopeError } from "./scope.errors.js";
+
+/**
+ * A Prisma client that can only see one client's rows.
+ *
+ * The product's hardest guarantee is that "one client can never see another
+ * client's anything". We enforce that here rather than with Postgres
+ * row-level security, which means this file is load-bearing and has three
+ * properties worth understanding before changing it:
+ *
+ *  1. **It fails closed.** A model that is not classified below throws. Adding
+ *     a table tomorrow and forgetting to classify it produces a loud error in
+ *     development rather than a silent leak in production.
+ *  2. **`where` is merged, never replaced.** A caller's filter is wrapped in
+ *     `AND` with the scope filter, so a caller cannot widen it.
+ *  3. **Client scope is read-only.** Nothing a client owns is client-writable
+ *     in this phase: Acme sets prices and addresses, and placing an order will
+ *     go through a service that takes the client id from the scope rather than
+ *     from the request. When the cart arrives, add writes deliberately — do
+ *     not loosen this by default.
+ *
+ * The exhaustiveness test in test/scope.e2e-spec.ts reads the Prisma schema and
+ * fails if a model with a client relation is missing from these lists. That
+ * test is what keeps the application-layer choice honest; do not delete it.
+ */
+
+/** How a model reaches the client that owns it. */
+type ScopePath =
+  /** The model *is* the client: filter on its own id. */
+  | { via: "self" }
+  /** The model has a clientId column. */
+  | { via: "column" }
+  /** The model reaches a client through a relation, e.g. order.clientId. */
+  | { via: "relation"; relation: "order" | "address" };
+
+const CLIENT_OWNED: Record<string, ScopePath> = {
+  Client: { via: "self" },
+  Order: { via: "column" },
+  Address: { via: "column" },
+  ApprovedProduct: { via: "column" },
+  OrderLine: { via: "relation", relation: "order" },
+  OrderEvent: { via: "relation", relation: "order" },
+  AddressVersion: { via: "relation", relation: "address" },
+};
+
+/**
+ * Readable unscoped, because the client's own approved range is what gates
+ * which of these they can actually order. A client may legitimately look at a
+ * product's name and packing; what they must never see is another client's
+ * price, which lives on ApprovedProduct and is scoped.
+ */
+const CLIENT_READABLE = new Set(["Product"]);
+
+/** Never reachable in client scope. */
+const STAFF_ONLY = new Set(["Staff"]);
+
+/** Exported so the exhaustiveness test can assert the classification is total. */
+export const SCOPE_CLASSIFICATION = {
+  owned: Object.keys(CLIENT_OWNED),
+  readable: [...CLIENT_READABLE],
+  staffOnly: [...STAFF_ONLY],
+} as const;
+
+/**
+ * Reads that accept a general `where`, so a scope filter can be merged in.
+ *
+ * findUnique is deliberately absent: its `where` accepts only unique fields,
+ * so a scope filter cannot be merged into it. Client-scoped code must use
+ * findFirst instead, and the error message says so.
+ */
+const SCOPED_READS = new Set([
+  "findMany",
+  "findFirst",
+  "findFirstOrThrow",
+  "count",
+  "aggregate",
+  "groupBy",
+]);
+
+function scopeFilter(path: ScopePath, clientId: string): object {
+  switch (path.via) {
+    case "self":
+      return { id: clientId };
+    case "column":
+      return { clientId };
+    case "relation":
+      return { [path.relation]: { clientId } };
+  }
+}
+
+export function scopedPrisma(
+  base: PrismaClient,
+  scope: Extract<Scope, { kind: "client" }>,
+) {
+  return base.$extends({
+    name: "client-scope",
+    query: {
+      $allModels: {
+        $allOperations({ model, operation, args, query }) {
+          const path = CLIENT_OWNED[model];
+
+          if (path) {
+            if (!SCOPED_READS.has(operation)) {
+              throw new ForbiddenScopeError(
+                model,
+                operation,
+                operation.startsWith("findUnique")
+                  ? "findUnique cannot carry a scope filter — use findFirst"
+                  : "client scope is read-only",
+              );
+            }
+
+            const scoped = scopeFilter(path, scope.clientId);
+            const callerWhere = (args as { where?: object }).where;
+
+            return query({
+              ...(args as object),
+              // AND, so a caller's filter narrows and can never widen.
+              where: callerWhere
+                ? { AND: [callerWhere, scoped] }
+                : scoped,
+            } as typeof args);
+          }
+
+          if (CLIENT_READABLE.has(model)) {
+            if (!SCOPED_READS.has(operation) && !operation.startsWith("findUnique")) {
+              throw new ForbiddenScopeError(model, operation, "read-only model");
+            }
+            return query(args);
+          }
+
+          // Unclassified, or staff-only. Fail closed.
+          throw new ForbiddenScopeError(
+            model,
+            operation,
+            STAFF_ONLY.has(model)
+              ? "staff-only model"
+              : "model is not classified for client scope",
+          );
+        },
+      },
+    },
+  });
+}
+
+export type ScopedPrismaClient = ReturnType<typeof scopedPrisma>;

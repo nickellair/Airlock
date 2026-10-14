@@ -7,5 +7,30 @@
   "env": {
     "node": true
   },
-  "ignorePatterns": ["src/generated/**"]
+  "ignorePatterns": [
+    "src/generated/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "src/customer/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/prisma/prisma.service*",
+                  "**/generated/prisma/client*"
+                ],
+                "message": "Customer-facing code must inject CLIENT_PRISMA. See src/common/scope/."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }
