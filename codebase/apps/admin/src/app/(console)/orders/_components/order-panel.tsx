@@ -1,0 +1,184 @@
+import { orderTotals } from "@app/contracts";
+import { StatusPill } from "@/components/domain/orders/status-pill";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { DateText } from "@/components/ui/date-text";
+import { Money } from "@/components/ui/money";
+import { Drawer } from "@/components/ui/overlay";
+import { Thumb } from "@/components/ui/thumb";
+import { can } from "@/lib/auth/session";
+import type { Session } from "@/lib/auth/session";
+import { getOrder, type OrderQuery } from "@/lib/data";
+import { getProduct } from "@/lib/data/products";
+import { VAT_RATE } from "@app/contracts";
+import { NextStepForm } from "./next-step-form";
+import { ordersHref } from "./order-urls";
+
+/**
+ * The order panel, in the six parts the spec lists: header, next step,
+ * reference numbers, delivery address, items, history.
+ *
+ * Rendered on the server inside a client Drawer shell, so the items and
+ * totals cost no client JavaScript.
+ */
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="border-t border-border px-5 py-4 first:border-t-0">
+      <Eyebrow as="h3">{title}</Eyebrow>
+      <div className="mt-2.5">{children}</div>
+    </section>
+  );
+}
+
+export async function OrderPanel({
+  reference,
+  query,
+  session,
+}: {
+  reference: string;
+  query: OrderQuery;
+  session: Session;
+}) {
+  const order = await getOrder(reference);
+
+  if (!order) {
+    return (
+      <Drawer title="Order not found" returnHref={ordersHref(query)}>
+        <p className="text-sm text-muted">
+          {reference} does not exist. It may have been removed.
+        </p>
+      </Drawer>
+    );
+  }
+
+  const totals = orderTotals(order.lines);
+  const products = await Promise.all(
+    order.lines.map((line) => getProduct(line.productId)),
+  );
+
+  return (
+    <Drawer
+      title={order.reference}
+      subtitle={
+        <>
+          {order.address.label} · <DateText iso={order.placedAt} />
+        </>
+      }
+      returnHref={ordersHref(query)}
+      className="p-0"
+    >
+      <div className="-mx-5 -my-4">
+        <Section title="Status">
+          <div className="mb-3">
+            <StatusPill status={order.status} />
+          </div>
+          <NextStepForm
+            reference={order.reference}
+            status={order.status}
+            canUpdate={can(session, "updateOrderStatus")}
+          />
+        </Section>
+
+        <Section title="Reference numbers">
+          <dl className="space-y-1.5 text-[13px]">
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted">Order</dt>
+              <dd className="font-semibold text-ink">{order.reference}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted">SO number</dt>
+              <dd className="text-ink">{order.soNumber ?? "—"}</dd>
+            </div>
+          </dl>
+        </Section>
+
+        <Section title="Delivery address">
+          <p className="text-[13px] font-semibold text-ink">
+            {order.address.label}
+          </p>
+          <p className="mt-0.5 text-[13px] text-muted">{order.address.line}</p>
+          {order.address.area && (
+            <p className="text-[13px] text-muted">{order.address.area}</p>
+          )}
+          {order.address.siteContact && (
+            <p className="mt-1.5 text-xs text-muted">
+              {order.address.siteContact}
+              {order.address.phone ? ` · ${order.address.phone}` : ""}
+            </p>
+          )}
+        </Section>
+
+        <Section title={`Items (${order.lines.length})`}>
+          <ul className="space-y-3">
+            {order.lines.map((line, index) => (
+              <li key={line.productId} className="flex items-start gap-3">
+                <Thumb
+                  src={products[index]?.imageUrl}
+                  name={line.name}
+                  size={38}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] font-semibold leading-snug text-ink">
+                    {line.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {line.quantity} × <Money fils={line.unitPriceFils} />
+                    {line.packing ? ` · ${line.packing}` : ""}
+                  </p>
+                </div>
+                <Money
+                  fils={line.quantity * line.unitPriceFils}
+                  className="text-[13px] font-semibold"
+                />
+              </li>
+            ))}
+          </ul>
+
+          <dl className="mt-4 space-y-1.5 border-t border-border pt-3 text-[13px]">
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted">Subtotal</dt>
+              <dd>
+                <Money fils={totals.subtotalFils} />
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted">
+                VAT ({Math.round(VAT_RATE * 100)}%)
+              </dt>
+              <dd>
+                <Money fils={totals.vatFils} />
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4 border-t border-dashed border-border pt-2 text-[15px] font-bold">
+              {/* Always "estimated": Acme's invoice is the final bill. */}
+              <dt>Estimated total</dt>
+              <dd>
+                <Money fils={totals.totalFils} />
+              </dd>
+            </div>
+          </dl>
+        </Section>
+
+        <Section title="History">
+          <ol className="space-y-2.5">
+            {order.history.map((event) => (
+              <li key={`${event.action}-${event.at}`} className="text-[13px]">
+                <span className="font-semibold text-ink">{event.action}</span>
+                <span className="text-muted">
+                  {" "}
+                  by {event.by} ·{" "}
+                  <DateText iso={event.at} withTime />
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      </div>
+    </Drawer>
+  );
+}
