@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+/**
+ * Copies only the images the fixtures actually reference.
+ *
+ *   node scripts/copy-media.mjs
+ *
+ * The prototype's public/media is 66MB across 219 files; the fixtures point at
+ * roughly 23 of them. Copying the folder wholesale would put 66MB into every
+ * `docker build` of the admin image, forever, for files nothing renders.
+ *
+ * Run after build-fixtures.mjs. Safe to re-run.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const APP = path.resolve(here, "..");
+const FIXTURES = path.join(APP, "src/lib/data/fixtures");
+const SOURCE = path.resolve(APP, "../../../prototype/public");
+const DEST = path.join(APP, "public");
+
+function referencedImages() {
+  const urls = new Set();
+
+  for (const file of fs.readdirSync(FIXTURES)) {
+    if (!file.endsWith(".json")) continue;
+    const json = fs.readFileSync(path.join(FIXTURES, file), "utf8");
+    // Pick up any /media/... path, whatever record it sits on.
+    for (const match of json.matchAll(/"(\/media\/[^"]+)"/g)) {
+      urls.add(match[1]);
+    }
+  }
+
+  return [...urls].sort();
+}
+
+function main() {
+  if (!fs.existsSync(SOURCE)) {
+    throw new Error(
+      `Cannot find the prototype's public folder at ${SOURCE}. ` +
+        `It is the source of product photography; see wiki/engineering.`,
+    );
+  }
+
+  const urls = referencedImages();
+  let copied = 0;
+  const missing = [];
+
+  for (const url of urls) {
+    const from = path.join(SOURCE, url);
+    const to = path.join(DEST, url);
+
+    if (!fs.existsSync(from)) {
+      missing.push(url);
+      continue;
+    }
+
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(from, to);
+    copied += 1;
+  }
+
+  console.log(`Copied ${copied} of ${urls.length} referenced images.`);
+
+  if (missing.length > 0) {
+    // Not fatal: Thumb falls back to its gradient rather than a broken image.
+    console.warn(`\n${missing.length} referenced image(s) not found in the prototype:`);
+    for (const url of missing) console.warn(`  ${url}`);
+    process.exitCode = 1;
+  }
+}
+
+main();
