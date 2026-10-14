@@ -1,4 +1,4 @@
-import type { Permission, Role } from "@app/contracts";
+import { DEFAULT_PERMISSIONS, type Permission, type Role } from "@app/contracts";
 import { db } from "./mock/db";
 
 /** Writes against the mock staff list. See mock/db.ts on persistence. */
@@ -91,19 +91,5 @@ export async function addStaff(input: {
   return { ok: true, id };
 }
 
-/**
- * What each role can do before anyone touches the individual switches.
- * Derived from the spec's description of the three roles.
- */
-export const DEFAULT_PERMISSIONS: Record<Role, Permission[]> = {
-  Administrator: [
-    "manageProducts",
-    "manageClients",
-    "managePricing",
-    "viewOrders",
-    "updateOrderStatus",
-    "manageUsers",
-  ],
-  Sales: ["manageClients", "managePricing", "viewOrders", "updateOrderStatus"],
-  Operations: ["viewOrders", "updateOrderStatus"],
-};
+/** Re-exported so existing callers keep one import site. */
+export { DEFAULT_PERMISSIONS };

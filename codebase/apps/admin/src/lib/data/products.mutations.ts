@@ -10,6 +10,12 @@ export type ProductResult =
 export interface ProductInput {
   code: string;
   name: string;
+  /**
+   * Optional because no admin screen collects it yet: the customer app's
+   * search needs it, but the wiki's product form never listed it. Defaults to
+   * empty so a product created here is still a valid Product.
+   */
+  brand?: string;
   division: Division;
   category: string;
   packing: string;
@@ -44,7 +50,7 @@ export async function addProduct(input: ProductInput): Promise<ProductResult> {
   if (codeTaken) return { ok: false, reason: "code-taken" };
 
   const id = `P-${input.code}`;
-  db.products.push({ ...input, id });
+  db.products.push({ brand: "", ...input, id });
 
   return { ok: true, id };
 }
