@@ -3,7 +3,10 @@ import { ConfigModule } from "@nestjs/config";
 import { LoggerModule } from "nestjs-pino";
 import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
+import { CatalogueModule } from "./catalogue/catalogue.module.js";
+import { ClientsModule } from "./clients/clients.module.js";
 import { HealthModule } from "./health/health.module.js";
+import { OrdersModule } from "./orders/orders.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { validateEnv } from "./config/env.js";
 
@@ -31,6 +34,9 @@ import { validateEnv } from "./config/env.js";
 
     PrismaModule,
     HealthModule,
+    CatalogueModule,
+    ClientsModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
