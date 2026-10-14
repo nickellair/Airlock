@@ -23,6 +23,9 @@
     "services:reset": "docker compose down -v && pnpm services && pnpm db:migrate",
     "db:migrate": "pnpm --filter api db:migrate",
     "db:generate": "pnpm --filter api db:generate",
+    "db:check": "pnpm --filter api db:check",
+    "db:deploy": "pnpm --filter api db:deploy",
+    "db:reset": "pnpm --filter api db:reset",
     "db:studio": "pnpm --filter api db:studio",
     "fixtures": "pnpm --filter api fixtures && pnpm --filter admin fixtures:media"
   },
