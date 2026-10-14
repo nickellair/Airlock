@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Sidebar } from "@/components/console/sidebar";
 import { TopBar } from "@/components/console/top-bar";
 import { countAwaitingAcknowledgement } from "@/lib/data/orders";
@@ -16,10 +17,16 @@ export default async function ConsoleLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="flex h-dvh overflow-hidden">
-      <Sidebar awaitingCount={awaitingCount} />
+      {/* The sidebar marks the active route from the pathname, which is
+          request-time URL data. */}
+      <Suspense fallback={<div className="w-[232px] flex-none bg-green" />}>
+        <Sidebar awaitingCount={awaitingCount} />
+      </Suspense>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar />
+        <Suspense fallback={<div className="h-[73px] border-b border-border" />}>
+          <TopBar />
+        </Suspense>
         <main id="main" className="flex-1 overflow-y-auto px-8 py-6">
           {children}
         </main>

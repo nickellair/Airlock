@@ -61,13 +61,17 @@ export async function ProductPanel({
         {product && (
           <Tabs
             label="Product sections"
-            activeHref={tab === "access" ? `${panelHref}&tab=access` : panelHref}
             items={[
-              { href: panelHref, label: "Details" },
+              {
+                href: panelHref,
+                label: "Details",
+                active: tab === "details",
+              },
               {
                 href: `${panelHref}&tab=access`,
                 label: "Client access",
                 count: product.clientCount,
+                active: tab === "access",
               },
             ]}
           />
