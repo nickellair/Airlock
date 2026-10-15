@@ -30,6 +30,14 @@
   --acme-white: #ffffff;
   --acme-ink: #15201b;
 
+  /* Dark surfaces. The sign-in screen uses these today and the Dark theme
+     will use them later. They sit in the palette rather than in a theme block
+     because a dark screen is dark in every theme. */
+  --acme-green-glow: #11543e;
+  --acme-green-shadow: #0a3325;
+  --acme-green-base: #0d4231;
+  --acme-gold-mid: #b08a35;
+
   --acme-ok: #1f7a52;
   --acme-warn: #9a7414;
   --acme-info: #3a6a92;
@@ -70,6 +78,13 @@
   --tint-danger: #f6e7e3;
   --tint-gold: #f3ecdc;
   --tint-neutral: #f1efe8;
+
+  /* On a dark surface. Not theme-scoped: see the palette note above. */
+  --surface-glass: rgb(255 255 255 / 0.04);
+  --border-glass: rgb(255 255 255 / 0.1);
+  --text-on-dark: #ffffff;
+  --text-on-dark-muted: #9fb6aa;
+  --text-on-dark-dim: #5f7a6d;
 
   --focus-ring: var(--acme-green-2);
 }
@@ -120,6 +135,13 @@
   --color-tint-gold: var(--tint-gold);
   --color-tint-neutral: var(--tint-neutral);
 
+  --color-glass: var(--surface-glass);
+  --color-border-glass: var(--border-glass);
+  --color-on-dark: var(--text-on-dark);
+  --color-on-dark-muted: var(--text-on-dark-muted);
+  --color-on-dark-dim: var(--text-on-dark-dim);
+  --color-gold-mid: var(--acme-gold-mid);
+
   --color-focus: var(--focus-ring);
 
   /* Fonts: Playfair for titles, brand and big numbers; Inter for everything. */
@@ -131,6 +153,8 @@
   --radius-control: 12px;
   --radius-icon: 11px;
   --radius-sheet: 26px;
+  /* The sign-in panel's own radius, from the approved design. */
+  --radius-panel: 22px;
 
   /* Shadows are soft, long and green-tinted. Never harsh black. */
   --shadow-soft: 0 10px 30px rgb(11 61 46 / 0.08);
@@ -170,6 +194,47 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* --- Dark screens ----------------------------------------------------------
+   Sign-in sits on a layered gradient, not a flat fill: two radials over a
+   135deg base. Lifted from the approved design.
+------------------------------------------------------------------------- */
+.acme-dark-bg {
+  background:
+    radial-gradient(
+      1200px 700px at 15% -10%,
+      var(--acme-green-glow) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      1000px 800px at 110% 110%,
+      var(--acme-green-shadow) 0%,
+      transparent 50%
+    ),
+    linear-gradient(135deg, var(--acme-green-deep), var(--acme-green-base));
+}
+
+/* The soft gold bloom above the sign-in card. */
+.acme-gold-bloom {
+  background: radial-gradient(
+    circle,
+    rgb(200 162 74 / 0.16),
+    transparent 65%
+  );
+}
+
+/* Entrance used by the sign-in panel. Honours reduced motion via the global
+   block below. */
+@keyframes acme-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.acme-enter {
+  animation: acme-enter 600ms var(--ease-acme) both;
 }
 
 /* --- Overlays -------------------------------------------------------------
