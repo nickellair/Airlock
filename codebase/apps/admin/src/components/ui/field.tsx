@@ -30,6 +30,15 @@ const controlClass = cn(
 const labelClass =
   "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-muted";
 
+/**
+ * On a dark surface the label is gold rather than grey, and slightly smaller.
+ * Sign-in is the only screen using this today; the Dark theme will use it more.
+ */
+const darkLabelClass =
+  "mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-soft";
+
+export type FieldTone = "default" | "on-dark";
+
 export function Label({
   className,
   children,
@@ -67,10 +76,12 @@ interface FieldChrome {
   hint?: string;
   /** Shown instead of the hint, and marks the control invalid. */
   error?: string;
+  /** Pick "on-dark" when the field sits on a dark surface. */
+  tone?: FieldTone;
 }
 
 /** Shared label / hint / error wrapper for the field components below. */
-function useFieldChrome({ label, hint, error }: FieldChrome) {
+function useFieldChrome({ label, hint, error, tone = "default" }: FieldChrome) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -80,13 +91,23 @@ function useFieldChrome({ label, hint, error }: FieldChrome) {
     describedBy: [hintId, errorId].filter(Boolean).join(" ") || undefined,
     invalid: error ? true : undefined,
     renderLabel: (required?: boolean) => (
-      <Label htmlFor={id}>
+      <Label
+        htmlFor={id}
+        className={tone === "on-dark" ? darkLabelClass : undefined}
+      >
         {label}
         {required && (
           <>
-            <span aria-hidden="true" className="ml-0.5 text-danger">
-              *
-            </span>
+            {/* The red marker is for dense admin forms. On the sign-in card it
+                reads as an error against the gold label, and the approved
+                design has no marker at all — so it is dropped there. The
+                control still carries `required`, and the announcement below
+                still reaches a screen reader either way. */}
+            {tone !== "on-dark" && (
+              <span aria-hidden="true" className="ml-0.5 text-danger">
+                *
+              </span>
+            )}
             <span className="sr-only"> (required)</span>
           </>
         )}
@@ -95,7 +116,13 @@ function useFieldChrome({ label, hint, error }: FieldChrome) {
     renderMessages: () => (
       <>
         {hint && !error && (
-          <p id={hintId} className="mt-1 text-xs text-muted">
+          <p
+            id={hintId}
+            className={cn(
+              "mt-1 text-xs",
+              tone === "on-dark" ? "text-on-dark-muted" : "text-muted",
+            )}
+          >
             {hint}
           </p>
         )}
@@ -117,10 +144,11 @@ export function TextField({
   label,
   hint,
   error,
+  tone,
   className,
   ...props
 }: React.ComponentProps<"input"> & FieldChrome) {
-  const chrome = useFieldChrome({ label, hint, error });
+  const chrome = useFieldChrome({ label, hint, error, tone });
 
   return (
     <div className={className}>
