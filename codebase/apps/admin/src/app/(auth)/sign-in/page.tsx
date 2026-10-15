@@ -1,44 +1,46 @@
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import { TextField } from "@/components/ui/field";
+import { AuthCard } from "../_components/auth-card";
+import { AuthSubmit } from "../_components/auth-submit";
 
 export const metadata = { title: "Sign in — airlock Admin" };
 
 /**
- * Sign in: email, then a 6-digit code.
+ * Step 1 of sign-in: the email address.
  *
- * UI ONLY. There is no authentication behind this yet, so the button simply
- * navigates into the console. The spec's real behaviour — a code that expires
- * in 10 minutes, resend after 30 seconds, a neutral message for unknown
- * emails, and no sign-up or password reset at all — belongs with the API.
+ * No authentication exists yet, so this posts straight to step 2 carrying the
+ * address. What is deferred is only the *rules* — single-use codes, the
+ * 10-minute expiry, the five-attempt lockout and the neutral reply for
+ * unknown emails all belong to the API. The screens themselves are complete.
  */
 export default function SignInPage() {
   return (
-    <div className="rounded-card border border-white/10 bg-card p-6 shadow-long">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
-        airlock
-      </p>
-      <h1 className="mt-1 font-display text-2xl font-bold text-ink">
-        Sign in to Admin
-      </h1>
-      <p className="mt-1.5 text-sm text-muted">
-        We&rsquo;ll email you a 6-digit code. Accounts are created by an
-        administrator — there is no sign-up.
-      </p>
-
-      <form className="mt-6 space-y-4">
+    <AuthCard
+      title="Sign in"
+      subtitle="Acme staff access to manage clients, products and orders."
+    >
+      <form action="/sign-in/code" className="mt-6 space-y-3.5">
         <TextField
           label="Work email"
+          tone="on-dark"
           type="email"
           name="email"
           autoComplete="email"
-          placeholder="sam@acmefoods.example"
+          placeholder="you@acmefoods.example"
           required
         />
 
-        <Button variant="gold" className="w-full" formAction="/">
-          Send code
-        </Button>
+        <AuthSubmit label="Send code" pendingLabel="Sending…" />
       </form>
-    </div>
+
+      <p className="mt-5 text-center text-[12px] text-on-dark-muted">
+        <Link
+          href="/sign-in/password"
+          className="font-semibold text-gold-soft underline-offset-4 hover:underline"
+        >
+          Use password instead
+        </Link>
+      </p>
+    </AuthCard>
   );
 }
