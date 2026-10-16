@@ -7,5 +7,6 @@ import { ImportsService } from "./imports.service.js";
   imports: [StaffModule],
   controllers: [ImportsController],
   providers: [ImportsService],
+  exports: [ImportsService],
 })
 export class ImportsModule {}

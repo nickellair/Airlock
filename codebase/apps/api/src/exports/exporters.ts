@@ -1,0 +1,293 @@
+import type { ExportKind, Permission } from "@app/contracts";
+import type { PrismaService } from "../prisma/prisma.service.js";
+import { addressesImporter } from "../imports/kinds/addresses.importer.js";
+import { approvedImporter } from "../imports/kinds/approved.importer.js";
+import { clientsImporter } from "../imports/kinds/clients.importer.js";
+import { ordersImporter } from "../imports/kinds/orders.importer.js";
+import { productsImporter } from "../imports/kinds/products.importer.js";
+import { aedNumber, readableDate, type Cell } from "./sheet-writer.js";
+
+export interface ExportFilters {
+  q?: string;
+  status?: string;
+  division?: string;
+  category?: string;
+}
+
+export interface Exporter {
+  kind: ExportKind;
+  /** Goes into the file name: airlock-<stem>-2026-10-11.xlsx */
+  stem: string;
+  sheetName: string;
+  permission: Permission;
+  header: string[];
+  rows(prisma: PrismaService, filters: ExportFilters): Promise<Cell[][]>;
+}
+
+/** The filter the list screens use, so "this view" means the same thing. */
+const like = (q?: string) =>
+  q?.trim() ? ({ contains: q.trim(), mode: "insensitive" } as const) : undefined;
+
+export const EXPORTERS: Record<ExportKind, Exporter> = {
+  products: {
+    kind: "products",
+    stem: "products",
+    sheetName: "Products",
+    permission: "manageProducts",
+    header: productsImporter.template.header,
+    async rows(prisma, filters) {
+      const search = like(filters.q);
+      const products = await prisma.product.findMany({
+        where: {
+          archivedAt: null,
+          ...(filters.division ? { division: filters.division } : {}),
+          ...(filters.category ? { category: filters.category } : {}),
+          ...(filters.status ? { status: filters.status as "active" } : {}),
+          ...(search ? { OR: [{ name: search }, { code: search }] } : {}),
+        },
+        orderBy: { code: "asc" },
+      });
+
+      return products.map((product) => [
+        product.code,
+        product.name,
+        product.division,
+        product.category,
+        product.packing,
+        product.unit,
+        aedNumber(product.basePriceFils),
+        product.moq ?? "",
+        product.status,
+      ]);
+    },
+  },
+
+  clients: {
+    kind: "clients",
+    stem: "clients",
+    sheetName: "Clients",
+    permission: "manageClients",
+    header: clientsImporter.template.header,
+    async rows(prisma, filters) {
+      const search = like(filters.q);
+      const clients = await prisma.client.findMany({
+        where: {
+          ...(filters.status ? { status: filters.status as "active" } : {}),
+          ...(search
+            ? { OR: [{ name: search }, { code: search }, { email: search }] }
+            : {}),
+        },
+        orderBy: { name: "asc" },
+        include: { accountManager: { select: { email: true } } },
+      });
+
+      return clients.map((client) => [
+        client.code,
+        client.name,
+        client.contactName,
+        client.email,
+        client.phone,
+        client.paymentTerms,
+        client.accountManager?.email ?? "",
+        client.status,
+      ]);
+    },
+  },
+
+  addresses: {
+    kind: "addresses",
+    stem: "delivery-addresses",
+    sheetName: "Delivery addresses",
+    permission: "manageClients",
+    header: addressesImporter.template.header,
+    async rows(prisma, filters) {
+      const search = like(filters.q);
+      const addresses = await prisma.address.findMany({
+        where: {
+          removedAt: null,
+          ...(search ? { client: { OR: [{ name: search }, { code: search }] } } : {}),
+        },
+        orderBy: [{ client: { code: "asc" } }, { createdAt: "asc" }],
+        include: { client: { select: { code: true } } },
+      });
+
+      return addresses.map((address) => [
+        address.client.code,
+        address.label,
+        address.line,
+        address.area,
+        address.siteContact,
+        address.phone,
+      ]);
+    },
+  },
+
+  approvedProducts: {
+    kind: "approvedProducts",
+    stem: "approved-products",
+    sheetName: "Approved products",
+    permission: "managePricing",
+    header: approvedImporter.template.header,
+    async rows(prisma, filters) {
+      const search = like(filters.q);
+      const approved = await prisma.approvedProduct.findMany({
+        where: search
+          ? {
+              OR: [
+                { client: { OR: [{ name: search }, { code: search }] } },
+                { product: { OR: [{ name: search }, { code: search }] } },
+              ],
+            }
+          : {},
+        orderBy: [{ client: { code: "asc" } }, { product: { code: "asc" } }],
+        include: {
+          client: { select: { code: true } },
+          product: { select: { code: true, packing: true, unit: true } },
+        },
+      });
+
+      return approved.map((row) => [
+        row.client.code,
+        row.product.code,
+        aedNumber(row.clientPriceFils),
+        row.moq ?? "",
+        // The client's own override when there is one, otherwise the
+        // product's, so a re-import reads back the same value it wrote.
+        row.packing ?? row.product.packing,
+        row.unit ?? row.product.unit,
+      ]);
+    },
+  },
+
+  /**
+   * One row per order.
+   *
+   * Wider than the orders import template, which reads only the reference and
+   * the SO number. The extra columns are there to be read by a person; the
+   * importer ignores what it does not recognise.
+   */
+  orders: {
+    kind: "orders",
+    stem: "orders",
+    sheetName: "Orders",
+    permission: "viewOrders",
+    header: [
+      ...ordersImporter.template.header,
+      "Client", "Branch", "Status", "Placed", "Items", "Subtotal", "VAT", "Total",
+    ],
+    async rows(prisma, filters) {
+      const search = like(filters.q);
+      const orders = await prisma.order.findMany({
+        where: {
+          ...(filters.status ? { status: filters.status as "placed" } : {}),
+          ...(search
+            ? {
+                OR: [
+                  { reference: search },
+                  { soNumber: search },
+                  { client: { name: search } },
+                ],
+              }
+            : {}),
+        },
+        orderBy: { placedAt: "desc" },
+        include: {
+          client: { select: { name: true } },
+          addressVersion: { select: { label: true } },
+          _count: { select: { lines: true } },
+        },
+      });
+
+      return orders.map((order) => [
+        order.reference,
+        order.soNumber ?? "",
+        order.client.name,
+        order.addressVersion.label,
+        order.status,
+        readableDate(order.placedAt),
+        order._count.lines,
+        aedNumber(order.subtotalFils),
+        aedNumber(order.vatFils),
+        aedNumber(order.totalFils),
+      ]);
+    },
+  },
+
+  /** One row per item, which is the other shape the spec offers. */
+  orderItems: {
+    kind: "orderItems",
+    stem: "order-items",
+    sheetName: "Order items",
+    permission: "viewOrders",
+    header: [
+      "Order reference", "SO number", "Client", "Status", "Placed",
+      "Product code", "Product", "Packing", "Unit", "Quantity",
+      "Unit price", "Line total",
+    ],
+    async rows(prisma, filters) {
+      const search = like(filters.q);
+      const lines = await prisma.orderLine.findMany({
+        where: search
+          ? {
+              order: {
+                OR: [
+                  { reference: search },
+                  { soNumber: search },
+                  { client: { name: search } },
+                ],
+              },
+            }
+          : {},
+        orderBy: [{ order: { placedAt: "desc" } }, { position: "asc" }],
+        include: {
+          order: {
+            select: {
+              reference: true, soNumber: true, status: true, placedAt: true,
+              client: { select: { name: true } },
+            },
+          },
+        },
+      });
+
+      return lines.map((line) => [
+        line.order.reference,
+        line.order.soNumber ?? "",
+        line.order.client.name,
+        line.order.status,
+        readableDate(line.order.placedAt),
+        line.code,
+        line.name,
+        line.packing,
+        line.unit,
+        line.quantity,
+        aedNumber(line.unitPriceFils),
+        aedNumber(line.quantity * line.unitPriceFils),
+      ]);
+    },
+  },
+
+  /** Export only: there is no Users import, and the spec does not offer one. */
+  users: {
+    kind: "users",
+    stem: "users",
+    sheetName: "Users",
+    permission: "manageUsers",
+    header: ["Name", "Email", "Role", "Permissions", "Status", "Last sign-in"],
+    async rows(prisma, filters) {
+      const search = like(filters.q);
+      const staff = await prisma.staff.findMany({
+        where: search ? { OR: [{ name: search }, { email: search }] } : {},
+        orderBy: { name: "asc" },
+      });
+
+      return staff.map((member) => [
+        member.name,
+        member.email,
+        member.role,
+        member.permissions.join(", "),
+        member.status,
+        readableDate(member.lastSignInAt),
+      ]);
+    },
+  },
+};
