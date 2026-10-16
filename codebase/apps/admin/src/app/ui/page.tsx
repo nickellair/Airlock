@@ -1,3 +1,9 @@
+import {
+  BoxIcon,
+  OrdersIcon,
+  ShieldIcon,
+  UsersIcon,
+} from "@/components/icons";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +20,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { Stepper } from "@/components/ui/stepper";
 import { Tabs } from "@/components/ui/tabs";
 import { Thumb } from "@/components/ui/thumb";
+import { DivisionBadge } from "@/components/domain/products/division-badge";
 import { StatusPill } from "@/components/domain/orders/status-pill";
 import { ORDER_STATUS_FLOW } from "@/lib/domain/order-status";
 
@@ -77,20 +84,30 @@ export default function UiReferencePage() {
 
       <Section title="Badges">
         <div className="flex flex-wrap gap-2">
-          <Badge tone="neutral">Acme Frozen</Badge>
+          <Badge tone="neutral">Base</Badge>
           <Badge tone="green">Active</Badge>
           <Badge tone="gold">Custom</Badge>
+          <Badge tone="violet">Administrator</Badge>
           <Badge tone="info">Operations</Badge>
           <Badge tone="warn">Scheduled</Badge>
           <Badge tone="danger">Inactive</Badge>
         </div>
       </Section>
 
-      <Section title="KPI cards">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <KpiCard label="Orders today" value={12} />
-          <KpiCard label="Waiting for acknowledgement" value={3} href="/ui" hint="Opens filtered orders" />
-          <KpiCard label="Active clients" value={2} />
+      <Section title="Division badges (colour per division)">
+        <div className="flex flex-wrap gap-2">
+          <DivisionBadge division="Acme Frozen" />
+          <DivisionBadge division="Acme Gourmet" />
+          <DivisionBadge division="Acme Pantry" />
+        </div>
+      </Section>
+
+      <Section title="KPI cards (tone names what is counted)">
+        <div className="grid gap-4 sm:grid-cols-4">
+          <KpiCard label="Orders today" value={12} icon={OrdersIcon} tone="info" />
+          <KpiCard label="Waiting for acknowledgement" value={3} icon={ShieldIcon} tone="warn" href="/ui" hint="Opens filtered orders" />
+          <KpiCard label="Active clients" value={2} icon={UsersIcon} tone="ok" />
+          <KpiCard label="Total products" value={223} icon={BoxIcon} tone="gold" />
         </div>
       </Section>
 

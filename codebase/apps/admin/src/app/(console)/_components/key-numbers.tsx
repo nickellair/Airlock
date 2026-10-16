@@ -19,13 +19,13 @@ export async function KeyNumbers() {
         label="Orders today"
         value={summary.ordersToday}
         icon={OrdersIcon}
-        tone="neutral"
+        tone="info"
       />
       <KpiCard
         label="Orders this week"
         value={summary.ordersThisWeek}
         icon={OrdersIcon}
-        tone="neutral"
+        tone="info"
       />
       <KpiCard
         label="Waiting for acknowledgement"
@@ -45,7 +45,7 @@ export async function KeyNumbers() {
         label="Total products"
         value={summary.totalProducts}
         icon={BoxIcon}
-        tone="info"
+        tone="gold"
         href="/products"
       />
     </div>
