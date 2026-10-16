@@ -22,9 +22,19 @@ describe("parseQuery", () => {
     expect(parseQuery(orderQuerySchema, { page: "abc" }).page).toBe(1);
     expect(parseQuery(orderQuerySchema, { page: "-3" }).page).toBe(1);
     expect(parseQuery(orderQuerySchema, { status: "banana" }).status).toBeUndefined();
+  });
+
+  /**
+   * Division is free text, not an enum of the three divisions we have today:
+   * the database column is text for the same reason, because decision D1 may
+   * remove Acme Pantry. An unknown division therefore filters to nothing and the
+   * screen shows its empty state, rather than being dropped and quietly
+   * showing the whole catalogue.
+   */
+  it("passes an unknown division through to the filter", () => {
     expect(
       parseQuery(productQuerySchema, { division: "Acme Nonexistent" }).division,
-    ).toBeUndefined();
+    ).toBe("Acme Nonexistent");
   });
 
   it("takes the first value of a repeated param", () => {

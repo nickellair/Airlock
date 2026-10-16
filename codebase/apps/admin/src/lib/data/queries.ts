@@ -1,46 +1,28 @@
 import { z } from "zod";
-import { DIVISIONS } from "@/lib/config/decisions";
-import { orderStatusSchema } from "@app/contracts";
 import { PAGE_SIZE } from "./view-models";
 
 /**
- * Parsers that turn URL search params into typed queries.
+ * The filters the list screens read out of the URL.
+ *
+ * The schemas themselves live in @app/contracts, because the API parses the
+ * same search params back off the wire — see list-query.ts there, which also
+ * explains why they are lenient. This module is only the Next-shaped half:
+ * turning `searchParams` into something a schema can parse.
  *
  * Filters live in the URL rather than in component state, which is what lets
  * the tables stay server components: there is no client-side filtering to do.
  * It also makes a filtered view shareable and survives a refresh.
- *
- * Everything is lenient on purpose — a hand-edited URL should fall back to a
- * sensible default rather than crash the page.
  */
-
-const page = z.coerce.number().int().positive().catch(1);
-
-const base = z.object({
-  q: z.string().trim().max(120).optional().catch(undefined),
-  page,
-});
-
-export const orderQuerySchema = base.extend({
-  status: orderStatusSchema.optional().catch(undefined),
-  client: z.string().trim().optional().catch(undefined),
-});
-export type OrderQuery = z.infer<typeof orderQuerySchema>;
-
-export const clientQuerySchema = base.extend({
-  status: z.enum(["active", "inactive"]).optional().catch(undefined),
-});
-export type ClientQuery = z.infer<typeof clientQuerySchema>;
-
-export const productQuerySchema = base.extend({
-  division: z.enum(DIVISIONS).optional().catch(undefined),
-  category: z.string().trim().optional().catch(undefined),
-  status: z.enum(["active", "inactive"]).optional().catch(undefined),
-});
-export type ProductQuery = z.infer<typeof productQuerySchema>;
-
-export const approvedQuerySchema = base;
-export type ApprovedQuery = z.infer<typeof approvedQuerySchema>;
+export {
+  approvedQuerySchema,
+  clientQuerySchema,
+  orderQuerySchema,
+  productQuerySchema,
+  type ApprovedQuery,
+  type ClientQuery,
+  type OrderQuery,
+  type ProductQuery,
+} from "@app/contracts";
 
 /** Next 16 hands pages a promise of the params. */
 export type SearchParams = Record<string, string | string[] | undefined>;
