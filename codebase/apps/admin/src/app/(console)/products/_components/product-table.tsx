@@ -1,4 +1,6 @@
+import { UsersIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
+import { DivisionBadge } from "@/components/domain/products/division-badge";
 import { Card } from "@/components/ui/card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { Money } from "@/components/ui/money";
@@ -26,7 +28,7 @@ const COLUMNS: Column<ProductRow>[] = [
   {
     key: "division",
     header: "Division",
-    cell: (product) => <Badge tone="neutral">{product.division}</Badge>,
+    cell: (product) => <DivisionBadge division={product.division} />,
   },
   {
     key: "category",
@@ -54,9 +56,16 @@ const COLUMNS: Column<ProductRow>[] = [
     key: "clients",
     header: "Clients",
     align: "right",
-    cell: (product) => (
-      <span className="text-muted">{product.clientCount}</span>
-    ),
+    cell: (product) =>
+      product.clientCount > 0 ? (
+        <Badge tone="green" size="md" className="gap-1.5">
+          <UsersIcon size={13} />
+          {product.clientCount}
+          <span className="sr-only"> clients can order this</span>
+        </Badge>
+      ) : (
+        <span className="text-muted">—</span>
+      ),
   },
   {
     key: "status",

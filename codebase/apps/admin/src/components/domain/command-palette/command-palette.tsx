@@ -2,7 +2,13 @@
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { SearchIcon } from "@/components/icons";
+import {
+  BoxIcon,
+  GridIcon,
+  OrdersIcon,
+  SearchIcon,
+  UsersIcon,
+} from "@/components/icons";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils/cn";
 import type { SearchResult } from "@/lib/data/search";
@@ -23,6 +29,21 @@ import { searchAction } from "./search-action";
  * listbox is invalid and makes Tab walk every result. The prototype used
  * nested buttons.
  */
+/**
+ * Each result group has its own icon and tint, so a result is recognisable
+ * before its text is read. The colours match the role and division badges:
+ * orders blue, clients green, products gold, users violet.
+ */
+const GROUP_META: Record<
+  SearchResult["group"],
+  { icon: typeof BoxIcon; tile: string }
+> = {
+  Pages: { icon: GridIcon, tile: "bg-tint-neutral text-muted" },
+  Orders: { icon: OrdersIcon, tile: "bg-tint-info text-info" },
+  Clients: { icon: UsersIcon, tile: "bg-tint-ok text-ok" },
+  Products: { icon: BoxIcon, tile: "bg-tint-gold text-gold-ink" },
+};
+
 export function CommandPalette() {
   const router = useRouter();
   const listboxId = useId();
@@ -107,10 +128,10 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-control border border-border bg-card px-3 py-2 text-[13px] text-muted transition-colors hover:border-green"
+        className="flex w-[280px] max-w-[42vw] items-center gap-2.5 rounded-control border border-border bg-sunken px-3.5 py-2 text-[13px] text-muted transition-colors hover:border-green hover:bg-card"
       >
-        <SearchIcon size={15} />
-        Search anything
+        <SearchIcon size={16} />
+        <span className="flex-1 text-left">Search anything</span>
         <Kbd>⌘K</Kbd>
       </button>
 
@@ -166,12 +187,14 @@ export function CommandPalette() {
               ) : (
                 [...groups.entries()].map(([group, items]) => (
                   <div key={group} role="group" aria-label={group}>
-                    <p className="px-4 pb-1 pt-2.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted">
+                    <p className="px-4 pb-1 pt-2 text-[10.5px] font-bold uppercase tracking-wide text-muted">
                       {group}
                     </p>
                     {items.map((result) => {
                       index += 1;
                       const current = index;
+                      const meta = GROUP_META[result.group];
+                      const Icon = meta.icon;
 
                       return (
                         <div
@@ -182,14 +205,27 @@ export function CommandPalette() {
                           onClick={() => go(result)}
                           onMouseMove={() => setActive(current)}
                           className={cn(
-                            "cursor-pointer px-4 py-2",
+                            "flex cursor-pointer items-center gap-3 px-4 py-2.5",
                             current === active && "bg-sunken",
                           )}
                         >
-                          <p className="text-[13px] font-semibold text-ink">
-                            {result.title}
-                          </p>
-                          <p className="text-xs text-muted">{result.subtitle}</p>
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "grid size-8 flex-none place-items-center rounded-icon-sm",
+                              meta.tile,
+                            )}
+                          >
+                            <Icon size={15} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13.5px] font-semibold text-ink">
+                              {result.title}
+                            </span>
+                            <span className="block truncate text-[11.5px] text-muted">
+                              {result.subtitle}
+                            </span>
+                          </span>
                         </div>
                       );
                     })}
