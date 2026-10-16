@@ -6,6 +6,7 @@ import {
   normaliseUnit,
   packingKey,
   parseInteger,
+  parseMoq,
   parsePriceFils,
 } from "../normalise.js";
 
@@ -88,7 +89,10 @@ export const approvedImporter: Importer<ApprovedValues, Loaded> = {
         clientCode,
         productCode,
         clientPriceFils,
-        moq: parseInteger(values.moq),
+        // Acme's own price sheet has no MOQ column: the minimum rides in the
+        // REMARKS cell as "MINIMUM 10PC", beside the unit. Reading only a
+        // dedicated column silently wiped those minimums on re-import.
+        moq: parseInteger(values.moq) ?? parseMoq(values.unit) ?? null,
         packing: formatPacking(values.packing),
         unit: values.unit ? normaliseUnit(values.unit) : "",
       },
