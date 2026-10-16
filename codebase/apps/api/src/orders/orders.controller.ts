@@ -1,17 +1,29 @@
 import {
+  Body,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   NotFoundException,
   Param,
+  Post,
   Query,
   UseGuards,
 } from "@nestjs/common";
-import { orderQuerySchema, type OrderQuery } from "@app/contracts";
+import {
+  advanceOrderSchema,
+  orderQuerySchema,
+  setSoNumberSchema,
+  type AdvanceOrderInput,
+  type OrderQuery,
+  type SetSoNumberInput,
+} from "@app/contracts";
 import { ActingStaff, requirePermission } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 import { StaffGuard } from "../common/staff/staff.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { OrdersRepository } from "./orders.repository.js";
+import { OrdersService } from "./orders.service.js";
 
 /**
  * The order book, for Acme staff.
@@ -27,7 +39,10 @@ import { OrdersRepository } from "./orders.repository.js";
 @Controller("orders")
 @UseGuards(StaffGuard)
 export class OrdersController {
-  constructor(private readonly orders: OrdersRepository) {}
+  constructor(
+    private readonly orders: OrdersRepository,
+    private readonly service: OrdersService,
+  ) {}
 
   /**
    * Declared before `:reference` because Nest matches routes in order and
@@ -77,5 +92,38 @@ export class OrdersController {
     }
 
     return order;
+  }
+
+  /**
+   * Move an order one step along the flow.
+   *
+   * There is no "set status to X" route and there will not be one. The body
+   * carries no target, so the server alone decides where an order can go next
+   * — which is what makes skipping a step impossible rather than merely
+   * discouraged.
+   */
+  @Post(":reference/advance")
+  @HttpCode(HttpStatus.OK)
+  async advance(
+    @ActingStaff() staff: StaffContext,
+    @Param("reference") reference: string,
+    @Body(zodPipe(advanceOrderSchema)) body: AdvanceOrderInput,
+  ) {
+    requirePermission(staff, "updateOrderStatus");
+
+    return this.service.advance(reference, staff, body);
+  }
+
+  /** Correcting an SO number, which the spec allows at any time. */
+  @Post(":reference/so-number")
+  @HttpCode(HttpStatus.OK)
+  async setSoNumber(
+    @ActingStaff() staff: StaffContext,
+    @Param("reference") reference: string,
+    @Body(zodPipe(setSoNumberSchema)) body: SetSoNumberInput,
+  ) {
+    requirePermission(staff, "updateOrderStatus");
+
+    return this.service.setSoNumber(reference, staff, body.soNumber);
   }
 }
