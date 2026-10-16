@@ -17,6 +17,15 @@ export const envSchema = z.object({
 
   // No default: this is the one that must fail loudly.
   DATABASE_URL: z.string().url(),
+
+  /**
+   * Where uploaded product photos are written.
+   *
+   * A directory today; Azure Blob Storage in production, which is a change of
+   * adapter rather than of configuration shape. Defaulted because a developer
+   * who has not set it should still be able to upload a photo.
+   */
+  MEDIA_ROOT: z.string().default("./media"),
 });
 
 export type Env = z.infer<typeof envSchema>;
