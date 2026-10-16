@@ -18,9 +18,6 @@ RUN pnpm install --frozen-lockfile --filter admin... --filter .
 FROM deps AS build
 COPY packages packages
 COPY apps/admin apps/admin
-# The admin's in-memory mock imports the database's seed data. This line goes
-# away with the mock, once the admin reads from the real API.
-COPY apps/api/prisma/seed-data apps/api/prisma/seed-data
 COPY turbo.json ./
 RUN pnpm turbo run build --filter=admin
 
