@@ -12,10 +12,10 @@ import { divisionSchema, productStatusSchema, productTagSchema, unitSchema } fro
  * unknown one is a stale URL that should simply find nothing. The database
  * column is text so decision D1 stays a data change.
  *
- * There is no `id` and no `status` default drift: creating a product makes it
- * active, and changing its status is its own route, because "hide this from
- * clients" and "correct this product's details" are different intentions with
- * different audit trails.
+ * `status` is optional: the product form in the admin carries it alongside the
+ * details and saves both at once, and splitting that into two requests would
+ * make a single Save non-atomic. The dedicated status route stays for the
+ * quick toggle, which sends nothing else.
  */
 export const productInputSchema = z.object({
   code: productCodeSchema,
@@ -29,6 +29,7 @@ export const productInputSchema = z.object({
   imageUrl: z.string().trim().url().optional(),
   tag: productTagSchema.optional(),
   moq: z.number().int().positive().optional(),
+  status: productStatusSchema.optional(),
 });
 export type ProductInput = z.infer<typeof productInputSchema>;
 

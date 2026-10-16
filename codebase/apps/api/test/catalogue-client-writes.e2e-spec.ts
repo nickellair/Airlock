@@ -112,6 +112,28 @@ describe("catalogue and client writes", () => {
       expect(body.basePriceFils).toBe(3_000);
     });
 
+    /**
+     * The admin's product form saves details and status in one Save, so the
+     * detail route has to carry status too. Dropping it silently was a real
+     * regression when the admin moved onto the API.
+     */
+    it("saves a status change alongside the details", async () => {
+      await request(http)
+        .patch(`/products/${productIds[0]}`)
+        .send({ ...product, name: "Test Product Renamed", status: "inactive" })
+        .expect(200);
+
+      const inactive = await request(http)
+        .get(`/products/${productIds[0]}`)
+        .expect(200);
+      expect(inactive.body.status).toBe("inactive");
+
+      await request(http)
+        .patch(`/products/${productIds[0]}`)
+        .send({ ...product, name: "Test Product Renamed", status: "active" })
+        .expect(200);
+    });
+
     it("hides a product from clients without leaving anyone's range", async () => {
       await request(http)
         .post(`/clients/${clientId}/products`)

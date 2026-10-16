@@ -18,12 +18,10 @@ export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(input: ProductInput): Promise<{ id: string }> {
-    const product = await this.prisma.product.create({
-      data: { ...input, status: "active" },
+    return this.prisma.product.create({
+      data: { ...input, status: input.status ?? "active" },
       select: { id: true },
     });
-
-    return product;
   }
 
   /**
