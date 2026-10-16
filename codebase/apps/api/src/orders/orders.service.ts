@@ -13,6 +13,7 @@ import {
   statusStep,
   type PlaceOrderInput,
 } from "@app/contracts";
+import { uniqueConstraintFields } from "../common/errors/prisma-error.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 
@@ -379,12 +380,5 @@ export class OrdersService {
 }
 
 function isReferenceCollision(error: unknown): boolean {
-  const target = (error as { code?: string; meta?: { target?: unknown } } | null)
-    ?.meta?.target;
-
-  return (
-    (error as { code?: string } | null)?.code === "P2002" &&
-    Array.isArray(target) &&
-    target.includes("reference")
-  );
+  return uniqueConstraintFields(error)?.includes("reference") ?? false;
 }

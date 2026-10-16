@@ -15,6 +15,7 @@ import {
   type ErrorIssue,
   type ErrorResponse,
 } from "./error-response.js";
+import { uniqueConstraintFields } from "./prisma-error.js";
 
 interface Mapped {
   status: number;
@@ -116,15 +117,14 @@ function fromHttpException(exception: HttpException): Mapped {
  * status. Everything else is a bug or an outage and stays a 500.
  */
 function fromPrisma(error: Prisma.PrismaClientKnownRequestError): Mapped {
-  if (error.code === "P2002") {
-    const target = error.meta?.target;
-    const fields = Array.isArray(target) ? target.join(", ") : undefined;
+  const fields = uniqueConstraintFields(error);
 
+  if (fields) {
     return {
       status: HttpStatus.CONFLICT,
       code: "conflict",
-      message: fields
-        ? `Another record already uses that ${fields}.`
+      message: fields.length
+        ? `Another record already uses that ${fields.join(", ")}.`
         : "Another record already uses one of those values.",
     };
   }

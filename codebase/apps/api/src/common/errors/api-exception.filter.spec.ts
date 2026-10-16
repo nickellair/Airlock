@@ -70,6 +70,24 @@ describe("ApiExceptionFilter", () => {
     expect(body.error.message).toContain("email");
   });
 
+  /** What the pg driver adapter actually reports. See prisma-error.ts. */
+  it("names the field when the violation arrives as a constraint name", () => {
+    const { status, body } = run(
+      new Prisma.PrismaClientKnownRequestError("duplicate", {
+        code: "P2002",
+        clientVersion: "7.10.0",
+        meta: {
+          driverAdapterError: {
+            cause: { table: "Product", constraint: { index: "Product_code_key" } },
+          },
+        },
+      }),
+    );
+
+    expect(status).toBe(409);
+    expect(body.error.message).toContain("code");
+  });
+
   it("hides an unrecognised error behind a generic 500 and logs it", () => {
     const { status, body, logged } = run(
       new Error("connect ECONNREFUSED 10.0.0.4:5432"),
