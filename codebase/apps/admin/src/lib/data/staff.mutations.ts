@@ -1,11 +1,21 @@
 import { DEFAULT_PERMISSIONS, type Permission, type Role } from "@app/contracts";
-import { db } from "./mock/db";
+import { api } from "@/lib/api/client";
+import { asResult } from "@/lib/api/result";
 
-/** Writes against the mock staff list. See mock/db.ts on persistence. */
-
+/** Staff account writes. Accounts are deactivated, never deleted. */
 export type StaffResult =
   | { ok: true; id: string }
   | { ok: false; reason: "not-found" | "email-taken" | "cannot-deactivate-self" };
+
+export async function addStaff(input: {
+  name: string;
+  email: string;
+  role: Role;
+}): Promise<StaffResult> {
+  return asResult(api.post<{ id: string }>("/staff", input), {
+    409: "email-taken",
+  });
+}
 
 export async function updateStaff(
   staffId: string,
@@ -16,79 +26,29 @@ export async function updateStaff(
     permissions: Permission[];
   },
 ): Promise<StaffResult> {
-  const member = db.staff.find((candidate) => candidate.id === staffId);
-  if (!member) return { ok: false, reason: "not-found" };
-
-  const emailTaken = db.staff.some(
-    (candidate) =>
-      candidate.id !== staffId &&
-      candidate.email.toLowerCase() === input.email.toLowerCase(),
+  return asResult(
+    api.patch<{ id: string }>(`/staff/${staffId}`, input),
+    { 404: "not-found", 409: "email-taken" },
+    staffId,
   );
-  if (emailTaken) return { ok: false, reason: "email-taken" };
-
-  member.name = input.name;
-  member.email = input.email;
-  member.role = input.role;
-  member.permissions = input.permissions;
-
-  return { ok: true, id: member.id };
 }
 
 /**
  * Activate or deactivate a staff member.
  *
- * The spec is explicit that nobody may deactivate themselves, so the rule is
- * enforced here as well as hidden in the UI — a stale page must not be able to
- * lock the last administrator out.
+ * Nobody may deactivate themselves. The API decides who "themselves" is from
+ * the request rather than taking it as an argument, which is why this no
+ * longer needs the acting staff id passed in.
  */
 export async function setStaffStatus(
   staffId: string,
   status: "active" | "inactive",
-  actingStaffId: string,
 ): Promise<StaffResult> {
-  if (status === "inactive" && staffId === actingStaffId) {
-    return { ok: false, reason: "cannot-deactivate-self" };
-  }
-
-  const member = db.staff.find((candidate) => candidate.id === staffId);
-  if (!member) return { ok: false, reason: "not-found" };
-
-  member.status = status;
-  return { ok: true, id: member.id };
-}
-
-export async function addStaff(input: {
-  name: string;
-  email: string;
-  role: Role;
-}): Promise<StaffResult> {
-  const emailTaken = db.staff.some(
-    (candidate) => candidate.email.toLowerCase() === input.email.toLowerCase(),
+  return asResult(
+    api.patch<{ id: string }>(`/staff/${staffId}/status`, { status }),
+    { 404: "not-found", 409: "cannot-deactivate-self" },
+    staffId,
   );
-  if (emailTaken) return { ok: false, reason: "email-taken" };
-
-  // Ids are sequential on the highest existing number, not the array length:
-  // length collides after a removal, which is a bug the prototype had.
-  const highest = db.staff.reduce((max, member) => {
-    const digits = Number.parseInt(member.id.replace(/\D/g, ""), 10);
-    return Number.isFinite(digits) ? Math.max(max, digits) : max;
-  }, 0);
-
-  const id = `U-${String(highest + 1).padStart(3, "0")}`;
-
-  db.staff.push({
-    id,
-    name: input.name,
-    email: input.email,
-    role: input.role,
-    // A new account is invited, never given a password; the sign-in code is
-    // the only way in until they choose to set one.
-    permissions: DEFAULT_PERMISSIONS[input.role],
-    status: "active",
-    hasPassword: false,
-  });
-
-  return { ok: true, id };
 }
 
 /** Re-exported so existing callers keep one import site. */

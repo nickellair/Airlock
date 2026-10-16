@@ -6,12 +6,13 @@ import { getDashboardSummary } from "@/lib/data";
 /**
  * The five numbers the spec puts at the top of the dashboard.
  *
- * "Today" and "this week" depend on the current date, so this is request-time
- * work — see the note in greeting.tsx.
+ * "Today" and "this week" are Dubai days, decided by the API. They still
+ * depend on the current time, so this stays request-time work — see the note
+ * in greeting.tsx.
  */
 export async function KeyNumbers() {
   await connection();
-  const summary = await getDashboardSummary(new Date());
+  const summary = await getDashboardSummary();
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">

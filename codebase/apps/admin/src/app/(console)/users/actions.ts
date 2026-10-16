@@ -112,7 +112,8 @@ export async function addStaffAction(
 
 /**
  * Activate or deactivate. Deactivation is confirmed in the UI first, and the
- * self-deactivation rule is re-checked server side.
+ * API re-checks the self-deactivation rule against whoever the request is
+ * acting as, so a stale page cannot get past it.
  */
 export async function setStaffStatusAction(formData: FormData): Promise<void> {
   const session = await requireManageUsers();
@@ -121,7 +122,7 @@ export async function setStaffStatusAction(formData: FormData): Promise<void> {
   const staffId = String(formData.get("staffId") ?? "");
   const status = formData.get("status") === "inactive" ? "inactive" : "active";
 
-  await setStaffStatus(staffId, status, session.id);
+  await setStaffStatus(staffId, status);
 
   revalidatePath("/users");
   redirect(`/users?user=${staffId}`);

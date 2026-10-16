@@ -1,8 +1,8 @@
 import type { Division, ProductStatus } from "@app/contracts";
-import { db } from "./mock/db";
+import { api } from "@/lib/api/client";
+import { asResult } from "@/lib/api/result";
 
-/** Writes against the mock catalogue. See mock/db.ts on persistence. */
-
+/** Catalogue writes. There is no delete: a product is hidden or archived. */
 export type ProductResult =
   | { ok: true; id: string }
   | { ok: false; reason: "not-found" | "code-taken" };
@@ -10,11 +10,6 @@ export type ProductResult =
 export interface ProductInput {
   code: string;
   name: string;
-  /**
-   * Optional because no admin screen collects it yet: the customer app's
-   * search needs it, but the wiki's product form never listed it. Defaults to
-   * empty so a product created here is still a valid Product.
-   */
   brand?: string;
   division: Division;
   category: string;
@@ -25,50 +20,49 @@ export interface ProductInput {
   status: ProductStatus;
 }
 
+/**
+ * The form saves details and status together, so both go in one body and one
+ * request: a half-saved product is worse than a slightly wider endpoint.
+ */
+function body(input: ProductInput) {
+  return {
+    code: input.code,
+    name: input.name,
+    brand: input.brand ?? "",
+    division: input.division,
+    category: input.category,
+    packing: input.packing,
+    unit: input.unit,
+    basePriceFils: input.basePriceFils,
+    status: input.status,
+    ...(input.moq === undefined ? {} : { moq: input.moq }),
+  };
+}
+
+export async function addProduct(input: ProductInput): Promise<ProductResult> {
+  return asResult(api.post<{ id: string }>("/products", body(input)), {
+    409: "code-taken",
+  });
+}
+
 export async function updateProduct(
   productId: string,
   input: ProductInput,
 ): Promise<ProductResult> {
-  const product = db.products.find((candidate) => candidate.id === productId);
-  if (!product) return { ok: false, reason: "not-found" };
-
-  const codeTaken = db.products.some(
-    (candidate) =>
-      candidate.id !== productId &&
-      candidate.code.toLowerCase() === input.code.toLowerCase(),
+  return asResult(
+    api.patch<{ id: string }>(`/products/${productId}`, body(input)),
+    { 404: "not-found", 409: "code-taken" },
+    productId,
   );
-  if (codeTaken) return { ok: false, reason: "code-taken" };
-
-  Object.assign(product, input);
-  return { ok: true, id: product.id };
 }
 
-export async function addProduct(input: ProductInput): Promise<ProductResult> {
-  const codeTaken = db.products.some(
-    (candidate) => candidate.code.toLowerCase() === input.code.toLowerCase(),
-  );
-  if (codeTaken) return { ok: false, reason: "code-taken" };
-
-  const id = `P-${input.code}`;
-  db.products.push({ brand: "", ...input, id });
-
-  return { ok: true, id };
-}
-
-/**
- * Products are switched to inactive rather than deleted.
- *
- * The spec is explicit: past orders keep their own copy of a product, and
- * hiding something from clients is a status change, not a deletion. There is
- * deliberately no delete function here.
- */
 export async function setProductStatus(
   productId: string,
   status: ProductStatus,
 ): Promise<ProductResult> {
-  const product = db.products.find((candidate) => candidate.id === productId);
-  if (!product) return { ok: false, reason: "not-found" };
-
-  product.status = status;
-  return { ok: true, id: product.id };
+  return asResult(
+    api.patch<{ id: string }>(`/products/${productId}/status`, { status }),
+    { 404: "not-found" },
+    productId,
+  );
 }

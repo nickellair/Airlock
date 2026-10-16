@@ -1,25 +1,18 @@
 import type { Permission, Staff } from "@app/contracts";
-import { getStaff } from "@/lib/data/staff";
+import { getActingStaff } from "@/lib/data/staff";
 
 /**
  * Session and permissions.
  *
- * THERE IS NO REAL AUTHENTICATION YET. The sign-in screen is UI only, and this
- * returns a fixed Administrator so the console can be built and reviewed.
- *
- * It is a function rather than a constant so that adding real auth is a change
- * here and nowhere else: read the session cookie, verify it, return the staff
- * member or redirect. Every caller already awaits it.
- *
- * The spec's rules this will have to enforce: no sign-up, accounts created
- * only in Users by an Administrator, and sign-out after inactivity.
+ * THERE IS STILL NO REAL AUTHENTICATION. The difference is where the pretence
+ * lives: the API now answers "who am I" from `/staff/me`, backed by its own
+ * development stand-in, so this app no longer has an opinion about it. When
+ * the API starts reading a real session cookie, nothing here changes.
  */
-const DEVELOPMENT_STAFF_ID = "U-001";
-
 export type Session = Staff;
 
 export async function getSession(): Promise<Session | null> {
-  return getStaff(DEVELOPMENT_STAFF_ID);
+  return getActingStaff();
 }
 
 /** For pages that cannot render without a signed-in staff member. */

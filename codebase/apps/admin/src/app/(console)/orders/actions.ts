@@ -56,10 +56,9 @@ export async function advanceOrderStatusAction(
     soNumber = parsed.data;
   }
 
-  const result = await advanceOrder(reference.data, {
-    soNumber,
-    by: session.name.split(" ").at(0) ?? session.name,
-  });
+  // Who did it is no longer passed: the API stamps the event with whoever the
+  // request is acting as, which is the only version that cannot be forged.
+  const result = await advanceOrder(reference.data, { soNumber });
 
   if (!result.ok) {
     return actionError("That order could not be updated. Reload and try again.");

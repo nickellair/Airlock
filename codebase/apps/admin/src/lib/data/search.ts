@@ -1,13 +1,12 @@
-import { db } from "./mock/db";
-import { orderTotals } from "@app/contracts";
+import type { SearchHit } from "@app/contracts";
+import { api } from "@/lib/api/client";
 
 /**
  * The command palette's one query.
  *
- * Results are grouped the way the spec describes: pages, clients, orders and
- * products. Searchable keys are client name and code, order reference and SO
- * number, and product name and code — not invoice number, which decision D6
- * removed from the product.
+ * The API returns the data hits; the four navigation entries and every href
+ * are built here, because where a client lives in this app is this app's
+ * business and not something the API should know.
  */
 export type SearchGroup = "Pages" | "Clients" | "Orders" | "Products";
 
@@ -29,63 +28,29 @@ const PAGES: SearchResult[] = [
 
 const LIMIT_PER_GROUP = 5;
 
-function hit(query: string, ...fields: string[]) {
-  const needle = query.toLowerCase();
-  return fields.some((field) => field.toLowerCase().includes(needle));
+function hrefFor(hit: SearchHit): string {
+  switch (hit.group) {
+    case "Clients":
+      return `/clients/${hit.id}`;
+    case "Orders":
+      return `/orders?order=${hit.id}`;
+    case "Products":
+      return `/products?product=${hit.id}`;
+  }
 }
 
-export async function searchEverything(
-  rawQuery: string,
-): Promise<SearchResult[]> {
+export async function searchEverything(rawQuery: string): Promise<SearchResult[]> {
   const query = rawQuery.trim();
   if (query.length === 0) return PAGES;
 
-  const results: SearchResult[] = [];
+  const matchingPages = PAGES.filter((page) =>
+    page.title.toLowerCase().includes(query.toLowerCase()),
+  ).slice(0, LIMIT_PER_GROUP);
 
-  results.push(...PAGES.filter((page) => hit(query, page.title)).slice(0, LIMIT_PER_GROUP));
+  const hits = await api.get<SearchHit[]>("/search", { q: query });
 
-  results.push(
-    ...db.clients
-      .filter((client) => hit(query, client.name, client.code, client.email))
-      .slice(0, LIMIT_PER_GROUP)
-      .map((client) => ({
-        group: "Clients" as const,
-        id: client.id,
-        title: client.name,
-        subtitle: client.code,
-        href: `/clients/${client.id}`,
-      })),
-  );
-
-  results.push(
-    ...db.orders
-      .filter((order) => hit(query, order.reference, order.soNumber ?? ""))
-      .slice(0, LIMIT_PER_GROUP)
-      .map((order) => {
-        const client = db.clients.find((c) => c.id === order.clientId);
-        const { totalFils } = orderTotals(order.lines);
-        return {
-          group: "Orders" as const,
-          id: order.reference,
-          title: order.reference,
-          subtitle: `${client?.name ?? "Unknown"} · ${(totalFils / 100).toFixed(2)} AED`,
-          href: `/orders?order=${order.reference}`,
-        };
-      }),
-  );
-
-  results.push(
-    ...db.products
-      .filter((product) => hit(query, product.name, product.code))
-      .slice(0, LIMIT_PER_GROUP)
-      .map((product) => ({
-        group: "Products" as const,
-        id: product.id,
-        title: product.name,
-        subtitle: `${product.code} · ${product.division}`,
-        href: `/products?product=${product.id}`,
-      })),
-  );
-
-  return results;
+  return [
+    ...matchingPages,
+    ...hits.map((hit) => ({ ...hit, href: hrefFor(hit) })),
+  ];
 }

@@ -1,73 +1,51 @@
-import { statusAfter, statusStep } from "@/lib/domain/order-status";
-import { db } from "./mock/db";
+import { ApiError, api } from "@/lib/api/client";
 
 /**
- * Writes against the mock store.
+ * Order writes.
  *
- * These are the functions the Server Actions call. When the real API arrives
- * each body becomes a fetch, and the actions above them do not change.
- *
- * Remember the mock store is process-local and resets on restart — see
- * mock/db.ts.
+ * The status is not sent. The API derives the next step from the current one,
+ * so a stale page cannot skip Acknowledged and jump an order to Delivered —
+ * and a second click on the same button loses the race rather than writing a
+ * second history entry.
  */
-
 export type AdvanceResult =
   | { ok: true }
   | { ok: false; reason: "not-found" | "already-final" | "so-number-required" };
 
-/**
- * Move an order to the next status in the flow.
- *
- * The status is derived, never supplied by the caller: the UI offers exactly
- * one next step and the server recomputes it, so a stale page cannot skip
- * Acknowledged and jump an order straight to Delivered. The prototype allowed
- * any status at any time and said so on screen; this does not.
- */
 export async function advanceOrder(
   reference: string,
-  input: { soNumber?: string; by: string },
+  input: { soNumber?: string },
 ): Promise<AdvanceResult> {
-  const order = db.orders.find((candidate) => candidate.reference === reference);
-  if (!order) return { ok: false, reason: "not-found" };
-
-  const step = statusStep(order.status);
-  const next = statusAfter(order.status);
-  if (!step.next || !next) return { ok: false, reason: "already-final" };
-
-  if (step.next.asks.includes("soNumber") && !input.soNumber) {
-    return { ok: false, reason: "so-number-required" };
+  try {
+    await api.post(`/orders/${encodeURIComponent(reference)}/advance`, {
+      ...(input.soNumber ? { soNumber: input.soNumber } : {}),
+    });
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 404) return { ok: false, reason: "not-found" };
+      if (error.status === 409) return { ok: false, reason: "already-final" };
+      if (error.status === 400) return { ok: false, reason: "so-number-required" };
+    }
+    throw error;
   }
-
-  order.status = next;
-  if (input.soNumber) {
-    order.soNumber = input.soNumber;
-  }
-  order.history = [
-    ...order.history,
-    {
-      action: statusStep(next).label,
-      by: input.by,
-      at: new Date().toISOString(),
-    },
-  ];
-
-  return { ok: true };
 }
 
 /** Correct an SO number after the fact; the spec allows this at any time. */
 export async function setOrderSoNumber(
   reference: string,
   soNumber: string,
-  by: string,
 ): Promise<AdvanceResult> {
-  const order = db.orders.find((candidate) => candidate.reference === reference);
-  if (!order) return { ok: false, reason: "not-found" };
-
-  order.soNumber = soNumber;
-  order.history = [
-    ...order.history,
-    { action: `SO number set to ${soNumber}`, by, at: new Date().toISOString() },
-  ];
-
-  return { ok: true };
+  try {
+    await api.post(`/orders/${encodeURIComponent(reference)}/so-number`, {
+      soNumber,
+    });
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 404) return { ok: false, reason: "not-found" };
+      if (error.status === 400) return { ok: false, reason: "so-number-required" };
+    }
+    throw error;
+  }
 }
