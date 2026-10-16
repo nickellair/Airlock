@@ -5,9 +5,11 @@ import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { CatalogueModule } from "./catalogue/catalogue.module.js";
 import { ClientsModule } from "./clients/clients.module.js";
+import { DashboardModule } from "./dashboard/dashboard.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { OrdersModule } from "./orders/orders.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
+import { SearchModule } from "./search/search.module.js";
 import { validateEnv } from "./config/env.js";
 
 @Module({
@@ -37,6 +39,8 @@ import { validateEnv } from "./config/env.js";
     CatalogueModule,
     ClientsModule,
     OrdersModule,
+    DashboardModule,
+    SearchModule,
   ],
   controllers: [AppController],
   providers: [AppService],
