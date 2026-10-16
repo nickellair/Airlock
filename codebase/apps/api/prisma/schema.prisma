@@ -61,6 +61,23 @@ enum Permission {
 }
 
 /// What an AddressVersion row records.
+/// What an import run was for. The spec lists six import surfaces; photos are
+/// not among them because they are files, not rows.
+enum ImportKind {
+  products
+  clients
+  addresses
+  approvedProducts
+  orders
+  priceSheet
+}
+
+enum ImportStatus {
+  previewed
+  applied
+  discarded
+}
+
 enum AddressChange {
   created
   updated
@@ -93,6 +110,7 @@ model Staff {
   managedClients Client[]
   addressChanges AddressVersion[]
   orderEvents    OrderEvent[]
+  imports        ImportRun[]
 
   /// listStaff() sorts by name; the status filter is the next thing this list
   /// will grow.
@@ -411,5 +429,44 @@ model OrderEvent {
   action String
 
   @@index([orderId, at])
+  @@index([byStaffId])
+}
+
+/// One upload, from preview through to confirmation.
+///
+/// The spec's import flow is two-phase: upload and preview saves nothing, and
+/// a separate confirm applies it. That needs somewhere to keep the parsed
+/// result in between, and "Import history: file name, who, when and the
+/// result" needs it kept afterwards — so one table serves both.
+model ImportRun {
+  id String @id @default(cuid())
+
+  kind     ImportKind
+  fileName String
+  status   ImportStatus @default(previewed)
+
+  /// The normalised rows and their verdicts, exactly as the preview showed
+  /// them. Confirm applies *this*, not the file parsed a second time: what Acme
+  /// saw is what gets saved. The trade is that an edit made between preview
+  /// and confirm is overwritten, which is the same thing an import does to a
+  /// row anyway.
+  preview Json
+
+  added     Int @default(0)
+  updated   Int @default(0)
+  skipped   Int @default(0)
+  unchanged Int @default(0)
+
+  /// Nullable with the name frozen, like OrderEvent: deactivating a staff
+  /// member must never blank out who ran an import.
+  byStaffId String?
+  byStaff   Staff?  @relation(fields: [byStaffId], references: [id], onDelete: SetNull)
+  byName    String
+
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+  appliedAt DateTime? @db.Timestamptz(6)
+
+  /// The import history list, newest first, per kind.
+  @@index([kind, createdAt(sort: Desc)])
   @@index([byStaffId])
 }

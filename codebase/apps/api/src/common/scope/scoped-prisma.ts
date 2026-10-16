@@ -53,8 +53,14 @@ const CLIENT_OWNED: Record<string, ScopePath> = {
  */
 const CLIENT_READABLE = new Set(["Product"]);
 
-/** Never reachable in client scope. */
-const STAFF_ONLY = new Set(["Staff"]);
+/**
+ * Never reachable in client scope.
+ *
+ * ImportRun holds whole spreadsheets of other clients' prices in its preview
+ * column, so it is the clearest possible example of a table a client-scoped
+ * query must never touch.
+ */
+const STAFF_ONLY = new Set(["Staff", "ImportRun"]);
 
 /** Exported so the exhaustiveness test can assert the classification is total. */
 export const SCOPE_CLASSIFICATION = {
