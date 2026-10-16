@@ -16,7 +16,7 @@ export function Avatar({
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex flex-none items-center justify-center rounded-icon",
+        "inline-flex flex-none items-center justify-center rounded-icon-sm",
         "bg-gradient-to-br from-green to-green-2 font-bold text-white",
         size === "sm" ? "size-7 text-[11px]" : "size-9 text-[13px]",
         className,

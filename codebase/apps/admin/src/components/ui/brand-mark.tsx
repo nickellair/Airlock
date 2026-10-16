@@ -35,8 +35,10 @@ export function BrandMark({
       <span className="leading-tight">
         <span
           className={cn(
-            "block font-display font-semibold text-on-dark",
-            large ? "text-[17px]" : "text-[15px]",
+            "block text-on-dark",
+            large
+              ? "font-display text-[17px] font-semibold"
+              : "text-[15px] font-bold",
           )}
         >
           airlock

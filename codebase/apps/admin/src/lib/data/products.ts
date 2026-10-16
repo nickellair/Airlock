@@ -94,6 +94,10 @@ export async function listCategories(division?: string): Promise<string[]> {
   return [...new Set(categories)].sort();
 }
 
+export async function countActiveProducts(): Promise<number> {
+  return db.products.filter((product) => product.status === "active").length;
+}
+
 /** Used by the dashboard's catalogue snapshot. */
 export async function catalogueSnapshot(): Promise<
   { division: string; total: number; active: number }[]

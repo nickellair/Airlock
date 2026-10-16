@@ -10,24 +10,29 @@ import {
   ShieldIcon,
   UsersIcon,
 } from "@/components/icons";
-import { Avatar } from "@/components/ui/avatar";
+import { BrandMark } from "@/components/ui/brand-mark";
+import { initial } from "@/lib/format";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The deep-green sidebar, with a gold marker on the active item.
+ * The deep-green sidebar, with a gold wash and marker on the active item.
  *
  * A client component only because it needs the current path to mark the active
  * link. Everything it renders is static.
  *
  * Announcements is in the spec but has no prototype design, so it is not here
- * yet — see the out-of-scope note in the README.
+ * yet — see the out-of-scope note in the README. The prototype also had a
+ * "Back to overview" link out to its presentation shell, which this app has no
+ * equivalent of.
  */
 interface NavItem {
   href: string;
   label: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
-  /** Shown as a gold badge, e.g. orders waiting to be acknowledged. */
-  badge?: number;
+  /** A count beside the label, shown even when it is zero. */
+  count?: number;
+  /** Turns the count gold above zero, because it is work waiting to be done. */
+  needsAttention?: boolean;
 }
 
 interface NavGroup {
@@ -35,20 +40,42 @@ interface NavGroup {
   items: NavItem[];
 }
 
-export function Sidebar({ awaitingCount }: { awaitingCount: number }) {
+export interface SidebarCounts {
+  awaiting: number;
+  clients: number;
+  products: number;
+}
+
+export function Sidebar({
+  name,
+  role,
+  counts,
+}: {
+  name: string;
+  role: string;
+  counts: SidebarCounts;
+}) {
   const pathname = usePathname();
 
   const groups: NavGroup[] = [
     {
       heading: "Overview",
-      items: [{ href: "/", label: "Dashboard", icon: GridIcon }],
+      items: [
+        { href: "/", label: "Dashboard", icon: GridIcon },
+        {
+          href: "/orders",
+          label: "Orders",
+          icon: OrdersIcon,
+          count: counts.awaiting,
+          needsAttention: true,
+        },
+      ],
     },
     {
-      heading: "Clients & catalogue",
+      heading: "Catalogue & clients",
       items: [
-        { href: "/orders", label: "Orders", icon: OrdersIcon, badge: awaitingCount },
-        { href: "/clients", label: "Clients", icon: UsersIcon },
-        { href: "/products", label: "Products", icon: BoxIcon },
+        { href: "/clients", label: "Clients", icon: UsersIcon, count: counts.clients },
+        { href: "/products", label: "Products", icon: BoxIcon, count: counts.products },
       ],
     },
     {
@@ -62,46 +89,51 @@ export function Sidebar({ awaitingCount }: { awaitingCount: number }) {
   }
 
   return (
-    <div className="flex h-full w-[232px] flex-none flex-col bg-gradient-to-b from-green to-green-deep text-nav-text">
-      <div className="px-5 py-6">
-        <p className="font-display text-lg font-bold text-white">airlock</p>
-        <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-nav-dim">
-          Admin panel
-        </p>
+    <div className="flex h-full w-[260px] flex-none flex-col bg-gradient-to-b from-green to-green-deep text-nav-text">
+      <div className="border-b border-white/10 px-5 py-5">
+        <BrandMark size="sm" subtitle="ADMIN CONSOLE" />
       </div>
 
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3">
+      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
         {groups.map((group) => (
-          <div key={group.heading} className="mb-5">
-            <h2 className="px-2 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-nav-dim">
+          <div key={group.heading}>
+            <h2 className="px-3 pb-2 pt-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-nav-dim">
               {group.heading}
             </h2>
-            <ul className="space-y-0.5">
+            <ul>
               {group.items.map((item) => {
                 const active = isActive(item.href);
                 const Icon = item.icon;
+                const gold = item.needsAttention && (item.count ?? 0) > 0;
 
                 return (
-                  <li key={item.href}>
+                  <li key={item.href} className="mb-1">
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-2.5 rounded-control px-2.5 py-2 text-[13px] font-semibold transition-colors",
+                        "flex items-center gap-3 rounded-icon px-3 py-2.5 text-[13.5px] font-medium transition-colors",
                         active
-                          ? "bg-white/10 text-white shadow-[inset_3px_0_0_var(--acme-gold)]"
-                          : "text-nav-muted hover:bg-white/5 hover:text-white",
+                          ? "bg-gradient-to-r from-gold/20 to-gold/5 text-white shadow-[inset_3px_0_0_var(--acme-gold)]"
+                          : "hover:bg-white/5 hover:text-white",
                       )}
                     >
-                      <Icon size={16} />
+                      <Icon size={18} />
                       <span className="flex-1">{item.label}</span>
-                      {item.badge !== undefined && item.badge > 0 && (
-                        <span className="rounded-full bg-gold px-1.5 py-0.5 text-[10.5px] font-bold text-on-gold">
-                          {item.badge}
-                          <span className="sr-only">
-                            {" "}
-                            orders waiting for acknowledgement
-                          </span>
+                      {item.count !== undefined && (
+                        <span
+                          className={cn(
+                            "rounded-full px-2 py-0.5 text-[11px] font-bold",
+                            gold ? "bg-gold text-on-gold" : "bg-white/12 text-white",
+                          )}
+                        >
+                          {item.count}
+                          {item.needsAttention && (
+                            <span className="sr-only">
+                              {" "}
+                              orders waiting for acknowledgement
+                            </span>
+                          )}
                         </span>
                       )}
                     </Link>
@@ -113,23 +145,24 @@ export function Sidebar({ awaitingCount }: { awaitingCount: number }) {
         ))}
       </nav>
 
-      <div className="border-t border-white/10 p-3">
-        <div className="flex items-center gap-2.5 px-1.5 py-1">
-          <Avatar name="Sam Carter" size="sm" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[12.5px] font-semibold text-white">
-              Sam Carter
-            </p>
-            <p className="truncate text-[11px] text-nav-dim">Administrator</p>
-          </div>
-          <Link
-            href="/sign-in"
-            aria-label="Sign out"
-            className="rounded-icon p-1.5 text-nav-muted transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <LogOutIcon size={15} />
-          </Link>
+      <div className="flex items-center gap-3 border-t border-white/10 px-5 py-4">
+        <span
+          aria-hidden="true"
+          className="grid size-9 flex-none place-items-center rounded-icon bg-gold text-[12px] font-extrabold text-on-gold"
+        >
+          {initial(name)}
+        </span>
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate text-[13px] font-bold text-white">{name}</p>
+          <p className="truncate text-[10.5px] text-nav-muted">{role}</p>
         </div>
+        <Link
+          href="/sign-in"
+          aria-label="Sign out"
+          className="flex-none text-nav-muted transition-colors hover:text-white"
+        >
+          <LogOutIcon size={17} />
+        </Link>
       </div>
     </div>
   );

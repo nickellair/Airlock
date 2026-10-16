@@ -27,12 +27,12 @@ export function TopBar() {
   const { title, subtitle } = match ?? HOME;
 
   return (
-    <header className="sticky top-0 z-10 flex items-center justify-between gap-6 border-b border-border bg-page/85 px-8 py-4 backdrop-blur">
+    <header className="sticky top-0 z-10 flex items-center justify-between gap-6 border-b border-border bg-card px-8 py-4">
       <div>
-        <h1 className="font-display text-[22px] font-bold leading-tight text-ink">
+        <h1 className="font-display text-[22px] leading-tight text-ink">
           {title}
         </h1>
-        <p className="mt-0.5 text-xs text-muted">{subtitle}</p>
+        <p className="text-[12.5px] text-muted">{subtitle}</p>
       </div>
 
       <CommandPalette />

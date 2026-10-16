@@ -22,7 +22,7 @@ export function Thumb({
   return (
     <div
       className={cn(
-        "relative flex-none overflow-hidden rounded-icon border border-border",
+        "relative flex-none overflow-hidden rounded-icon-sm border border-border",
         "bg-[radial-gradient(circle_at_50%_38%,var(--acme-white)_0%,var(--acme-white)_46%,var(--surface-sunken)_100%)]",
         className,
       )}
