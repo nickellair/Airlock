@@ -1,0 +1,365 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import type {
+  AddApprovedInput,
+  AddressInput,
+  ApprovedPriceInput,
+  ClientDetailsInput,
+  ClientStatus,
+  NewClientInput,
+} from "@app/contracts";
+import { PrismaService } from "../prisma/prisma.service.js";
+import type { StaffContext } from "../common/staff/staff-context.js";
+
+/** The Prisma client inside a transaction, which is all these helpers need. */
+type Tx = Parameters<Parameters<PrismaService["$transaction"]>[0]>[0];
+
+/**
+ * Client, branch and pricing writes.
+ *
+ * Clients are never deleted — `Order.clientId` is `Restrict`, so a stray
+ * delete fails loudly rather than orphaning the ledger. Branches are soft
+ * deleted and keep every version they have ever had. Approved-range rows are
+ * the one thing here that is hard deleted, because removal is a deliberate
+ * on-screen act with no history requirement, and a tombstone would poison the
+ * composite key that both the "already approved" check and the import key on.
+ */
+@Injectable()
+export class ClientsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * Onboard a client with its first branches.
+   *
+   * Each branch gets version 1 of its history in the same transaction, so
+   * there is no moment at which an address exists without the record of how
+   * it came to.
+   */
+  async create(
+    input: NewClientInput,
+    staff: StaffContext,
+  ): Promise<{ id: string }> {
+    const { addresses, ...details } = input;
+
+    return this.prisma.$transaction(async (tx) => {
+      const client = await tx.client.create({
+        data: { ...details, status: "active" },
+        select: { id: true },
+      });
+
+      for (const address of addresses) {
+        const row = await tx.address.create({
+          data: { ...address, clientId: client.id },
+          select: { id: true },
+        });
+
+        await this.appendVersion(tx, row.id, address, "created", staff);
+      }
+
+      return client;
+    });
+  }
+
+  async update(
+    clientId: string,
+    input: ClientDetailsInput,
+  ): Promise<{ id: string }> {
+    await this.require(clientId);
+
+    return this.prisma.client.update({
+      where: { id: clientId },
+      data: input,
+      select: { id: true },
+    });
+  }
+
+  /** Deactivating stops a client signing in. Their orders stay where they are. */
+  async setStatus(
+    clientId: string,
+    status: ClientStatus,
+  ): Promise<{ id: string; status: ClientStatus }> {
+    await this.require(clientId);
+
+    const client = await this.prisma.client.update({
+      where: { id: clientId },
+      data: { status },
+      select: { id: true, status: true },
+    });
+
+    return { id: client.id, status: client.status };
+  }
+
+  // --- branches ------------------------------------------------------------
+  // Decision D3: Administrator only. The controller enforces that; these
+  // assume it has passed.
+
+  /**
+   * Add a branch, or bring a removed one back.
+   *
+   * The revive is not a convenience, it is forced by two rules that both have
+   * to hold: `@@unique([clientId, label])` means a removed "Karama" blocks a
+   * new one, and the Delivery-addresses import matches on client code plus
+   * label and never deletes anything — so a re-imported branch has to land on
+   * the same row with its history intact. Inserting a second row would break
+   * both. A revive appends a fresh `created` version rather than editing the
+   * removal away, so the history reads as what actually happened.
+   */
+  async addAddress(
+    clientId: string,
+    input: AddressInput,
+    staff: StaffContext,
+  ): Promise<{ id: string; revived: boolean }> {
+    await this.require(clientId);
+
+    const existing = await this.prisma.address.findUnique({
+      where: { clientId_label: { clientId, label: input.label } },
+      select: { id: true, removedAt: true },
+    });
+
+    if (existing && !existing.removedAt) {
+      throw new ConflictException({
+        code: "conflict",
+        message: `This client already has a branch called "${input.label}".`,
+      });
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const address = existing
+        ? await tx.address.update({
+            where: { id: existing.id },
+            data: { ...input, removedAt: null },
+            select: { id: true },
+          })
+        : await tx.address.create({
+            data: { ...input, clientId },
+            select: { id: true },
+          });
+
+      await this.appendVersion(tx, address.id, input, "created", staff);
+
+      return { id: address.id, revived: Boolean(existing) };
+    });
+  }
+
+  /**
+   * Correct a branch.
+   *
+   * Orders already delivered to it do not move: each one points at the exact
+   * AddressVersion it froze, and this writes a new version rather than
+   * changing an old one.
+   */
+  async updateAddress(
+    clientId: string,
+    addressId: string,
+    input: AddressInput,
+    staff: StaffContext,
+  ): Promise<{ id: string }> {
+    await this.requireAddress(clientId, addressId);
+
+    return this.prisma.$transaction(async (tx) => {
+      const address = await tx.address.update({
+        where: { id: addressId },
+        data: input,
+        select: { id: true },
+      });
+
+      await this.appendVersion(tx, addressId, input, "updated", staff);
+
+      return address;
+    });
+  }
+
+  /** Soft delete, closed off with a final `removed` version. */
+  async removeAddress(
+    clientId: string,
+    addressId: string,
+    staff: StaffContext,
+  ): Promise<{ id: string }> {
+    const address = await this.requireAddress(clientId, addressId);
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.address.update({
+        where: { id: addressId },
+        data: { removedAt: new Date() },
+      });
+
+      // The final version repeats the values as they stood, so the history is
+      // readable on its own without reaching back to the previous row.
+      await this.appendVersion(tx, addressId, address, "removed", staff);
+
+      return { id: addressId };
+    });
+  }
+
+  // --- approved range ------------------------------------------------------
+
+  /** The price this client pays. Past orders keep the price they froze. */
+  async setApprovedPrice(
+    clientId: string,
+    productId: string,
+    input: ApprovedPriceInput,
+  ): Promise<{ clientId: string; productId: string }> {
+    const existing = await this.prisma.approvedProduct.findUnique({
+      where: { clientId_productId: { clientId, productId } },
+      select: { clientId: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException({
+        code: "not_found",
+        message: "That product is not in this client's range.",
+      });
+    }
+
+    await this.prisma.approvedProduct.update({
+      where: { clientId_productId: { clientId, productId } },
+      data: {
+        clientPriceFils: input.clientPriceFils,
+        moq: input.moq ?? null,
+        packing: input.packing ?? null,
+        unit: input.unit ?? null,
+      },
+    });
+
+    return { clientId, productId };
+  }
+
+  /**
+   * Add products to a client's range, skipping ones they already have.
+   *
+   * Skipping rather than failing is what the screen needs: staff tick a list
+   * and some of it may already be approved, and the useful outcome is "they
+   * now have all of these" rather than an error naming one. `skipDuplicates`
+   * makes that one statement instead of a read-then-write race.
+   */
+  async addApproved(
+    clientId: string,
+    input: AddApprovedInput,
+  ): Promise<{ added: number }> {
+    await this.require(clientId);
+
+    const productIds = input.items.map((item) => item.productId);
+    const orderable = await this.prisma.product.count({
+      where: { id: { in: productIds }, archivedAt: null },
+    });
+
+    if (orderable !== new Set(productIds).size) {
+      throw new ConflictException({
+        code: "conflict",
+        message: "One of those products is archived or does not exist.",
+      });
+    }
+
+    const { count } = await this.prisma.approvedProduct.createMany({
+      data: input.items.map((item) => ({
+        clientId,
+        productId: item.productId,
+        clientPriceFils: item.clientPriceFils,
+        moq: item.moq ?? null,
+        packing: item.packing ?? null,
+        unit: item.unit ?? null,
+      })),
+      skipDuplicates: true,
+    });
+
+    return { added: count };
+  }
+
+  /**
+   * Take a product out of a client's range.
+   *
+   * A hard delete, deliberately. Removal is an on-screen act with no history
+   * requirement, and the composite primary key leaves no room for a tombstone.
+   */
+  async removeApproved(
+    clientId: string,
+    productId: string,
+  ): Promise<{ removed: boolean }> {
+    const { count } = await this.prisma.approvedProduct.deleteMany({
+      where: { clientId, productId },
+    });
+
+    return { removed: count > 0 };
+  }
+
+  // --- helpers -------------------------------------------------------------
+
+  /**
+   * Append the next version of an address.
+   *
+   * Dense and 1-based per address. Two concurrent edits can read the same
+   * maximum, and `@@unique([addressId, version])` then rejects the loser with
+   * a 409 — which is the right answer for two people editing one branch at
+   * the same moment.
+   */
+  private async appendVersion(
+    tx: Tx,
+    addressId: string,
+    values: AddressInput,
+    change: "created" | "updated" | "removed",
+    staff: StaffContext,
+  ): Promise<void> {
+    const latest = await tx.addressVersion.findFirst({
+      where: { addressId },
+      orderBy: { version: "desc" },
+      select: { version: true },
+    });
+
+    await tx.addressVersion.create({
+      data: {
+        addressId,
+        version: (latest?.version ?? 0) + 1,
+        change,
+        label: values.label,
+        line: values.line,
+        area: values.area,
+        siteContact: values.siteContact,
+        phone: values.phone,
+        changedById: staff.staffId,
+        changedByName: staff.name,
+      },
+    });
+  }
+
+  private async require(clientId: string): Promise<void> {
+    const client = await this.prisma.client.findUnique({
+      where: { id: clientId },
+      select: { id: true },
+    });
+
+    if (!client) {
+      throw new NotFoundException({
+        code: "not_found",
+        message: "No such client.",
+      });
+    }
+  }
+
+  private async requireAddress(
+    clientId: string,
+    addressId: string,
+  ): Promise<AddressInput> {
+    const address = await this.prisma.address.findFirst({
+      where: { id: addressId, clientId, removedAt: null },
+      select: {
+        label: true,
+        line: true,
+        area: true,
+        siteContact: true,
+        phone: true,
+      },
+    });
+
+    if (!address) {
+      throw new NotFoundException({
+        code: "not_found",
+        message: "No such branch for this client.",
+      });
+    }
+
+    return address;
+  }
+}

@@ -1,22 +1,43 @@
 import {
+  Body,
   Controller,
+  Delete,
   Get,
   NotFoundException,
   Param,
+  Patch,
+  Post,
   Query,
   UseGuards,
 } from "@nestjs/common";
 import {
+  addApprovedSchema,
+  addressInputSchema,
+  approvedPriceSchema,
   approvedQuerySchema,
+  clientDetailsSchema,
   clientQuerySchema,
+  clientStatusInputSchema,
+  newClientSchema,
+  type AddApprovedInput,
+  type AddressInput,
+  type ApprovedPriceInput,
   type ApprovedQuery,
+  type ClientDetailsInput,
   type ClientQuery,
+  type ClientStatusInput,
+  type NewClientInput,
 } from "@app/contracts";
-import { ActingStaff, requirePermission } from "../common/staff/staff-context.js";
+import {
+  ActingStaff,
+  requireAddressAdministrator,
+  requirePermission,
+} from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 import { StaffGuard } from "../common/staff/staff.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { ClientsRepository } from "./clients.repository.js";
+import { ClientsService } from "./clients.service.js";
 
 /**
  * Client accounts, for Acme staff.
@@ -28,7 +49,10 @@ import { ClientsRepository } from "./clients.repository.js";
 @Controller("clients")
 @UseGuards(StaffGuard)
 export class ClientsController {
-  constructor(private readonly clients: ClientsRepository) {}
+  constructor(
+    private readonly clients: ClientsRepository,
+    private readonly service: ClientsService,
+  ) {}
 
   @Get()
   async list(
@@ -74,5 +98,113 @@ export class ClientsController {
     requirePermission(staff, "managePricing");
 
     return this.clients.listApproved(clientId, query);
+  }
+
+  @Post()
+  async create(
+    @ActingStaff() staff: StaffContext,
+    @Body(zodPipe(newClientSchema)) body: NewClientInput,
+  ) {
+    requirePermission(staff, "manageClients");
+
+    return this.service.create(body, staff);
+  }
+
+  @Patch(":clientId")
+  async update(
+    @ActingStaff() staff: StaffContext,
+    @Param("clientId") clientId: string,
+    @Body(zodPipe(clientDetailsSchema)) body: ClientDetailsInput,
+  ) {
+    requirePermission(staff, "manageClients");
+
+    return this.service.update(clientId, body);
+  }
+
+  @Patch(":clientId/status")
+  async setStatus(
+    @ActingStaff() staff: StaffContext,
+    @Param("clientId") clientId: string,
+    @Body(zodPipe(clientStatusInputSchema)) body: ClientStatusInput,
+  ) {
+    requirePermission(staff, "manageClients");
+
+    return this.service.setStatus(clientId, body.status);
+  }
+
+  // --- branches ----------------------------------------------------------
+  // Decision D3: an Administrator and nobody else, not even someone who can
+  // otherwise manage clients. A role check rather than a permission switch,
+  // because that is what the decision says.
+
+  @Post(":clientId/addresses")
+  async addAddress(
+    @ActingStaff() staff: StaffContext,
+    @Param("clientId") clientId: string,
+    @Body(zodPipe(addressInputSchema)) body: AddressInput,
+  ) {
+    requireAddressAdministrator(staff);
+
+    return this.service.addAddress(clientId, body, staff);
+  }
+
+  @Patch(":clientId/addresses/:addressId")
+  async updateAddress(
+    @ActingStaff() staff: StaffContext,
+    @Param("clientId") clientId: string,
+    @Param("addressId") addressId: string,
+    @Body(zodPipe(addressInputSchema)) body: AddressInput,
+  ) {
+    requireAddressAdministrator(staff);
+
+    return this.service.updateAddress(clientId, addressId, body, staff);
+  }
+
+  /** A soft delete: the branch and all its versions stay. */
+  @Delete(":clientId/addresses/:addressId")
+  async removeAddress(
+    @ActingStaff() staff: StaffContext,
+    @Param("clientId") clientId: string,
+    @Param("addressId") addressId: string,
+  ) {
+    requireAddressAdministrator(staff);
+
+    return this.service.removeAddress(clientId, addressId, staff);
+  }
+
+  // --- approved range ----------------------------------------------------
+
+  @Post(":clientId/products")
+  async addApproved(
+    @ActingStaff() staff: StaffContext,
+    @Param("clientId") clientId: string,
+    @Body(zodPipe(addApprovedSchema)) body: AddApprovedInput,
+  ) {
+    requirePermission(staff, "managePricing");
+
+    return this.service.addApproved(clientId, body);
+  }
+
+  @Patch(":clientId/products/:productId")
+  async setApprovedPrice(
+    @ActingStaff() staff: StaffContext,
+    @Param("clientId") clientId: string,
+    @Param("productId") productId: string,
+    @Body(zodPipe(approvedPriceSchema)) body: ApprovedPriceInput,
+  ) {
+    requirePermission(staff, "managePricing");
+
+    return this.service.setApprovedPrice(clientId, productId, body);
+  }
+
+  @Delete(":clientId/products/:productId")
+  async removeApproved(
+    @ActingStaff() staff: StaffContext,
+    @Param("clientId") clientId: string,
+    @Param("productId") productId: string,
+  ) {
+    requirePermission(staff, "managePricing");
+
+    return this.service.removeApproved(clientId, productId);
   }
 }
