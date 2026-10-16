@@ -1,7 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import type {
   ApprovedProductRow,
+  Client,
   ClientAccessRow,
+  ClientStatus,
   ClientSummary,
   Page,
 } from "@app/contracts";
@@ -120,6 +122,52 @@ export class ClientsRepository {
     }));
 
     return pageOf(items, total, pagination);
+  }
+
+  /**
+   * One client with its live branches, for the detail screen.
+   *
+   * Removed branches are left out. An order delivered to one still shows it,
+   * because that copy is frozen on the order's AddressVersion rather than
+   * read back through here.
+   *
+   * Ordered by creation so the branches stay in the order Acme listed them —
+   * "Karama" first for Copper Pot Kitchen, not alphabetical.
+   */
+  async get(clientId: string): Promise<Client | null> {
+    const row = await this.prisma.client.findUnique({
+      where: { id: clientId },
+      include: {
+        addresses: {
+          where: { removedAt: null },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        },
+      },
+    });
+
+    if (!row) return null;
+
+    return {
+      id: row.id,
+      code: row.code,
+      name: row.name,
+      contactName: row.contactName,
+      email: row.email,
+      phone: row.phone,
+      paymentTerms: row.paymentTerms,
+      ...(row.accountManagerId
+        ? { accountManagerId: row.accountManagerId }
+        : {}),
+      status: row.status as ClientStatus,
+      addresses: row.addresses.map((address) => ({
+        id: address.id,
+        label: address.label,
+        line: address.line,
+        area: address.area,
+        siteContact: address.siteContact,
+        phone: address.phone,
+      })),
+    };
   }
 
   /** Which clients may order a product, and what each pays. */
