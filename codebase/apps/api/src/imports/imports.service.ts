@@ -1,3 +1,4 @@
+import type ExcelJS from "exceljs";
 import {
   BadRequestException,
   ConflictException,
@@ -11,6 +12,8 @@ import type {
   ImportResult,
   ImportRowPreview,
   ImportRunSummary,
+  PriceSheetMapping,
+  SheetAssignment,
 } from "@app/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
@@ -21,6 +24,11 @@ import { approvedImporter } from "./kinds/approved.importer.js";
 import { clientsImporter } from "./kinds/clients.importer.js";
 import { ordersImporter } from "./kinds/orders.importer.js";
 import { productsImporter } from "./kinds/products.importer.js";
+import {
+  PRICE_SHEET_COLUMNS,
+  PRICE_SHEET_REQUIRED,
+  matchClientByTab,
+} from "./kinds/price-sheet.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyImporter = Importer<any, any>;
@@ -38,6 +46,56 @@ interface StoredRow extends ImportRowPreview {
   values: unknown;
 }
 
+/** A row that parsed, with where to write its verdict back. */
+interface ParsedEntry {
+  index: number;
+  values: unknown;
+}
+
+interface ReadResult {
+  rows: StoredRow[];
+  parsed: ParsedEntry[];
+  sheets?: SheetAssignment[];
+}
+
+/**
+ * Parse one raw row and record it, either as a verdict-pending row or as one
+ * that already needs attention.
+ */
+function collect(
+  importer: AnyImporter,
+  sheetName: string,
+  rowNumber: number,
+  values: Record<string, string>,
+  rows: StoredRow[],
+  parsed: ParsedEntry[],
+): void {
+  const result = importer.parse(values);
+
+  if (!result.ok) {
+    rows.push({
+      sheet: sheetName,
+      row: rowNumber,
+      verdict: "needsAttention",
+      label: result.label,
+      reason: result.reason,
+      changes: [],
+      values: null,
+    });
+    return;
+  }
+
+  parsed.push({ index: rows.length, values: result.values });
+  rows.push({
+    sheet: sheetName,
+    row: rowNumber,
+    verdict: "unchanged",
+    label: result.label,
+    changes: [],
+    values: result.values,
+  });
+}
+
 /**
  * Running an import, in the two phases the spec describes.
  *
@@ -52,15 +110,13 @@ interface StoredRow extends ImportRowPreview {
 export class ImportsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * Acme's price sheet reuses the approved-products importer, because once a
+   * tab is matched to a client every row is the same thing: a client, a
+   * product and a price.
+   */
   importerFor(kind: ImportKind): AnyImporter {
-    if (kind === "priceSheet") {
-      throw new BadRequestException({
-        code: "invalid_request",
-        message: "Acme's own price-sheet format is not wired up yet.",
-      });
-    }
-
-    return IMPORTERS[kind];
+    return kind === "priceSheet" ? approvedImporter : IMPORTERS[kind];
   }
 
   async preview(
@@ -68,51 +124,15 @@ export class ImportsService {
     file: Buffer,
     fileName: string,
     staff: StaffContext,
+    mapping: PriceSheetMapping = {},
   ): Promise<ImportPreview> {
     const importer = this.importerFor(kind);
     const workbook = await readWorkbook(file, fileName);
-    const sheet = readSheet(
-      workbook.worksheets[0]!,
-      importer.columns,
-      importer.required,
-    );
 
-    if (sheet.missing.length > 0) {
-      throw new BadRequestException({
-        code: "invalid_request",
-        message: `That file is missing a column for: ${sheet.missing.join(", ")}. Download the template to see the expected columns.`,
-      });
-    }
-
-    const rows: StoredRow[] = [];
-    const parsed: { index: number; values: unknown }[] = [];
-
-    for (const raw of sheet.rows) {
-      const result = importer.parse(raw.values);
-
-      if (!result.ok) {
-        rows.push({
-          sheet: sheet.name,
-          row: raw.number,
-          verdict: "needsAttention",
-          label: result.label,
-          reason: result.reason,
-          changes: [],
-          values: null,
-        });
-        continue;
-      }
-
-      parsed.push({ index: rows.length, values: result.values });
-      rows.push({
-        sheet: sheet.name,
-        row: raw.number,
-        verdict: "unchanged",
-        label: result.label,
-        changes: [],
-        values: result.values,
-      });
-    }
+    const { rows, parsed, sheets } =
+      kind === "priceSheet"
+        ? await this.readPriceSheet(workbook, mapping)
+        : this.readSingleSheet(workbook, importer);
 
     // One read for the whole file, not one per row: the spec asks these to
     // handle thousands of rows.
@@ -155,7 +175,118 @@ export class ImportsService {
       fileName,
       counts,
       rows: rows.map(withoutValues),
+      ...(sheets ? { sheets } : {}),
     };
+  }
+
+  /** The ordinary case: one sheet, one set of columns. */
+  private readSingleSheet(
+    workbook: ExcelJS.Workbook,
+    importer: AnyImporter,
+  ): ReadResult {
+    const sheet = readSheet(
+      workbook.worksheets[0]!,
+      importer.columns,
+      importer.required,
+    );
+
+    if (sheet.missing.length > 0) {
+      throw new BadRequestException({
+        code: "invalid_request",
+        message: `That file is missing a column for: ${sheet.missing.join(", ")}. Download the template to see the expected columns.`,
+      });
+    }
+
+    const rows: StoredRow[] = [];
+    const parsed: ParsedEntry[] = [];
+
+    for (const raw of sheet.rows) {
+      collect(importer, sheet.name, raw.number, raw.values, rows, parsed);
+    }
+
+    return { rows, parsed };
+  }
+
+  /**
+   * Acme's price sheet: a tab per client.
+   *
+   * Every tab is matched to a client by name and Acme confirms or corrects it,
+   * which is the spec's rule and not a nicety — Acme's own file carries a
+   * "HARBOUR LANE CAFE" tab for a client that was never created. An unassigned
+   * tab's rows all need attention and say so, rather than being dropped
+   * quietly or guessed into the wrong client's prices.
+   */
+  private async readPriceSheet(
+    workbook: ExcelJS.Workbook,
+    mapping: PriceSheetMapping,
+  ): Promise<ReadResult> {
+    const clients = await this.prisma.client.findMany({
+      select: { code: true, name: true },
+    });
+
+    const rows: StoredRow[] = [];
+    const parsed: ParsedEntry[] = [];
+    const sheets: SheetAssignment[] = [];
+
+    for (const worksheet of workbook.worksheets) {
+      const sheet = readSheet(worksheet, PRICE_SHEET_COLUMNS, PRICE_SHEET_REQUIRED);
+
+      const chosen = mapping[worksheet.name];
+      const clientCode =
+        chosen === undefined
+          ? matchClientByTab(worksheet.name, clients)
+          : chosen.trim().toUpperCase() || null;
+
+      sheets.push({
+        sheet: worksheet.name,
+        clientCode,
+        // An explicitly emptied tab is "chosen", not "none": the preview has
+        // to tell "we could not match this" apart from "you excluded this".
+        matchedBy:
+          chosen !== undefined ? "chosen" : clientCode === null ? "none" : "name",
+        rowCount: sheet.rows.length,
+      });
+
+      if (sheet.missing.length > 0) {
+        rows.push({
+          sheet: worksheet.name,
+          row: 1,
+          verdict: "needsAttention",
+          label: worksheet.name,
+          reason: `This tab has no column for: ${sheet.missing.join(", ")}`,
+          changes: [],
+          values: null,
+        });
+        continue;
+      }
+
+      for (const raw of sheet.rows) {
+        if (!clientCode) {
+          rows.push({
+            sheet: worksheet.name,
+            row: raw.number,
+            verdict: "needsAttention",
+            label: raw.values.productCode ?? worksheet.name,
+            reason: `Choose which client the "${worksheet.name}" tab belongs to`,
+            changes: [],
+            values: null,
+          });
+          continue;
+        }
+
+        // The tab supplies the client; the row supplies the rest.
+        collect(
+          approvedImporter,
+          worksheet.name,
+          raw.number,
+          { ...raw.values, clientCode },
+          rows,
+          parsed,
+        );
+      }
+    }
+
+    return { rows, parsed, sheets };
   }
 
   async confirm(runId: string, staff: StaffContext): Promise<ImportResult> {

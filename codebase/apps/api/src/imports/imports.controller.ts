@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -12,7 +13,12 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { importKindSchema, type ImportKind, type Permission } from "@app/contracts";
+import {
+  importKindSchema,
+  priceSheetMappingSchema,
+  type ImportKind,
+  type Permission,
+} from "@app/contracts";
 import {
   ActingStaff,
   requireAddressAdministrator,
@@ -73,6 +79,7 @@ export class ImportsController {
     @ActingStaff() staff: StaffContext,
     @Param("kind", zodPipe(importKindSchema)) kind: ImportKind,
     @UploadedFile() file: UploadedSpreadsheet | undefined,
+    @Body("mapping") rawMapping?: string,
   ) {
     authorise(staff, kind);
 
@@ -83,7 +90,13 @@ export class ImportsController {
       });
     }
 
-    return this.imports.preview(kind, file.buffer, file.originalname, staff);
+    return this.imports.preview(
+      kind,
+      file.buffer,
+      file.originalname,
+      staff,
+      parseMapping(rawMapping),
+    );
   }
 
   /** Apply exactly what the preview showed. */
@@ -126,6 +139,24 @@ export class ImportsController {
 
     const importer = this.imports.importerFor(kind);
     return importer.template;
+  }
+}
+
+/**
+ * The tab-to-client mapping, which rides along as a form field because the
+ * request is multipart. Previewing again with a corrected mapping is cheap:
+ * nothing was saved the first time.
+ */
+function parseMapping(raw: string | undefined) {
+  if (!raw) return {};
+
+  try {
+    return priceSheetMappingSchema.parse(JSON.parse(raw));
+  } catch {
+    throw new BadRequestException({
+      code: "invalid_request",
+      message: "The tab mapping was not readable.",
+    });
   }
 }
 
