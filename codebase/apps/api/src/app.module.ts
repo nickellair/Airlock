@@ -10,6 +10,7 @@ import { HealthModule } from "./health/health.module.js";
 import { OrdersModule } from "./orders/orders.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { SearchModule } from "./search/search.module.js";
+import { StaffAccountsModule } from "./staff/staff.module.js";
 import { validateEnv } from "./config/env.js";
 
 @Module({
@@ -41,6 +42,7 @@ import { validateEnv } from "./config/env.js";
     OrdersModule,
     DashboardModule,
     SearchModule,
+    StaffAccountsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -1,0 +1,114 @@
+import {
+  Body,
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from "@nestjs/common";
+import {
+  newStaffSchema,
+  staffInputSchema,
+  staffStatusInputSchema,
+  type NewStaffInput,
+  type StaffInput,
+  type StaffStatusInput,
+} from "@app/contracts";
+import { ActingStaff, requirePermission } from "../common/staff/staff-context.js";
+import type { StaffContext } from "../common/staff/staff-context.js";
+import { StaffGuard } from "../common/staff/staff.guard.js";
+import { zodPipe } from "../common/validation/zod.pipe.js";
+import { StaffRepository } from "./staff.repository.js";
+import { StaffService } from "./staff.service.js";
+
+/**
+ * Acme's own staff.
+ *
+ * Everything here needs `manageUsers` except `/staff/me`, which is how a
+ * client learns who it is signed in as. That route is the seam real
+ * authentication will fill: today the guard answers it from a development
+ * stub, and nothing above it has to change when it answers from a token.
+ */
+@Controller("staff")
+@UseGuards(StaffGuard)
+export class StaffController {
+  constructor(
+    private readonly staff: StaffRepository,
+    private readonly service: StaffService,
+  ) {}
+
+  /** Declared before `:staffId`, which would otherwise match "me". */
+  @Get("me")
+  async me(@ActingStaff() acting: StaffContext) {
+    const staff = await this.staff.get(acting.staffId);
+
+    if (!staff) {
+      throw new NotFoundException({
+        code: "not_found",
+        message: "The signed-in account no longer exists.",
+      });
+    }
+
+    return staff;
+  }
+
+  @Get()
+  async list(@ActingStaff() staff: StaffContext) {
+    requirePermission(staff, "manageUsers");
+
+    return this.staff.list();
+  }
+
+  @Get(":staffId")
+  async get(
+    @ActingStaff() staff: StaffContext,
+    @Param("staffId") staffId: string,
+  ) {
+    requirePermission(staff, "manageUsers");
+
+    const member = await this.staff.get(staffId);
+
+    if (!member) {
+      throw new NotFoundException({
+        code: "not_found",
+        message: "No such staff member.",
+      });
+    }
+
+    return member;
+  }
+
+  @Post()
+  async create(
+    @ActingStaff() staff: StaffContext,
+    @Body(zodPipe(newStaffSchema)) body: NewStaffInput,
+  ) {
+    requirePermission(staff, "manageUsers");
+
+    return this.service.create(body);
+  }
+
+  @Patch(":staffId")
+  async update(
+    @ActingStaff() staff: StaffContext,
+    @Param("staffId") staffId: string,
+    @Body(zodPipe(staffInputSchema)) body: StaffInput,
+  ) {
+    requirePermission(staff, "manageUsers");
+
+    return this.service.update(staffId, body);
+  }
+
+  @Patch(":staffId/status")
+  async setStatus(
+    @ActingStaff() staff: StaffContext,
+    @Param("staffId") staffId: string,
+    @Body(zodPipe(staffStatusInputSchema)) body: StaffStatusInput,
+  ) {
+    requirePermission(staff, "manageUsers");
+
+    return this.service.setStatus(staffId, body.status, staff.staffId);
+  }
+}
