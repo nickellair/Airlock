@@ -41,6 +41,12 @@
   --acme-ok: #1f7a52;
   --acme-warn: #9a7414;
   --acme-info: #3a6a92;
+  /* Carries meaning in the admin: the Administrator role, and products in
+     the command palette. It was missing, so both fell back to grey. */
+  --acme-violet: #7a4a86;
+  --acme-gold-ink: #9a7b27;
+  --acme-frozen-ink: #2c5ba8;
+  --acme-pantry-ink: #3b6b53;
   --acme-danger: #b5462f;
 }
 
@@ -77,7 +83,14 @@
   --tint-info: #e7eef3;
   --tint-danger: #f6e7e3;
   --tint-gold: #f3ecdc;
+  --tint-violet: #f1e9f2;
   --tint-neutral: #f1efe8;
+  /* Divisions get their own tints rather than borrowing the status palette: a
+     division badge sits beside a status badge in the catalogue, and the two
+     must not read as the same thing. Acme Gourmet reuses the gold tint, which is
+     what the design already specifies for it. */
+  --tint-frozen: #e7effb;
+  --tint-pantry: #e9eeeb;
 
   /* On a dark surface. Not theme-scoped: see the palette note above. */
   --surface-glass: rgb(255 255 255 / 0.04);
@@ -133,7 +146,14 @@
   --color-tint-info: var(--tint-info);
   --color-tint-danger: var(--tint-danger);
   --color-tint-gold: var(--tint-gold);
+  --color-tint-violet: var(--tint-violet);
+  --color-violet: var(--acme-violet);
+  --color-gold-ink: var(--acme-gold-ink);
   --color-tint-neutral: var(--tint-neutral);
+  --color-tint-frozen: var(--tint-frozen);
+  --color-tint-pantry: var(--tint-pantry);
+  --color-frozen-ink: var(--acme-frozen-ink);
+  --color-pantry-ink: var(--acme-pantry-ink);
 
   --color-glass: var(--surface-glass);
   --color-border-glass: var(--border-glass);
@@ -152,6 +172,8 @@
   --radius-card: 15px;
   --radius-control: 12px;
   --radius-icon: 11px;
+  /* Small tinted tiles that sit inside a row, such as search results. */
+  --radius-icon-sm: 9px;
   --radius-sheet: 26px;
   /* The sign-in panel's own radius, from the approved design. */
   --radius-panel: 22px;
