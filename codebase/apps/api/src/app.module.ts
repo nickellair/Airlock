@@ -7,6 +7,7 @@ import { CatalogueModule } from "./catalogue/catalogue.module.js";
 import { ClientsModule } from "./clients/clients.module.js";
 import { DashboardModule } from "./dashboard/dashboard.module.js";
 import { HealthModule } from "./health/health.module.js";
+import { ImportsModule } from "./imports/imports.module.js";
 import { OrdersModule } from "./orders/orders.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { SearchModule } from "./search/search.module.js";
@@ -43,6 +44,7 @@ import { validateEnv } from "./config/env.js";
     DashboardModule,
     SearchModule,
     StaffAccountsModule,
+    ImportsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
