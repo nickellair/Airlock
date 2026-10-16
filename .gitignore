@@ -38,5 +38,7 @@ coverage/
 # Prisma generates TypeScript source; it is build output.
 codebase/apps/api/src/generated/
 
-# Uploaded product photos (MEDIA_ROOT). Content, not source.
+# Uploaded product photos (MEDIA_ROOT), wherever the app's working directory
+# puts them. Not apps/admin/public/media, which is artwork that ships.
 codebase/media/
+codebase/apps/api/media/
