@@ -37,7 +37,7 @@ import { ImportsService } from "./imports.service.js";
  * Addresses are the exception: decision D3 makes them Administrator-only,
  * which is a role rather than a switch.
  */
-const PERMISSION: Record<Exclude<ImportKind, "addresses">, Permission> = {
+const PERMISSION: Record<Exclude<ImportKind, "addresses" | "photos">, Permission> = {
   products: "manageProducts",
   clients: "manageClients",
   approvedProducts: "managePricing",
@@ -163,6 +163,13 @@ function parseMapping(raw: string | undefined) {
 function authorise(staff: StaffContext, kind: ImportKind): void {
   if (kind === "addresses") {
     requireAddressAdministrator(staff);
+    return;
+  }
+
+  if (kind === "photos") {
+    // Rejected further in with a message pointing at the right route; the
+    // permission is the catalogue's either way.
+    requirePermission(staff, "manageProducts");
     return;
   }
 

@@ -33,7 +33,10 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyImporter = Importer<any, any>;
 
-const IMPORTERS: Record<Exclude<ImportKind, "priceSheet">, AnyImporter> = {
+/** Photos are files, not rows, and have their own service. See PhotosService. */
+type RowImportKind = Exclude<ImportKind, "priceSheet" | "photos">;
+
+const IMPORTERS: Record<RowImportKind, AnyImporter> = {
   products: productsImporter,
   clients: clientsImporter,
   addresses: addressesImporter,
@@ -116,6 +119,13 @@ export class ImportsService {
    * product and a price.
    */
   importerFor(kind: ImportKind): AnyImporter {
+    if (kind === "photos") {
+      throw new BadRequestException({
+        code: "invalid_request",
+        message: "Product photos are uploaded through /photos, not here.",
+      });
+    }
+
     return kind === "priceSheet" ? approvedImporter : IMPORTERS[kind];
   }
 

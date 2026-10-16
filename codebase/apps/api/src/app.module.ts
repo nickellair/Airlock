@@ -10,6 +10,7 @@ import { HealthModule } from "./health/health.module.js";
 import { ExportsModule } from "./exports/exports.module.js";
 import { ImportsModule } from "./imports/imports.module.js";
 import { OrdersModule } from "./orders/orders.module.js";
+import { PhotosModule } from "./photos/photos.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { SearchModule } from "./search/search.module.js";
 import { StaffAccountsModule } from "./staff/staff.module.js";
@@ -47,6 +48,7 @@ import { validateEnv } from "./config/env.js";
     StaffAccountsModule,
     ImportsModule,
     ExportsModule,
+    PhotosModule,
   ],
   controllers: [AppController],
   providers: [AppService],
