@@ -71,7 +71,36 @@ export interface ImportPreview {
   fileName: string;
   counts: ImportCounts;
   rows: ImportRowPreview[];
+  /** Only for a file with a tab per client. See SheetAssignment. */
+  sheets?: SheetAssignment[];
 }
+
+/**
+ * Which client one tab of Acme's price sheet belongs to.
+ *
+ * The spec says Acme confirms this in the preview rather than the import
+ * guessing silently, and Acme's own file shows why: it has a "HARBOUR LANE CAFE"
+ * tab and no such client exists. A tab nobody assigns is skipped, not
+ * invented.
+ */
+export interface SheetAssignment {
+  sheet: string;
+  /** The client code this tab was matched or assigned to, if any. */
+  clientCode: string | null;
+  /** How it got that code, so the preview can say "we guessed this". */
+  matchedBy: "name" | "chosen" | "none";
+  rowCount: number;
+}
+
+/**
+ * Re-previewing a price sheet with the tabs assigned by hand.
+ *
+ * Sent as a map of sheet name to client code; a sheet left out keeps its
+ * automatic match, and a sheet mapped to an empty string is deliberately
+ * excluded.
+ */
+export const priceSheetMappingSchema = z.record(z.string(), z.string());
+export type PriceSheetMapping = z.infer<typeof priceSheetMappingSchema>;
 
 export interface ImportResult {
   runId: string;
