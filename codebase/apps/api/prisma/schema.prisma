@@ -70,6 +70,7 @@ enum ImportKind {
   approvedProducts
   orders
   priceSheet
+  photos
 }
 
 enum ImportStatus {

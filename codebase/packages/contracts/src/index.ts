@@ -27,3 +27,4 @@ export * from "./search.js";
 export * from "./staff-write.js";
 export * from "./import.js";
 export * from "./export.js";
+export * from "./photo.js";

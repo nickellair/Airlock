@@ -19,6 +19,8 @@ export const importKindSchema = z.enum([
   "approvedProducts",
   "orders",
   "priceSheet",
+  /** Files rather than rows: see photo.ts for the shape its preview takes. */
+  "photos",
 ]);
 export type ImportKind = z.infer<typeof importKindSchema>;
 
