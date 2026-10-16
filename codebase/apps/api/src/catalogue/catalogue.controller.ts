@@ -1,18 +1,31 @@
 import {
+  Body,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   NotFoundException,
   Param,
+  Patch,
+  Post,
   Query,
   UseGuards,
 } from "@nestjs/common";
-import { productQuerySchema, type ProductQuery } from "@app/contracts";
+import {
+  productInputSchema,
+  productQuerySchema,
+  productStatusInputSchema,
+  type ProductInput,
+  type ProductQuery,
+  type ProductStatusInput,
+} from "@app/contracts";
 import { ClientsRepository } from "../clients/clients.repository.js";
 import { ActingStaff, requirePermission } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 import { StaffGuard } from "../common/staff/staff.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { ProductsRepository } from "./products.repository.js";
+import { ProductsService } from "./products.service.js";
 
 /**
  * The catalogue, for Acme staff.
@@ -26,6 +39,7 @@ import { ProductsRepository } from "./products.repository.js";
 export class CatalogueController {
   constructor(
     private readonly products: ProductsRepository,
+    private readonly service: ProductsService,
     private readonly clients: ClientsRepository,
   ) {}
 
@@ -91,5 +105,55 @@ export class CatalogueController {
     requirePermission(staff, "managePricing");
 
     return this.clients.listClientAccess(productId);
+  }
+
+  @Post()
+  async create(
+    @ActingStaff() staff: StaffContext,
+    @Body(zodPipe(productInputSchema)) body: ProductInput,
+  ) {
+    requirePermission(staff, "manageProducts");
+
+    return this.service.create(body);
+  }
+
+  @Patch(":productId")
+  async update(
+    @ActingStaff() staff: StaffContext,
+    @Param("productId") productId: string,
+    @Body(zodPipe(productInputSchema)) body: ProductInput,
+  ) {
+    requirePermission(staff, "manageProducts");
+
+    return this.service.update(productId, body);
+  }
+
+  /** Hiding a product from clients, which is never a delete. */
+  @Patch(":productId/status")
+  async setStatus(
+    @ActingStaff() staff: StaffContext,
+    @Param("productId") productId: string,
+    @Body(zodPipe(productStatusInputSchema)) body: ProductStatusInput,
+  ) {
+    requirePermission(staff, "manageProducts");
+
+    return this.service.setStatus(productId, body.status);
+  }
+
+  /**
+   * Archive: out of the catalogue and out of every client's range.
+   *
+   * A POST rather than a DELETE, because nothing is deleted and the response
+   * says how many approved rows went with it.
+   */
+  @Post(":productId/archive")
+  @HttpCode(HttpStatus.OK)
+  async archive(
+    @ActingStaff() staff: StaffContext,
+    @Param("productId") productId: string,
+  ) {
+    requirePermission(staff, "manageProducts");
+
+    return this.service.archive(productId);
   }
 }
