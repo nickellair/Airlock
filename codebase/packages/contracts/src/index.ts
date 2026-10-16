@@ -23,3 +23,4 @@ export * from "./list-query.js";
 export * from "./order-write.js";
 export * from "./product-write.js";
 export * from "./client-write.js";
+export * from "./search.js";
