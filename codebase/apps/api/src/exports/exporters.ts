@@ -11,7 +11,12 @@ import { approvedImporter } from "../imports/kinds/approved.importer.js";
 import { clientsImporter } from "../imports/kinds/clients.importer.js";
 import { ordersImporter } from "../imports/kinds/orders.importer.js";
 import { productsImporter } from "../imports/kinds/products.importer.js";
-import { aedNumber, readableDate, type Cell } from "./sheet-writer.js";
+import {
+  aedNumber,
+  readableDate,
+  readableDateTime,
+  type Cell,
+} from "./sheet-writer.js";
 
 /**
  * The screen filters an export repeats for `scope=view`.
@@ -306,6 +311,50 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
   },
 
   /** Export only: there is no Users import, and the spec does not offer one. */
+  /**
+   * The sign-in history, across everybody.
+   *
+   * Export-only: the spec's table leaves the import column empty, and a
+   * history you can write to is not a history. The columns are therefore
+   * not an importer's — this is the one exporter with no round trip to
+   * hold, which is why it names its own.
+   */
+  signIns: {
+    kind: "signIns",
+    stem: "sign-in-history",
+    sheetName: "Sign-in history",
+    permission: "manageUsers",
+    header: [
+      "When", "Name", "Email", "Method", "Result",
+      "Device", "Location", "IP",
+    ],
+    async rows(prisma, filters) {
+      const search = like(filters.q);
+      const events = await prisma.signInEvent.findMany({
+        where: search ? { email: search } : {},
+        orderBy: { at: "desc" },
+        // A history grows without limit; an export of it has to stop
+        // somewhere, and the most recent is what anyone is looking for.
+        take: 5_000,
+        include: {
+          staff: { select: { name: true } },
+          client: { select: { name: true } },
+        },
+      });
+
+      return events.map((event) => [
+        readableDateTime(event.at),
+        event.staff?.name ?? event.client?.name ?? "",
+        event.email,
+        event.method,
+        event.succeeded ? "Signed in" : `Failed — ${event.reason}`,
+        event.device,
+        event.location,
+        event.ip,
+      ]);
+    },
+  },
+
   users: {
     kind: "users",
     stem: "users",

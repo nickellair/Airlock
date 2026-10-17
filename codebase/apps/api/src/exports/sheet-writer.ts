@@ -47,6 +47,21 @@ export function aedNumber(fils: number): number {
   return Number((fils / 100).toFixed(2));
 }
 
+/** "11 Oct 2026, 10:42" — a sign-in needs the time, not just the day. */
+export function readableDateTime(value: Date | string | null | undefined): string {
+  if (!value) return "";
+
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Dubai",
+  }).format(typeof value === "string" ? new Date(value) : value);
+}
+
 /** "11 Oct 2026", which is what the spec asks a date to look like. */
 export function readableDate(value: Date | string | null | undefined): string {
   if (!value) return "";

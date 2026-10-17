@@ -1,12 +1,18 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import {
   DEFAULT_PERMISSIONS,
   type NewStaffInput,
   type Permission,
+  type SignInRecord,
   type StaffInput,
   type StaffStatus,
 } from "@app/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
+import type { Env } from "../config/env.js";
+import { MailSender } from "../mail/mail-sender.js";
+import { invitationEmail } from "../mail/templates.js";
+import { AuthService } from "../auth/auth.service.js";
 
 /**
  * Staff account writes.
@@ -18,19 +24,105 @@ import { PrismaService } from "../prisma/prisma.service.js";
  */
 @Injectable()
 export class StaffService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: ConfigService<Env, true>,
+    private readonly mail: MailSender,
+    private readonly auth: AuthService,
+  ) {}
 
+  /**
+   * Create an account and invite them.
+   *
+   * The spec: "they get an invitation email ('Sign in with this email'). No
+   * password is needed." The invitation is sent after the row exists, so a
+   * failed create never mails somebody about an account they do not have.
+   */
   async create(input: NewStaffInput): Promise<{ id: string }> {
-    return this.prisma.staff.create({
+    const staff = await this.prisma.staff.create({
       data: {
         ...input,
         // A new account starts on its role's defaults. It is given no
         // password: the sign-in code is the only way in until they set one.
         permissions: DEFAULT_PERMISSIONS[input.role],
         status: "active",
+        invitedAt: new Date(),
       },
+      select: { id: true, name: true, email: true },
+    });
+
+    await this.mail.send(
+      invitationEmail(staff.email, staff.name, this.adminUrl),
+    );
+
+    return { id: staff.id };
+  }
+
+  /**
+   * Send the invitation again.
+   *
+   * The spec puts a "Resend invitation" button in the Users panel. It
+   * carries nothing that signs anyone in — see invitationEmail — so sending
+   * it twice is harmless, and `invitedAt` moving is what gives the button
+   * visible feedback.
+   */
+  async invite(staffId: string): Promise<{ id: string; invitedAt: string }> {
+    const staff = await this.prisma.staff.findUnique({
+      where: { id: staffId },
+      select: { id: true, name: true, email: true, status: true },
+    });
+
+    if (!staff) {
+      throw new NotFoundException({
+        code: "not_found",
+        message: "No such staff member.",
+      });
+    }
+
+    if (staff.status !== "active") {
+      throw new ConflictException({
+        code: "conflict",
+        message: "That account is deactivated, so it cannot be signed in to.",
+      });
+    }
+
+    const invitedAt = new Date();
+    await this.prisma.staff.update({
+      where: { id: staffId },
+      data: { invitedAt },
       select: { id: true },
     });
+
+    await this.mail.send(
+      invitationEmail(staff.email, staff.name, this.adminUrl),
+    );
+
+    return { id: staff.id, invitedAt: invitedAt.toISOString() };
+  }
+
+  /**
+   * An Administrator removes somebody's password.
+   *
+   * The spec's wording: "If set, an Administrator can Remove password (the
+   * person then signs in with a code)." That is also the only recovery path
+   * for a forgotten one, since there is deliberately no reset flow.
+   */
+  async removePassword(staffId: string, byName: string): Promise<{ id: string }> {
+    await this.require(staffId);
+    await this.auth.removePassword(staffId, byName);
+
+    return { id: staffId };
+  }
+
+  /** The spec's "Sign-in history" tab on a staff member. */
+  async signInHistory(staffId: string, limit: number): Promise<SignInRecord[]> {
+    await this.require(staffId);
+
+    return this.auth.signInHistory({ kind: "staff", id: staffId }, limit);
+  }
+
+  private get adminUrl(): string {
+    return this.config.get("ADMIN_URL", { infer: true });
   }
 
   /**

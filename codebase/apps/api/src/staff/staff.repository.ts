@@ -11,6 +11,7 @@ const ROW = {
   lastSignInAt: true,
   permissions: true,
   passwordSetAt: true,
+  invitedAt: true,
 } as const;
 
 type Row = {
@@ -22,6 +23,7 @@ type Row = {
   lastSignInAt: Date | null;
   permissions: string[];
   passwordSetAt: Date | null;
+  invitedAt: Date | null;
 };
 
 /**
@@ -76,6 +78,7 @@ export function toStaff(row: Row): Staff {
     status: row.status as StaffStatus,
     hasPassword: row.passwordSetAt !== null,
     ...(row.lastSignInAt ? { lastSignInAt: row.lastSignInAt.toISOString() } : {}),
+    ...(row.invitedAt ? { invitedAt: row.invitedAt.toISOString() } : {}),
   };
 }
 
