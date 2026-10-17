@@ -63,6 +63,21 @@ enum Permission {
 /// What an AddressVersion row records.
 /// What an import run was for. The spec lists six import surfaces; photos are
 /// not among them because they are files, not rows.
+/// How somebody got in. Shown in the sign-in history.
+enum SignInMethod {
+  code
+  password
+}
+
+/// The three themes the admin panel is specified with (spec §8). Hyphenated
+/// in the contract, so the one value that is not a valid identifier is mapped
+/// rather than renamed — the API and the CSS both say "semi-dark".
+enum Theme {
+  light
+  semi_dark @map("semi-dark")
+  dark
+}
+
 enum ImportKind {
   products
   clients
@@ -96,14 +111,25 @@ model Staff {
   status      RecordStatus @default(active)
 
   /// The contract's `hasPassword` is this being non-null. A password is
-  /// optional and admin-panel only. The credential itself arrives with the
-  /// auth phase; this column survives it and is what the "your password was
+  /// optional and admin-panel only, and is what the "your password was
   /// changed" security email is sent from.
   passwordSetAt DateTime? @db.Timestamptz(6)
 
-  /// TODO(auth phase): denormalised from the sign-in history table that does
-  /// not exist yet. The Users list shows it today.
+  /// scrypt, as `N$r$p$salt$hash`. Null for the staff who never set one,
+  /// which is most of them: a code is the normal way in.
+  passwordHash String?
+
+  /// Denormalised from SignInEvent so the Users list does not aggregate the
+  /// history on every render. Written in the same transaction as the event.
   lastSignInAt DateTime? @db.Timestamptz(6)
+
+  /// When the invitation was last sent. The Users panel shows it beside
+  /// "Resend invitation", so a second click has visible feedback.
+  invitedAt DateTime? @db.Timestamptz(6)
+
+  /// Remembered per person rather than only in a cookie: signing in on
+  /// another machine should bring your theme with you.
+  theme Theme @default(light)
 
   createdAt DateTime @default(now()) @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
@@ -112,6 +138,9 @@ model Staff {
   addressChanges AddressVersion[]
   orderEvents    OrderEvent[]
   imports        ImportRun[]
+  sessions       Session[]
+  signIns        SignInEvent[]
+  signInCodes    SignInCode[]
 
   /// listStaff() sorts by name; the status filter is the next thing this list
   /// will grow.
@@ -129,11 +158,11 @@ model Client {
   code String @unique
   name String
 
-  contactName String @default("")
+  contactName  String @default("")
   /// Globally unique: the import's error is "Email already used by another
   /// client".
-  email       String @unique
-  phone       String @default("")
+  email        String @unique
+  phone        String @default("")
   /// Free text, e.g. "30 days from invoice".
   paymentTerms String @default("")
 
@@ -146,9 +175,12 @@ model Client {
   createdAt DateTime @default(now()) @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
 
-  addresses Address[]
-  approved  ApprovedProduct[]
-  orders    Order[]
+  addresses   Address[]
+  approved    ApprovedProduct[]
+  orders      Order[]
+  sessions    Session[]
+  signIns     SignInEvent[]
+  signInCodes SignInCode[]
 
   /// listClients() filters on status and sorts by name; countActiveClients()
   /// is an index-only count.
@@ -211,11 +243,11 @@ model AddressVersion {
   siteContact String @default("")
   phone       String @default("")
 
-  changedAt DateTime @default(now()) @db.Timestamptz(6)
+  changedAt     DateTime @default(now()) @db.Timestamptz(6)
   /// Nullable so deactivating a staff member never blocks history;
   /// changedByName is frozen and always present.
   changedById   String?
-  changedBy     Staff?  @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  changedBy     Staff?   @relation(fields: [changedById], references: [id], onDelete: SetNull)
   changedByName String
 
   /// The orders that froze this exact version.
@@ -232,8 +264,8 @@ model Product {
   id String @id @default(cuid())
 
   /// PC-BRB. The key the Products and Product-photos imports match on.
-  code String @unique
-  name String
+  code  String @unique
+  name  String
   /// Required by the customer app's search, which matches name, code or brand.
   brand String @default("")
 
@@ -259,10 +291,10 @@ model Product {
   moq      Int?
 
   /// Inactive products are hidden from clients but kept.
-  status RecordStatus @default(active)
+  status     RecordStatus @default(active)
   /// Soft delete: "past orders keep their copy of the product". The admin
   /// steers staff to Inactive first; Remove writes this, never a DELETE.
-  archivedAt DateTime? @db.Timestamptz(6)
+  archivedAt DateTime?    @db.Timestamptz(6)
 
   createdAt DateTime @default(now()) @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
@@ -470,4 +502,125 @@ model ImportRun {
   /// The import history list, newest first, per kind.
   @@index([kind, createdAt(sort: Desc)])
   @@index([byStaffId])
+}
+
+// -------------------------------------------------------------------- auth
+
+/// A 6-digit sign-in code, waiting to be used.
+///
+/// One table for staff and clients both: the code flow is identical and the
+/// spec describes it in the same words in both apps. Which kind of account it
+/// belongs to is whichever id is set — see the CHECK constraint in the
+/// migration, which refuses a row with neither or both.
+///
+/// The code itself is never stored. `codeHash` is an HMAC of it under the
+/// server's AUTH_SECRET, so a leaked database cannot be read backwards into
+/// live codes: a 6-digit number has only a million possibilities and any
+/// ordinary hash of one falls in milliseconds.
+model SignInCode {
+  id String @id @default(cuid())
+
+  /// The address the code was sent to, kept even when no account matched, so
+  /// a flood of requests for unknown addresses is visible.
+  email    String
+  codeHash String
+
+  staffId String?
+  staff   Staff?  @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  clientId String?
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  /// Counts wrong guesses. At CODE_MAX_ATTEMPTS the code is dead and the
+  /// person is told to request a new one, which is the spec's wording.
+  attempts Int @default(0)
+
+  expiresAt DateTime  @db.Timestamptz(6)
+  /// Set the moment it works. A code is single-use.
+  usedAt    DateTime? @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+
+  /// Verification looks up the newest live code for an address.
+  @@index([email, createdAt(sort: Desc)])
+  @@index([staffId])
+  @@index([clientId])
+}
+
+/// A signed-in session, one row per sign-in that worked.
+///
+/// The token is opaque and random; only its SHA-256 is stored. A fast hash is
+/// the right choice here and the wrong one for a password: the token has 256
+/// bits of entropy, so there is no dictionary to try, and the hash is checked
+/// on every single request.
+model Session {
+  id        String @id @default(cuid())
+  tokenHash String @unique
+
+  staffId String?
+  staff   Staff?  @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  clientId String?
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  /// Idle expiry, pushed forward as the session is used. Staff get hours and
+  /// clients get months: the spec signs staff out after inactivity and
+  /// promises a client stays signed in until they sign out.
+  expiresAt  DateTime @db.Timestamptz(6)
+  /// Only written when it moves by more than a minute, so reading a page does
+  /// not mean a write per request.
+  lastSeenAt DateTime @default(now()) @db.Timestamptz(6)
+
+  /// Set on sign-out. Kept rather than deleted so "signed out at" is answerable.
+  revokedAt DateTime? @db.Timestamptz(6)
+
+  userAgent String @default("")
+  ip        String @default("")
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([staffId])
+  @@index([clientId])
+  /// Sweeping expired sessions.
+  @@index([expiresAt])
+}
+
+/// Every sign-in, successful or not. Append-only.
+///
+/// The spec asks the Users panel for "date and time · method · device /
+/// browser · approximate location · IP", and My account for the last 20 of
+/// your own. Failures are recorded too — a list of only successes cannot
+/// show you somebody trying.
+model SignInEvent {
+  id String @id @default(cuid())
+
+  /// Nullable with the email frozen, like OrderEvent freezes a name: an
+  /// attempt against an address with no account still belongs in the record.
+  staffId String?
+  staff   Staff?  @relation(fields: [staffId], references: [id], onDelete: SetNull)
+
+  clientId String?
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  email  String
+  method SignInMethod
+
+  succeeded Boolean
+  /// Why it failed, in the API's own words. Empty when it worked.
+  reason    String  @default("")
+
+  /// Parsed at write time into "Chrome on macOS": the raw user agent is kept
+  /// as well, because the parsing will be wrong for something eventually.
+  device    String @default("")
+  userAgent String @default("")
+  ip        String @default("")
+  /// Approximate, from whatever the deployment can tell us. Often empty, and
+  /// deliberately not a third-party lookup on every sign-in.
+  location  String @default("")
+
+  at DateTime @default(now()) @db.Timestamptz(6)
+
+  /// Both histories the spec asks for: one person's, newest first.
+  @@index([staffId, at(sort: Desc)])
+  @@index([clientId, at(sort: Desc)])
+  @@index([at(sort: Desc)])
 }
