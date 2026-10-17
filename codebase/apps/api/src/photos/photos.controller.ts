@@ -16,7 +16,12 @@ import {
 } from "@nestjs/common";
 import { FilesInterceptor } from "@nestjs/platform-express";
 import type { Response } from "express";
-import { photoConfirmSchema, type PhotoConfirmInput } from "@app/contracts";
+import {
+  photoConfirmSchema,
+  photoRecropSchema,
+  type PhotoConfirmInput,
+  type PhotoRecropInput,
+} from "@app/contracts";
 import { ActingStaff, requirePermission } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 import { StaffGuard } from "../common/staff/staff.guard.js";
@@ -61,6 +66,20 @@ export class PhotosController {
     }
 
     return this.photos.preview(files, staff);
+  }
+
+  /** Move the square to a different part of the original photo. */
+  @Post("photos/:runId/recrop")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(StaffGuard)
+  async recrop(
+    @ActingStaff() staff: StaffContext,
+    @Param("runId") runId: string,
+    @Body(zodPipe(photoRecropSchema)) body: PhotoRecropInput,
+  ) {
+    requirePermission(staff, "manageProducts");
+
+    return this.photos.recrop(runId, body);
   }
 
   @Post("photos/:runId/confirm")
