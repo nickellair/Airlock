@@ -1,5 +1,6 @@
 import { Sidebar } from "@/components/console/sidebar";
 import { requireSession } from "@/lib/auth/session";
+import { signOutAction } from "../account/actions";
 import { countActiveClients } from "@/lib/data/clients";
 import { countAwaitingAcknowledgement } from "@/lib/data/orders";
 import { countActiveProducts } from "@/lib/data/products";
@@ -26,6 +27,7 @@ export async function ConsoleSidebar() {
       name={session.name}
       role={session.role}
       counts={{ awaiting, clients, products }}
+      onSignOut={signOutAction}
     />
   );
 }
