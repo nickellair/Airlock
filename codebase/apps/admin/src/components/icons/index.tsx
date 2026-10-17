@@ -1,7 +1,7 @@
 /**
  * The icons the admin panel uses, ported from the prototype.
  *
- * Hand-rolled inline SVG rather than an icon package: it is 15 icons, they are
+ * Hand-rolled inline SVG rather than an icon package: they are they are
  * all one line of paths, and they inherit `currentColor` so they follow the
  * token colours automatically.
  *
@@ -131,5 +131,69 @@ export const ArrowRightIcon = ({ className, size = 18 }: IconProps) => (
   <svg {...base(size)} className={className}>
     <path d="M5 12h14" />
     <path d="m12 5 7 7-7 7" />
+  </svg>
+);
+
+/* --- import and export ---------------------------------------------------
+ * The spec's one flow, used everywhere: a file goes up, a file comes down,
+ * and a list of past runs says what happened.
+ */
+
+export const UploadIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <path d="M7 9l5-5 5 5" />
+    <path d="M12 4v12" />
+  </svg>
+);
+
+export const DownloadIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <path d="M7 11l5 5 5-5" />
+    <path d="M12 4v12" />
+  </svg>
+);
+
+export const FileIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5" />
+  </svg>
+);
+
+export const ImageIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <circle cx="8.5" cy="8.5" r="1.5" />
+    <path d="M21 15l-5-5L5 21" />
+  </svg>
+);
+
+export const AlertIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+    <path d="M12 9v4" />
+    <path d="M12 17h.01" />
+  </svg>
+);
+
+export const ClockIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
+
+export const ChevronDownIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+export const CropIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <path d="M6 2v14a2 2 0 0 0 2 2h14" />
+    <path d="M18 22V8a2 2 0 0 0-2-2H2" />
   </svg>
 );
