@@ -210,15 +210,57 @@ downloaded error page.
   shows a pending state rather than a bar that would have to be invented.
   A real one needs the import to report progress, which is a server change.
 
+## Authentication
+
+Email plus a 6-digit code, with a password as an optional extra (spec §1).
+Every rule — single use, the ten-minute expiry, the five-attempt lockout,
+and answering an unknown address exactly like a known one — lives in the
+API, because the mobile app signs in through the same endpoints and has to
+get the same answers.
+
+**The token lives in a cookie here and travels as a bearer.** The API never
+sets a cookie: it serves two origins, this Next server and a React Native
+app, and a cookie reaches neither reliably. So this app keeps the token in an
+HttpOnly cookie on its own origin (`lib/auth/token.ts`) and attaches
+`Authorization: Bearer` in one place (`lib/api/client.ts`). The browser never
+sees the token, and the API has no cookie-authenticated surface, so it has no
+CSRF surface either.
+
+**Two layers guard a route, and both are needed.**
+
+- `middleware.ts` turns away requests with no session cookie. It is here
+  rather than in a layout because under `cacheComponents` a `cookies()` call
+  during render opts the route out of prerendering — it would cost every
+  console route its prerendered shell at once.
+- `requireSession()` asks the API whether the session is actually live, inside
+  the Suspense boundary that was already doing request-time work.
+
+The middleware stops the signed-out; the page stops the stale. Neither is
+sufficient: the middleware cannot tell a live token from a dead one without a
+round trip per navigation, and the page cannot run before the shell is sent.
+
+**`/signed-out` exists to break a loop.** A cookie that is present but
+expired looks signed-in to the middleware, which bounces it away from
+`/sign-in`; the panel then finds the session dead and sends it back. Round and
+round, with no way to sign in again. `requireSession()` therefore redirects to
+`/signed-out`, a Route Handler that deletes the cookie first — the one thing
+neither the middleware nor a render can do. `src/middleware.test.ts` pins it.
+
+**The theme is applied by a script, not by reading a cookie.** Light,
+Semi-dark and Dark all exist in the token layer; a component never asks which
+theme it is in. The choice is stored on the staff row so it follows a person
+to another machine, and cached in a (readable, non-HttpOnly) cookie that a
+small blocking script in `<head>` applies before first paint. That keeps every
+route prerenderable and avoids a flash of the wrong theme. The worst a hostile
+script could do with that cookie is change somebody's colours.
+
 ## Not built yet
 
 Present in the spec, absent here — mostly because the prototype has no design
 for them, so there was nothing to port:
 
-- **Announcements** (§6) and **My account** (§8), including the theme switcher UI.
-- **Sign-in history** (§7) and the date-range filter on the order book.
-- **Real authentication.** `/sign-in` is UI only; `lib/auth/session.ts` returns a
-  fixed Administrator. Replacing it is one function.
+- **Announcements** (§6).
+- The **date-range filter** on the order book.
 - **MOV** (decision D4).
 
 ## Testing
@@ -248,5 +290,16 @@ itself, which is throwaway.
 - **Server Action submissions were verified by unit test, not by clicking.**
   The mutation logic is well covered; the wiring between a form submit and its
   action has not been exercised in a browser.
+- **The sign-in flow was verified end to end with a real session, by hand.**
+  Requesting a code, reading it out of the API log, exchanging it for a token,
+  carrying that token in the cookie, reaching every console route and a
+  protected download, and the stale-cookie loop. What is *not* covered is
+  clicking through the six code boxes in a browser: the submit-on-sixth-digit
+  behaviour and the clear-on-submit reset are reasoned about, not observed.
+- **A revoked session answers 200 before it redirects.** That is Partial
+  Prerendering working as designed — the shell is static, and the redirect
+  arrives in the stream. It looks alarming in a terminal, so: the body carries
+  `NEXT_REDIRECT` and no data. Verified by checking that a revoked session
+  renders zero product rows.
 - **No end-to-end tests.** Playwright would be the natural next step, and
   visual-regression screenshots against the prototype would suit a design port.
