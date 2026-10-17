@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { TextField } from "@/components/ui/field";
+import { Suspense } from "react";
 import { AuthCard } from "../../_components/auth-card";
-import { AuthSubmit } from "../../_components/auth-submit";
+import { PasswordForm } from "./_password-form";
 
 export const metadata = { title: "Sign in with a password — airlock Admin" };
 
@@ -9,37 +9,18 @@ export const metadata = { title: "Sign in with a password — airlock Admin" };
  * The optional password branch.
  *
  * A password is admin-panel only and only works for staff who set one in My
- * account; everyone else signs in with a code. There is deliberately no
- * "forgot password" flow — the code is the recovery path.
+ * account; everyone else is told so and sent back to the code. There is
+ * deliberately no "forgot password" flow — the code *is* the recovery path,
+ * which is also why a password can be removed but never reset.
  */
-export default function PasswordSignInPage() {
+export default function PasswordSignInPage({
+  searchParams,
+}: PageProps<"/sign-in/password">) {
   return (
-    <AuthCard
-      title="Sign in"
-      subtitle="With your email and password."
-    >
-      <form action="/" className="mt-6 space-y-3.5">
-        <TextField
-          label="Work email"
-          tone="on-dark"
-          type="email"
-          name="email"
-          autoComplete="email"
-          placeholder="you@acmefoods.example"
-          required
-        />
-        <TextField
-          label="Password"
-          tone="on-dark"
-          type="password"
-          name="password"
-          autoComplete="current-password"
-          placeholder="••••••••"
-          required
-        />
-
-        <AuthSubmit label="Sign in" pendingLabel="Signing in…" />
-      </form>
+    <AuthCard title="Sign in" subtitle="With your email and password.">
+      <Suspense fallback={<PasswordForm next="/" />}>
+        <Form searchParams={searchParams} />
+      </Suspense>
 
       <p className="mt-5 text-center text-[12px] text-on-dark-muted">
         Haven&rsquo;t set a password?{" "}
@@ -52,4 +33,15 @@ export default function PasswordSignInPage() {
       </p>
     </AuthCard>
   );
+}
+
+async function Form({
+  searchParams,
+}: {
+  searchParams: PageProps<"/sign-in/password">["searchParams"];
+}) {
+  const params = await searchParams;
+  const next = typeof params.next === "string" ? params.next : "/";
+
+  return <PasswordForm next={next} />;
 }

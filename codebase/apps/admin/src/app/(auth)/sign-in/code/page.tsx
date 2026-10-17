@@ -13,8 +13,10 @@ export const metadata = { title: "Enter your code — airlock Admin" };
  * supersedes the proposal's password-only flow — so it follows step 1's
  * treatment: the same glass panel, type scale and gold accents.
  *
- * Reading the email from the URL is request-time work, so the panel's frame
- * stays in the prerendered shell and only the address streams in.
+ * Reading the email out of the URL is request-time work, so the panel's
+ * frame stays in the prerendered shell and only the address streams in. The
+ * address is not a secret: it is the one the person just typed, and the code
+ * that goes with it only exists in their inbox.
  */
 export default function CodePage({ searchParams }: PageProps<"/sign-in/code">) {
   return (
@@ -24,7 +26,7 @@ export default function CodePage({ searchParams }: PageProps<"/sign-in/code">) {
           title="Enter your code"
           subtitle="We sent a 6-digit code to your work email."
         >
-          <CodeEntry />
+          <div className="mt-6 h-12" />
         </AuthCard>
       }
     >
@@ -40,6 +42,7 @@ async function Panel({
 }) {
   const params = await searchParams;
   const email = typeof params.email === "string" ? params.email : "";
+  const next = typeof params.next === "string" ? params.next : "/";
 
   return (
     <AuthCard
@@ -55,10 +58,10 @@ async function Panel({
         )
       }
     >
-      <CodeEntry />
+      <CodeEntry email={email} next={next} />
 
       <div className="mt-5 flex items-center justify-between gap-3 text-[12px] text-on-dark-muted">
-        <ResendCode />
+        <ResendCode email={email} />
         <Link
           href="/sign-in"
           className="font-semibold text-gold-soft underline-offset-4 hover:underline"

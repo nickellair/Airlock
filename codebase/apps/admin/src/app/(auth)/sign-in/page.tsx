@@ -1,37 +1,30 @@
 import Link from "next/link";
-import { TextField } from "@/components/ui/field";
+import { Suspense } from "react";
 import { AuthCard } from "../_components/auth-card";
-import { AuthSubmit } from "../_components/auth-submit";
+import { EmailForm } from "./_email-form";
 
 export const metadata = { title: "Sign in — airlock Admin" };
 
 /**
  * Step 1 of sign-in: the email address.
  *
- * No authentication exists yet, so this posts straight to step 2 carrying the
- * address. What is deferred is only the *rules* — single-use codes, the
- * 10-minute expiry, the five-attempt lockout and the neutral reply for
- * unknown emails all belong to the API. The screens themselves are complete.
+ * Posting it asks the API for a code and moves to step 2. The reply is the
+ * same whether or not the address has an account, which is deliberate: the
+ * sign-in screen of a closed system must not be a way to find out who Acme
+ * employs or who their clients are.
+ *
+ * `next` is carried through both steps so somebody who was sent a link to an
+ * order lands on that order rather than the dashboard.
  */
-export default function SignInPage() {
+export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
     <AuthCard
       title="Sign in"
       subtitle="Acme staff access to manage clients, products and orders."
     >
-      <form action="/sign-in/code" className="mt-6 space-y-3.5">
-        <TextField
-          label="Work email"
-          tone="on-dark"
-          type="email"
-          name="email"
-          autoComplete="email"
-          placeholder="you@acmefoods.example"
-          required
-        />
-
-        <AuthSubmit label="Send code" pendingLabel="Sending…" />
-      </form>
+      <Suspense fallback={<EmailForm next="/" />}>
+        <Form searchParams={searchParams} />
+      </Suspense>
 
       <p className="mt-5 text-center text-[12px] text-on-dark-muted">
         <Link
@@ -43,4 +36,15 @@ export default function SignInPage() {
       </p>
     </AuthCard>
   );
+}
+
+async function Form({
+  searchParams,
+}: {
+  searchParams: PageProps<"/sign-in">["searchParams"];
+}) {
+  const params = await searchParams;
+  const next = typeof params.next === "string" ? params.next : "/";
+
+  return <EmailForm next={next} />;
 }

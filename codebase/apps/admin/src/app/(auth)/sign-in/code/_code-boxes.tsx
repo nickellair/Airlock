@@ -13,10 +13,17 @@ const LENGTH = 6;
  * every box at once. It submits on the sixth digit rather than making someone
  * reach for a button.
  *
- * There is no verification behind it yet, so a complete code simply continues
- * into the console. The wrong-code and lockout states arrive with the API.
+ * The boxes are deliberately unnamed: the joined code is handed to the
+ * parent, which posts it from a hidden field. That is what lets these empty
+ * themselves on submit without the form losing what was typed.
  */
-export function CodeBoxes({ onComplete }: { onComplete: () => void }) {
+export function CodeBoxes({
+  onComplete,
+  disabled,
+}: {
+  onComplete: (code: string) => void;
+  disabled?: boolean;
+}) {
   const [digits, setDigits] = useState<string[]>(Array(LENGTH).fill(""));
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -25,10 +32,22 @@ export function CodeBoxes({ onComplete }: { onComplete: () => void }) {
   }
 
   function commit(next: string[]) {
-    setDigits(next);
     if (next.every((digit) => digit !== "")) {
-      onComplete();
+      onComplete(next.join(""));
+      /**
+       * Clear on submit rather than on the reply.
+       *
+       * The code is already in the hidden field the form is posting, so
+       * emptying the boxes loses nothing — and it means a refused code
+       * leaves six empty boxes and a message rather than six wrong digits
+       * that have to be backspaced before "Try again." can be taken up on.
+       */
+      setDigits(Array(LENGTH).fill(""));
+      focus(0);
+      return;
     }
+
+    setDigits(next);
   }
 
   function handleChange(index: number, raw: string) {
@@ -80,6 +99,7 @@ export function CodeBoxes({ onComplete }: { onComplete: () => void }) {
             inputs.current[index] = element;
           }}
           value={digit}
+          disabled={disabled}
           onChange={(event) => handleChange(index, event.target.value)}
           onKeyDown={(event) => handleKeyDown(index, event)}
           onPaste={handlePaste}
@@ -91,6 +111,7 @@ export function CodeBoxes({ onComplete }: { onComplete: () => void }) {
             "size-12 rounded-control border border-border bg-sunken text-center",
             "font-display text-[20px] text-ink",
             "transition-colors focus:border-green focus:bg-card",
+            "disabled:opacity-60",
           )}
         />
       ))}
