@@ -1,4 +1,10 @@
-import type { ExportKind, Permission } from "@app/contracts";
+import { z } from "zod";
+import {
+  orderStatusSchema,
+  type ExportKind,
+  type OrderStatus,
+  type Permission,
+} from "@app/contracts";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import { addressesImporter } from "../imports/kinds/addresses.importer.js";
 import { approvedImporter } from "../imports/kinds/approved.importer.js";
@@ -7,12 +13,45 @@ import { ordersImporter } from "../imports/kinds/orders.importer.js";
 import { productsImporter } from "../imports/kinds/products.importer.js";
 import { aedNumber, readableDate, type Cell } from "./sheet-writer.js";
 
+/**
+ * The screen filters an export repeats for `scope=view`.
+ *
+ * Statuses are parsed into their own enums rather than carried as strings,
+ * because they end up in a Prisma `where` against a Postgres enum: a value
+ * the enum does not have is not a filter that matches nothing, it is a query
+ * the database refuses. The list screens already drop a filter they cannot
+ * read — see list-query.ts — and an export of "this view" has to agree with
+ * the view it claims to be.
+ */
 export interface ExportFilters {
   q?: string;
-  status?: string;
+  recordStatus?: "active" | "inactive";
+  orderStatus?: OrderStatus;
   division?: string;
   category?: string;
 }
+
+/** Lenient like the list queries: a value we cannot read is no filter. */
+const text = z.string().trim().max(120).optional().catch(undefined);
+
+export const exportFiltersSchema = z
+  .object({
+    q: text,
+    division: text,
+    category: text,
+    status: z.string().trim().optional().catch(undefined),
+  })
+  .transform((raw) => ({
+    q: raw.q,
+    division: raw.division,
+    category: raw.category,
+    recordStatus: z
+      .enum(["active", "inactive"])
+      .optional()
+      .catch(undefined)
+      .parse(raw.status),
+    orderStatus: orderStatusSchema.optional().catch(undefined).parse(raw.status),
+  }));
 
 export interface Exporter {
   kind: ExportKind;
@@ -42,7 +81,7 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
           archivedAt: null,
           ...(filters.division ? { division: filters.division } : {}),
           ...(filters.category ? { category: filters.category } : {}),
-          ...(filters.status ? { status: filters.status as "active" } : {}),
+          ...(filters.recordStatus ? { status: filters.recordStatus } : {}),
           ...(search ? { OR: [{ name: search }, { code: search }] } : {}),
         },
         orderBy: { code: "asc" },
@@ -72,7 +111,7 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
       const search = like(filters.q);
       const clients = await prisma.client.findMany({
         where: {
-          ...(filters.status ? { status: filters.status as "active" } : {}),
+          ...(filters.recordStatus ? { status: filters.recordStatus } : {}),
           ...(search
             ? { OR: [{ name: search }, { code: search }, { email: search }] }
             : {}),
@@ -179,7 +218,7 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
       const search = like(filters.q);
       const orders = await prisma.order.findMany({
         where: {
-          ...(filters.status ? { status: filters.status as "placed" } : {}),
+          ...(filters.orderStatus ? { status: filters.orderStatus } : {}),
           ...(search
             ? {
                 OR: [

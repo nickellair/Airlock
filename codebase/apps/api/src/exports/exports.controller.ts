@@ -15,7 +15,7 @@ import { StaffGuard } from "../common/staff/staff.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { ImportsService } from "../imports/imports.service.js";
-import { EXPORTERS, type ExportFilters } from "./exporters.js";
+import { EXPORTERS, exportFiltersSchema, type ExportFilters } from "./exporters.js";
 import { writeSheet } from "./sheet-writer.js";
 
 const CONTENT_TYPE = {
@@ -50,14 +50,7 @@ export class ExportsController {
     requirePermission(staff, exporter.permission);
 
     const filters: ExportFilters =
-      query.scope === "view"
-        ? {
-            q: raw.q,
-            status: raw.status,
-            division: raw.division,
-            category: raw.category,
-          }
-        : {};
+      query.scope === "view" ? exportFiltersSchema.parse(raw) : {};
 
     const rows = await exporter.rows(this.prisma, filters);
     const file = await writeSheet(
