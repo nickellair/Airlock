@@ -7,6 +7,8 @@ import { permissionSchema, roleSchema } from "@app/contracts";
 import { requireSession } from "@/lib/auth/session";
 import {
   addStaff,
+  removeStaffPassword,
+  resendInvitation,
   setStaffStatus,
   updateStaff,
 } from "@/lib/data/staff.mutations";
@@ -123,6 +125,56 @@ export async function setStaffStatusAction(formData: FormData): Promise<void> {
   const status = formData.get("status") === "inactive" ? "inactive" : "active";
 
   await setStaffStatus(staffId, status);
+
+  revalidatePath("/users");
+  redirect(`/users?user=${staffId}`);
+}
+
+/**
+ * "Resend invitation" (spec §7).
+ *
+ * The API carries no throttle on this one, deliberately: the invitation is
+ * not a credential and Acme genuinely does need to send it again when it has
+ * been filed in a spam folder.
+ */
+export async function resendInvitationAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  if (!(await requireManageUsers())) {
+    return actionError("You do not have permission to manage users.");
+  }
+
+  const staffId = String(formData.get("staffId") ?? "");
+  const result = await resendInvitation(staffId);
+
+  if (!result.ok) {
+    return actionError(
+      result.reason === "not-found"
+        ? "That account no longer exists, or is deactivated."
+        : "We could not send the invitation just now.",
+    );
+  }
+
+  revalidatePath("/users");
+
+  return actionSuccess("Invitation sent");
+}
+
+/**
+ * An Administrator removes somebody's password.
+ *
+ * A redirect-style action for the confirm dialog, which posts a plain form.
+ * The role check is the API's — this one is not a permission switch, and
+ * checking it here as well would be a second place to get it wrong.
+ */
+export async function removeStaffPasswordAction(
+  formData: FormData,
+): Promise<void> {
+  await requireSession();
+
+  const staffId = String(formData.get("staffId") ?? "");
+  await removeStaffPassword(staffId);
 
   revalidatePath("/users");
   redirect(`/users?user=${staffId}`);

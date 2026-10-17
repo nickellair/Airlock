@@ -1,16 +1,22 @@
-import { Badge } from "@/components/ui/badge";
+import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/button";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { Drawer } from "@/components/ui/overlay";
-import { getStaff } from "@/lib/data/staff";
+import { getStaff, listStaffSignIns } from "@/lib/data/staff";
 import type { Session } from "@/lib/auth/session";
+import { SignInHistory } from "../../account/_components/sign-in-history";
+import { SignInPanel } from "./sign-in-panel";
 import { UserForm } from "./user-form";
 
 /**
  * One staff account.
  *
- * Password is shown but not settable here: the spec makes a password optional
- * and admin-panel-only, and there is no authentication behind this app yet.
+ * A password is shown but never set here: it is optional, admin-panel only,
+ * and chosen by its owner in My account. An Administrator can remove one,
+ * which is the recovery path the spec gives instead of a reset flow.
+ *
+ * The sign-in history is behind its own Suspense boundary: it is the one
+ * read on this panel that grows without bound, and the form above it should
+ * not wait on it.
  */
 export async function UserPanel({
   staffId,
@@ -81,19 +87,24 @@ export async function UserPanel({
           permissions={member.permissions}
         />
 
-        <div className="border-t border-border pt-4">
-          <Eyebrow>Sign in</Eyebrow>
-          <div className="mt-2 flex items-center gap-2">
-            <Badge tone={member.hasPassword ? "green" : "neutral"}>
-              {member.hasPassword ? "Password set" : "Code only"}
-            </Badge>
-          </div>
-          <p className="mt-2 text-xs text-muted">
-            Everyone signs in with an emailed code. A password is optional and
-            only works in the admin panel.
-          </p>
-        </div>
+        <SignInPanel
+          staffId={member.id}
+          hasPassword={member.hasPassword}
+          invitedAt={member.invitedAt}
+          lastSignInAt={member.lastSignInAt}
+          mayRemovePassword={session.role === "Administrator"}
+        />
+
+        <Suspense fallback={<div className="h-24" />}>
+          <History staffId={member.id} />
+        </Suspense>
       </div>
     </Drawer>
   );
+}
+
+async function History({ staffId }: { staffId: string }) {
+  const records = await listStaffSignIns(staffId);
+
+  return <SignInHistory records={records} title="Sign-in history" />;
 }

@@ -7,7 +7,7 @@ import { requireSession } from "@/lib/auth/session";
 import { getStaff } from "@/lib/data/staff";
 import { ExportMenu } from "@/components/domain/transfer/export-menu";
 import { TableSkeleton } from "../_components/section-skeleton";
-import { setStaffStatusAction } from "./actions";
+import { removeStaffPasswordAction, setStaffStatusAction } from "./actions";
 import { AddUserDialog } from "./_components/add-user-dialog";
 import { UserPanel } from "./_components/user-panel";
 import { UserTable } from "./_components/user-table";
@@ -15,8 +15,8 @@ import { UserTable } from "./_components/user-table";
 /**
  * Acme staff: who can sign in, and what each of them may do.
  *
- * Sign-in history (spec §7) is not here: it has no prototype design, so it is
- * out of scope for this port. See the README.
+ * Both exports the spec lists are here: the staff list, and the sign-in
+ * history across everybody. The per-person history is on the user panel.
  */
 export default function UsersPage({ searchParams }: PageProps<"/users">) {
   return (
@@ -29,7 +29,10 @@ export default function UsersPage({ searchParams }: PageProps<"/users">) {
         <div className="flex flex-wrap items-center gap-2">
           {/* The spec gives Users an export but no import: an account is
               created here, deliberately, one at a time. */}
-          <ExportMenu kind="users" />
+          <ExportMenu
+            kind="users"
+            extra={[{ kind: "signIns", label: "Sign-in history" }]}
+          />
 
           <ButtonLink href="/users?user=new" variant="primary">
             <PlusIcon size={15} />
@@ -85,6 +88,27 @@ async function Overlays({
           staffId: user,
           status: deactivating ? "inactive" : "active",
         }}
+      />
+    );
+  }
+
+  /**
+   * The spec's "If set, an Administrator can Remove password (the person
+   * then signs in with a code)." Confirmed because it changes how somebody
+   * gets into their account, and they are not the one doing it.
+   */
+  if (confirm === "remove-password") {
+    const member = await getStaff(user);
+    if (!member || !member.hasPassword) return null;
+
+    return (
+      <ConfirmDialog
+        title="Remove this password?"
+        body={`${member.name} will sign in with an emailed code instead, and we will email them about the change. They can set a new password themselves in My account.`}
+        confirmLabel="Remove password"
+        returnHref={`/users?user=${user}`}
+        action={removeStaffPasswordAction}
+        hidden={{ staffId: user }}
       />
     );
   }
