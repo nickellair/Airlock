@@ -24,7 +24,7 @@ import {
 } from "@app/contracts";
 import { ActingStaff, requirePermission } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
-import { StaffGuard } from "../common/staff/staff.guard.js";
+import { StaffGuard } from "../auth/session.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { PhotoStorage } from "../media/photo-storage.js";
 import { PhotosService, type UploadedPhoto } from "./photos.service.js";

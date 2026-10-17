@@ -67,6 +67,27 @@ export function requirePermission(
 }
 
 /**
+ * Throws 403 unless the acting staff member holds the role.
+ *
+ * A role is not a permission switch, and a handful of things in the spec are
+ * tied to the role rather than to a switch — removing somebody's password,
+ * for one. `doing` goes into the message so it says what was refused rather
+ * than only that something was.
+ */
+export function requireRole(
+  staff: StaffContext,
+  role: Role,
+  doing: string,
+): void {
+  if (staff.role !== role) {
+    throw new ForbiddenException({
+      code: "forbidden",
+      message: `Only a${role === "Administrator" ? "n" : ""} ${role} can ${doing}.`,
+    });
+  }
+}
+
+/**
  * Decision D3 (agreed): delivery addresses may only be changed by an
  * Administrator — not by Sales or Operations, who can otherwise manage
  * clients. A role check, not a permission switch, because it is not one.

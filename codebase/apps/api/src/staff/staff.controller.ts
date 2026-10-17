@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   NotFoundException,
   Param,
   Patch,
@@ -16,9 +19,13 @@ import {
   type StaffInput,
   type StaffStatusInput,
 } from "@app/contracts";
-import { ActingStaff, requirePermission } from "../common/staff/staff-context.js";
+import {
+  ActingStaff,
+  requirePermission,
+  requireRole,
+} from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
-import { StaffGuard } from "../common/staff/staff.guard.js";
+import { StaffGuard } from "../auth/session.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { StaffRepository } from "./staff.repository.js";
 import { StaffService } from "./staff.service.js";
@@ -111,4 +118,53 @@ export class StaffController {
 
     return this.service.setStatus(staffId, body.status, staff.staffId);
   }
+
+  /** "Resend invitation", from the Users panel. */
+  @Post(":staffId/invitation")
+  @HttpCode(HttpStatus.OK)
+  async invite(
+    @ActingStaff() staff: StaffContext,
+    @Param("staffId") staffId: string,
+  ) {
+    requirePermission(staff, "manageUsers");
+
+    return this.service.invite(staffId);
+  }
+
+  /**
+   * Remove somebody's password, leaving the code as their way in.
+   *
+   * Administrator only, and that is a role rather than a switch: the spec
+   * names the role, and taking away a credential is not the same authority
+   * as editing an account.
+   */
+  @Delete(":staffId/password")
+  async removePassword(
+    @ActingStaff() staff: StaffContext,
+    @Param("staffId") staffId: string,
+  ) {
+    requireRole(staff, "Administrator", "remove a password");
+
+    return this.service.removePassword(staffId, staff.name);
+  }
+
+  /**
+   * One person's sign-in history: "date and time · method · device /
+   * browser · approximate location · IP".
+   *
+   * Behind Manage Users rather than open to anyone: it says where a
+   * colleague was and on what, which is not everybody's business.
+   */
+  @Get(":staffId/sign-ins")
+  async signIns(
+    @ActingStaff() staff: StaffContext,
+    @Param("staffId") staffId: string,
+  ) {
+    requirePermission(staff, "manageUsers");
+
+    return this.service.signInHistory(staffId, HISTORY_LIMIT);
+  }
 }
+
+/** How much of a colleague's history the panel shows. */
+const HISTORY_LIMIT = 50;
