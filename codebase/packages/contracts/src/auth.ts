@@ -85,6 +85,15 @@ export type SignInMethod = z.infer<typeof signInMethodSchema>;
 export const themeSchema = z.enum(["light", "semi-dark", "dark"]);
 export type Theme = z.infer<typeof themeSchema>;
 
+/** The three, in the order they are offered. */
+export const THEMES = themeSchema.options;
+
+/**
+ * A year. The theme is a preference, not a session: somebody who signs out
+ * and back in should not be shown a white screen they already rejected.
+ */
+export const THEME_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
+
 export const setThemeSchema = z.object({ theme: themeSchema });
 export type SetThemeInput = z.infer<typeof setThemeSchema>;
 
