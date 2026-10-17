@@ -43,6 +43,28 @@ const CLIENT_OWNED: Record<string, ScopePath> = {
   OrderLine: { via: "relation", relation: "order" },
   OrderEvent: { via: "relation", relation: "order" },
   AddressVersion: { via: "relation", relation: "address" },
+
+  /**
+   * The auth tables.
+   *
+   * Classified rather than exempted, because the rule the exhaustiveness
+   * test enforces — anything that can reach a client is scoped — is the one
+   * worth keeping absolute. Membership here makes these read-only *and*
+   * filtered to the caller's own rows in client scope, which is what the
+   * customer app would need if it ever grows "my sign-in history" or "sign
+   * out everywhere".
+   *
+   * In practice nothing in client scope touches them today: every sign-in,
+   * session lookup and history read goes through AuthService on the
+   * unscoped client, because it has to serve staff and clients from one
+   * place and it resolves a token before it knows which it is holding.
+   *
+   * Rows for staff carry a null clientId, so they are invisible to a
+   * client-scoped query by construction rather than by remembering to say so.
+   */
+  Session: { via: "column" },
+  SignInCode: { via: "column" },
+  SignInEvent: { via: "column" },
 };
 
 /**
