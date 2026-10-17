@@ -144,7 +144,21 @@ describe("staff round-trip", () => {
         lastSignInAt: row.lastSignInAt?.toISOString(),
       });
 
-      expect(parsed).toEqual(fixture);
+      /**
+       * `lastSignInAt` is compared for shape, not for value.
+       *
+       * It stopped being fixture data when authentication became real: every
+       * sign-in writes it, so a developer who opens the panel — or any suite
+       * that signs in — would fail this test by using the product correctly.
+       * What the seed is still responsible for is that the column is set and
+       * is a real timestamp, which is what is checked.
+       */
+      const { lastSignInAt, ...rest } = parsed;
+      const { lastSignInAt: seeded, ...expected } = fixture;
+
+      expect(rest).toEqual(expected);
+      expect(typeof seeded).toBe("string");
+      expect(Number.isNaN(Date.parse(lastSignInAt ?? ""))).toBe(false);
     }
   });
 
