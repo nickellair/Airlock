@@ -5,6 +5,14 @@ import { z } from "zod";
  * start if any of it is missing or malformed. No secret gets a default — a
  * missing DATABASE_URL must fail at boot, not at the first query.
  */
+/**
+ * The stand-in secret, and the one value production refuses.
+ *
+ * Written out rather than generated so two processes in development agree:
+ * a random default would invalidate every code the moment the API restarted.
+ */
+export const DEVELOPMENT_AUTH_SECRET = "airlock-development-secret-only";
+
 export const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 
@@ -26,6 +34,34 @@ export const envSchema = z.object({
    * who has not set it should still be able to upload a photo.
    */
   MEDIA_ROOT: z.string().default("./media"),
+
+  /**
+   * Keys the sign-in codes.
+   *
+   * A 6-digit code has a million possibilities, so any plain hash of one in a
+   * leaked database falls instantly. An HMAC under a secret the database does
+   * not contain is what makes the stored value useless on its own.
+   *
+   * Defaulted so a developer who has not touched .env can still sign in, and
+   * the default is refused outright when NODE_ENV is production — see
+   * `assertProductionSecrets`. That is the same stance the staff guard takes.
+   */
+  AUTH_SECRET: z.string().min(16).default(DEVELOPMENT_AUTH_SECRET),
+
+  /**
+   * Where email goes.
+   *
+   * Absent means the log adapter, which prints the message instead of
+   * sending it — the right default for a machine with no mail server, and
+   * the reason the auth layer needed no third-party service to be built.
+   * compose.yaml runs Mailpit on 1025 for when you want to see real
+   * messages: SMTP_URL=smtp://localhost:1025.
+   */
+  SMTP_URL: z.string().url().optional(),
+  MAIL_FROM: z.string().default("airlock <no-reply@acmefoods.example>"),
+
+  /** Used to build the links inside emails. No trailing slash. */
+  ADMIN_URL: z.string().url().default("http://localhost:3000"),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -44,5 +80,37 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     );
   }
 
+  assertProductionSecrets(parsed.data);
+
   return parsed.data;
+}
+
+/**
+ * Refuse to boot a production process on development stand-ins.
+ *
+ * A defaulted secret is a convenience for a laptop and a vulnerability
+ * anywhere else, and the failure mode without this check is silent: the app
+ * works, and every sign-in code in the system is forgeable by anyone who has
+ * read this file.
+ */
+function assertProductionSecrets(env: Env): void {
+  if (env.NODE_ENV !== "production") return;
+
+  const problems: string[] = [];
+
+  if (env.AUTH_SECRET === DEVELOPMENT_AUTH_SECRET) {
+    problems.push("AUTH_SECRET is still the development default");
+  }
+
+  if (!env.SMTP_URL) {
+    problems.push("SMTP_URL is not set, so no email would be sent");
+  }
+
+  if (problems.length > 0) {
+    throw new Error(
+      `Refusing to start in production:\n${problems
+        .map((problem) => `  - ${problem}`)
+        .join("\n")}`,
+    );
+  }
 }
