@@ -18,6 +18,8 @@ export const exportKindSchema = z.enum([
   "orders",
   "orderItems",
   "users",
+  /** Export-only: there is nothing to import into a history. */
+  "signIns",
 ]);
 export type ExportKind = z.infer<typeof exportKindSchema>;
 

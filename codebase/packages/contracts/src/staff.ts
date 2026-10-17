@@ -64,5 +64,10 @@ export const staffSchema = z.object({
   /** A password is optional and admin-panel only; most staff sign in by code. */
   hasPassword: z.boolean().default(false),
   lastSignInAt: z.iso.datetime().optional(),
+  /**
+   * When the invitation was last sent, so the Users panel can say so beside
+   * "Resend invitation" rather than offering a button with no feedback.
+   */
+  invitedAt: z.iso.datetime().optional(),
 });
 export type Staff = z.infer<typeof staffSchema>;
