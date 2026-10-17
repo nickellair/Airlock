@@ -15,6 +15,11 @@ import type { ErrorCode, ErrorIssue } from "./api-error";
  */
 const BASE_URL = process.env.API_URL ?? "http://localhost:3001";
 
+/** An API path as an absolute URL, for the calls that bypass `call`. */
+export function apiUrl(path: string): URL {
+  return new URL(path, BASE_URL);
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -88,9 +93,31 @@ export async function maybe<T>(work: Promise<T>): Promise<T | null> {
   }
 }
 
+/**
+ * A multipart upload: spreadsheets and photos.
+ *
+ * Separate from `call` because the content-type must be left alone — fetch
+ * writes it along with the boundary it generated, and setting it by hand
+ * produces a body the server cannot split.
+ */
+async function upload<T>(path: string, form: FormData): Promise<T> {
+  const response = await fetch(apiUrl(path), {
+    method: "POST",
+    cache: "no-store",
+    body: form,
+  });
+
+  const payload: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) throw toApiError(response.status, payload);
+
+  return payload as T;
+}
+
 export const api = {
   get: <T>(path: string, query?: Options["query"]) => call<T>(path, { query }),
   post: <T>(path: string, body?: unknown) => call<T>(path, { method: "POST", body }),
   patch: <T>(path: string, body?: unknown) => call<T>(path, { method: "PATCH", body }),
   delete: <T>(path: string) => call<T>(path, { method: "DELETE" }),
+  upload,
 };

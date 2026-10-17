@@ -17,3 +17,4 @@ export * from "./products";
 export * from "./staff";
 export * from "./dashboard";
 export * from "./search";
+export * from "./transfer";
