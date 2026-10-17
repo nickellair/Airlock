@@ -25,6 +25,18 @@ describe("imports", () => {
   let http: App;
   const runIds: string[] = [];
   const productCodes = ["ZZIMP001", "ZZIMP002"];
+  /**
+   * Prices this suite overwrote on seeded rows, put back in afterAll.
+   *
+   * Restoring inside the test would leave the database dirty whenever an
+   * assertion before it failed, which is exactly when somebody is least
+   * likely to notice.
+   */
+  const prices: {
+    clientId: string;
+    productId: string;
+    clientPriceFils: number;
+  }[] = [];
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -38,6 +50,18 @@ describe("imports", () => {
   });
 
   afterAll(async () => {
+    for (const row of prices) {
+      await prisma.approvedProduct.update({
+        where: {
+          clientId_productId: {
+            clientId: row.clientId,
+            productId: row.productId,
+          },
+        },
+        data: { clientPriceFils: row.clientPriceFils },
+      });
+    }
+
     await prisma.approvedProduct.deleteMany({
       where: { product: { code: { in: productCodes } } },
     });
@@ -55,6 +79,21 @@ describe("imports", () => {
     const { body } = await request(http)
       .post(`/imports/${kind}/preview`)
       .attach("file", file, name)
+      .expect(200);
+
+    runIds.push(body.runId);
+    return body;
+  }
+
+  /** The same upload, confined to one client's rows. */
+  async function previewForClient(
+    kind: string,
+    file: Buffer,
+    clientCode: string,
+  ): Promise<ImportPreview> {
+    const { body } = await request(http)
+      .post(`/imports/${kind}/preview?client=${encodeURIComponent(clientCode)}`)
+      .attach("file", file, "upload.xlsx")
       .expect(200);
 
     runIds.push(body.runId);
@@ -208,6 +247,99 @@ describe("imports", () => {
         verdict: "needsAttention",
         reason: "Unknown client code C-NOPE-001",
       });
+    });
+  });
+
+  /**
+   * The spec gives this import two doors: every client from the Clients
+   * list, or one client from their own page. From a client's page a row for
+   * somebody else is a mistake, not an instruction — so it is skipped and
+   * says where to take it instead.
+   */
+  describe("confined to one client", () => {
+    async function twoClientsFile() {
+      const [first, second] = await prisma.client.findMany({
+        orderBy: { code: "asc" },
+        take: 2,
+        select: { code: true },
+      });
+
+      return {
+        first: first!.code,
+        second: second!.code,
+        file: await sheet(
+          ["Client code", "Product code", "Client price"],
+          [
+            [first!.code, "BAKE0003", "3.75"],
+            [second!.code, "BAKE0003", "3.75"],
+          ],
+        ),
+      };
+    }
+
+    it("imports both clients' rows when opened from the Clients list", async () => {
+      const { file } = await twoClientsFile();
+      const result = await preview("approvedProducts", file);
+
+      expect(result.counts.needsAttention).toBe(0);
+      expect(result.counts.new + result.counts.updated).toBe(2);
+    });
+
+    it("skips the other client's row when opened from a client page", async () => {
+      const { first, second, file } = await twoClientsFile();
+      const result = await previewForClient("approvedProducts", file, first);
+
+      expect(result.counts.needsAttention).toBe(1);
+      expect(result.counts.new + result.counts.updated).toBe(1);
+
+      const skipped = result.rows.find(
+        (row) => row.verdict === "needsAttention",
+      );
+      expect(skipped?.reason).toContain(second);
+      expect(skipped?.reason).toContain("Clients list");
+    });
+
+    /** The only test in this file that confirms, so the only one that writes. */
+    it("does not apply the row it skipped", async () => {
+      const { first, second, file } = await twoClientsFile();
+
+      prices.push(
+        ...(await prisma.approvedProduct.findMany({
+          where: { product: { code: "BAKE0003" } },
+          select: { clientId: true, productId: true, clientPriceFils: true },
+        })),
+      );
+
+      const result = await previewForClient("approvedProducts", file, first);
+      await request(http)
+        .post(`/imports/runs/${result.runId}/confirm`)
+        .expect(200);
+
+      // 3.75 is 375 fils. The confined client got it; the other must not have.
+      const [confined, other] = await Promise.all([
+        prisma.approvedProduct.findFirst({
+          where: { client: { code: first }, product: { code: "BAKE0003" } },
+          select: { clientPriceFils: true },
+        }),
+        prisma.approvedProduct.findFirst({
+          where: { client: { code: second }, product: { code: "BAKE0003" } },
+          select: { clientPriceFils: true },
+        }),
+      ]);
+
+      expect(confined?.clientPriceFils).toBe(375);
+      expect(other?.clientPriceFils ?? 0).not.toBe(375);
+    });
+
+    it("is case-insensitive about the client code", async () => {
+      const { first, file } = await twoClientsFile();
+      const result = await previewForClient(
+        "approvedProducts",
+        file,
+        first.toLowerCase(),
+      );
+
+      expect(result.counts.needsAttention).toBe(1);
     });
   });
 

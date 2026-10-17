@@ -219,4 +219,126 @@ describe("product photos", () => {
     expect(body[0]).toMatchObject({ kind: "photos", by: "Sam Carter" });
     expect(String(body[0].fileName)).toMatch(/photos?$/);
   });
+
+  /**
+   * The spec's "click one to adjust its crop".
+   *
+   * Built as a nine-point grid rather than a drag-and-zoom canvas, which
+   * covers the case that actually happens: a tall photo with the product at
+   * the top, where a centre crop cuts its head off.
+   */
+  describe("adjusting the crop", () => {
+    /** Tall, red on top and blue underneath, so the window is visible. */
+    async function twoTone(): Promise<Buffer> {
+      const half = { width: 600, height: 600, channels: 3 as const };
+      return sharp({ create: { ...half, height: 1200, background: "#00f" } })
+        .composite([
+          {
+            input: await sharp({ create: { ...half, background: "#f00" } })
+              .png()
+              .toBuffer(),
+            top: 0,
+            left: 0,
+          },
+        ])
+        .jpeg()
+        .toBuffer();
+    }
+
+    /** The average red and blue of a stored square. */
+    async function tone(url: string) {
+      const response = await request(http)
+        .get(url)
+        .buffer(true)
+        .parse((res, cb) => {
+          const chunks: Buffer[] = [];
+          res.setEncoding("binary");
+          res.on("data", (c: string) => chunks.push(Buffer.from(c, "binary")));
+          res.on("end", () => cb(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
+
+      const { channels } = await sharp(response.body as Buffer).stats();
+      return { red: channels[0]!.mean, blue: channels[2]!.mean };
+    }
+
+    it("re-cuts the square from the original, not from the first crop", async () => {
+      await remember("BAKE0003");
+      const preview = await upload([
+        { name: "BAKE0003.jpg", data: await twoTone() },
+      ]);
+
+      const centred = preview.items[0]!;
+      expect(centred.position).toBe("centre");
+
+      const { body } = await request(http)
+        .post(`/photos/${preview.runId}/recrop`)
+        .send({ fileName: "BAKE0003.jpg", position: "top" })
+        .expect(200);
+
+      expect(body.position).toBe("top");
+      expect(body.url).not.toBe(centred.url);
+
+      // Centre of a tall two-tone image is mostly blue; the top is all red.
+      const before = await tone(centred.url!);
+      const after = await tone(body.url as string);
+
+      expect(before.blue).toBeGreaterThan(before.red);
+      expect(after.red).toBeGreaterThan(after.blue);
+    });
+
+    it("confirms the adjusted crop, not the original one", async () => {
+      const product = await remember("BAKE0007");
+      const preview = await upload([
+        { name: "BAKE0007.jpg", data: await twoTone() },
+      ]);
+
+      const { body: recropped } = await request(http)
+        .post(`/photos/${preview.runId}/recrop`)
+        .send({ fileName: "BAKE0007.jpg", position: "bottom" })
+        .expect(200);
+
+      await request(http)
+        .post(`/photos/${preview.runId}/confirm`)
+        .send({ apply: ["BAKE0007.jpg"] })
+        .expect(200);
+
+      const after = await prisma.product.findUniqueOrThrow({
+        where: { id: product.id },
+        select: { imageUrl: true },
+      });
+      expect(after.imageUrl).toBe(recropped.url);
+    });
+
+    it("will not re-crop a file that is not in the upload", async () => {
+      const preview = await upload([
+        { name: "BAKE0021.jpg", data: await twoTone() },
+      ]);
+
+      const { body } = await request(http)
+        .post(`/photos/${preview.runId}/recrop`)
+        .send({ fileName: "SOMETHING-ELSE.jpg", position: "top" })
+        .expect(404);
+
+      expect(body.error.message).toContain("not part of this upload");
+    });
+
+    it("will not re-crop an upload that has already been applied", async () => {
+      await remember("BAKE0021");
+      const preview = await upload([
+        { name: "BAKE0021.jpg", data: await twoTone() },
+      ]);
+      await request(http)
+        .post(`/photos/${preview.runId}/confirm`)
+        .send({ apply: ["BAKE0021.jpg"] })
+        .expect(200);
+
+      const { body } = await request(http)
+        .post(`/photos/${preview.runId}/recrop`)
+        .send({ fileName: "BAKE0021.jpg", position: "top" })
+        .expect(409);
+
+      expect(body.error.message).toContain("already been handled");
+    });
+  });
 });

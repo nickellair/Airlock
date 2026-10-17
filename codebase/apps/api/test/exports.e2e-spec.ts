@@ -74,6 +74,40 @@ describe("exports", () => {
     return rows;
   }
 
+  /**
+   * The list screens drop a filter they cannot read rather than refusing the
+   * request — see list-query.ts. An export of "this view" has to behave the
+   * same way, or a stale bookmark that the order book shrugs at becomes a
+   * 500 the moment somebody exports it.
+   */
+  describe("a filter value the screen would ignore", () => {
+    it("is ignored here too, rather than reaching the database", async () => {
+      // "Placed" is not the enum; the enum is lowercase.
+      const { file } = await download(
+        "/exports/orders?scope=view&status=Placed",
+      );
+      expect(await rowsOf(file)).toHaveLength(7); // 6 orders plus the header.
+    });
+
+    it("still applies the ones it can read", async () => {
+      const { file } = await download(
+        "/exports/orders?scope=view&status=delivered",
+      );
+      const rows = await rowsOf(file);
+
+      expect(rows.length).toBeGreaterThan(1);
+      expect(rows.length).toBeLessThan(7);
+      for (const row of rows.slice(1)) expect(row[4]).toBe("delivered");
+    });
+
+    it("ignores an unreadable record status on the catalogue", async () => {
+      const { file } = await download(
+        "/exports/products?scope=view&status=Active",
+      );
+      expect(await rowsOf(file)).toHaveLength(224);
+    });
+  });
+
   it("names the file the way the spec spells it", async () => {
     const { name } = await download("/exports/orders");
     expect(name).toMatch(/^airlock-orders-\d{4}-\d{2}-\d{2}\.xlsx$/);
@@ -190,6 +224,107 @@ describe("exports", () => {
       // a row that needs attention rather than a silent skip.
       expect(preview.counts.unchanged).toBe(4);
       expect(preview.counts.needsAttention).toBe(2);
+    });
+  });
+
+  /**
+   * The last step of every import: "Download skipped rows to fix and
+   * re-upload." So the file has to come back in the columns the importer
+   * accepts, carrying what was actually typed rather than a parsed version
+   * of it — a row that needs attention is one that produced no parsed
+   * version at all.
+   */
+  describe("skipped rows", () => {
+    async function previewWithBadRows() {
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet("Sheet1");
+      worksheet.addRow([
+        "Code", "Name", "Division", "Category", "Packing",
+        "Unit", "Base price", "MOQ", "Status",
+      ]);
+      // Good.
+      worksheet.addRow([
+        "ZZEXP001", "EXPORT TEST PRODUCT", "Acme Gourmet", "Sauces",
+        "12 x 1kg", "case", "48.00", "", "active",
+      ]);
+      // A division nobody has heard of.
+      worksheet.addRow([
+        "ZZEXP002", "WRONG DIVISION", "Acme Atlantis", "Sauces",
+        "12 x 1kg", "case", "48.00", "", "active",
+      ]);
+      // No price at all.
+      worksheet.addRow([
+        "ZZEXP003", "NO PRICE", "Acme Gourmet", "Sauces",
+        "6 x 2kg", "case", "", "4", "active",
+      ]);
+
+      const { body } = await request(http)
+        .post("/imports/products/preview")
+        .attach("file", Buffer.from(await workbook.xlsx.writeBuffer()), "bad.xlsx")
+        .expect(200);
+
+      runIds.push(body.runId);
+      return body as ImportPreview;
+    }
+
+    it("writes the skipped rows back in the template's own columns", async () => {
+      const preview = await previewWithBadRows();
+      expect(preview.counts.needsAttention).toBe(2);
+
+      const { file, name } = await download(
+        `/exports/runs/${preview.runId}/skipped`,
+      );
+      const rows = await rowsOf(file);
+
+      expect(name).toMatch(/^airlock-skipped-rows-\d{4}-\d{2}-\d{2}\.xlsx$/);
+      expect(rows[0]).toEqual([
+        "Code", "Name", "Division", "Category", "Packing",
+        "Unit", "Base price", "MOQ", "Status", "Reason",
+      ]);
+
+      // Only the two that need attention, with the cells as they were typed.
+      expect(rows).toHaveLength(3);
+      expect(rows[1]!.slice(0, 3)).toEqual([
+        "ZZEXP002", "WRONG DIVISION", "Acme Atlantis",
+      ]);
+      expect(String(rows[1]![9])).toContain("Acme Atlantis");
+      expect(rows[2]![0]).toBe("ZZEXP003");
+      expect(String(rows[2]![9]).toLowerCase()).toContain("price");
+    });
+
+    /**
+     * The point of the round trip: the Reason column is an extra the
+     * importer ignores, so a corrected file goes straight back in without
+     * anyone having to delete it first.
+     */
+    it("re-imports once the rows are corrected, Reason column and all", async () => {
+      const preview = await previewWithBadRows();
+      const { file } = await download(`/exports/runs/${preview.runId}/skipped`);
+
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(file as unknown as ArrayBuffer);
+      const worksheet = workbook.worksheets[0]!;
+      worksheet.getRow(2).getCell(3).value = "Acme Gourmet"; // a real division
+      worksheet.getRow(3).getCell(7).value = "12.50"; // the missing price
+
+      const { body } = await request(http)
+        .post("/imports/products/preview")
+        .attach(
+          "file",
+          Buffer.from(await workbook.xlsx.writeBuffer()),
+          "corrected.xlsx",
+        )
+        .expect(200);
+
+      runIds.push(body.runId);
+      expect((body as ImportPreview).counts).toMatchObject({
+        new: 2,
+        needsAttention: 0,
+      });
+    });
+
+    it("has nothing to say about a run that does not exist", async () => {
+      await request(http).get("/exports/runs/nope/skipped").expect(404);
     });
   });
 });
