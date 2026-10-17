@@ -171,20 +171,55 @@ places: parsing what someone typed (`parseAedToFils`) and formatting for display
 (`formatAed`). VAT is computed once on the subtotal, never per line, by
 `orderTotals()` in `@app/contracts` so all three apps agree.
 
+## Import & export
+
+Spec §9, "one flow, used everywhere", in `components/domain/transfer/`.
+
+The window is the same component wherever it opens — Products, Clients, the
+two per-client tabs, and the order book — parameterised by kind from the
+`TRANSFER` table in `lib/data/transfer.ts`. It opens on a URL
+(`?import=products`), like every other overlay here, so it survives a refresh
+and the contents render on the server.
+
+Three things worth knowing before changing it:
+
+- **Nothing is written until Confirm.** Upload and preview store the preview,
+  not the data, so re-uploading a corrected file is the ordinary way to use
+  the window rather than a recovery path. Confirm applies the stored rows, so
+  what was on screen is what gets saved.
+- **The window holds one state, not several booleans.** `ImportState` in
+  `lib/transfer-state.ts` is `choose | preview | done`, and both the upload
+  and the confirm go through the same `useActionState`. A second hook would
+  hold a second copy of the step and the two would disagree.
+- **Opened from a client's page, the import is confined to that client.** The
+  spec gives this two doors and they are not the same promise: from Saltwater Fish Bar's
+  page, a row for Copper Pot Kitchen is a mistake, so it is skipped with a reason
+  saying where to take it. The API enforces that (`?client=CODE`), not the UI.
+
+Downloads go through route handlers under `app/downloads/`, not a
+`next.config` rewrite, so there is somewhere to attach a session when auth
+lands and somewhere to turn "not signed in" into a redirect rather than a
+downloaded error page.
+
+**Not covered yet, both waiting on authentication:**
+
+- The clients import's **"Send welcome emails now"** tick-box (§9), which has
+  nothing to send until there is an invitation email.
+- The spec's **progress bar** for thousands of rows. The upload is a single
+  request and the parse is not observable from the browser, so the window
+  shows a pending state rather than a bar that would have to be invented.
+  A real one needs the import to report progress, which is a server change.
+
 ## Not built yet
 
 Present in the spec, absent here — mostly because the prototype has no design
 for them, so there was nothing to port:
 
-- **Import & export** (spec §9) — templates, the five-step preview import, Acme's
-  own xlsx price-sheet format, photo upload by filename, export this-view /
-  everything. The largest remaining piece of admin work.
 - **Announcements** (§6) and **My account** (§8), including the theme switcher UI.
 - **Sign-in history** (§7) and the date-range filter on the order book.
 - **Real authentication.** `/sign-in` is UI only; `lib/auth/session.ts` returns a
   fixed Administrator. Replacing it is one function.
-- **Product photo upload with square crop** (§5a).
-- **MOV** (decision D4) and bulk "send welcome emails" on the client list.
+- **MOV** (decision D4).
 
 ## Testing
 
