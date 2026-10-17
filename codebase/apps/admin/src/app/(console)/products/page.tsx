@@ -10,8 +10,10 @@ import {
   parseQuery,
   productQuerySchema,
 } from "@/lib/data";
+import { TransferBar, TransferPanel } from "@/components/domain/transfer";
 import { TableSkeleton } from "../_components/section-skeleton";
 import { DivisionTabs } from "./_components/division-tabs";
+import { productsHref } from "./_components/product-urls";
 import { ProductPanel } from "./_components/product-panel";
 import { ProductTable } from "./_components/product-table";
 
@@ -24,10 +26,17 @@ export default function ProductsPage({ searchParams }: PageProps<"/products">) {
     <div className="space-y-4">
       <Toolbar className="pb-0">
         <SearchInput label="Search products" placeholder="Name or code…" />
-        <ButtonLink href="/products?product=new" variant="primary">
-          <PlusIcon size={15} />
-          Add product
-        </ButtonLink>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Suspense fallback={<div className="h-10 w-48" />}>
+            <Transfer searchParams={searchParams} />
+          </Suspense>
+
+          <ButtonLink href="/products?product=new" variant="primary">
+            <PlusIcon size={15} />
+            Add product
+          </ButtonLink>
+        </div>
       </Toolbar>
 
       <Suspense fallback={<div className="h-10" />}>
@@ -40,6 +49,10 @@ export default function ProductsPage({ searchParams }: PageProps<"/products">) {
 
       <Suspense fallback={null}>
         <Panel searchParams={searchParams} />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <ImportWindow searchParams={searchParams} />
       </Suspense>
     </div>
   );
@@ -86,6 +99,28 @@ async function Filters({ searchParams }: { searchParams: Params }) {
 async function Table({ searchParams }: { searchParams: Params }) {
   const query = parseQuery(productQuerySchema, await searchParams);
   return <ProductTable query={query} />;
+}
+
+/** The catalogue imports products, and photos matched to product codes. */
+async function Transfer({ searchParams }: { searchParams: Params }) {
+  const query = parseQuery(productQuerySchema, await searchParams);
+
+  return (
+    <TransferBar
+      kinds={["products"]}
+      photos
+      returnHref={productsHref(query)}
+    />
+  );
+}
+
+async function ImportWindow({ searchParams }: { searchParams: Params }) {
+  const params = await searchParams;
+  const query = parseQuery(productQuerySchema, params);
+
+  return (
+    <TransferPanel param={params.import} returnHref={productsHref(query)} />
+  );
 }
 
 async function Panel({ searchParams }: { searchParams: Params }) {

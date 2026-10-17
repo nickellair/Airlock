@@ -10,6 +10,7 @@ import {
   listApprovedProducts,
   parseQuery,
 } from "@/lib/data";
+import { TransferBar, TransferPanel } from "@/components/domain/transfer";
 import { ApprovedPriceRow } from "../_components/approved-price-row";
 
 /**
@@ -38,6 +39,7 @@ export default async function ClientProductsPage({
     query,
   );
   const canEdit = can(session, "managePricing");
+  const href = `/clients/${clientId}/products`;
 
   return (
     <div className="space-y-4">
@@ -46,10 +48,20 @@ export default async function ClientProductsPage({
           label="Search this client's products"
           placeholder="Name or code…"
         />
-        <p className="text-xs text-muted">
-          {total} approved {total === 1 ? "product" : "products"}
-          {canEdit ? " · prices are fixed for the client" : " · read only"}
-        </p>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-xs text-muted">
+            {total} approved {total === 1 ? "product" : "products"}
+            {canEdit ? " · prices are fixed for the client" : " · read only"}
+          </p>
+          {/* The spec puts this import on both doors: every client from the
+              Clients list, or one client from their own tab. */}
+          <TransferBar
+            kinds={["approvedProducts", "priceSheet"]}
+            returnHref={href}
+            exportKind={null}
+          />
+        </div>
       </div>
 
       {rows.length === 0 ? (
@@ -95,6 +107,12 @@ export default async function ClientProductsPage({
           />
         </div>
       )}
+
+      <TransferPanel
+        param={(await searchParams).import}
+        returnHref={href}
+        onlyClient={{ code: client.code, name: client.name }}
+      />
     </div>
   );
 }

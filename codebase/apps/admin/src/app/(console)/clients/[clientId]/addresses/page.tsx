@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { canManageAddresses, requireSession } from "@/lib/auth/session";
 import { getClient } from "@/lib/data";
+import { TransferBar, TransferPanel } from "@/components/domain/transfer";
 import { removeAddressAction } from "../actions";
 import { AddAddressForm } from "../_components/add-address-form";
 
@@ -16,6 +17,7 @@ import { AddAddressForm } from "../_components/add-address-form";
  */
 export default async function ClientAddressesPage({
   params,
+  searchParams,
 }: PageProps<"/clients/[clientId]/addresses">) {
   const { clientId } = await params;
   const [client, session] = await Promise.all([
@@ -26,9 +28,21 @@ export default async function ClientAddressesPage({
   if (!client) notFound();
 
   const mayEdit = canManageAddresses(session);
+  const href = `/clients/${clientId}/addresses`;
+  const scope = { code: client.code, name: client.name };
 
   return (
     <div className="space-y-5">
+      {mayEdit && (
+        <div className="flex justify-end">
+          <TransferBar
+            kinds={["addresses"]}
+            returnHref={href}
+            exportKind={null}
+          />
+        </div>
+      )}
+
       {client.addresses.length === 0 ? (
         <EmptyState
           title="No branches yet."
@@ -89,6 +103,12 @@ export default async function ClientAddressesPage({
           Only an administrator can change delivery addresses.
         </p>
       )}
+
+      <TransferPanel
+        param={(await searchParams).import}
+        returnHref={href}
+        onlyClient={scope}
+      />
     </div>
   );
 }

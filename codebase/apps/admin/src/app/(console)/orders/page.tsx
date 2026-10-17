@@ -3,10 +3,12 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Toolbar } from "@/components/ui/toolbar";
 import { requireSession } from "@/lib/auth/session";
 import { countOrdersByStatus, orderQuerySchema, parseQuery } from "@/lib/data";
+import { TransferBar, TransferPanel } from "@/components/domain/transfer";
 import { TableSkeleton } from "../_components/section-skeleton";
 import { OrderBook } from "./_components/order-book";
 import { OrderFilters } from "./_components/order-filters";
 import { OrderPanel } from "./_components/order-panel";
+import { ordersHref } from "./_components/order-urls";
 
 /**
  * The order book.
@@ -28,9 +30,14 @@ export default function OrdersPage({ searchParams }: PageProps<"/orders">) {
           label="Search orders"
           placeholder="Reference, SO number or client…"
         />
-        <Suspense fallback={<div className="h-10" />}>
-          <Filters searchParams={searchParams} />
-        </Suspense>
+        <div className="flex flex-wrap items-center gap-3">
+          <Suspense fallback={<div className="h-10" />}>
+            <Filters searchParams={searchParams} />
+          </Suspense>
+          <Suspense fallback={<div className="h-10 w-44" />}>
+            <Transfer searchParams={searchParams} />
+          </Suspense>
+        </div>
       </Toolbar>
 
       <Suspense fallback={<TableSkeleton title="" rows={8} />}>
@@ -39,6 +46,10 @@ export default function OrdersPage({ searchParams }: PageProps<"/orders">) {
 
       <Suspense fallback={null}>
         <Panel searchParams={searchParams} />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <ImportWindow searchParams={searchParams} />
       </Suspense>
     </div>
   );
@@ -57,6 +68,24 @@ async function Book({ searchParams }: { searchParams: Params }) {
   const query = parseQuery(orderQuerySchema, await searchParams);
 
   return <OrderBook query={query} />;
+}
+
+/**
+ * The order book imports reference numbers only — never items or prices.
+ * Both exports the spec lists live behind the same button: one row per
+ * order, and one row per item.
+ */
+async function Transfer({ searchParams }: { searchParams: Params }) {
+  const query = parseQuery(orderQuerySchema, await searchParams);
+
+  return <TransferBar kinds={["orders"]} returnHref={ordersHref(query)} />;
+}
+
+async function ImportWindow({ searchParams }: { searchParams: Params }) {
+  const params = await searchParams;
+  const query = parseQuery(orderQuerySchema, params);
+
+  return <TransferPanel param={params.import} returnHref={ordersHref(query)} />;
 }
 
 /** Renders the slide-in panel only when ?order=… names one. */

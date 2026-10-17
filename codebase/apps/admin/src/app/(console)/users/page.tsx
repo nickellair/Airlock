@@ -5,6 +5,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Toolbar } from "@/components/ui/toolbar";
 import { requireSession } from "@/lib/auth/session";
 import { getStaff } from "@/lib/data/staff";
+import { ExportMenu } from "@/components/domain/transfer/export-menu";
 import { TableSkeleton } from "../_components/section-skeleton";
 import { setStaffStatusAction } from "./actions";
 import { AddUserDialog } from "./_components/add-user-dialog";
@@ -25,10 +26,16 @@ export default function UsersPage({ searchParams }: PageProps<"/users">) {
           People who can sign in to the admin panel. Accounts are created here —
           nobody can sign themselves up.
         </p>
-        <ButtonLink href="/users?user=new" variant="primary">
-          <PlusIcon size={15} />
-          Add user
-        </ButtonLink>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* The spec gives Users an export but no import: an account is
+              created here, deliberately, one at a time. */}
+          <ExportMenu kind="users" />
+
+          <ButtonLink href="/users?user=new" variant="primary">
+            <PlusIcon size={15} />
+            Add user
+          </ButtonLink>
+        </div>
       </Toolbar>
 
       <Suspense fallback={<TableSkeleton title="" rows={3} />}>
