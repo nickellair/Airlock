@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
-import { resolveTheme } from "@/lib/theme";
+import { DEFAULT_THEME, THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const inter = Inter({
@@ -25,12 +25,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      /* Hardcoded while Light is the only theme. Reading a cookie here would
-         make every route request-time under cacheComponents and cost us the
-         prerendered shell — see lib/theme.ts before changing this. */
-      data-theme={resolveTheme()}
+      /* The default. The real theme is applied by THEME_SCRIPT below, before
+         first paint, so this stays static — reading a cookie here would make
+         every route request-time under cacheComponents and cost the
+         prerendered shell everywhere. See lib/theme.ts. */
+      data-theme={DEFAULT_THEME}
       className={`${inter.variable} ${playfair.variable} h-full`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Blocking and tiny: it runs before the first paint, so switching
+            to Dark does not flash white first. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full font-sans text-ink antialiased">
         <a
           href="#main"

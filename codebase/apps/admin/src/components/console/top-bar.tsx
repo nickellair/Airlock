@@ -11,6 +11,12 @@ import { CommandPalette } from "@/components/domain/command-palette/command-pale
  * route is one line.
  *
  * The prototype's "Live · Demo data" badge is deliberately not ported.
+ *
+ * Its colours come from `--*-top-bar` tokens rather than the general surface
+ * ones, because the top bar is the only thing the three themes genuinely
+ * disagree about: Semi-dark is defined as "green sidebar **and top bar**,
+ * light content area", so this surface has to be able to move while the
+ * cards behind it stay put.
  */
 const TITLES: { prefix: string; title: string; subtitle: string }[] = [
   { prefix: "/orders", title: "Orders", subtitle: "Every order, newest first" },
@@ -27,12 +33,12 @@ export function TopBar() {
   const { title, subtitle } = match ?? HOME;
 
   return (
-    <header className="sticky top-0 z-10 flex items-center justify-between gap-6 border-b border-border bg-card px-8 py-4">
+    <header className="sticky top-0 z-10 flex items-center justify-between gap-6 border-b border-border-top-bar bg-top-bar px-8 py-4">
       <div>
-        <h1 className="font-display text-[22px] leading-tight text-ink">
+        <h1 className="font-display text-[22px] leading-tight text-ink-top-bar">
           {title}
         </h1>
-        <p className="text-[12.5px] text-muted">{subtitle}</p>
+        <p className="text-[12.5px] text-muted-top-bar">{subtitle}</p>
       </div>
 
       <CommandPalette />

@@ -72,6 +72,16 @@
   --text-on-gold: #23170a;
   --icon-muted: #7a857f;
 
+  /* The top bar is the one surface the three themes disagree about: Light
+     keeps it white, Semi-dark makes it green, Dark makes it a card. Routed
+     through tokens so the component never asks which theme it is in. */
+  --surface-top-bar: var(--acme-white);
+  --border-top-bar: var(--border-default);
+  --text-top-bar: var(--acme-ink);
+  --text-top-bar-muted: var(--text-muted);
+  --icon-top-bar: var(--icon-muted);
+  --surface-top-bar-control: var(--acme-cream);
+
   /* Sidebar is a dark green surface in every theme. */
   --nav-text: #cfe0d8;
   --nav-muted: #9fc0b1;
@@ -102,12 +112,74 @@
   --focus-ring: var(--acme-green-2);
 }
 
-/* Semi-dark: green sidebar AND top bar, light content area.
-   Dark: deep green and near-black surfaces, cream text, gold accents.
-   Both are specified in wiki/product/06-look-and-feel.md but not built yet.
-   Implementing one means filling in a block here — no component changes. */
-/* [data-theme="semi-dark"] { ... } */
-/* [data-theme="dark"]      { ... } */
+/* Semi-dark: "green sidebar and top bar, light content area".
+   The content area is Light's, so this inherits every token above and
+   overrides only what the top bar reads. The top bar is the whole
+   difference, which is why there is so little here. */
+[data-theme="semi-dark"] {
+  --surface-top-bar: var(--acme-green);
+  --border-top-bar: rgb(255 255 255 / 0.1);
+  --text-top-bar: #ffffff;
+  --text-top-bar-muted: var(--text-on-dark-muted);
+  --icon-top-bar: var(--text-on-dark-muted);
+  --surface-top-bar-control: rgb(255 255 255 / 0.06);
+}
+
+/* Dark: "deep green and near-black surfaces, cream text, gold accents".
+   Every semantic token is redefined, so no component needs to know which
+   theme it is in — the three-tier token layer is what makes that true. */
+[data-theme="dark"] {
+  --surface-page: #0a1a14;
+  --surface-card: #10261d;
+  --surface-sunken: #0d201833;
+  --surface-table-head: #122a20;
+  --surface-overlay: rgb(2 10 7 / 0.72);
+
+  --border-default: #1d4034;
+  --border-strong: #27513f;
+
+  --text-default: var(--acme-cream);
+  --text-muted: #9fb6aa;
+  --text-on-gold: #23170a;
+  --icon-muted: #7f9c8d;
+
+  --nav-text: #cfe0d8;
+  --nav-muted: #9fc0b1;
+  --nav-dim: #6f8d80;
+
+  /* Tints are re-derived rather than reused: the light ones are pale washes
+     and would glow against a near-black card. Each is its own hue at low
+     opacity over the dark surface, which keeps the status colours telling
+     the same story they tell in Light. */
+  --tint-warn: #3a2f12;
+  --tint-ok: #12361f;
+  --tint-info: #14293a;
+  --tint-danger: #3a1d17;
+  --tint-gold: #332a14;
+  --tint-violet: #2c1d31;
+  --tint-neutral: #1b2c25;
+  --tint-frozen: #15283f;
+  --tint-pantry: #162b22;
+
+  /* Status inks lift, because the palette's are tuned for white. */
+  --acme-ok: #4caf7d;
+  --acme-warn: #d8b14e;
+  --acme-info: #6fa5cc;
+  --acme-danger: #e2795f;
+  --acme-violet: #b98bc4;
+  --acme-gold-ink: #d9b85f;
+  --acme-frozen-ink: #7fa9e8;
+  --acme-pantry-ink: #6fae8c;
+
+  --surface-top-bar: #10261d;
+  --border-top-bar: var(--border-default);
+  --text-top-bar: var(--acme-cream);
+  --text-top-bar-muted: var(--text-muted);
+  --icon-top-bar: var(--icon-muted);
+  --surface-top-bar-control: rgb(255 255 255 / 0.05);
+
+  --focus-ring: var(--acme-gold);
+}
 
 /* --- 3. Expose to Tailwind ----------------------------------------------- */
 @theme inline {
@@ -131,6 +203,13 @@
   --color-muted: var(--text-muted);
   --color-on-gold: var(--text-on-gold);
   --color-icon-muted: var(--icon-muted);
+
+  --color-top-bar: var(--surface-top-bar);
+  --color-border-top-bar: var(--border-top-bar);
+  --color-ink-top-bar: var(--text-top-bar);
+  --color-muted-top-bar: var(--text-top-bar-muted);
+  --color-icon-top-bar: var(--icon-top-bar);
+  --color-top-bar-control: var(--surface-top-bar-control);
 
   --color-nav-text: var(--nav-text);
   --color-nav-muted: var(--nav-muted);
