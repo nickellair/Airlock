@@ -20,6 +20,39 @@ export const photoOutcomeSchema = z.enum([
 ]);
 export type PhotoOutcome = z.infer<typeof photoOutcomeSchema>;
 
+/**
+ * Where the square is taken from, when the centre is the wrong place.
+ *
+ * The spec asks for "click one to adjust its crop". This is that adjustment:
+ * a nine-point grid plus "subject", which lets the imaging library find the
+ * busiest region itself. It covers the case that actually happens — a tall
+ * photo with the product at the top — without building a drag-and-zoom
+ * canvas, and every option is one re-crop of the original bytes.
+ */
+export const photoPositionSchema = z
+  .enum([
+    "centre",
+    "top",
+    "right top",
+    "right",
+    "right bottom",
+    "bottom",
+    "left bottom",
+    "left",
+    "left top",
+    /** Let the library pick: the region with the most going on in it. */
+    "subject",
+  ])
+  .default("centre");
+export type PhotoPosition = z.infer<typeof photoPositionSchema>;
+
+export const photoRecropSchema = z.object({
+  /** Which uploaded file to re-crop; names are unique within an upload. */
+  fileName: z.string().min(1),
+  position: photoPositionSchema,
+});
+export type PhotoRecropInput = z.infer<typeof photoRecropSchema>;
+
 export interface PhotoPreviewItem {
   /** The uploaded file's name, which is what Acme recognises it by. */
   fileName: string;
@@ -30,6 +63,8 @@ export interface PhotoPreviewItem {
   productName: string | null;
   /** Where the cropped version can be seen before anything is confirmed. */
   url: string | null;
+  /** Where this one's square was taken from, so the picker shows it. */
+  position: PhotoPosition;
   /** The photo this would replace, so the preview can show both. */
   currentUrl: string | null;
   reason?: string;
