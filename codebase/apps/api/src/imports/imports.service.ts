@@ -44,9 +44,26 @@ const IMPORTERS: Record<RowImportKind, AnyImporter> = {
   orders: ordersImporter,
 };
 
+/** What "Download skipped rows" writes out. */
+export interface SkippedRows {
+  kind: ImportKind;
+  fileName: string;
+  header: string[];
+  rows: string[][];
+}
+
 /** A previewed row plus the values confirm needs. Stored, never returned. */
 interface StoredRow extends ImportRowPreview {
   values: unknown;
+  /**
+   * The cells exactly as they were read, keyed by field name.
+   *
+   * Kept so "Download skipped rows" can hand back a file in the template's
+   * own columns, ready to fix and re-upload. The parsed `values` are no use
+   * for that: a row that needs attention is precisely one that did not
+   * produce any.
+   */
+  raw: Record<string, string>;
 }
 
 /** A row that parsed, with where to write its verdict back. */
@@ -84,6 +101,7 @@ function collect(
       reason: result.reason,
       changes: [],
       values: null,
+      raw: values,
     });
     return;
   }
@@ -96,6 +114,7 @@ function collect(
     label: result.label,
     changes: [],
     values: result.values,
+    raw: values,
   });
 }
 
@@ -135,6 +154,13 @@ export class ImportsService {
     fileName: string,
     staff: StaffContext,
     mapping: PriceSheetMapping = {},
+    /**
+     * Restrict the file to one client, for an import opened from that
+     * client's own page rather than from the Clients list. The spec offers
+     * both doors and they are not the same promise: from a client's page,
+     * a row for somebody else is a mistake, not an instruction.
+     */
+    onlyClientCode?: string,
   ): Promise<ImportPreview> {
     const importer = this.importerFor(kind);
     const workbook = await readWorkbook(file, fileName);
@@ -160,6 +186,8 @@ export class ImportsService {
       if (verdict.reason) row.reason = verdict.reason;
       if (verdict.warning) row.warning = verdict.warning;
     }
+
+    if (onlyClientCode) confineToClient(rows, onlyClientCode);
 
     const counts = countOf(rows);
 
@@ -266,6 +294,7 @@ export class ImportsService {
           reason: `This tab has no column for: ${sheet.missing.join(", ")}`,
           changes: [],
           values: null,
+          raw: {},
         });
         continue;
       }
@@ -280,6 +309,7 @@ export class ImportsService {
             reason: `Choose which client the "${worksheet.name}" tab belongs to`,
             changes: [],
             values: null,
+            raw: raw.values,
           });
           continue;
         }
@@ -384,6 +414,44 @@ export class ImportsService {
     }));
   }
 
+  /**
+   * The rows that need attention, as a sheet in the template's own columns.
+   *
+   * The spec's last step of every import: "Download skipped rows to fix and
+   * re-upload." So the columns have to be the ones the importer accepts,
+   * with the reason alongside — an extra column the importer ignores on the
+   * way back in, which is exactly what makes the round trip work.
+   */
+  async skipped(runId: string): Promise<SkippedRows> {
+    const run = await this.prisma.importRun.findUnique({
+      where: { id: runId },
+      select: { kind: true, fileName: true, preview: true },
+    });
+
+    if (!run || run.kind === "photos") {
+      throw new NotFoundException({
+        code: "not_found",
+        message: "No such import.",
+      });
+    }
+
+    const importer = this.importerFor(run.kind);
+    const fields = Object.keys(importer.columns);
+    const stored = (run.preview as unknown as { rows: StoredRow[] }).rows;
+
+    return {
+      kind: run.kind,
+      fileName: run.fileName,
+      header: [...importer.template.header, "Reason"],
+      rows: stored
+        .filter((row) => row.verdict === "needsAttention")
+        .map((row) => [
+          ...fields.map((field) => row.raw[field] ?? ""),
+          row.reason ?? "",
+        ]),
+    };
+  }
+
   /** The rows a preview produced, for re-opening it or listing the skips. */
   async rows(runId: string): Promise<ImportRowPreview[]> {
     const run = await this.prisma.importRun.findUnique({
@@ -399,6 +467,30 @@ export class ImportsService {
   }
 }
 
+/**
+ * Mark every row belonging to another client as needing attention.
+ *
+ * Done here rather than inside each importer because it is the same rule
+ * for all of them and it reads the raw cell, so no importer has to know
+ * that it might be running in a narrower context than usual. Rows with no
+ * client column at all are left alone: this only means anything for the
+ * imports that name a client.
+ */
+function confineToClient(rows: StoredRow[], clientCode: string): void {
+  const wanted = clientCode.trim().toUpperCase();
+
+  for (const row of rows) {
+    const found = row.raw.clientCode?.trim().toUpperCase();
+    if (!found || found === wanted) continue;
+
+    row.verdict = "needsAttention";
+    row.reason = `This row is for ${found}. Import it from the Clients list, or from ${found}'s own page.`;
+    row.changes = [];
+    // Belt and braces: confirm already skips rows that need attention.
+    row.values = null;
+  }
+}
+
 function countOf(rows: StoredRow[]): ImportCounts {
   return {
     new: rows.filter((row) => row.verdict === "new").length,
@@ -409,6 +501,6 @@ function countOf(rows: StoredRow[]): ImportCounts {
 }
 
 function withoutValues(row: StoredRow): ImportRowPreview {
-  const { values: _values, ...preview } = row;
+  const { values: _values, raw: _raw, ...preview } = row;
   return preview;
 }

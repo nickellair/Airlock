@@ -64,6 +64,38 @@ export class ExportsController {
   }
 
   /**
+   * The rows an import skipped, to fix and re-upload.
+   *
+   * The columns are the import template's, with the reason alongside, so a
+   * corrected file goes straight back in — the extra column is one the
+   * importer ignores.
+   */
+  @Get("runs/:runId/skipped")
+  async skipped(
+    @ActingStaff() staff: StaffContext,
+    @Param("runId") runId: string,
+    @Query(zodPipe(exportQuerySchema)) query: ExportQuery,
+    @Res() response: Response,
+  ): Promise<void> {
+    const skipped = await this.imports.skipped(runId);
+    requirePermission(staff, EXPORTERS[exportKindFor(skipped.kind)].permission);
+
+    const file = await writeSheet(
+      query.format,
+      "Needs attention",
+      skipped.header,
+      skipped.rows,
+    );
+
+    send(
+      response,
+      file,
+      exportFileName("skipped-rows", query.format, new Date()),
+      query.format,
+    );
+  }
+
+  /**
    * The blank template: the right columns and two example rows.
    *
    * Built from the same definition the importer reads, so a template can
@@ -93,6 +125,16 @@ export class ExportsController {
       query.format,
     );
   }
+}
+
+/**
+ * Which export's permission guards an import kind's skipped rows.
+ *
+ * The price sheet is the approved-products import wearing a different file
+ * format, so it answers to the same switch — Manage Pricing.
+ */
+function exportKindFor(kind: ImportKind): ExportKind {
+  return kind === "priceSheet" ? "approvedProducts" : (kind as ExportKind);
 }
 
 function send(
