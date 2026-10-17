@@ -80,6 +80,8 @@ export class ImportsController {
     @Param("kind", zodPipe(importKindSchema)) kind: ImportKind,
     @UploadedFile() file: UploadedSpreadsheet | undefined,
     @Body("mapping") rawMapping?: string,
+    /** Set when the window was opened from one client's own page. */
+    @Query("client") onlyClientCode?: string,
   ) {
     authorise(staff, kind);
 
@@ -96,6 +98,7 @@ export class ImportsController {
       file.originalname,
       staff,
       parseMapping(rawMapping),
+      onlyClientCode?.trim() || undefined,
     );
   }
 
