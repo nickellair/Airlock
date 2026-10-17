@@ -1,4 +1,5 @@
 import "server-only";
+import { sessionToken } from "@/lib/auth/token";
 import type { ErrorCode, ErrorIssue } from "./api-error";
 
 /**
@@ -20,6 +21,18 @@ export function apiUrl(path: string): URL {
   return new URL(path, BASE_URL);
 }
 
+/**
+ * The bearer header, or nothing when nobody is signed in.
+ *
+ * Nothing rather than a placeholder, so a call made without a session gets
+ * the API's own 401 instead of a confusing 401 about a malformed token.
+ */
+export async function authorization(): Promise<Record<string, string>> {
+  const token = await sessionToken();
+
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -33,7 +46,7 @@ export class ApiError extends Error {
 }
 
 interface Options {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
   /** Appended as a query string; undefined and empty values are dropped. */
   query?: Record<string, string | number | undefined>;
@@ -49,12 +62,15 @@ async function call<T>(path: string, options: Options = {}): Promise<T> {
   const response = await fetch(url, {
     method: options.method ?? "GET",
     cache: "no-store",
+    headers: {
+      ...(await authorization()),
+      ...(options.body === undefined
+        ? {}
+        : { "content-type": "application/json" }),
+    },
     ...(options.body === undefined
       ? {}
-      : {
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(options.body),
-        }),
+      : { body: JSON.stringify(options.body) }),
   });
 
   if (response.status === 204) return undefined as T;
@@ -104,6 +120,8 @@ async function upload<T>(path: string, form: FormData): Promise<T> {
   const response = await fetch(apiUrl(path), {
     method: "POST",
     cache: "no-store",
+    // No content-type: fetch writes it with the boundary it generated.
+    headers: await authorization(),
     body: form,
   });
 
@@ -118,6 +136,7 @@ export const api = {
   get: <T>(path: string, query?: Options["query"]) => call<T>(path, { query }),
   post: <T>(path: string, body?: unknown) => call<T>(path, { method: "POST", body }),
   patch: <T>(path: string, body?: unknown) => call<T>(path, { method: "PATCH", body }),
+  put: <T>(path: string, body?: unknown) => call<T>(path, { method: "PUT", body }),
   delete: <T>(path: string) => call<T>(path, { method: "DELETE" }),
   upload,
 };

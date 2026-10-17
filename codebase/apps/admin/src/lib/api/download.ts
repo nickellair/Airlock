@@ -1,5 +1,5 @@
 import "server-only";
-import { apiUrl } from "./client";
+import { apiUrl, authorization } from "./client";
 
 /**
  * Handing an API download straight to the browser.
@@ -23,7 +23,10 @@ export async function proxyDownload(
   const url = apiUrl(path);
   for (const [key, value] of search) url.searchParams.set(key, value);
 
-  const response = await fetch(url, { cache: "no-store" });
+  const response = await fetch(url, {
+    cache: "no-store",
+    headers: await authorization(),
+  });
 
   if (!response.ok) {
     // The API's error envelope is JSON; a failed download should not land in

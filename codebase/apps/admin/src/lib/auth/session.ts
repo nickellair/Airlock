@@ -1,28 +1,58 @@
-import type { Permission, Staff } from "@app/contracts";
-import { getActingStaff } from "@/lib/data/staff";
+import "server-only";
+import { redirect } from "next/navigation";
+import type { Permission, SessionUser, SignInRecord, Staff } from "@app/contracts";
+import { ApiError, api } from "@/lib/api/client";
+import { sessionToken } from "./token";
 
 /**
- * Session and permissions.
+ * Who is signed in.
  *
- * THERE IS STILL NO REAL AUTHENTICATION. The difference is where the pretence
- * lives: the API now answers "who am I" from `/staff/me`, backed by its own
- * development stand-in, so this app no longer has an opinion about it. When
- * the API starts reading a real session cookie, nothing here changes.
+ * Answered by the API from the session token this app forwards, so this file
+ * has no opinion about credentials — it reads `/auth/me` and hands back a
+ * `Staff`. That was the shape the development stand-in returned too, which
+ * is why nothing above this changed when authentication became real.
  */
 export type Session = Staff;
 
 export async function getSession(): Promise<Session | null> {
-  return getActingStaff();
+  if (!(await sessionToken())) return null;
+
+  try {
+    const user = await api.get<SessionUser>("/auth/me");
+
+    // A client's token reaching the admin panel is not a staff session. It
+    // cannot happen through this app's own sign-in, but the cookie is only
+    // a string and this is the place that decides what it means here.
+    return user.kind === "staff" ? user.staff : null;
+  } catch (error) {
+    // 401 is an expired or revoked session: ordinary, and the answer is to
+    // sign in again. Anything else is the API being broken and should not be
+    // disguised as being signed out.
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
+  }
 }
 
-/** For pages that cannot render without a signed-in staff member. */
+/**
+ * For pages that cannot render without a signed-in staff member.
+ *
+ * Redirects to `/signed-out`, not to `/sign-in`, and that indirection is
+ * load-bearing. The middleware only knows whether a cookie is present, so a
+ * token that has expired still looks like a session to it and gets bounced
+ * away from the sign-in screen — straight back here. `/signed-out` is a
+ * Route Handler that deletes the cookie first, which is the thing neither
+ * the middleware nor this function can do: render is read-only for cookies.
+ */
 export async function requireSession(): Promise<Session> {
   const session = await getSession();
-  if (!session) {
-    // Once auth is real this becomes redirect("/sign-in").
-    throw new Error("No signed-in staff member");
-  }
+  if (!session) redirect("/signed-out");
+
   return session;
+}
+
+/** The spec's "My sign-in history (last 20)". */
+export function mySignIns(): Promise<SignInRecord[]> {
+  return api.get<SignInRecord[]>("/auth/me/sign-ins");
 }
 
 /** Permission switches sit on top of the role. */
