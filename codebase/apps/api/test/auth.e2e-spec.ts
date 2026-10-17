@@ -1,0 +1,582 @@
+import type { INestApplication } from "@nestjs/common";
+import request from "supertest";
+import type { App } from "supertest/types.js";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { CODE_MAX_ATTEMPTS } from "@app/contracts";
+import { MailSender, type MailMessage } from "../src/mail/mail-sender.js";
+import { prisma } from "./prisma-test-client.js";
+import { startApp } from "./test-app.js";
+
+/**
+ * Authentication, against the real guard.
+ *
+ * The one suite that does not override it: everything else states that it is
+ * not testing authentication, so this has to actually test it — the codes,
+ * the lockout, the single use, the session, and the fact that an unknown
+ * address is answered exactly like a known one.
+ *
+ * Codes are read out of a captured mail sender rather than out of the
+ * database, which means the test only knows what a person reading their
+ * email would know. A test that read `codeHash` and reversed it would pass
+ * even if the email were never sent.
+ */
+describe("authentication", () => {
+  let app: INestApplication<App>;
+  let http: App;
+  const sent: MailMessage[] = [];
+
+  const STAFF = "sam@acmefoods.example";
+  const UNKNOWN = "nobody@example.com";
+
+  /**
+   * The seeded credential columns, put back in afterAll.
+   *
+   * This suite sets passwords, signs people in and deactivates them, all of
+   * which write to columns the round-trip test compares against the
+   * fixtures. Nulling them afterwards would be tidy and wrong: the seed has
+   * Sam with a password already set, and the suite has to leave the
+   * database as it found it, not as it would like it.
+   */
+  let seededStaff: {
+    id: string;
+    status: "active" | "inactive";
+    passwordHash: string | null;
+    passwordSetAt: Date | null;
+    lastSignInAt: Date | null;
+    invitedAt: Date | null;
+  }[] = [];
+
+  beforeAll(async () => {
+    ({ app, http } = await startApp({ realGuard: true }));
+
+    seededStaff = await prisma.staff.findMany({
+      select: {
+        id: true,
+        status: true,
+        passwordHash: true,
+        passwordSetAt: true,
+        lastSignInAt: true,
+        invitedAt: true,
+      },
+    });
+
+    // Capture instead of send. The log adapter would print the code to the
+    // test output, which is noise, and would not let the test read it.
+    const mail = app.get(MailSender);
+    mail.send = async (message: MailMessage) => {
+      sent.push(message);
+    };
+  });
+
+  afterEach(async () => {
+    sent.length = 0;
+    // Codes and sessions accumulate; each test starts from nothing
+    // outstanding so the 30-second resend window never crosses a boundary.
+    await prisma.signInCode.deleteMany({});
+    await prisma.session.deleteMany({});
+  });
+
+  afterAll(async () => {
+    await prisma.signInCode.deleteMany({});
+    await prisma.session.deleteMany({});
+    await prisma.signInEvent.deleteMany({});
+
+    for (const staff of seededStaff) {
+      const { id, ...columns } = staff;
+      await prisma.staff.update({ where: { id }, data: columns });
+    }
+
+    await app.close();
+    await prisma.$disconnect();
+  });
+
+  /** The six digits out of the email, the way a person would read them. */
+  function codeFromEmail(): string {
+    const email = sent.at(-1);
+    const match = /\b(\d{6})\b/.exec(email?.text ?? "");
+    if (!match) throw new Error(`No code in: ${email?.subject ?? "(no email)"}`);
+    return match[1]!;
+  }
+
+  async function requestCode(email: string) {
+    return request(http).post("/auth/code").send({ email }).expect(202);
+  }
+
+  async function signIn(email = STAFF): Promise<string> {
+    await requestCode(email);
+    const { body } = await request(http)
+      .post("/auth/code/verify")
+      .send({ email, code: codeFromEmail() })
+      .expect(200);
+
+    return body.token as string;
+  }
+
+  // --- asking for a code ---------------------------------------------------
+
+  describe("requesting a code", () => {
+    it("emails a six-digit code to a staff address", async () => {
+      await requestCode(STAFF);
+
+      expect(sent).toHaveLength(1);
+      expect(sent[0]!.to).toBe(STAFF);
+      expect(sent[0]!.subject).toMatch(/^\d{6} is your airlock sign-in code$/);
+      expect(codeFromEmail()).toMatch(/^\d{6}$/);
+    });
+
+    /**
+     * The one behaviour a sign-in screen in a closed system must get right:
+     * it cannot be used to find out who Acme employs.
+     */
+    it("answers an unknown address exactly like a known one", async () => {
+      const known = await request(http).post("/auth/code").send({ email: STAFF });
+      sent.length = 0;
+      const unknown = await request(http)
+        .post("/auth/code")
+        .send({ email: UNKNOWN });
+
+      expect(unknown.status).toBe(known.status);
+      expect(unknown.body).toEqual(known.body);
+      // And no email, because there is nobody to send one to.
+      expect(sent).toHaveLength(0);
+    });
+
+    it("records the attempt for an unknown address, so the traffic is visible", async () => {
+      await requestCode(UNKNOWN);
+
+      const event = await prisma.signInEvent.findFirst({
+        where: { email: UNKNOWN },
+        orderBy: { at: "desc" },
+      });
+      expect(event).toMatchObject({ succeeded: false, reason: "No active account" });
+    });
+
+    /** The spec puts a 30-second wait on the Resend button. */
+    it("does not send a second code within the resend window", async () => {
+      await requestCode(STAFF);
+      await requestCode(STAFF);
+
+      expect(sent).toHaveLength(1);
+    });
+
+    it("refuses an address that is not an address", async () => {
+      await request(http).post("/auth/code").send({ email: "not-an-email" }).expect(400);
+    });
+
+    it("will not send a code to a deactivated account", async () => {
+      const staff = await prisma.staff.findFirstOrThrow({
+        where: { email: { not: STAFF } },
+      });
+      await prisma.staff.update({
+        where: { id: staff.id },
+        data: { status: "inactive" },
+      });
+
+      try {
+        await requestCode(staff.email);
+        expect(sent).toHaveLength(0);
+      } finally {
+        await prisma.staff.update({
+          where: { id: staff.id },
+          data: { status: "active" },
+        });
+      }
+    });
+  });
+
+  // --- using a code --------------------------------------------------------
+
+  describe("using a code", () => {
+    it("signs in and hands back a token", async () => {
+      await requestCode(STAFF);
+
+      const { body } = await request(http)
+        .post("/auth/code/verify")
+        .send({ email: STAFF, code: codeFromEmail() })
+        .expect(200);
+
+      expect(body.token).toMatch(/^[A-Za-z0-9_-]{40,}$/);
+      expect(body.user).toMatchObject({
+        kind: "staff",
+        staff: { email: STAFF, role: "Administrator" },
+      });
+      expect(new Date(body.expiresAt).getTime()).toBeGreaterThan(Date.now());
+    });
+
+    it("says the spec's words for a wrong code", async () => {
+      await requestCode(STAFF);
+
+      const { body } = await request(http)
+        .post("/auth/code/verify")
+        .send({ email: STAFF, code: wrong(codeFromEmail()) })
+        .expect(401);
+
+      expect(body.error.message).toBe("That code isn't right. Try again.");
+    });
+
+    /** "After 5 tries: Please request a new code." */
+    it("stops accepting guesses after five wrong ones", async () => {
+      await requestCode(STAFF);
+      const code = codeFromEmail();
+
+      for (let attempt = 1; attempt <= CODE_MAX_ATTEMPTS; attempt += 1) {
+        await request(http)
+          .post("/auth/code/verify")
+          .send({ email: STAFF, code: wrong(code) })
+          .expect(401);
+      }
+
+      // Even the right code is refused now: the code itself is spent.
+      const { body } = await request(http)
+        .post("/auth/code/verify")
+        .send({ email: STAFF, code })
+        .expect(401);
+
+      expect(body.error.message).toBe("Please request a new code.");
+    });
+
+    it("spends the code, so it cannot be used twice", async () => {
+      await requestCode(STAFF);
+      const code = codeFromEmail();
+
+      await request(http)
+        .post("/auth/code/verify")
+        .send({ email: STAFF, code })
+        .expect(200);
+
+      await request(http)
+        .post("/auth/code/verify")
+        .send({ email: STAFF, code })
+        .expect(401);
+    });
+
+    /**
+     * A double-tapped sixth digit sends the same code twice. One session, not
+     * two — the compare-and-swap on `usedAt` decides which request wins.
+     */
+    it("mints one session when the same code arrives twice at once", async () => {
+      await requestCode(STAFF);
+      const code = codeFromEmail();
+
+      const results = await Promise.all([
+        request(http).post("/auth/code/verify").send({ email: STAFF, code }),
+        request(http).post("/auth/code/verify").send({ email: STAFF, code }),
+      ]);
+
+      const accepted = results.filter((result) => result.status === 200);
+      expect(accepted).toHaveLength(1);
+      expect(await prisma.session.count()).toBe(1);
+    });
+
+    /** "This code has expired. We've sent you a new one." */
+    it("sends a fresh code when the old one has expired, and says so", async () => {
+      await requestCode(STAFF);
+      const expired = codeFromEmail();
+
+      await prisma.signInCode.updateMany({
+        where: { email: STAFF },
+        data: {
+          expiresAt: new Date(Date.now() - 1000),
+          // Also age the row past the resend window, or the replacement is
+          // throttled and the promise in the message would be a lie.
+          createdAt: new Date(Date.now() - 60_000),
+        },
+      });
+
+      const { body } = await request(http)
+        .post("/auth/code/verify")
+        .send({ email: STAFF, code: expired })
+        .expect(401);
+
+      expect(body.error.message).toBe(
+        "This code has expired. We've sent you a new one.",
+      );
+      // And the new one works.
+      expect(sent).toHaveLength(2);
+      await request(http)
+        .post("/auth/code/verify")
+        .send({ email: STAFF, code: codeFromEmail() })
+        .expect(200);
+    });
+
+    it("does not accept another address's code", async () => {
+      await requestCode(STAFF);
+
+      await request(http)
+        .post("/auth/code/verify")
+        .send({ email: UNKNOWN, code: codeFromEmail() })
+        .expect(401);
+    });
+  });
+
+  // --- the session ---------------------------------------------------------
+
+  describe("the session", () => {
+    it("opens the staff API with a bearer token", async () => {
+      const token = await signIn();
+
+      const { body } = await request(http)
+        .get("/staff/me")
+        .set("authorization", `Bearer ${token}`)
+        .expect(200);
+
+      expect(body.email).toBe(STAFF);
+    });
+
+    it("refuses the staff API without one", async () => {
+      const { body } = await request(http).get("/products").expect(401);
+      expect(body.error.message).toBe("Sign in to continue.");
+    });
+
+    it("refuses a token that is not one", async () => {
+      for (const header of ["", "Bearer", "Bearer ", "Basic abc", "Bearer nope"]) {
+        await request(http)
+          .get("/products")
+          .set("authorization", header)
+          .expect(401);
+      }
+    });
+
+    it("stops working after signing out", async () => {
+      const token = await signIn();
+
+      await request(http)
+        .post("/auth/sign-out")
+        .set("authorization", `Bearer ${token}`)
+        .expect(204);
+
+      await request(http)
+        .get("/products")
+        .set("authorization", `Bearer ${token}`)
+        .expect(401);
+    });
+
+    it("signs out this session only, not the person's others", async () => {
+      const first = await signIn();
+      await prisma.signInCode.deleteMany({});
+      const second = await signIn();
+
+      await request(http)
+        .post("/auth/sign-out")
+        .set("authorization", `Bearer ${first}`)
+        .expect(204);
+
+      await request(http)
+        .get("/products")
+        .set("authorization", `Bearer ${second}`)
+        .expect(200);
+    });
+
+    it("stops working when the session has expired", async () => {
+      const token = await signIn();
+      await prisma.session.updateMany({
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
+
+      await request(http)
+        .get("/products")
+        .set("authorization", `Bearer ${token}`)
+        .expect(401);
+    });
+
+    /**
+     * A live session against a deactivated account is refused. The account
+     * wins: deactivating somebody has to take effect without hunting down
+     * the browsers they left open.
+     */
+    it("stops working when the account is deactivated", async () => {
+      const other = await prisma.staff.findFirstOrThrow({
+        where: { email: { not: STAFF } },
+      });
+      await prisma.signInCode.deleteMany({});
+      const token = await signIn(other.email);
+
+      await prisma.staff.update({
+        where: { id: other.id },
+        data: { status: "inactive" },
+      });
+
+      try {
+        await request(http)
+          .get("/products")
+          .set("authorization", `Bearer ${token}`)
+          .expect(401);
+      } finally {
+        await prisma.staff.update({
+          where: { id: other.id },
+          data: { status: "active" },
+        });
+      }
+    });
+
+    it("records the sign-in against the person", async () => {
+      const token = await signIn();
+
+      const { body } = await request(http)
+        .get("/auth/me/sign-ins")
+        .set("authorization", `Bearer ${token}`)
+        .expect(200);
+
+      expect(body[0]).toMatchObject({ method: "code", succeeded: true });
+      expect(body[0].device).toBeTypeOf("string");
+      expect(body[0].at).toBeTypeOf("string");
+    });
+  });
+
+  // --- the optional password ----------------------------------------------
+
+  describe("the optional password", () => {
+    const PASSWORD = "a long enough password";
+
+    it("tells somebody with no password to use a code instead", async () => {
+      const { body } = await request(http)
+        .post("/auth/password")
+        .send({ email: STAFF, password: PASSWORD })
+        .expect(401);
+
+      expect(body.error.message).toBe(
+        "You haven't set a password yet. Sign in with a code.",
+      );
+    });
+
+    it("sets one from my account, and emails about it", async () => {
+      const token = await signIn();
+      sent.length = 0;
+
+      await request(http)
+        .put("/auth/me/password")
+        .set("authorization", `Bearer ${token}`)
+        .send({ password: PASSWORD })
+        .expect(204);
+
+      expect(sent.at(-1)!.subject).toBe("Your airlock password was changed");
+
+      const { body } = await request(http)
+        .post("/auth/password")
+        .send({ email: STAFF, password: PASSWORD })
+        .expect(200);
+      expect(body.user.staff.hasPassword).toBe(true);
+    });
+
+    it("needs the current one to change it", async () => {
+      const token = await signIn();
+
+      await request(http)
+        .put("/auth/me/password")
+        .set("authorization", `Bearer ${token}`)
+        .send({ password: "another long password" })
+        .expect(400);
+
+      await request(http)
+        .put("/auth/me/password")
+        .set("authorization", `Bearer ${token}`)
+        .send({ current: "not it", password: "another long password" })
+        .expect(401);
+
+      await request(http)
+        .put("/auth/me/password")
+        .set("authorization", `Bearer ${token}`)
+        .send({ current: PASSWORD, password: "another long password" })
+        .expect(204);
+    });
+
+    it("refuses a password that is too short to be one", async () => {
+      const token = await signIn();
+
+      await request(http)
+        .put("/auth/me/password")
+        .set("authorization", `Bearer ${token}`)
+        .send({ current: "another long password", password: "short" })
+        .expect(400);
+    });
+
+    it("removes it, leaving the code as the way in", async () => {
+      const token = await signIn();
+      sent.length = 0;
+
+      await request(http)
+        .delete("/auth/me/password")
+        .set("authorization", `Bearer ${token}`)
+        .expect(204);
+
+      expect(sent.at(-1)!.subject).toMatch(/password on your airlock account/);
+
+      const { body } = await request(http)
+        .post("/auth/password")
+        .send({ email: STAFF, password: "another long password" })
+        .expect(401);
+      expect(body.error.message).toContain("Sign in with a code");
+    });
+
+    it("records a failed password attempt too", async () => {
+      const before = await prisma.signInEvent.count({
+        where: { email: STAFF, method: "password", succeeded: false },
+      });
+
+      await request(http)
+        .post("/auth/password")
+        .send({ email: STAFF, password: "wrong one entirely" })
+        .expect(401);
+
+      expect(
+        await prisma.signInEvent.count({
+          where: { email: STAFF, method: "password", succeeded: false },
+        }),
+      ).toBe(before + 1);
+    });
+  });
+
+  // --- my account ----------------------------------------------------------
+
+  describe("my account", () => {
+    it("answers who I am", async () => {
+      const token = await signIn();
+
+      const { body } = await request(http)
+        .get("/auth/me")
+        .set("authorization", `Bearer ${token}`)
+        .expect(200);
+
+      expect(body).toMatchObject({ kind: "staff", staff: { email: STAFF } });
+    });
+
+    it("remembers my theme", async () => {
+      const token = await signIn();
+
+      await request(http)
+        .patch("/auth/me/theme")
+        .set("authorization", `Bearer ${token}`)
+        .send({ theme: "semi-dark" })
+        .expect(204);
+
+      const staff = await prisma.staff.findUniqueOrThrow({
+        where: { email: STAFF },
+        select: { theme: true },
+      });
+      // Stored as a mapped enum value; "semi-dark" is not an identifier.
+      expect(staff.theme).toBe("semi_dark");
+
+      await request(http)
+        .patch("/auth/me/theme")
+        .set("authorization", `Bearer ${token}`)
+        .send({ theme: "light" })
+        .expect(204);
+    });
+
+    it("refuses a theme that does not exist", async () => {
+      const token = await signIn();
+
+      await request(http)
+        .patch("/auth/me/theme")
+        .set("authorization", `Bearer ${token}`)
+        .send({ theme: "midnight" })
+        .expect(400);
+    });
+  });
+});
+
+/** A code that is definitely not the right one. */
+function wrong(code: string): string {
+  return code === "000000" ? "111111" : "000000";
+}
+

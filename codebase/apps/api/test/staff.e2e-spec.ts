@@ -1,13 +1,10 @@
-import { Logger } from "nestjs-pino";
-import { Test } from "@nestjs/testing";
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEFAULT_PERMISSIONS } from "@app/contracts";
-import { AppModule } from "../src/app.module.js";
-import { ApiExceptionFilter } from "../src/common/errors/api-exception.filter.js";
 import { prisma } from "./prisma-test-client.js";
+import { startApp } from "./test-app.js";
 
 describe("staff accounts", () => {
   let app: INestApplication<App>;
@@ -15,14 +12,8 @@ describe("staff accounts", () => {
   const created: string[] = [];
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    app.useGlobalFilters(new ApiExceptionFilter(app.get(Logger)));
-    await app.init();
-    http = app.getHttpServer();
+    // Not a test of authentication: see test-app.ts.
+    ({ app, http } = await startApp());
   });
 
   afterAll(async () => {

@@ -1,11 +1,8 @@
-import { Logger } from "nestjs-pino";
-import { Test } from "@nestjs/testing";
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { App } from "supertest/types.js";
+import { startApp } from "./test-app.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { AppModule } from "../src/app.module.js";
-import { ApiExceptionFilter } from "../src/common/errors/api-exception.filter.js";
 
 /**
  * The staff read API, end to end against the seeded database.
@@ -19,15 +16,8 @@ describe("staff read API", () => {
   let http: App;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    // main.ts registers this too; a test app does not run main.ts.
-    app.useGlobalFilters(new ApiExceptionFilter(app.get(Logger)));
-    await app.init();
-    http = app.getHttpServer();
+    // Not a test of authentication: see test-app.ts.
+    ({ app, http } = await startApp());
   });
 
   afterAll(async () => {

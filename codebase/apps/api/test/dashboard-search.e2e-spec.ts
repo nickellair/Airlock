@@ -1,14 +1,11 @@
-import { Logger } from "nestjs-pino";
-import { Test } from "@nestjs/testing";
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { AppModule } from "../src/app.module.js";
-import { ApiExceptionFilter } from "../src/common/errors/api-exception.filter.js";
 import { DashboardService } from "../src/dashboard/dashboard.service.js";
 import { businessDate } from "../src/common/business-day.js";
 import { prisma } from "./prisma-test-client.js";
+import { startApp } from "./test-app.js";
 
 describe("dashboard and search", () => {
   let app: INestApplication<App>;
@@ -16,15 +13,8 @@ describe("dashboard and search", () => {
   let dashboard: DashboardService;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    app.useGlobalFilters(new ApiExceptionFilter(app.get(Logger)));
-    await app.init();
-
-    http = app.getHttpServer();
+    // Not a test of authentication: see test-app.ts.
+    ({ app, http } = await startApp());
     dashboard = app.get(DashboardService);
   });
 
