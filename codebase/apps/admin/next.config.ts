@@ -12,27 +12,19 @@ try {
   // CI and the Docker runtime supply the environment directly.
 }
 
-const API_URL = process.env.API_URL ?? "http://localhost:3001";
-
+/**
+ * Uploaded product photos are proxied to the API, but **not from here**.
+ *
+ * A `rewrites()` entry would be the obvious way to do it and is a trap:
+ * rewrites are evaluated during `next build`, so API_URL would be baked
+ * into the image and one image could no longer serve every environment —
+ * the exact thing the NEXT_PUBLIC_ note below warns about. The proxy is a
+ * route handler instead: src/app/media/products/[...path]/route.ts.
+ *
+ * Everything else under /media is the category artwork that ships with this
+ * app and is served straight from public/.
+ */
 const nextConfig: NextConfig = {
-  /**
-   * Uploaded product photos are stored by the API, not in this app's public
-   * folder, so `/media/products/...` is proxied through to it.
-   *
-   * Proxying rather than storing an absolute URL keeps the database free of
-   * environment-specific hostnames: a product's imageUrl is the same string
-   * in development and production. Everything else under /media is the
-   * category artwork that ships with this app and is served from public/.
-   */
-  async rewrites() {
-    return [
-      {
-        source: "/media/products/:path*",
-        destination: `${API_URL}/media/products/:path*`,
-      },
-    ];
-  },
-
   // Emits a self-contained server bundle for the Docker runtime stage.
   output: "standalone",
   /* config options here */
