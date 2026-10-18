@@ -47,8 +47,16 @@ variables:
 
   # --- fill these in for your subscription -------------------------------
   # The ARM service connection, created in Project settings → Service
-  # connections. It needs Contributor on the resource group and AcrPush on
-  # the registry.
+  # connections → New → Azure Resource Manager → Workload identity
+  # federation.
+  #
+  # Scope it to the resource group and give it **Contributor** there. Not
+  # AcrPush: `az acr build` does not push from the agent, it schedules an
+  # ACR Task, which needs `Microsoft.ContainerRegistry/registries/
+  # scheduleRun/action` and `listBuildSourceUploadUrl/action`. AcrPush is
+  # data-plane push and pull only and would fail with a 403. The narrower
+  # alternative is "Container Registry Tasks Contributor" on the registry
+  # plus a role that can write the container app.
   - name: azureServiceConnection
     value: airlock-azure
   - name: resourceGroup

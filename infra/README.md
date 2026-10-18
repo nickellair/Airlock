@@ -22,6 +22,35 @@ system-assigned identity does not exist until the app is created, so the
 first deployment races itself and fails with `UNAUTHORIZED`. A
 user-assigned identity can be created, granted, and only then used.
 
+## The service connection
+
+Azure DevOps → Project settings → Service connections → New service
+connection → **Azure Resource Manager** → **Workload identity federation
+(automatic)**, scoped to the resource group.
+
+Workload identity federation rather than a service principal with a secret:
+there is no credential to store, and none to rediscover the hard way when it
+silently expires. Creating it automatically needs **Owner** on the
+subscription; without that, whoever administers the subscription creates it
+with the manual flow and hands you the name.
+
+Give the connection **Contributor on the resource group**. It needs to do
+two things and that one assignment covers both:
+
+| What the pipeline does | Why Contributor |
+| --- | --- |
+| `az acr build` | Schedules an ACR Task, which needs `scheduleRun/action` and `listBuildSourceUploadUrl/action`. **AcrPush is not enough** — it is data-plane push and pull only, and the build fails with a 403. |
+| `az containerapp update` | Writes a new revision to the container app. |
+
+To go narrower later: **Container Registry Tasks Contributor** on the
+registry, plus a role that can write the container app. Not worth it for a
+first deployment.
+
+One trap if someone hardens the registry afterwards: enabling ABAC
+repository permissions removes ACR Tasks' default data-plane access to the
+registry, and builds start failing. The registry this template creates does
+not use ABAC.
+
 ## First run
 
 The resource group is not in Bicep: creating it needs subscription scope,
