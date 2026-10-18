@@ -1,0 +1,270 @@
+# airlock — build, verify and deploy.
+#
+# Replaces .github/workflows/ci.yml, which never ran: this repository lives
+# in Azure DevOps, so the GitHub workflow was checked in and dormant.
+#
+# Four stages, each gating the next:
+#
+#   Check     lint, typecheck, unit tests, build, Node-version consistency
+#   Database  migrate, seed, seed again, drift check and the e2e suites
+#   Image     build the admin image and push it to the registry
+#   Deploy    point the container app at the new tag
+#
+# Nothing is pushed or deployed unless Check and Database both pass, so the
+# only images that reach the registry are ones the suite has already agreed
+# with.
+
+trigger:
+  branches:
+    include: [main]
+  paths:
+    # prototype/ is a frozen design reference and wiki/ is prose. Neither can
+    # break a build, so documentation edits do not spend agent minutes.
+    exclude:
+      - prototype/**
+      - wiki/**
+      - "**/*.md"
+
+pr:
+  branches:
+    include: [main]
+  paths:
+    exclude:
+      - prototype/**
+      - wiki/**
+      - "**/*.md"
+
+variables:
+  # The workspace root. Every pnpm command runs from here, not the repo root.
+  - name: workingDirectory
+    value: codebase
+
+  # Keep in step with codebase/.tool-versions — the Check stage asserts it.
+  - name: nodeVersion
+    value: 24.21.0
+  - name: pnpmVersion
+    value: 12.13.0
+
+  # --- fill these in for your subscription -------------------------------
+  # The ARM service connection, created in Project settings → Service
+  # connections. It needs Contributor on the resource group and AcrPush on
+  # the registry.
+  - name: azureServiceConnection
+    value: airlock-azure
+  - name: resourceGroup
+    value: rg-airlock-dev
+  - name: registryName
+    value: airlockdev
+  - name: adminAppName
+    value: ca-airlock-admin-dev
+  # -----------------------------------------------------------------------
+
+  # One immutable tag per build, so a deployed revision can always be traced
+  # back to the commit that produced it. `latest` is pushed alongside purely
+  # as a convenience for a hand-run `docker pull`.
+  - name: imageTag
+    value: $(Build.BuildNumber)
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  # ------------------------------------------------------------------ check
+  - stage: Check
+    displayName: Lint, typecheck, test, build
+    jobs:
+      - job: check
+        steps:
+          - template: .azure/steps/setup-node.yml
+            parameters:
+              workingDirectory: $(workingDirectory)
+              nodeVersion: $(nodeVersion)
+              pnpmVersion: $(pnpmVersion)
+
+          # Turbo's local cache as a pipeline artifact. Deliberately not
+          # remote caching: that ships a client's build output to a third
+          # party, which is Acme's decision and not a developer convenience.
+          - task: Cache@2
+            displayName: Restore the turbo cache
+            inputs:
+              key: 'turbo | "$(Agent.OS)" | $(workingDirectory)/pnpm-lock.yaml'
+              restoreKeys: |
+                turbo | "$(Agent.OS)"
+              path: $(workingDirectory)/.turbo
+
+          # Covers lint, typecheck, test, build and the Node-version
+          # consistency assertion across every workspace. Needs no database.
+          - script: pnpm check
+            displayName: pnpm check
+            workingDirectory: $(workingDirectory)
+
+  # --------------------------------------------------------------- database
+  - stage: Database
+    displayName: Migrate, seed and verify
+    dependsOn: Check
+    jobs:
+      - job: database
+        services:
+          postgres: postgres
+        variables:
+          # No .env exists on an agent; the environment is the contract.
+          DATABASE_URL: postgresql://acme:acme_ci@postgres:5432/airlock?schema=public
+          NODE_ENV: test
+        steps:
+          - template: .azure/steps/setup-node.yml
+            parameters:
+              workingDirectory: $(workingDirectory)
+              nodeVersion: $(nodeVersion)
+              pnpmVersion: $(pnpmVersion)
+
+          # @app/contracts must be built before the seed can import it.
+          - script: pnpm --filter @app/contracts build
+            displayName: Build the contracts
+            workingDirectory: $(workingDirectory)
+
+          - script: pnpm db:generate
+            displayName: Generate the Prisma client
+            workingDirectory: $(workingDirectory)
+
+          # migrate deploy, not migrate dev: the release-phase command, which
+          # fails rather than inventing a migration.
+          - script: pnpm db:deploy
+            displayName: Apply migrations
+            workingDirectory: $(workingDirectory)
+
+          - script: pnpm db:seed
+            displayName: Seed
+            workingDirectory: $(workingDirectory)
+
+          # Seeding twice must change nothing. Every step keys on a natural
+          # key, and the two append-only tables are guarded.
+          - script: pnpm db:seed
+            displayName: Seed again (idempotency)
+            workingDirectory: $(workingDirectory)
+
+          # Drift detection plus the round-trip, invariant, scope and auth
+          # suites. The gate that catches "edited the schema, forgot the
+          # migration".
+          - script: pnpm db:verify
+            displayName: Verify
+            workingDirectory: $(workingDirectory)
+
+  # ------------------------------------------------------------------ image
+  - stage: Image
+    displayName: Build and push the admin image
+    dependsOn:
+      - Check
+      - Database
+    # Pull requests are verified, never published.
+    condition: >-
+      and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: admin
+        steps:
+          - task: AzureCLI@2
+            displayName: Build and push airlock-admin
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: bash
+              scriptLocation: inlineScript
+              workingDirectory: $(workingDirectory)
+              inlineScript: |
+                set -euo pipefail
+
+                # ACR builds the image server-side. It needs no Docker on the
+                # agent, no registry password, and the build happens next to
+                # the registry rather than pushing layers across the internet.
+                az acr build \
+                  --registry "$(registryName)" \
+                  --image "airlock-admin:$(imageTag)" \
+                  --image "airlock-admin:latest" \
+                  --file apps/admin/Dockerfile \
+                  .
+
+  # ----------------------------------------------------------------- deploy
+  - stage: Deploy
+    displayName: Deploy the admin panel
+    dependsOn: Image
+    condition: >-
+      and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      # A deployment job rather than a plain one, so the run shows up against
+      # the environment in Azure DevOps and approvals can be attached there
+      # later without touching this file.
+      - deployment: admin
+        environment: airlock-dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - task: AzureCLI@2
+                  displayName: Point the container app at the new image
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+
+                      REGISTRY=$(az acr show -n "$(registryName)" \
+                        --query loginServer -o tsv)
+
+                      # A new revision, so a bad release is one `az
+                      # containerapp revision` command away from being
+                      # rolled back rather than a rebuild.
+                      az containerapp update \
+                        --name "$(adminAppName)" \
+                        --resource-group "$(resourceGroup)" \
+                        --image "${REGISTRY}/airlock-admin:$(imageTag)"
+
+                      URL=$(az containerapp show \
+                        --name "$(adminAppName)" \
+                        --resource-group "$(resourceGroup)" \
+                        --query properties.configuration.ingress.fqdn -o tsv)
+
+                      echo "Deployed to https://${URL}"
+
+                - task: AzureCLI@2
+                  displayName: Check it answers
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+
+                      URL=$(az containerapp show \
+                        --name "$(adminAppName)" \
+                        --resource-group "$(resourceGroup)" \
+                        --query properties.configuration.ingress.fqdn -o tsv)
+
+                      # The sign-in page is the one route that renders
+                      # without the API, so it is the honest smoke test
+                      # until the API is deployed. Retried because a
+                      # scale-to-zero app has to cold start first.
+                      for attempt in $(seq 1 10); do
+                        code=$(curl -sS -o /dev/null -w '%{http_code}' \
+                          "https://${URL}/sign-in" || echo 000)
+                        echo "attempt ${attempt}: ${code}"
+                        [ "$code" = "200" ] && exit 0
+                        sleep 6
+                      done
+
+                      echo "The admin panel did not answer 200 on /sign-in."
+                      exit 1
+
+resources:
+  containers:
+    - container: postgres
+      image: postgres:18-alpine
+      env:
+        POSTGRES_USER: acme
+        POSTGRES_PASSWORD: acme_ci
+        POSTGRES_DB: airlock
+      options: >-
+        --health-cmd "pg_isready -U acme -d airlock"
+        --health-interval 5s
+        --health-timeout 5s
+        --health-retries 10
