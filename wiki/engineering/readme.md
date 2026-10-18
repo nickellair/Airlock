@@ -82,6 +82,26 @@ the admin panel talks to the API through its own route handlers, the browser onl
 calls same-origin relative paths, and there is no public API URL at all. Keep
 `NEXT_PUBLIC_*` for genuinely build-time constants (a release SHA, say) and nothing else.
 
+**`rewrites()` is the same trap wearing a different hat, and it caught us.** The admin
+proxied uploaded product photos with a `next.config.ts` rewrite whose destination read
+`process.env.API_URL`. That looks like runtime config and is not: `rewrites()` is
+evaluated during `next build`, and the resolved destination is written into
+`routes-manifest.json`. Every image built on a laptop carried
+`http://localhost:3001/media/products/:path*`, so in production every product photo
+would have proxied to nothing inside the container.
+
+It was found by grepping the build output for `localhost` before the first deployment,
+which is worth doing again whenever a config value starts being read somewhere new:
+
+```bash
+grep -r 'localhost' apps/admin/.next/routes-manifest.json
+```
+
+The fix was to make the proxy a route handler
+(`src/app/media/products/[...path]/route.ts`), which reads the variable per request —
+the same shape the download proxy already used. The rule to carry forward: in
+`next.config.ts`, treat *every* `process.env` read as build-time, because it is.
+
 ## Tooling decisions and their costs
 
 Every one of these has a real downside. They're recorded with their reasoning in the
