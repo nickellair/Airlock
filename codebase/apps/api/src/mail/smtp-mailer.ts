@@ -27,9 +27,13 @@ export class SmtpMailer extends MailSender {
   }
 
   async send(message: MailMessage): Promise<void> {
-    await this.transport.sendMail({ from: this.from, ...message });
-    // The address is logged; the body is not. A sign-in code in a log file
-    // outlives the ten minutes the code itself is good for.
-    this.logger.log(`Sent "${message.subject}" to ${message.to}`);
+    const { kind, ...mail } = message;
+    await this.transport.sendMail({ from: this.from, ...mail });
+
+    // The kind, never the subject: a sign-in code's subject *is* the code,
+    // and a log line outlives the ten minutes that code is good for. The
+    // recipient is logged because "did it go out, and where" is the whole
+    // question when somebody says they never got it.
+    this.logger.log(`Sent ${kind} to ${message.to}`);
   }
 }

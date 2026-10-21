@@ -10,8 +10,22 @@
  * this interface. Swapping the log adapter for SMTP, SES or a provider SDK
  * is one class and no change to the auth service.
  */
+/**
+ * What a message is, for logs.
+ *
+ * Logged in place of the subject. The sign-in code's subject *contains the
+ * code*, so a line naming the subject puts a live credential in the log —
+ * and a log line outlives the ten minutes the code is good for.
+ */
+export type MailKind =
+  | "sign-in-code"
+  | "invitation"
+  | "password-changed"
+  | "password-removed";
+
 export interface MailMessage {
   to: string;
+  kind: MailKind;
   subject: string;
   /** Plain text. Every message here reads fine without HTML. */
   text: string;

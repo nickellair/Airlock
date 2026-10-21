@@ -15,6 +15,7 @@ import type { MailMessage } from "./mail-sender.js";
 export function signInCodeEmail(to: string, code: string): MailMessage {
   return {
     to,
+    kind: "sign-in-code",
     subject: `${code} is your airlock sign-in code`,
     text: [
       `Your sign-in code is ${code}`,
@@ -43,6 +44,7 @@ export function invitationEmail(
 ): MailMessage {
   return {
     to,
+    kind: "invitation",
     subject: "You have been added to airlock",
     text: [
       `Hello ${name},`,
@@ -66,6 +68,7 @@ export function invitationEmail(
 export function passwordChangedEmail(to: string, name: string): MailMessage {
   return {
     to,
+    kind: "password-changed",
     subject: "Your airlock password was changed",
     text: [
       `Hello ${name},`,
@@ -95,6 +98,7 @@ export function passwordRemovedEmail(
 ): MailMessage {
   return {
     to,
+    kind: "password-removed",
     subject: "The password on your airlock account was removed",
     text: [
       `Hello ${name},`,
