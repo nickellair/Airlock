@@ -1,0 +1,34 @@
+# Infrastructure Decision Log
+
+Decisions about the Azure subscription, the Bicep templates and the deployment
+pipeline. Infrastructure decisions live here rather than in
+[`wiki/decision-log/`](../../wiki/decision-log/) so they sit next to the
+templates they constrain — a reader opening `infra/` finds the reasoning
+without knowing the wiki exists.
+
+The wiki decision log remains the record of **what Acme asked for**. This one
+records **what the platform permits**, which is a different kind of constraint:
+nobody agreed to it, and it cannot be renegotiated with the client.
+
+## How to read it
+
+- One file per decision or constraint, named `YYYY-MM-DD-short-title.md`.
+- Newest wins. If an entry here contradicts `infra/README.md`, follow the entry
+  until the README is updated.
+- Each entry names the resources or files it affects, so a change to a template
+  can be traced back to the reason for it.
+
+## Status
+
+| Status | Meaning |
+| ------ | ------- |
+| ✅ **Agreed** | Decided. Build it this way |
+| ⛔ **Forced** | Not a choice. The platform refuses the alternative |
+| ⏳ **Temporary** | A workaround with a known exit condition |
+| ❌ **Not doing** | Considered and rejected (kept so nobody re-proposes it) |
+
+## Entries
+
+| Date | Entry |
+| ---- | ----- |
+| 21 Oct 2026 | [Free Trial subscription constraints](2026-10-21-free-trial-subscription-constraints.md) |
