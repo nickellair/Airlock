@@ -17,6 +17,12 @@ export interface ErrorResponse {
     code: ErrorCode;
     message: string;
     issues?: ErrorIssue[];
+    /**
+     * The id of the request that failed, echoed from the `x-request-id`
+     * response header. A 500 says only "Something went wrong" on purpose, so
+     * this is the one thing a user can quote that finds the log line.
+     */
+    requestId?: string;
   };
 }
 

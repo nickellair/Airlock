@@ -38,11 +38,13 @@ export class ApiExceptionFilter implements ExceptionFilter {
   constructor(private readonly logger: Logger) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    const response = host.switchToHttp().getResponse<Response>();
+    const http = host.switchToHttp();
+    const response = http.getResponse<Response>();
+    const requestId = requestIdOf(http.getRequest());
     const mapped = this.map(exception);
 
     if (mapped.status >= HttpStatus.INTERNAL_SERVER_ERROR) {
-      this.logger.error({ err: exception }, mapped.message);
+      this.logger.error({ err: exception, requestId }, mapped.message);
     }
 
     const body: ErrorResponse = {
@@ -50,6 +52,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
         code: mapped.code,
         message: mapped.message,
         ...(mapped.issues ? { issues: mapped.issues } : {}),
+        ...(requestId ? { requestId } : {}),
       },
     };
 
@@ -80,6 +83,18 @@ export class ApiExceptionFilter implements ExceptionFilter {
       message: "Something went wrong.",
     };
   }
+}
+
+/**
+ * pino-http assigns `id` to every request — see `genReqId` in app.module.ts.
+ * Read defensively: the filter is global, and a non-HTTP host carries no
+ * request at all.
+ */
+function requestIdOf(request: unknown): string | undefined {
+  if (typeof request !== "object" || request === null) return undefined;
+
+  const { id } = request as { id?: unknown };
+  return typeof id === "string" ? id : undefined;
 }
 
 function issuesOf(error: ZodError): ErrorIssue[] {

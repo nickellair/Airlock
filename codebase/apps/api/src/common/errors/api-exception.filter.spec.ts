@@ -6,13 +6,17 @@ import { Prisma } from "../../generated/prisma/client.js";
 import { ApiExceptionFilter } from "./api-exception.filter.js";
 import type { ErrorResponse } from "./error-response.js";
 
-function run(exception: unknown) {
+function run(exception: unknown, requestId?: string) {
   const json = vi.fn();
   const status = vi.fn().mockReturnValue({ json });
   const logged = vi.fn();
   const logger = { error: logged } as unknown as Logger;
   const host = {
-    switchToHttp: () => ({ getResponse: () => ({ status }) }),
+    switchToHttp: () => ({
+      getResponse: () => ({ status }),
+      // pino-http puts the id here; see config/logger.ts.
+      getRequest: () => (requestId ? { id: requestId } : {}),
+    }),
   } as never;
 
   new ApiExceptionFilter(logger).catch(exception, host);
@@ -97,5 +101,37 @@ describe("ApiExceptionFilter", () => {
     expect(body.error).toEqual({ code: "internal", message: "Something went wrong." });
     expect(body.error.message).not.toContain("ECONNREFUSED");
     expect(logged).toHaveBeenCalled();
+  });
+
+  /**
+   * A 500 deliberately says nothing useful, so the id is the only thing a
+   * user can quote that finds the log line behind it.
+   */
+  it("returns the request id a 500 can be traced by", () => {
+    const { body } = run(new Error("boom"), "req-abc123");
+
+    expect(body.error.requestId).toBe("req-abc123");
+  });
+
+  it("logs the same id it returned", () => {
+    const { logged } = run(new Error("boom"), "req-abc123");
+
+    expect(logged).toHaveBeenCalledWith(
+      expect.objectContaining({ requestId: "req-abc123" }),
+      expect.any(String),
+    );
+  });
+
+  it("carries the id on a handled error too, not just a 500", () => {
+    const { status, body } = run(new NotFoundException("No such order."), "req-xyz");
+
+    expect(status).toBe(404);
+    expect(body.error.requestId).toBe("req-xyz");
+  });
+
+  it("omits requestId entirely when there is no request", () => {
+    const { body } = run(new NotFoundException("No such order."));
+
+    expect(body.error).not.toHaveProperty("requestId");
   });
 });

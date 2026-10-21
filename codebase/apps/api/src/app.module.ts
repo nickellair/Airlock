@@ -17,6 +17,7 @@ import { PrismaModule } from "./prisma/prisma.module.js";
 import { SearchModule } from "./search/search.module.js";
 import { StaffAccountsModule } from "./staff/staff.module.js";
 import { validateEnv } from "./config/env.js";
+import { pinoHttpOptions } from "./config/logger.js";
 
 @Module({
   imports: [
@@ -28,17 +29,8 @@ import { validateEnv } from "./config/env.js";
       envFilePath: ["../../.env"],
     }),
 
-    // 12-factor XI: logs are an event stream on stdout. No files, no rotation.
-    // pino-pretty is development-only sugar; production emits plain JSON.
-    LoggerModule.forRoot({
-      pinoHttp: {
-        level: process.env.LOG_LEVEL ?? "info",
-        transport:
-          process.env.NODE_ENV === "production"
-            ? undefined
-            : { target: "pino-pretty", options: { singleLine: true } },
-      },
-    }),
+    // Logging, redaction and request ids: see config/logger.ts.
+    LoggerModule.forRoot({ pinoHttp: pinoHttpOptions }),
 
     PrismaModule,
     // Both global: AuthModule provides the guard every staff controller
