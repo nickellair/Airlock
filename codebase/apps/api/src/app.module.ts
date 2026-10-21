@@ -27,6 +27,10 @@ import { pinoHttpOptions } from "./config/logger.js";
       validate: validateEnv,
       // One .env at the workspace root is the config contract (.env.example).
       envFilePath: ["../../.env"],
+      // Lets SMTP_URL be composed from the provider credential rather than
+      // holding a second copy of it: see .env.example. Production sets
+      // SMTP_URL directly as a secret and expands nothing.
+      expandVariables: true,
     }),
 
     // Logging, redaction and request ids: see config/logger.ts.
