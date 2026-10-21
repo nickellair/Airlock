@@ -179,15 +179,25 @@ stages:
               inlineScript: |
                 set -euo pipefail
 
-                # ACR builds the image server-side. It needs no Docker on the
-                # agent, no registry password, and the build happens next to
-                # the registry rather than pushing layers across the internet.
-                az acr build \
-                  --registry "$(registryName)" \
-                  --image "airlock-admin:$(imageTag)" \
-                  --image "airlock-admin:latest" \
+                # ACR Tasks would build this server-side, next to the
+                # registry and off the agent's clock. It is blocked on this
+                # subscription class (TasksOperationsNotAllowed), so the agent
+                # builds and pushes instead. Authentication is still the
+                # service connection's Entra token via `az acr login` — the
+                # registry has no admin user and needs no password.
+                REGISTRY=$(az acr show -n "$(registryName)" \
+                  --query loginServer -o tsv)
+
+                az acr login --name "$(registryName)"
+
+                docker build \
                   --file apps/admin/Dockerfile \
+                  --tag "${REGISTRY}/airlock-admin:$(imageTag)" \
+                  --tag "${REGISTRY}/airlock-admin:latest" \
                   .
+
+                docker push "${REGISTRY}/airlock-admin:$(imageTag)"
+                docker push "${REGISTRY}/airlock-admin:latest"
 
   # ----------------------------------------------------------------- deploy
   - stage: Deploy
