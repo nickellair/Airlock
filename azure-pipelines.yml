@@ -116,7 +116,7 @@ stages:
           postgres: postgres
         variables:
           # No .env exists on an agent; the environment is the contract.
-          DATABASE_URL: postgresql://acme:acme_ci@postgres:5432/airlock?schema=public
+          DATABASE_URL: postgresql://acme:acme_ci@localhost:5432/airlock?schema=public
           NODE_ENV: test
         steps:
           - template: .azure/steps/setup-node.yml
@@ -267,6 +267,8 @@ resources:
   containers:
     - container: postgres
       image: postgres:18-alpine
+      ports:
+        - 5432:5432
       env:
         POSTGRES_USER: acme
         POSTGRES_PASSWORD: acme_ci
