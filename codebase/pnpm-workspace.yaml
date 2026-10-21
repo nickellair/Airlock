@@ -46,6 +46,8 @@ minimumReleaseAgeExclude:
   - expo-modules-core@57.0.22
   - expo-modules-jsi@57.1.2
   - expo@57.0.28
+  - "@expo/ui@57.0.26"
+  - expo-router@57.0.29
 
 # pnpm 12 requires postinstall scripts to be approved explicitly, and this is
 # the only place it reads them from: not .npmrc, and not the "pnpm" field in

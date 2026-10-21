@@ -11,9 +11,32 @@ const config: ExpoConfig = {
   name: "airlock",
   slug: "airlock",
   version: "0.1.0",
+  // Expo Router needs a scheme to resolve deep links.
+  scheme: "airlock",
   orientation: "portrait",
   icon: "./assets/icon.png",
-  userInterfaceStyle: "automatic",
+  // One approved design, and it is light: cream surfaces, white cards, green
+  // headers. The dark treatment on Splash and Sign in is part of that design,
+  // not a theme. "automatic" would let an OS dark setting wash it out, so the
+  // app opts out. The three themes in wiki/product/06-look-and-feel.md are
+  // Admin Panel themes.
+  userInterfaceStyle: "light",
+  plugins: [
+    "expo-router",
+    [
+      "expo-splash-screen",
+      {
+        // The top stop of the Splash route's gradient, so the native -> JS
+        // handoff is invisible. No image until branded artwork exists.
+        backgroundColor: "#072318",
+        resizeMode: "contain",
+      },
+    ],
+    // Light status bar content from the first native frame. In SDK 57 this
+    // plugin replaces the old top-level androidStatusBar key, and
+    // StatusBarProps itself has no backgroundColor/translucent any more.
+    ["expo-status-bar", { style: "light" }],
+  ],
   ios: {
     supportsTablet: false,
     bundleIdentifier: "com.example.airlock",
@@ -21,7 +44,10 @@ const config: ExpoConfig = {
   android: {
     package: "com.example.airlock",
     adaptiveIcon: {
-      backgroundColor: "#E6F4FE",
+      // Acme green. The create-expo-app default was #E6F4FE, an off-brand blue.
+      // The icon artwork itself is still a placeholder — branding it is a
+      // separate asset task.
+      backgroundColor: "#0B3D2E",
       foregroundImage: "./assets/android-icon-foreground.png",
       backgroundImage: "./assets/android-icon-background.png",
       monochromeImage: "./assets/android-icon-monochrome.png",
