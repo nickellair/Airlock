@@ -63,11 +63,36 @@ az account set --subscription "<subscription>"
 
 az group create -n rg-airlock-dev -l uaenorth
 
+# The alert needs this. Without it the whole deployment fails with
+# MissingSubscriptionRegistration, possibly after Postgres already exists.
+az provider register -n microsoft.insights --wait
+
+# Three secrets, read from the environment. dev.bicepparam uses
+# readEnvironmentVariable with no default, so a missing one fails at compile
+# time rather than half-configuring a container app.
+#
+# Generate the Postgres password alphanumeric: it sits in the middle of a URL,
+# and a '@' or ':' in it splits that URL in the wrong place.
+export ACME_PG_PASSWORD=$(openssl rand -hex 24)
+export ACME_AUTH_SECRET=$(openssl rand -base64 32)
+export ACME_SMTP_URL='smtp://<login>%40smtp-brevo.com:<SMTP key>@smtp-relay.brevo.com:587'
+
 az deployment group create \
   -g rg-airlock-dev \
   -f infra/main.bicep \
   -p infra/dev.bicepparam
 ```
+
+Takes about ten minutes, most of it Postgres.
+
+One caution: the template re-supplies the Postgres password on **every** run,
+so a later deploy with a different `ACME_PG_PASSWORD` silently rotates the
+database out from under the `DATABASE_URL` the pipeline holds. Keep one source
+of truth for it — there is no technical guard.
+
+Secrets live in a password manager rather than Key Vault for now. Adopt Key
+Vault when there is a second environment, or when somebody outside engineering
+needs to deploy; both make "three values in a shell" stop working.
 
 The first deployment fails to start the admin container, and that is
 expected: the registry is empty, so there is no `airlock-admin:latest` to pull.
@@ -82,16 +107,38 @@ az acr import -n airlockdev \
   --image airlock-admin:latest
 ```
 
+## Migrations
+
+`prisma migrate deploy` runs in the pipeline's **Migrate** stage, on the
+hosted agent, between the image being built and anything being pointed at it.
+
+It is not run from the deployed image, and it cannot be: the runtime stage of
+`apps/api/Dockerfile` carries production dependencies only, so there is no
+`prisma/` directory and no Prisma CLI in it. The agent already has the repo,
+the CLI and `prisma.config.ts`, which tolerates a missing `.env` and falls
+through to the ambient environment.
+
+It reaches the database because the Postgres firewall carries the "allow Azure
+services" rule and Microsoft-hosted agents have Azure IPs. **Narrowing that
+rule breaks this stage.** The day Postgres goes private, a `migrate` target in
+the Dockerfile run as a Container Apps Job becomes the right answer instead.
+
 ## What is deliberately missing
 
-The API, the database and the photo storage. They arrive in the next pass.
-The registry and the Container Apps environment they need already exist
-here, so adding them is additive — a second `containerApps` resource, a
-`Microsoft.DBforPostgreSQL/flexibleServers`, and a storage account for
-`MEDIA_ROOT`.
+**Persistent photo storage.** Uploaded product photos live on the container
+filesystem, which Container Apps replaces on every revision, so they do not
+survive a deploy — and with more than one replica a photo uploaded to one is a
+404 on the others. `MEDIA_ROOT` is set to `/tmp/acme-media` explicitly so this
+behaves predictably: the default resolves to a root-owned directory the `node`
+user cannot write to, which fails as `EACCES` rather than as documented
+impermanence.
 
-Note for whoever does that: uploaded product photos currently live on the
-container filesystem, which Container Apps replaces on every revision. The
-API needs a mounted volume or a Blob Storage adapter before anyone uploads
-a photo they expect to keep. `PhotoStorage` is already a port for exactly
-this reason.
+`PhotoStorage` is already a port, so the fix is a Blob Storage adapter plus a
+storage account, additive to this template. Do it before anyone uploads a
+photo they expect to keep.
+
+**The mobile app cannot reach the API.** Ingress is internal, and
+`EXPO_PUBLIC_API_URL` is baked into the Expo bundle at build time, so a device
+on a mobile network has nothing to resolve. Flipping `external` to true is an
+in-place update — but the API has no CORS configuration and no rate limiting,
+so that flip is more than one line.
