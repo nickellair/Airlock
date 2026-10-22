@@ -12,11 +12,18 @@
 //                           API logs JSON to stdout by design (12-factor XI)
 //   Container Apps Env      the shared network and logging boundary the apps
 //                           run inside
-//   Container App: admin    the Next server
+//   Container App: admin    the Next server, external ingress
+//   Container App: api      the Nest server, *internal* ingress — nothing in a
+//                           browser ever reaches it, so it is not on the
+//                           internet at all
+//   Postgres Flexible       the database the API reads and writes
+//   Alert + action group    an error in the API reaches a human
 //
-// The API and the database are deliberately absent. They arrive in the next
-// pass; this file is written so adding them is additive rather than a
-// rewrite — the environment and registry they need already exist here.
+// Photo storage is still absent. Uploaded product photos live on the container
+// filesystem, which Container Apps replaces on every revision, so they do not
+// survive a deploy. `PhotoStorage` is already a port; a Blob adapter is
+// additive when somebody uploads a photo they expect to keep. See
+// infra/decision-log/2026-10-22-api-deployment.md.
 
 @description('Short environment name, used in resource names. e.g. dev, staging, prod')
 @allowed(['dev', 'staging', 'prod'])
@@ -28,8 +35,56 @@ param location string = resourceGroup().location
 @description('Image tag to deploy. The pipeline passes the build id.')
 param adminImageTag string = 'latest'
 
-@description('Public base URL of the API. Empty until the API is deployed.')
-param apiUrl string = ''
+@description('Image tag for the API. The pipeline passes the same build id.')
+param apiImageTag string = 'latest'
+
+@description('Postgres administrator login. Not an Azure-reserved name.')
+param postgresAdminLogin string = 'airlockadmin'
+
+@description('Postgres SKU. Burstable B1ms is the floor and cannot scale to zero.')
+param postgresSkuName string = 'Standard_B1ms'
+
+@description('Storage in GB. 32 is the minimum and it can never be reduced.')
+param postgresStorageGB int = 32
+
+@description('Where API error alerts go. Azure emails a confirmation first.')
+param alertEmail string
+
+/**
+ * Set false to deploy everything except the alert.
+ *
+ * The alert needs `microsoft.insights` registered at subscription scope. If it
+ * is not, the *whole* deployment fails with MissingSubscriptionRegistration —
+ * possibly after Postgres already exists, which is a partial deploy somebody
+ * then has to reason about. This is the escape hatch.
+ */
+param enableAlerts bool = true
+
+/**
+ * Overrides the admin's API base URL.
+ *
+ * Empty means the API's internal FQDN over https. The internal name is two
+ * labels deep (`<app>.internal.<domain>`), so a single-label wildcard
+ * certificate would not cover it and Node's fetch would throw
+ * UNABLE_TO_VERIFY_LEAF_SIGNATURE. If that happens, set this to the same host
+ * over `http://` — ingress already allows it, and the traffic never leaves the
+ * environment's internal network.
+ */
+param adminApiUrlOverride string = ''
+
+@secure()
+@minLength(16)
+@description('Postgres administrator password. Generate it alphanumeric — see the note on databaseUrl.')
+param postgresAdminPassword string
+
+@secure()
+@minLength(16)
+@description('Keys the sign-in codes. The API refuses to boot on the development default.')
+param authSecret string
+
+@secure()
+@description('SMTP URL. The API refuses to boot in production without it.')
+param smtpUrl string
 
 // Registry names allow only lowercase alphanumerics, so they cannot carry a
 // hyphen like every other name here.
@@ -38,12 +93,47 @@ var registryName = prefix
 var logsName = 'log-airlock-${environmentName}'
 var environmentResourceName = 'cae-airlock-${environmentName}'
 var adminAppName = 'ca-airlock-admin-${environmentName}'
+var apiAppName = 'ca-airlock-api-${environmentName}'
+var apiIdentityName = 'id-airlock-api-${environmentName}'
+var postgresName = 'psql-airlock-${environmentName}'
+var databaseName = 'airlock'
+var actionGroupName = 'ag-airlock-${environmentName}'
+var apiAlertName = 'alert-airlock-api-errors-${environmentName}'
 
 var tags = {
   product: 'airlock'
   environment: environmentName
   managedBy: 'bicep'
 }
+
+/**
+ * Both apps need the other's address, and neither may reference the other.
+ *
+ * The admin needs the API's internal FQDN for API_URL; the API needs the
+ * admin's external FQDN for the links inside invitation emails. Reading
+ * `.properties.configuration.ingress.fqdn` in both directions is a circular
+ * dependency and fails to compile (BCP079).
+ *
+ * Container Apps FQDNs are deterministic — `<app>.<domain>` when external and
+ * `<app>.internal.<domain>` when not — and `defaultDomain` belongs to the
+ * environment, which both apps already depend on. So both addresses are
+ * derived from the environment and neither app refers to the other.
+ */
+var defaultDomain = containerEnvironment.properties.defaultDomain
+var apiInternalFqdn = '${apiAppName}.internal.${defaultDomain}'
+var adminExternalUrl = 'https://${adminAppName}.${defaultDomain}'
+var apiBaseUrl = empty(adminApiUrlOverride) ? 'https://${apiInternalFqdn}' : adminApiUrlOverride
+
+/**
+ * The password is percent-encoded because it sits in the middle of a URL.
+ *
+ * An unencoded `@`, `:` or `/` splits the URL in the wrong place and the
+ * failure presents as an unreachable host rather than a bad password.
+ * Generating it alphanumeric (`openssl rand -hex 24`) sidesteps this entirely,
+ * and also sidesteps @nestjs/config's expandVariables reading a `$` as a
+ * reference to another variable.
+ */
+var databaseUrl = 'postgresql://${postgresAdminLogin}:${uriComponent(postgresAdminPassword)}@${postgres.properties.fullyQualifiedDomainName}:5432/${databaseName}?sslmode=require&schema=public'
 
 resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
   name: registryName
@@ -119,6 +209,110 @@ resource adminCanPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   }
 }
 
+/**
+ * The API's own identity, deliberately not the admin's.
+ *
+ * Reusing `id-airlock-admin-*` would pull images perfectly well. It is rejected
+ * because this is the identity that will later hold Key Vault and Blob grants,
+ * and one shared identity means the **admin container inherits every grant the
+ * API needs** — the Next server would be able to read AUTH_SECRET and SMTP_URL
+ * itself. Identities are free; a privilege leak is not.
+ *
+ * Renaming the admin's identity into something shared is worse again: a rename
+ * is a destroy and recreate, which means a new principalId, a new role
+ * assignment, and an admin that cannot pull until the grant propagates.
+ */
+resource apiIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+  name: apiIdentityName
+  location: location
+  tags: tags
+}
+
+resource apiCanPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(registry.id, apiIdentity.id, acrPullRoleId)
+  scope: registry
+  properties: {
+    principalId: apiIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      acrPullRoleId
+    )
+  }
+}
+
+/**
+ * Postgres 18, matching compose.yaml exactly.
+ *
+ * Public network access, which is a forced choice rather than a preference:
+ * the Container Apps environment has no VNet, `vnetConfiguration` is immutable
+ * after creation, and private access would mean destroying and recreating the
+ * environment and the admin app — changing the admin's URL — to avoid one
+ * firewall rule. Recorded in the decision log; not re-litigated here.
+ *
+ * Two things that bite later: `storageSizeGB` can never be *decreased*, and a
+ * server stopped to save money auto-starts again after seven days.
+ */
+resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2025-08-01' = {
+  name: postgresName
+  location: location
+  tags: tags
+  sku: {
+    name: postgresSkuName
+    tier: 'Burstable'
+  }
+  properties: {
+    version: '18'
+    administratorLogin: postgresAdminLogin
+    administratorLoginPassword: postgresAdminPassword
+    storage: {
+      storageSizeGB: postgresStorageGB
+      autoGrow: 'Enabled'
+    }
+    backup: {
+      backupRetentionDays: 7
+      geoRedundantBackup: 'Disabled'
+    }
+    highAvailability: { mode: 'Disabled' }
+    network: { publicNetworkAccess: 'Enabled' }
+    authConfig: {
+      passwordAuth: 'Enabled'
+      activeDirectoryAuth: 'Disabled'
+    }
+  }
+}
+
+resource database 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2025-08-01' = {
+  parent: postgres
+  name: databaseName
+  properties: {
+    charset: 'UTF8'
+    collation: 'en_US.utf8'
+  }
+}
+
+/**
+ * The "allow Azure services" rule. 0.0.0.0-0.0.0.0 is the magic range.
+ *
+ * It covers two callers whose addresses cannot be listed: the Container App,
+ * because a Consumption environment's outbound IPs are not contractually
+ * stable, and the Microsoft-hosted pipeline agent that runs the migrations.
+ * Narrowing this to the environment's static IP would quietly break the
+ * Migrate stage.
+ *
+ * `dependsOn` the database because Flexible Server refuses concurrent child
+ * operations and fails intermittently without it.
+ */
+resource allowAzureServices 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2025-08-01' = {
+  parent: postgres
+  name: 'AllowAllAzureServicesAndResourcesWithinAzureIps'
+  properties: {
+    startIpAddress: '0.0.0.0'
+    endIpAddress: '0.0.0.0'
+  }
+  dependsOn: [database]
+}
+
 resource admin 'Microsoft.App/containerApps@2024-03-01' = {
   name: adminAppName
   location: location
@@ -162,8 +356,10 @@ resource admin 'Microsoft.App/containerApps@2024-03-01' = {
           env: [
             { name: 'NODE_ENV', value: 'production' }
             // Read per request by lib/api/client.ts, never baked into the
-            // image — see the note in apps/admin/next.config.ts.
-            { name: 'API_URL', value: apiUrl }
+            // image — see the note in apps/admin/next.config.ts. Points at the
+            // API's internal name, which only resolves inside this
+            // environment.
+            { name: 'API_URL', value: apiBaseUrl }
           ]
           probes: [
             {
@@ -197,7 +393,264 @@ resource admin 'Microsoft.App/containerApps@2024-03-01' = {
   }
 }
 
+resource api 'Microsoft.App/containerApps@2024-03-01' = {
+  name: apiAppName
+  location: location
+  tags: tags
+  identity: {
+    type: 'UserAssigned'
+    userAssignedIdentities: { '${apiIdentity.id}': {} }
+  }
+  // The firewall rule must exist before the first replica tries to connect, or
+  // the readiness probe fails for a reason that reads like a bad password.
+  dependsOn: [apiCanPull, allowAzureServices]
+  properties: {
+    managedEnvironmentId: containerEnvironment.id
+    configuration: {
+      activeRevisionsMode: 'Single'
+      ingress: {
+        /**
+         * Internal. Nothing in a browser ever reaches the API.
+         *
+         * Every admin-to-API call is server-side — lib/api/client.ts is
+         * `server-only`, and the product photo proxy streams through the Next
+         * server using relative URLs. There is no NEXT_PUBLIC_ variable.
+         *
+         * This does block the React Native app, which bakes
+         * EXPO_PUBLIC_API_URL into its bundle and cannot reach an internal
+         * name. Flipping `external` to true is an in-place update, but the
+         * API has no CORS and no rate limiting today, so that flip is more
+         * than one line.
+         */
+        external: false
+        targetPort: 3001
+        transport: 'auto'
+        // Permitted, not required. Lets API_URL fall back to http:// if the
+        // managed certificate does not cover the two-label internal name,
+        // without an ingress change. The traffic never leaves the
+        // environment's internal network either way.
+        allowInsecure: true
+      }
+      registries: [
+        {
+          server: registry.properties.loginServer
+          identity: apiIdentity.id
+        }
+      ]
+      // Held as secrets rather than plain env so the values do not appear in
+      // `az containerapp show`, the portal's environment-variable list, or
+      // the revision's template.
+      secrets: [
+        { name: 'database-url', value: databaseUrl }
+        { name: 'auth-secret', value: authSecret }
+        { name: 'smtp-url', value: smtpUrl }
+      ]
+    }
+    template: {
+      containers: [
+        {
+          name: 'api'
+          image: '${registry.properties.loginServer}/airlock-api:${apiImageTag}'
+          resources: {
+            cpu: json('0.5')
+            memory: '1Gi'
+          }
+          env: [
+            // Must be production. pino-pretty is a devDependency and is absent
+            // from the runtime image, so any other value makes logger
+            // construction throw before the app can say why.
+            { name: 'NODE_ENV', value: 'production' }
+            { name: 'PORT', value: '3001' }
+            { name: 'LOG_LEVEL', value: 'info' }
+            /**
+             * Explicit, and deliberately somewhere writable.
+             *
+             * The default `./media` resolves against WORKDIR to
+             * /app/apps/api/media — a directory created by COPY and owned by
+             * root, which the `node` user cannot mkdir into. Left alone, the
+             * first photo upload fails with EACCES rather than behaving as
+             * the documented ephemeral storage. /tmp makes the deferred
+             * decision behave predictably instead of mysteriously.
+             */
+            { name: 'MEDIA_ROOT', value: '/tmp/acme-media' }
+            // Invitation emails embed this. The default is localhost, which
+            // would send staff a dead link.
+            { name: 'ADMIN_URL', value: adminExternalUrl }
+            { name: 'DATABASE_URL', secretRef: 'database-url' }
+            { name: 'AUTH_SECRET', secretRef: 'auth-secret' }
+            { name: 'SMTP_URL', secretRef: 'smtp-url' }
+          ]
+          probes: [
+            // Liveness checks nothing external on purpose: a dead database
+            // must stop traffic, not restart a healthy process.
+            {
+              type: 'Startup'
+              httpGet: { path: '/healthz', port: 3001 }
+              periodSeconds: 5
+              failureThreshold: 30
+              timeoutSeconds: 3
+            }
+            {
+              type: 'Liveness'
+              httpGet: { path: '/healthz', port: 3001 }
+              periodSeconds: 30
+              failureThreshold: 3
+              timeoutSeconds: 3
+            }
+            // Generous on purpose. A wrong DATABASE_URL presents here, and a
+            // minute of retries with logs beats an instant failure with none.
+            {
+              type: 'Readiness'
+              httpGet: { path: '/readyz', port: 3001 }
+              periodSeconds: 10
+              failureThreshold: 6
+              timeoutSeconds: 5
+              successThreshold: 1
+            }
+          ]
+        }
+      ]
+      scale: {
+        /**
+         * One, not zero — unlike the admin, and for three reasons.
+         *
+         * Internal ingress means the pipeline cannot curl this app, so the
+         * deploy check falls back to the control plane's health state, and
+         * with no replica there is nothing to report. The admin's server-side
+         * fetch has no timeout and no retry, so a cold start is a slow page
+         * with no feedback. And a warm replica holds one connection pool
+         * instead of churning them against a server that allows 35.
+         *
+         * If anyone sets this back to zero to save a few dollars, the deploy
+         * verification silently stops meaning anything.
+         */
+        minReplicas: 1
+        // Two, not three: pg's pool defaults to 10 per replica against ~35
+        // connections, which must leave room for a migration run, the
+        // bootstrap script and somebody's psql session.
+        maxReplicas: 2
+        rules: [
+          {
+            name: 'http'
+            http: { metadata: { concurrentRequests: '40' } }
+          }
+        ]
+      }
+    }
+  }
+}
+
+/**
+ * Where an API error goes.
+ *
+ * Action groups are global; the resource rejects a regional location.
+ * `groupShortName` is capped at 12 characters and appears in the email
+ * subject. Azure emails the address a confirmation first — until somebody
+ * clicks it the receiver exists and delivers nothing.
+ */
+resource actionGroup 'Microsoft.Insights/actionGroups@2023-01-01' = if (enableAlerts) {
+  name: actionGroupName
+  location: 'global'
+  tags: tags
+  properties: {
+    groupShortName: 'airlock'
+    enabled: true
+    emailReceivers: [
+      {
+        name: 'engineering'
+        emailAddress: alertEmail
+        useCommonAlertSchema: true
+      }
+    ]
+  }
+}
+
+/**
+ * The query matters more than the rule.
+ *
+ * `level >= 50` catches pino's error and fatal, which covers every unmapped
+ * exception ApiExceptionFilter logs and every 5xx pino-http logs.
+ *
+ * The third clause is the one that earns its place. assertProductionSecrets
+ * throws *before* the logger exists, so a missing AUTH_SECRET or SMTP_URL
+ * prints an unstructured stack trace with no level field — exactly the
+ * failure most likely on a first deployment, and exactly what a level-only
+ * query misses. parse_json returns null for those lines and the regex picks
+ * them up.
+ *
+ * No ago() filter: the rule injects windowSize itself and a hand-written time
+ * filter fights it.
+ *
+ * The app name is substituted with replace() because a Bicep multi-line
+ * string does **not** interpolate — `${...}` inside ''' is literal text. Left
+ * as interpolation this deploys green and silently never matches anything,
+ * which is worse than failing. replace() rather than format() because KQL
+ * uses braces for dynamic literals and would collide with placeholders.
+ */
+var apiErrorQueryTemplate = '''
+ContainerAppConsoleLogs_CL
+| where ContainerAppName_s == "__API_APP_NAME__"
+| extend entry = parse_json(Log_s)
+| extend level = toint(entry.level), status = toint(entry.res.statusCode)
+| where level >= 50
+     or status >= 500
+     or (isnull(entry) and Log_s matches regex @"(?i)(refusing to start|uncaughtexception|unhandledrejection|^\\s*at\\s)")
+| project TimeGenerated, RevisionName_s, level, status,
+          msg = tostring(entry.msg), reqId = tostring(entry.reqId),
+          method = tostring(entry.req.method), url = tostring(entry.req.url),
+          raw = Log_s
+'''
+
+var apiErrorQuery = replace(apiErrorQueryTemplate, '__API_APP_NAME__', apiAppName)
+
+resource apiErrorAlert 'Microsoft.Insights/scheduledQueryRules@2023-12-01' = if (enableAlerts) {
+  name: apiAlertName
+  // Must match the workspace's region. 'global' is rejected here.
+  location: location
+  tags: tags
+  kind: 'LogAlert'
+  properties: {
+    displayName: 'airlock API — errors and 5xx'
+    description: 'Fires when the API logs at error level, returns a 5xx, or refuses to boot.'
+    severity: 2
+    enabled: true
+    scopes: [logs.id]
+    evaluationFrequency: 'PT15M'
+    windowSize: 'PT15M'
+    criteria: {
+      allOf: [
+        {
+          query: apiErrorQuery
+          timeAggregation: 'Count'
+          operator: 'GreaterThan'
+          // Any single error pages somebody. For three staff in one timezone
+          // that is right; raise it rather than widening the window if it
+          // proves noisy.
+          threshold: 0
+          dimensions: []
+          failingPeriods: {
+            numberOfEvaluationPeriods: 1
+            minFailingPeriodsToAlert: 1
+          }
+        }
+      ]
+    }
+    autoMitigate: true
+    // At most one email an hour, so a crash loop is not two hundred of them.
+    muteActionsDuration: 'PT1H'
+    actions: {
+      actionGroups: [actionGroup.id]
+    }
+  }
+}
+
 output registryLoginServer string = registry.properties.loginServer
 output registryName string = registry.name
 output adminAppName string = admin.name
 output adminUrl string = 'https://${admin.properties.configuration.ingress.fqdn}'
+output apiAppName string = api.name
+output apiInternalUrl string = apiBaseUrl
+output postgresFqdn string = postgres.properties.fullyQualifiedDomainName
+output postgresDatabase string = databaseName
+// The connection string is deliberately not an output: deployment outputs are
+// stored in the deployment history in plain text.
