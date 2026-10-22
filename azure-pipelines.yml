@@ -50,13 +50,18 @@ variables:
   # connections → New → Azure Resource Manager → Workload identity
   # federation.
   #
-  # Scope it to the resource group and give it **Contributor** there. Not
-  # AcrPush: `az acr build` does not push from the agent, it schedules an
-  # ACR Task, which needs `Microsoft.ContainerRegistry/registries/
-  # scheduleRun/action` and `listBuildSourceUploadUrl/action`. AcrPush is
-  # data-plane push and pull only and would fail with a 403. The narrower
-  # alternative is "Container Registry Tasks Contributor" on the registry
-  # plus a role that can write the container app.
+  # Scope it to the resource group and give it **Contributor** there.
+  #
+  # Contributor rather than AcrPush because this connection does three things:
+  # pushes images, runs `prisma migrate deploy` against the database, and
+  # writes new revisions to both container apps. AcrPush covers only the
+  # first, and AcrPush's permissions sit under `actions` rather than
+  # `dataActions`, so Contributor's `actions: ["*"]` already includes them.
+  #
+  # What Contributor explicitly cannot do is write role assignments
+  # (`Microsoft.Authorization/*/Write` is in its notActions), and
+  # infra/main.bicep creates two. That is why the Bicep is deployed by a human
+  # with Owner and this pipeline only rolls images — see infra/README.md.
   - name: azureServiceConnection
     value: airlock-azure
   - name: resourceGroup
@@ -65,6 +70,10 @@ variables:
     value: airlockdev
   - name: adminAppName
     value: ca-airlock-admin-dev
+  - name: apiAppName
+    value: ca-airlock-api-dev
+  - name: logsName
+    value: log-airlock-dev
   # -----------------------------------------------------------------------
 
   # One immutable tag per build, so a deployed revision can always be traced
@@ -159,7 +168,7 @@ stages:
 
   # ------------------------------------------------------------------ image
   - stage: Image
-    displayName: Build and push the admin image
+    displayName: Build and push the admin and API images
     dependsOn:
       - Check
       - Database
@@ -167,10 +176,15 @@ stages:
     condition: >-
       and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
     jobs:
-      - job: admin
+      # One job for both images, not two. With a single parallel job in the
+      # free grant, two jobs are two agent allocations and two cold `az acr
+      # login`s for no concurrency gain — and the agent has no layer cache
+      # either way.
+      - job: images
+        timeoutInMinutes: 30
         steps:
           - task: AzureCLI@2
-            displayName: Build and push airlock-admin
+            displayName: Build and push airlock-admin and airlock-api
             inputs:
               azureSubscription: $(azureServiceConnection)
               scriptType: bash
@@ -190,26 +204,187 @@ stages:
 
                 az acr login --name "$(registryName)"
 
+                # Both Dockerfiles take the workspace root as their context:
+                # each app depends on packages/contracts.
                 docker build \
                   --file apps/admin/Dockerfile \
                   --tag "${REGISTRY}/airlock-admin:$(imageTag)" \
                   --tag "${REGISTRY}/airlock-admin:latest" \
                   .
 
-                docker push "${REGISTRY}/airlock-admin:$(imageTag)"
-                docker push "${REGISTRY}/airlock-admin:latest"
+                docker build \
+                  --file apps/api/Dockerfile \
+                  --tag "${REGISTRY}/airlock-api:$(imageTag)" \
+                  --tag "${REGISTRY}/airlock-api:latest" \
+                  .
 
-  # ----------------------------------------------------------------- deploy
-  - stage: Deploy
-    displayName: Deploy the admin panel
+                docker push --all-tags "${REGISTRY}/airlock-admin"
+                docker push --all-tags "${REGISTRY}/airlock-api"
+
+  # ---------------------------------------------------------------- migrate
+  # The release-phase step, between the image being built and anything being
+  # pointed at it.
+  #
+  # It runs on the agent rather than in the environment because the deployed
+  # image *cannot* run it: the runtime stage carries prod dependencies only, so
+  # it has no `prisma/` directory and no Prisma CLI. The agent already has the
+  # repo, the CLI and prisma.config.ts, which tolerates a missing .env and
+  # falls through to the ambient environment.
+  #
+  # Reaching the database works because the Postgres firewall carries the
+  # "allow Azure services" rule and Microsoft-hosted agents have Azure IPs.
+  # Narrowing that rule later breaks this stage.
+  - stage: Migrate
+    displayName: Apply migrations to the dev database
     dependsOn: Image
     condition: >-
       and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
     jobs:
+      - deployment: migrate
+        environment: airlock-dev
+        variables:
+          # Holds DATABASE_URL, marked secret. Authorise the group for this
+          # pipeline once or the first run waits forever on a permission
+          # prompt.
+          - group: airlock-dev-secrets
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                # Deployment jobs do not check out by default.
+                - checkout: self
+
+                - template: .azure/steps/setup-node.yml
+                  parameters:
+                    workingDirectory: $(workingDirectory)
+                    nodeVersion: $(nodeVersion)
+                    pnpmVersion: $(pnpmVersion)
+
+                # migrate deploy, not migrate dev: it applies what is in
+                # migrations/ and fails rather than inventing anything.
+                #
+                # Secret variables are NOT placed in the environment
+                # automatically — without the explicit `env:` mapping below,
+                # DATABASE_URL arrives empty and Prisma reports a missing
+                # datasource rather than a missing secret.
+                #
+                # Worth knowing when this fails: `migrate deploy` is not
+                # transactional across migrations. A failure part-way marks
+                # that migration failed and blocks every future deploy until
+                # someone runs `prisma migrate resolve`.
+                - script: pnpm db:deploy
+                  displayName: Apply migrations
+                  workingDirectory: $(workingDirectory)
+                  env:
+                    DATABASE_URL: $(DATABASE_URL)
+
+                # Proves the migrations produced the schema the code expects,
+                # and catches a database somebody edited by hand.
+                - script: pnpm db:check
+                  displayName: Assert the schema matches the migrations
+                  workingDirectory: $(workingDirectory)
+                  env:
+                    DATABASE_URL: $(DATABASE_URL)
+
+  # ----------------------------------------------------------------- deploy
+  - stage: Deploy
+    displayName: Deploy the API and the admin panel
+    dependsOn:
+      - Image
+      - Migrate
+    condition: >-
+      and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      # The API goes first. A new admin against an old API is the worse
+      # pairing, because @app/contracts advances with the commit and the admin
+      # may call an endpoint that does not exist yet — and if the API fails to
+      # come up, a working admin has not yet been replaced.
+      - deployment: api
+        environment: airlock-dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: none
+
+                - task: AzureCLI@2
+                  displayName: Point the API at the new image
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+
+                      # Running the pipeline before the Bicep has been
+                      # deployed is the likely first mistake, and `az
+                      # containerapp update` reports it as a bare 404.
+                      az containerapp show \
+                        --name "$(apiAppName)" \
+                        --resource-group "$(resourceGroup)" -o none \
+                        || {
+                          echo "$(apiAppName) does not exist."
+                          echo "Deploy infra/main.bicep first — see infra/README.md."
+                          exit 1
+                        }
+
+                      REGISTRY=$(az acr show -n "$(registryName)" \
+                        --query loginServer -o tsv)
+
+                      az containerapp update \
+                        --name "$(apiAppName)" \
+                        --resource-group "$(resourceGroup)" \
+                        --image "${REGISTRY}/airlock-api:$(imageTag)"
+
+                - task: AzureCLI@2
+                  displayName: Check the revision went healthy
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+
+                      # Internal ingress means the agent cannot curl the API,
+                      # so the control plane's own view of the probes stands
+                      # in for a smoke test. That only reports anything
+                      # because minReplicas is 1 — with 0 there is no replica
+                      # to probe and healthState stays unknown forever.
+                      REV=$(az containerapp show \
+                        --name "$(apiAppName)" \
+                        --resource-group "$(resourceGroup)" \
+                        --query properties.latestRevisionName -o tsv)
+
+                      echo "revision: ${REV}"
+
+                      for attempt in $(seq 1 24); do
+                        state=$(az containerapp revision show \
+                          --name "$(apiAppName)" \
+                          --resource-group "$(resourceGroup)" \
+                          --revision "${REV}" \
+                          --query "[properties.runningState, properties.healthState]" \
+                          -o tsv | tr '\n' ' ')
+                        echo "attempt ${attempt}: ${state}"
+                        case "${state}" in
+                          *Running*Healthy*) exit 0 ;;
+                          *Failed*) break ;;
+                        esac
+                        sleep 10
+                      done
+
+                      echo "The API revision did not become healthy."
+                      echo "--- console logs ---"
+                      az containerapp logs show \
+                        --name "$(apiAppName)" \
+                        --resource-group "$(resourceGroup)" \
+                        --revision "${REV}" --tail 100 --type console || true
+                      exit 1
+
       # A deployment job rather than a plain one, so the run shows up against
       # the environment in Azure DevOps and approvals can be attached there
       # later without touching this file.
       - deployment: admin
+        dependsOn: api
         environment: airlock-dev
         strategy:
           runOnce:
