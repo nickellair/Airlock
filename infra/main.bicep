@@ -139,8 +139,17 @@ var apiBaseUrl = empty(adminApiUrlOverride) ? 'https://${apiInternalFqdn}' : adm
  * Generating it alphanumeric (`openssl rand -hex 24`) sidesteps this entirely,
  * and also sidesteps @nestjs/config's expandVariables reading a `$` as a
  * reference to another variable.
+ *
+ * `sslmode=verify-full`, not `require`, and the difference is not cosmetic.
+ * node-postgres currently treats `require` as an alias for `verify-full`, but
+ * warns at boot that a future major version will adopt libpq semantics — under
+ * which `require` encrypts without verifying the certificate or the hostname.
+ * Written as `require` the connection is strong today and would silently
+ * weaken on a dependency upgrade. Naming verify-full pins the behaviour we
+ * actually want. Azure's chain roots in DigiCert Global Root G2, which Node
+ * already trusts, so this needs no CA bundle.
  */
-var databaseUrl = 'postgresql://${postgresAdminLogin}:${uriComponent(postgresAdminPassword)}@${postgres.properties.fullyQualifiedDomainName}:5432/${databaseName}?sslmode=require&schema=public'
+var databaseUrl = 'postgresql://${postgresAdminLogin}:${uriComponent(postgresAdminPassword)}@${postgres.properties.fullyQualifiedDomainName}:5432/${databaseName}?sslmode=verify-full&schema=public'
 
 resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
   name: registryName
@@ -642,9 +651,20 @@ resource apiErrorAlert 'Microsoft.Insights/scheduledQueryRules@2023-12-01' = if 
         }
       ]
     }
+    /**
+     * Auto-resolve, and no action suppression.
+     *
+     * These two are mutually exclusive — setting `muteActionsDuration`
+     * alongside this is rejected with "Auto mitigation must be disabled when
+     * action suppression is set".
+     *
+     * Auto-mitigation is the better half of that trade. A fired alert stays
+     * fired while the condition persists rather than re-notifying every
+     * evaluation, so a crash loop is one email, not one every fifteen
+     * minutes — which is what suppression was there to prevent. It also
+     * resolves itself, so an alert left open does not mask the next incident.
+     */
     autoMitigate: true
-    // At most one email an hour, so a crash loop is not two hundred of them.
-    muteActionsDuration: 'PT1H'
     actions: {
       actionGroups: [actionGroup.id]
     }
