@@ -65,6 +65,10 @@ az group create -n rg-airlock-dev -l uaenorth
 
 # The alert needs this. Without it the whole deployment fails with
 # MissingSubscriptionRegistration, possibly after Postgres already exists.
+#
+# Already done on the current subscription (22 Oct 2026). It is listed because
+# a new subscription starts with nothing registered, and because it needs
+# subscription scope — resource-group Contributor cannot do it.
 az provider register -n microsoft.insights --wait
 
 # Three secrets, read from the environment. dev.bicepparam uses

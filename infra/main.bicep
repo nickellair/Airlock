@@ -53,10 +53,17 @@ param alertEmail string
 /**
  * Set false to deploy everything except the alert.
  *
- * The alert needs `microsoft.insights` registered at subscription scope. If it
- * is not, the *whole* deployment fails with MissingSubscriptionRegistration —
- * possibly after Postgres already exists, which is a partial deploy somebody
- * then has to reason about. This is the escape hatch.
+ * Registered on this subscription as of 22 Oct 2026, so leave it true here.
+ * The switch exists for a *new* subscription: the alert needs
+ * `microsoft.insights` registered at subscription scope, and without it the
+ * whole deployment fails with MissingSubscriptionRegistration — possibly after
+ * Postgres already exists, which is a partial deploy somebody then has to
+ * reason about.
+ *
+ *   az provider register -n microsoft.insights --wait
+ *
+ * Registration needs subscription scope; resource-group Contributor cannot do
+ * it, which is also why the pipeline cannot.
  */
 param enableAlerts bool = true
 

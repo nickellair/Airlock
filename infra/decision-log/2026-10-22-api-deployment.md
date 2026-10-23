@@ -104,7 +104,8 @@ reader does not "fix" them and discover why they were that way.
 ## Next steps
 
 - `pg_dump` immediately after the administrator is bootstrapped.
-- Register `microsoft.insights` before the first deployment, or deploy with
-  `enableAlerts = false` and come back to it.
+- ~~Register `microsoft.insights` before the first deployment~~ — done and
+  verified 22 Oct 2026. `enableAlerts` stays as the escape hatch for a new
+  subscription, which starts with nothing registered.
 - Note the connection-pool limit in `apps/api/src/prisma/prisma.service.ts` so
   the next person does not discover it at 30 connections.
