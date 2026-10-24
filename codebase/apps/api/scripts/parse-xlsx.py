@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import re
 import sys
 import zipfile
 import xml.etree.ElementTree as ET
@@ -7,6 +8,27 @@ from pathlib import Path
 
 xlsx = Path(sys.argv[1])
 ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+
+ESCAPE = re.compile(r"_x([0-9A-Fa-f]{4})_")
+
+
+def unescape(value):
+    """Decode OOXML's _xHHHH_ character escapes.
+
+    Excel writes any character it cannot put in XML this way, and an address
+    typed across two lines in the cell arrives as the literal seven characters
+    "_x000D_". Left alone they survive into the fixtures, where nothing
+    recognises them as whitespace -- and then exporting the catalogue and
+    importing it straight back reports a change on every such row, because
+    ExcelJS does decode them.
+
+    A real underscore that would otherwise start an escape is itself written
+    "_x005F_". Substituting left to right handles that for free: "_x005F_" is
+    replaced with "_" and scanning resumes after it, so "_x005F_x000D_" comes
+    back as the literal text "_x000D_" rather than a carriage return.
+    """
+    return ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), value)
+
 
 with zipfile.ZipFile(xlsx) as z:
     ss = []
@@ -34,9 +56,14 @@ with zipfile.ZipFile(xlsx) as z:
                 val = v.text if v is not None else ""
                 if t == "s":
                     val = ss[int(val)]
-                cells.append(val.strip())
+                cells.append(unescape(val).strip())
             if any(cells):
                 rows.append(cells)
-        out[name] = rows[1:] if len(rows) > 1 else []
+        # Every row, header included. The caller finds its own header: Acme's
+        # exports are not consistent about it — the product list starts with
+        # one, the customer list puts a title row above it — so dropping
+        # "the first row" here silently ate a header in one file and a title
+        # in the other.
+        out[name] = rows
 
 print(json.dumps(out))
