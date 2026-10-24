@@ -235,9 +235,18 @@ describe("listApprovedProducts", () => {
       customAcrossAllClients += customForThisClient;
     }
 
-    // Not a vacuous test: Acme's real sheets price some products differently
-    // for different clients, which is the whole point of the approved range.
-    expect(customAcrossAllClients).toBe(30);
+    // Not a vacuous test: the dataset really does price some products
+    // differently for different clients, which is the whole point of the
+    // approved range. Derived rather than typed, because the number moves
+    // whenever the fixtures do — but asserted to be non-zero, which is the
+    // property that actually matters here.
+    const expectedAcrossAllClients = fixtures.approved.filter((item) => {
+      const product = productsByCode.get(item.productId.replace(/^P-/, ""));
+      return product && item.clientPriceFils !== product.basePriceFils;
+    }).length;
+
+    expect(expectedAcrossAllClients).toBeGreaterThan(0);
+    expect(customAcrossAllClients).toBe(expectedAcrossAllClients);
   });
 
   it("lists which clients can order a product", async () => {

@@ -1,8 +1,20 @@
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { App } from "supertest/types.js";
+import { readFixtures } from "../prisma/seed/fixtures.js";
 import { startApp } from "./test-app.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+/**
+ * Cardinalities come from the fixtures, never from a number typed here. The
+ * catalogue is a union of Acme's October export and the original pilot sheet and
+ * grows whenever either does; a literal would make every such change look like
+ * a regression in a test that is really about paging and filtering.
+ */
+const fixtures = readFixtures();
+const gourmetProducts = fixtures.products.filter(
+  (product) => product.division === "Acme Gourmet",
+).length;
 
 /**
  * The staff read API, end to end against the seeded database.
@@ -105,14 +117,15 @@ describe("staff read API", () => {
     it("pages the catalogue", async () => {
       const { body } = await request(http).get("/products").expect(200);
 
-      expect(body.total).toBe(223);
+      expect(body.total).toBe(fixtures.products.length);
       expect(body.rows).toHaveLength(50);
     });
 
     it("filters by division", async () => {
       const { body } = await request(http).get("/products?division=Acme%20Gourmet").expect(200);
 
-      expect(body.total).toBe(17);
+      expect(body.total).toBe(gourmetProducts);
+      expect(body.total).toBeLessThan(fixtures.products.length);
       for (const row of body.rows) expect(row.division).toBe("Acme Gourmet");
     });
 
@@ -133,7 +146,7 @@ describe("staff read API", () => {
         (sum: number, row: { count: number }) => sum + row.count,
         0,
       );
-      expect(total).toBe(223);
+      expect(total).toBe(fixtures.products.length);
     });
   });
 
@@ -141,12 +154,14 @@ describe("staff read API", () => {
     it("lists the accounts", async () => {
       const { body } = await request(http).get("/clients").expect(200);
 
-      expect(body.total).toBe(2);
+      expect(body.total).toBe(fixtures.clients.length);
+      expect(body.rows).toHaveLength(50);
+
+      // Every account code is one the contract would accept. Acme's own customer
+      // numbers (C180, GLC-A-0107) are prefixed into this shape by the fixture
+      // builder, so a code that fails here means that prefixing broke.
       const codes = body.rows.map((row: { code: string }) => row.code);
-      expect(codes.sort((a: string, b: string) => a.localeCompare(b))).toEqual([
-        "C-CPK-001",
-        "C-SFB-001",
-      ]);
+      for (const code of codes) expect(code).toMatch(/^C-[A-Z0-9-]+$/);
     });
 
     it("returns one client with its branches in the order Acme listed them", async () => {

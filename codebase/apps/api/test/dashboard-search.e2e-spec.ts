@@ -4,8 +4,12 @@ import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DashboardService } from "../src/dashboard/dashboard.service.js";
 import { businessDate } from "../src/common/business-day.js";
+import { readFixtures } from "../prisma/seed/fixtures.js";
 import { prisma } from "./prisma-test-client.js";
 import { startApp } from "./test-app.js";
+
+/** Counts come from the fixtures; see the note in read-api.e2e-spec.ts. */
+const fixtures = readFixtures();
 
 describe("dashboard and search", () => {
   let app: INestApplication<App>;
@@ -28,8 +32,8 @@ describe("dashboard and search", () => {
       const { body } = await request(http).get("/dashboard/summary").expect(200);
 
       expect(body).toMatchObject({
-        activeClients: 2,
-        totalProducts: 223,
+        activeClients: fixtures.clients.filter((c) => c.status === "active").length,
+        totalProducts: fixtures.products.length,
       });
       expect(body.ordersThisWeek).toBeGreaterThanOrEqual(body.ordersToday);
       expect(body.awaitingAcknowledgement).toBeGreaterThanOrEqual(0);
@@ -111,7 +115,7 @@ describe("dashboard and search", () => {
         (sum: number, row: { total: number }) => sum + row.total,
         0,
       );
-      expect(total).toBe(223);
+      expect(total).toBe(fixtures.products.length);
 
       for (const row of body) {
         expect(row.active).toBeLessThanOrEqual(row.total);

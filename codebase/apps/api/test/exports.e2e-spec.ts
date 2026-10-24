@@ -4,8 +4,15 @@ import request from "supertest";
 import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ImportPreview } from "@app/contracts";
+import { readFixtures } from "../prisma/seed/fixtures.js";
 import { prisma } from "./prisma-test-client.js";
 import { startApp } from "./test-app.js";
+
+/** Counts come from the fixtures; see the note in read-api.e2e-spec.ts. */
+const fixtures = readFixtures();
+const catalogueRows = fixtures.products.length + 1; // Products plus the header.
+const gourmetRows =
+  fixtures.products.filter((product) => product.division === "Acme Gourmet").length + 1;
 
 describe("exports", () => {
   let app: INestApplication<App>;
@@ -95,7 +102,7 @@ describe("exports", () => {
       const { file } = await download(
         "/exports/products?scope=view&status=Active",
       );
-      expect(await rowsOf(file)).toHaveLength(224);
+      expect(await rowsOf(file)).toHaveLength(catalogueRows);
     });
   });
 
@@ -112,7 +119,7 @@ describe("exports", () => {
       "Code", "Name", "Division", "Category", "Packing",
       "Unit", "Base price", "MOQ", "Status",
     ]);
-    expect(rows).toHaveLength(224); // 223 products plus the header.
+    expect(rows).toHaveLength(catalogueRows);
 
     // A price must be a number, not "AED 2.56": Excel has to be able to sum it.
     const price = rows[1]![6];
@@ -123,8 +130,9 @@ describe("exports", () => {
     const view = await download("/exports/products?scope=view&division=Acme%20Gourmet");
     const all = await download("/exports/products?scope=all&division=Acme%20Gourmet");
 
-    expect(await rowsOf(view.file)).toHaveLength(18); // 17 Gourmet plus header.
-    expect(await rowsOf(all.file)).toHaveLength(224);
+    expect(await rowsOf(view.file)).toHaveLength(gourmetRows);
+    expect(gourmetRows).toBeLessThan(catalogueRows);
+    expect(await rowsOf(all.file)).toHaveLength(catalogueRows);
   });
 
   it("writes a readable date and one row per item on the item export", async () => {
@@ -182,7 +190,7 @@ describe("exports", () => {
     it("survives products", async () => {
       const preview = await reimport("products", "/exports/products");
 
-      expect(preview.counts.unchanged).toBe(223);
+      expect(preview.counts.unchanged).toBe(fixtures.products.length);
       expect(preview.counts.updated).toBe(0);
       expect(preview.counts.needsAttention).toBe(0);
     });
@@ -190,21 +198,23 @@ describe("exports", () => {
     it("survives clients", async () => {
       const preview = await reimport("clients", "/exports/clients");
 
-      expect(preview.counts.unchanged).toBe(2);
+      expect(preview.counts.unchanged).toBe(fixtures.clients.length);
       expect(preview.counts.needsAttention).toBe(0);
     });
 
     it("survives delivery addresses", async () => {
       const preview = await reimport("addresses", "/exports/addresses");
 
-      expect(preview.counts.unchanged).toBe(8);
+      expect(preview.counts.unchanged).toBe(
+        fixtures.clients.reduce((total, client) => total + client.addresses.length, 0),
+      );
       expect(preview.counts.needsAttention).toBe(0);
     });
 
     it("survives approved products and prices", async () => {
       const preview = await reimport("approvedProducts", "/exports/approvedProducts");
 
-      expect(preview.counts.unchanged).toBe(254);
+      expect(preview.counts.unchanged).toBe(fixtures.approved.length);
       expect(preview.counts.needsAttention).toBe(0);
     });
 
