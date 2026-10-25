@@ -62,7 +62,15 @@ const SAYS = {
   tooManyAttempts: "Please request a new code.",
   expired: "This code has expired. We've sent you a new one.",
   noPassword: "You haven't set a password yet. Sign in with a code.",
-  wrongPassword: "That email and password do not match.",
+  /**
+   * "or", not "and", and deliberately so. "Email and password do not match"
+   * borrows the phrasing the admin's My-account screen uses for its confirm
+   * field, where matching *each other* is literally the test — so on a sign-in
+   * form it can be read as "these two must be the same". "or" also refuses to
+   * say which half was wrong, which is the same rule as answering an unknown
+   * address exactly like a known one.
+   */
+  wrongPassword: "Incorrect email or password.",
   inactive: "That account is not active. Contact your administrator.",
 } as const;
 
