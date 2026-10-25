@@ -42,3 +42,8 @@ codebase/apps/api/src/generated/
 # puts them. Not apps/admin/public/media, which is artwork that ships.
 codebase/media/
 codebase/apps/api/media/
+
+# Database dumps. These carry every row, password hashes included, so they
+# stay on the operator's disk and never in the repo. Keep them: the Free
+# Trial's expiry now takes a real database with it.
+infra/backups/

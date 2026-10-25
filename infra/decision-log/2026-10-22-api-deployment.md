@@ -97,13 +97,28 @@ reader does not "fix" them and discover why they were that way.
 
 - D3 of the Free Trial entry now has teeth. Expiry used to cost a registry and
   two stateless apps; it now takes **a database with real credentials and data,
-  and the restore window with it**. Who owns the conversion, and by when?
+  and the restore window with it**. Who owns the conversion, and by when? A
+  dump exists as of 25 Oct, so the data survives — the subscription, the
+  registry and both apps do not.
+- **Three seeded staff are Administrators in a deployed environment.**
+  `sam@acmefoods.example` carries all six permissions including `manageUsers`;
+  `alex@` and `jordan@` carry four and two. None has a password, and mail is
+  broken, so none can sign in today — but all three become reachable the moment
+  the Brevo sender domain is verified. They are invented people from the
+  fixtures. Decide whether the seed should create staff at all outside local
+  development, before DNS makes the question urgent.
 - Does the mobile app ship before or after the ingress flip in D1? That decides
   whether CORS and rate limiting are this quarter's work.
 
 ## Next steps
 
-- `pg_dump` immediately after the administrator is bootstrapped.
+- ~~`pg_dump` immediately after the administrator is bootstrapped~~ — done
+  25 Oct 2026. The database was seeded (24,000 rows), the administrator
+  bootstrapped, and a custom-format dump taken and verified with
+  `pg_restore --list`. Dumps live in `infra/backups/`, which is **gitignored**:
+  they carry every row, password hashes included. Taking another one means
+  re-adding a laptop firewall rule first, because the operator rule added for
+  this is removed again — see D2.
 - ~~Register `microsoft.insights` before the first deployment~~ — done and
   verified 22 Oct 2026. `enableAlerts` stays as the escape hatch for a new
   subscription, which starts with nothing registered.
