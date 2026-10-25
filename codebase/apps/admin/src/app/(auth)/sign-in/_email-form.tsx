@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { TextField } from "@/components/ui/field";
+import { AuthMessage } from "../_components/auth-message";
 import { AuthSubmit } from "../_components/auth-submit";
 import { requestCodeAction } from "../actions";
 import { IDLE } from "@/lib/forms";
@@ -30,9 +31,7 @@ export function EmailForm({ next }: { next: string }) {
       <AuthSubmit label="Send code" pendingLabel="Sending…" />
 
       {state.status === "error" && !state.fieldErrors && (
-        <p role="alert" className="text-center text-[12.5px] font-semibold text-gold-soft">
-          {state.message}
-        </p>
+        <AuthMessage message={state.message} />
       )}
     </form>
   );

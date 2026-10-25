@@ -178,6 +178,14 @@ export const AlertIcon = ({ className, size = 18 }: IconProps) => (
   </svg>
 );
 
+export const InfoIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5" />
+    <path d="M12 8h.01" />
+  </svg>
+);
+
 export const ClockIcon = ({ className, size = 18 }: IconProps) => (
   <svg {...base(size)} className={className}>
     <circle cx="12" cy="12" r="9" />

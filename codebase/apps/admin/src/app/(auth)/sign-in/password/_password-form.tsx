@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { TextField } from "@/components/ui/field";
+import { AuthMessage } from "../../_components/auth-message";
 import { AuthSubmit } from "../../_components/auth-submit";
 import { passwordSignInAction } from "../../actions";
 import { IDLE } from "@/lib/forms";
@@ -35,15 +36,12 @@ export function PasswordForm({ next }: { next: string }) {
       <AuthSubmit label="Sign in" pendingLabel="Signing in…" />
 
       {/*
-        The API's own message. For somebody who has not set a password it is
-        the spec's "You haven't set a password yet. Sign in with a code." —
-        which is advice, so it must not be replaced with something generic.
+        The API's own message, never replaced with something generic. For
+        somebody who has not set a password it is "You haven't set a password
+        yet. Sign in with a code." — advice, which AuthMessage renders in the
+        quieter tone rather than as a failure.
       */}
-      {state.status === "error" && (
-        <p role="alert" className="text-center text-[12.5px] font-semibold text-gold-soft">
-          {state.message}
-        </p>
-      )}
+      {state.status === "error" && <AuthMessage message={state.message} />}
     </form>
   );
 }

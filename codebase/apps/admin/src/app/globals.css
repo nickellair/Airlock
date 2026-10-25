@@ -109,6 +109,22 @@
   --text-on-dark-muted: #9fb6aa;
   --text-on-dark-dim: #5f7a6d;
 
+  /* The alert strip on the sign-in card, which is glass over a green gradient
+     with a gold bloom — so the console's --acme-danger cannot be reused. It is
+     tuned for white cards and measures 1.48:1 over the bloom, worse than the
+     gold it would replace.
+
+     The tints read as one rgba but are two layers folded into one: a 25% black
+     wash that gives the strip its own dark surface whatever the gradient does
+     beneath it, plus a colour cast on top. That is what keeps the figures
+     below stable across the whole card rather than only at its dark corner.
+
+     Measured on the composited card: danger 7.69:1 (dark) / 5.13:1 (bloom),
+     advice 9.18:1 / 6.00:1. All clear the 4.5:1 that 12.5px semibold needs. */
+  --text-on-dark-danger: #ffb3a0;
+  --tint-on-dark-danger: rgb(90 63 56 / 0.34);
+  --tint-on-dark-advice: rgb(71 66 50 / 0.325);
+
   --focus-ring: var(--acme-green-2);
 }
 
@@ -239,6 +255,9 @@
   --color-on-dark: var(--text-on-dark);
   --color-on-dark-muted: var(--text-on-dark-muted);
   --color-on-dark-dim: var(--text-on-dark-dim);
+  --color-on-dark-danger: var(--text-on-dark-danger);
+  --color-tint-on-dark-danger: var(--tint-on-dark-danger);
+  --color-tint-on-dark-advice: var(--tint-on-dark-advice);
   --color-gold-mid: var(--acme-gold-mid);
 
   --color-focus: var(--focus-ring);

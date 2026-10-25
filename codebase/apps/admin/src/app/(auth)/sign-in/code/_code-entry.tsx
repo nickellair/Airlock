@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import { AuthMessage } from "../../_components/auth-message";
 import { verifyCodeAction } from "../../actions";
 import { IDLE } from "@/lib/forms";
 import { CodeBoxes } from "./_code-boxes";
@@ -38,14 +39,11 @@ export function CodeEntry({ email, next }: { email: string; next: string }) {
         }}
       />
 
-      {/* The API's words, which are the spec's words. */}
+      {/* The API's words, which are the spec's words. An expired code is
+          advice — we have already sent another — so AuthMessage renders it in
+          the quieter tone rather than as a failure. */}
       {state.status === "error" && !pending && (
-        <p
-          role="alert"
-          className="mt-3 text-center text-[12.5px] font-semibold text-gold-soft"
-        >
-          {state.message}
-        </p>
+        <AuthMessage message={state.message} className="mt-3" />
       )}
 
       {pending && (
