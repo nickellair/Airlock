@@ -11,7 +11,7 @@ import { listClients } from "./clients";
  * Import and export, from the screens' point of view.
  *
  * The spec calls this "one flow, used everywhere": the same window opens from
- * Products, Clients, Delivery addresses, Approved prices and Orders, and only
+ * Products, Clients, Delivery addresses, Approved range and Orders, and only
  * the kind differs. So the per-place differences — what it is called, which
  * permission it needs, what the export is called — are a table here rather
  * than five near-identical components.
@@ -47,7 +47,7 @@ export const TRANSFER: Record<Exclude<ImportKind, "photos">, TransferPlace> = {
   },
   approvedProducts: {
     kind: "approvedProducts",
-    title: "Approved products & prices",
+    title: "Approved range",
     matchedBy: "Client code + Product code",
     exportKind: "approvedProducts",
   },

@@ -6,9 +6,9 @@ import { DownloadIcon } from "@/components/icons";
 import { Menu, MenuLink, MenuSection } from "@/components/ui/menu";
 
 /**
- * "Export → Excel or CSV → This view or Everything."
+ * "Export → Excel or CSV → the filtered rows or all of them."
  *
- * "This view" repeats the search and filters by carrying the page's own
+ * "Filtered rows" repeats the search and filters by carrying the page's own
  * query string. That is read from the URL rather than passed in, so a
  * filter a caller forgot to hand over cannot quietly widen the export into
  * something broader than what is on screen.
@@ -43,24 +43,24 @@ export function ExportMenu({
     <Menu label="Export" icon={<DownloadIcon size={15} />}>
       <MenuSection label="Excel (.xlsx)">
         <MenuLink href={href(kind, "xlsx", "view")} download>
-          This view
+          Filtered rows
         </MenuLink>
         <MenuLink href={href(kind, "xlsx", "all")} download>
-          Everything
+          All rows
         </MenuLink>
       </MenuSection>
 
       <MenuSection label="CSV">
         <MenuLink href={href(kind, "csv", "view")} download>
-          This view
+          Filtered rows
         </MenuLink>
         <MenuLink href={href(kind, "csv", "all")} download>
-          Everything
+          All rows
         </MenuLink>
       </MenuSection>
 
       {extra.length > 0 && (
-        <MenuSection label="Also available">
+        <MenuSection label="Related data (Excel)">
           {extra.map((item) => (
             <MenuLink
               key={item.kind}

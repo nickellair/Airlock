@@ -72,8 +72,8 @@ async function Transfer({ searchParams }: { searchParams: Params }) {
       kinds={["clients", "addresses", "approvedProducts", "priceSheet"]}
       returnHref={clientsHref(query)}
       alsoExport={[
-        { kind: "addresses", label: "All delivery addresses" },
-        { kind: "approvedProducts", label: "Every client's price list" },
+        { kind: "addresses", label: "Delivery addresses" },
+        { kind: "approvedProducts", label: "Approved range" },
       ]}
     />
   );
