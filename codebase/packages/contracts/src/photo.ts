@@ -100,3 +100,58 @@ export interface PhotoResult {
   applied: number;
   skipped: number;
 }
+
+/* --- one product's photo, set from its own panel ------------------------
+ * The bulk upload above matches many files to many products by name. This is
+ * the other direction: one product, one file, cropped by hand.
+ *
+ * Three steps, because the spec asks to see the result before committing to
+ * it — upload a source, crop it as often as you like, then apply. Only the
+ * last one touches the product.
+ */
+
+/**
+ * The square to cut, in the source image's own pixels.
+ *
+ * Square rather than a free rectangle: every product photo is square, so a
+ * width and a height would only let the caller ask for something that then
+ * gets squashed. The API clamps this to the source, so a crop that hangs over
+ * an edge is corrected rather than refused.
+ */
+export const photoCropSchema = z.object({
+  x: z.number().int().min(0),
+  y: z.number().int().min(0),
+  size: z.number().int().min(16),
+});
+export type PhotoCrop = z.infer<typeof photoCropSchema>;
+
+export const productPhotoCropSchema = z.object({
+  /** The source returned by the upload step. */
+  token: z.string().min(1),
+  crop: photoCropSchema,
+});
+export type ProductPhotoCropInput = z.infer<typeof productPhotoCropSchema>;
+
+/**
+ * The uploaded original, ready to crop against.
+ *
+ * `width` and `height` are the stored working copy's, not the file the user
+ * picked: the upload re-encodes and bounds it, so these are the numbers the
+ * crop must be expressed in.
+ */
+export interface ProductPhotoSource {
+  token: string;
+  url: string;
+  width: number;
+  height: number;
+}
+
+export interface ProductPhotoCropResult {
+  /** The cropped square, stored but not yet linked to the product. */
+  url: string;
+}
+
+export interface ProductPhotoResult {
+  productId: string;
+  imageUrl: string;
+}
