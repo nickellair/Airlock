@@ -34,3 +34,4 @@ nobody agreed to it, and it cannot be renegotiated with the client.
 | 21 Oct 2026 | [Free Trial subscription constraints](2026-10-21-free-trial-subscription-constraints.md) |
 | 21 Oct 2026 | [Email sender is not verified, and what that costs](2026-10-21-email-sender-not-verified.md) |
 | 22 Oct 2026 | [Deploying the API: three forced choices](2026-10-22-api-deployment.md) |
+| 26 Oct 2026 | [Blob Storage for product photos](2026-10-26-blob-storage.md) |
