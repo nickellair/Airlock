@@ -18,12 +18,13 @@
 //                           internet at all
 //   Postgres Flexible       the database the API reads and writes
 //   Alert + action group    an error in the API reaches a human
+//   Storage account         a private blob container holding product photos
 //
-// Photo storage is still absent. Uploaded product photos live on the container
-// filesystem, which Container Apps replaces on every revision, so they do not
-// survive a deploy. `PhotoStorage` is already a port; a Blob adapter is
-// additive when somebody uploads a photo they expect to keep. See
-// infra/decision-log/2026-10-22-api-deployment.md.
+// Photos moved off the container filesystem in the 26 Oct pass. They had to:
+// the filesystem is replaced on every revision, and with maxReplicas 2 a photo
+// uploaded through one replica was a 404 through the other. The API still
+// serves the bytes, so no `Product.imageUrl` in the database changed. See
+// infra/decision-log/2026-10-26-blob-storage.md.
 
 @description('Short environment name, used in resource names. e.g. dev, staging, prod')
 @allowed(['dev', 'staging', 'prod'])
@@ -104,6 +105,15 @@ var apiAppName = 'ca-airlock-api-${environmentName}'
 var apiIdentityName = 'id-airlock-api-${environmentName}'
 var postgresName = 'psql-airlock-${environmentName}'
 var databaseName = 'airlock'
+/**
+ * Storage account names are globally unique, 3-24 characters, lowercase
+ * alphanumeric only — no hyphens. The suffix is derived from the resource
+ * group, so it is stable across redeploys but unlikely to collide with
+ * somebody else's account, which a bare `stairlockdev` very well might.
+ */
+var storageName = 'st${prefix}${take(uniqueString(resourceGroup().id), 6)}'
+var photoContainerName = 'product-photos'
+
 var actionGroupName = 'ag-airlock-${environmentName}'
 var apiAlertName = 'alert-airlock-api-errors-${environmentName}'
 
@@ -253,6 +263,67 @@ resource apiCanPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
     roleDefinitionId: subscriptionResourceId(
       'Microsoft.Authorization/roleDefinitions',
       acrPullRoleId
+    )
+  }
+}
+
+/**
+ * Where product photos live.
+ *
+ * Shared-key access is switched off, so the account cannot be used with a
+ * connection string or an account key at all — the API's managed identity is
+ * the only way in. Worth knowing before reaching for the portal or the CLI:
+ * `az storage blob ...` against this account needs `--auth-mode login`, and
+ * the signed-in user needs a data-plane role of their own. Control-plane
+ * Owner does not grant it.
+ */
+resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+  name: storageName
+  location: location
+  tags: tags
+  sku: { name: 'Standard_LRS' }
+  kind: 'StorageV2'
+  properties: {
+    allowBlobPublicAccess: false
+    allowSharedKeyAccess: false
+    minimumTlsVersion: 'TLS1_2'
+    supportsHttpsTrafficOnly: true
+  }
+}
+
+resource blobService 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01' = {
+  parent: storage
+  name: 'default'
+}
+
+/** Private. The API reads the bytes and serves them; nothing else may. */
+resource photoContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
+  parent: blobService
+  name: photoContainerName
+  properties: {
+    publicAccess: 'None'
+  }
+}
+
+var blobDataContributorRoleId = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
+
+/**
+ * Scoped to the container, not the account.
+ *
+ * This is the third role assignment in this template, which is why it is still
+ * deployed by a human with Owner: Contributor has
+ * `Microsoft.Authorization/*\/Write` in its notActions and cannot create any
+ * of them.
+ */
+resource apiCanWritePhotos 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(photoContainer.id, apiIdentity.id, blobDataContributorRoleId)
+  scope: photoContainer
+  properties: {
+    principalId: apiIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      blobDataContributorRoleId
     )
   }
 }
@@ -419,7 +490,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
   }
   // The firewall rule must exist before the first replica tries to connect, or
   // the readiness probe fails for a reason that reads like a bad password.
-  dependsOn: [apiCanPull, allowAzureServices]
+  dependsOn: [apiCanPull, allowAzureServices, apiCanWritePhotos]
   properties: {
     managedEnvironmentId: containerEnvironment.id
     configuration: {
@@ -479,16 +550,24 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'PORT', value: '3001' }
             { name: 'LOG_LEVEL', value: 'info' }
             /**
-             * Explicit, and deliberately somewhere writable.
+             * Photos go to the blob container, not the filesystem.
              *
-             * The default `./media` resolves against WORKDIR to
-             * /app/apps/api/media — a directory created by COPY and owned by
-             * root, which the `node` user cannot mkdir into. Left alone, the
-             * first photo upload fails with EACCES rather than behaving as
-             * the documented ephemeral storage. /tmp makes the deferred
-             * decision behave predictably instead of mysteriously.
+             * MEDIA_ROOT is still set because it is the fallback the API uses
+             * when MEDIA_BLOB_URL is absent, and somewhere writable matters if
+             * that ever happens: the default `./media` resolves to
+             * /app/apps/api/media, created by COPY and owned by root, which
+             * the `node` user cannot mkdir into.
              */
+            { name: 'MEDIA_BLOB_URL', value: '${storage.properties.primaryEndpoints.blob}${photoContainerName}' }
             { name: 'MEDIA_ROOT', value: '/tmp/acme-media' }
+            /**
+             * Which identity DefaultAzureCredential should present.
+             *
+             * A container app can have several user-assigned identities, so
+             * the SDK does not guess. Without this the blob client fails to
+             * authenticate even though exactly one identity is attached.
+             */
+            { name: 'AZURE_CLIENT_ID', value: apiIdentity.properties.clientId }
             // Invitation emails embed this. The default is localhost, which
             // would send staff a dead link.
             { name: 'ADMIN_URL', value: adminExternalUrl }
@@ -679,5 +758,7 @@ output apiAppName string = api.name
 output apiInternalUrl string = apiBaseUrl
 output postgresFqdn string = postgres.properties.fullyQualifiedDomainName
 output postgresDatabase string = databaseName
+output photoStorageAccount string = storage.name
+output photoContainerUrl string = '${storage.properties.primaryEndpoints.blob}${photoContainerName}'
 // The connection string is deliberately not an output: deployment outputs are
 // stored in the deployment history in plain text.
