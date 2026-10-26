@@ -241,7 +241,7 @@ export class OrdersService {
     if (!version) {
       throw new BadRequestException({
         code: "invalid_request",
-        message: "That delivery branch is not available for this account.",
+        message: "That delivery address is not available for this account.",
       });
     }
 

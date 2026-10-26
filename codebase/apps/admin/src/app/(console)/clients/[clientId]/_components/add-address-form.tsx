@@ -21,7 +21,7 @@ function AddButton() {
   return (
     <Button type="submit" variant="primary" size="sm" disabled={pending}>
       <PlusIcon size={14} />
-      {pending ? "Adding…" : "Add branch"}
+      {pending ? "Adding…" : "Add address"}
     </Button>
   );
 }

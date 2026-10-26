@@ -41,7 +41,7 @@ export const placeOrderLineSchema = z.object({
  * body. The customer API will take it from the request scope.
  */
 export const placeOrderSchema = z.object({
-  addressId: z.string().min(1, "Choose a delivery branch"),
+  addressId: z.string().min(1, "Choose a delivery address"),
   lines: z.array(placeOrderLineSchema).min(1, "Add at least one product"),
 });
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;

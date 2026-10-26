@@ -129,7 +129,7 @@ export const addressesImporter: Importer<AddressValues, Loaded> = {
     if (existing.removedAt) {
       return {
         verdict: "updated",
-        changes: [...changes, { field: "Branch", from: "Removed", to: "Active" }],
+        changes: [...changes, { field: "Address", from: "Removed", to: "Active" }],
       };
     }
 

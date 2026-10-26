@@ -45,8 +45,8 @@ export default async function ClientAddressesPage({
 
       {client.addresses.length === 0 ? (
         <EmptyState
-          title="No branches yet."
-          hint="An order is delivered to exactly one branch, so a client needs at least one."
+          title="No addresses yet."
+          hint="An order is delivered to exactly one address, so a client needs at least one."
         />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -95,7 +95,7 @@ export default async function ClientAddressesPage({
 
       {mayEdit ? (
         <div>
-          <Eyebrow className="mb-2">Add a branch</Eyebrow>
+          <Eyebrow className="mb-2">Add an address</Eyebrow>
           <AddAddressForm clientId={client.id} />
         </div>
       ) : (

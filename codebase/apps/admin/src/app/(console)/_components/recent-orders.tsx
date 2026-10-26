@@ -19,7 +19,7 @@ const COLUMNS: Column<OrderListItem>[] = [
   { key: "client", header: "Client", cell: (order) => order.clientName },
   {
     key: "branch",
-    header: "Branch",
+    header: "Address",
     cell: (order) => <span className="text-muted">{order.branchLabel}</span>,
   },
   {

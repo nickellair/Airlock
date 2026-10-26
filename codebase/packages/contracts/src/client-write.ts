@@ -37,7 +37,7 @@ export type AddressInput = z.infer<typeof addressInputSchema>;
 
 /** Onboarding: the details and at least one branch to deliver to. */
 export const newClientSchema = clientDetailsSchema.extend({
-  addresses: z.array(addressInputSchema).min(1, "Add at least one branch"),
+  addresses: z.array(addressInputSchema).min(1, "Add at least one address"),
 });
 export type NewClientInput = z.infer<typeof newClientSchema>;
 

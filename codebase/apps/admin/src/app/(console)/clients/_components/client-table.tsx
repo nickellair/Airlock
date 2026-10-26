@@ -40,7 +40,7 @@ const COLUMNS: Column<ClientSummary>[] = [
   },
   {
     key: "addresses",
-    header: "Branches",
+    header: "Addresses",
     align: "right",
     cell: (client) => client.addressCount,
   },

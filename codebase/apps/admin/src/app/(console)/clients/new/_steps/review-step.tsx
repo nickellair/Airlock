@@ -48,7 +48,7 @@ export function ReviewStep({
       <section>
         <Eyebrow as="h3">
           Delivery ({draft.addresses.length}{" "}
-          {draft.addresses.length === 1 ? "branch" : "branches"})
+          {draft.addresses.length === 1 ? "address" : "addresses"})
         </Eyebrow>
         <ul className="mt-2 space-y-2">
           {draft.addresses.map((address, index) => (

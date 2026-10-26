@@ -122,7 +122,7 @@ export class ClientsService {
     if (existing && !existing.removedAt) {
       throw new ConflictException({
         code: "conflict",
-        message: `This client already has a branch called "${input.label}".`,
+        message: `This client already has an address called "${input.label}".`,
       });
     }
 
@@ -356,7 +356,7 @@ export class ClientsService {
     if (!address) {
       throw new NotFoundException({
         code: "not_found",
-        message: "No such branch for this client.",
+        message: "No such address for this client.",
       });
     }
 

@@ -96,7 +96,7 @@ export async function addAddressAction(
   if (!result.ok) return actionError("That client no longer exists.");
 
   revalidatePath(`/clients/${clientId}/addresses`);
-  return actionSuccess("Branch added");
+  return actionSuccess("Address added");
 }
 
 export async function removeAddressAction(formData: FormData): Promise<void> {

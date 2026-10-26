@@ -47,7 +47,7 @@ export function DeliveryStep({
           className="rounded-card border border-border bg-card p-4"
         >
           <div className="mb-3 flex items-center justify-between">
-            <Eyebrow as="legend">Branch {index + 1}</Eyebrow>
+            <Eyebrow as="legend">Address {index + 1}</Eyebrow>
             {draft.addresses.length > 1 && (
               <Button
                 type="button"
@@ -60,7 +60,7 @@ export function DeliveryStep({
                     ),
                   })
                 }
-                aria-label={`Remove branch ${index + 1}`}
+                aria-label={`Remove address ${index + 1}`}
               >
                 <TrashIcon size={14} />
               </Button>
@@ -123,7 +123,7 @@ export function DeliveryStep({
         }
       >
         <PlusIcon size={15} />
-        Add another branch
+        Add another address
       </Button>
     </div>
   );
