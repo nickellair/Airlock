@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -11,6 +12,11 @@ import type {
   PhotoPreviewItem,
   PhotoRecropInput,
   PhotoResult,
+  PhotoCrop,
+  ProductPhotoCropInput,
+  ProductPhotoCropResult,
+  ProductPhotoResult,
+  ProductPhotoSource,
 } from "@app/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { PhotoStorage, keyFor } from "../media/photo-storage.js";
@@ -18,6 +24,20 @@ import type { StaffContext } from "../common/staff/staff-context.js";
 
 /** The square every product photo is cropped to. Square, per the design rules. */
 const SIZE = 800;
+
+/**
+ * The longest edge a working copy keeps.
+ *
+ * The upload step stores a bounded, EXIF-rotated WebP rather than the file as
+ * it arrived. Three reasons: the crop UI draws this and must not pull 12 MB
+ * over the wire, the media route serves one content type, and rotating once
+ * up front means the coordinates the browser sends describe the same picture
+ * the server will cut.
+ */
+const SOURCE_MAX = 1600;
+
+/** A storage key as `keyFor` writes them, and nothing else. */
+const KEY = /^[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.[a-z]+$/;
 
 export interface UploadedPhoto {
   originalname: string;
@@ -283,6 +303,160 @@ export class PhotosService {
   }
 
   /**
+   * Step 1 of setting one product's photo: take the file, keep a working copy.
+   *
+   * Nothing about the product changes. The reply is what the crop UI needs —
+   * where to fetch the picture and how big it is — and the token is the
+   * working copy's own storage key, so re-uploading the same file twice
+   * stores nothing new.
+   */
+  async uploadSource(
+    productId: string,
+    file: UploadedPhoto,
+  ): Promise<ProductPhotoSource> {
+    await this.productOrThrow(productId);
+
+    const working = await this.toWorkingCopy(file.buffer);
+
+    if (!working) {
+      throw new BadRequestException({
+        code: "invalid_request",
+        message: "That file could not be read as a JPG or PNG image.",
+      });
+    }
+
+    const key = keyFor(working.data, "webp");
+    await this.storage.put(key, working.data);
+
+    return {
+      token: key,
+      url: this.storage.urlFor(key),
+      width: working.width,
+      height: working.height,
+    };
+  }
+
+  /**
+   * Step 2: cut the square, but leave the product alone.
+   *
+   * This is what makes the last screen honest — it shows the bytes that would
+   * be saved, produced by the same code that will save them, rather than the
+   * browser's guess at them.
+   */
+  async cropSource(
+    productId: string,
+    input: ProductPhotoCropInput,
+  ): Promise<ProductPhotoCropResult> {
+    return { url: await this.squareFrom(productId, input) };
+  }
+
+  /**
+   * Step 3: the same cut, kept.
+   *
+   * Deliberately re-cropped rather than trusting a key the browser hands
+   * back, which would let any caller point a product at any stored bytes.
+   * The crop is deterministic and the store is content-addressed, so this
+   * writes the identical key step 2 already wrote and costs nothing.
+   */
+  async applySource(
+    productId: string,
+    input: ProductPhotoCropInput,
+  ): Promise<ProductPhotoResult> {
+    const imageUrl = await this.squareFrom(productId, input);
+
+    await this.prisma.product.update({
+      where: { id: productId },
+      data: { imageUrl },
+    });
+
+    return { productId, imageUrl };
+  }
+
+  private async squareFrom(
+    productId: string,
+    input: ProductPhotoCropInput,
+  ): Promise<string> {
+    await this.productOrThrow(productId);
+
+    if (!KEY.test(input.token)) {
+      throw new NotFoundException({
+        code: "not_found",
+        message: "That upload is no longer available. Choose the photo again.",
+      });
+    }
+
+    const source = await this.storage.read(input.token);
+
+    if (!source) {
+      throw new NotFoundException({
+        code: "not_found",
+        message: "That upload is no longer available. Choose the photo again.",
+      });
+    }
+
+    const meta = await sharp(source).metadata();
+    const crop = clampCrop(input.crop, meta.width, meta.height);
+
+    let square: Buffer;
+    try {
+      square = await sharp(source)
+        .extract({
+          left: crop.x,
+          top: crop.y,
+          width: crop.size,
+          height: crop.size,
+        })
+        .resize(SIZE, SIZE, { fit: "cover" })
+        .webp({ quality: 82 })
+        .toBuffer();
+    } catch {
+      throw new ConflictException({
+        code: "conflict",
+        message: "That photo could not be cropped. Upload it once more.",
+      });
+    }
+
+    const key = keyFor(square, "webp");
+    await this.storage.put(key, square);
+
+    return this.storage.urlFor(key);
+  }
+
+  private async productOrThrow(productId: string): Promise<void> {
+    const product = await this.prisma.product.findFirst({
+      where: { id: productId, archivedAt: null },
+      select: { id: true },
+    });
+
+    if (!product) {
+      throw new NotFoundException({
+        code: "not_found",
+        message: "No such product.",
+      });
+    }
+  }
+
+  /** Bounded, EXIF-rotated WebP. Null when the bytes are not a readable image. */
+  private async toWorkingCopy(
+    data: Buffer,
+  ): Promise<{ data: Buffer; width: number; height: number } | null> {
+    try {
+      const { data: out, info } = await sharp(data)
+        .rotate()
+        .resize(SOURCE_MAX, SOURCE_MAX, {
+          fit: "inside",
+          withoutEnlargement: true,
+        })
+        .webp({ quality: 90 })
+        .toBuffer({ resolveWithObject: true });
+
+      return { data: out, width: info.width, height: info.height };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
    * Crop to a square and re-encode.
    *
    * WebP because every browser reads it and it is a third the size of the
@@ -337,4 +511,24 @@ function cropPosition(position: PhotoPosition): string | number {
 function withoutKeys(item: StoredItem): PhotoPreviewItem {
   const { key: _key, sourceKey: _sourceKey, ...preview } = item;
   return preview;
+}
+
+/**
+ * Pull a requested square back inside the picture.
+ *
+ * The browser works in CSS pixels and rounds; a crop that hangs a pixel over
+ * an edge is an off-by-one, not an attack, and sharp throws on it. Clamping
+ * is kinder than a 400 the user cannot act on.
+ */
+export function clampCrop(
+  crop: PhotoCrop,
+  width = 0,
+  height = 0,
+): PhotoCrop {
+  const size = Math.max(1, Math.min(crop.size, width, height));
+  return {
+    size,
+    x: Math.max(0, Math.min(crop.x, width - size)),
+    y: Math.max(0, Math.min(crop.y, height - size)),
+  };
 }

@@ -10,17 +10,20 @@ import {
   Param,
   Post,
   Res,
+  UploadedFile,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
-import { FilesInterceptor } from "@nestjs/platform-express";
+import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import type { Response } from "express";
 import {
   photoConfirmSchema,
   photoRecropSchema,
+  productPhotoCropSchema,
   type PhotoConfirmInput,
   type PhotoRecropInput,
+  type ProductPhotoCropInput,
 } from "@app/contracts";
 import { ActingStaff, requirePermission } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
@@ -93,6 +96,61 @@ export class PhotosController {
     requirePermission(staff, "manageProducts");
 
     return this.photos.confirm(runId, body);
+  }
+
+  /* --- one product's photo ---------------------------------------------
+   * Upload, crop, apply. Only the last one writes to the product, so a user
+   * can back out of the other two and nothing has happened.
+   */
+
+  @Post("photos/products/:productId/source")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(StaffGuard)
+  @UseInterceptors(
+    FileInterceptor("file", { limits: { fileSize: MAX_FILE_BYTES } }),
+  )
+  async uploadSource(
+    @ActingStaff() staff: StaffContext,
+    @Param("productId") productId: string,
+    @UploadedFile() file: UploadedPhoto | undefined,
+  ) {
+    requirePermission(staff, "manageProducts");
+
+    if (!file) {
+      throw new BadRequestException({
+        code: "invalid_request",
+        message: "Choose a photo to upload.",
+      });
+    }
+
+    return this.photos.uploadSource(productId, file);
+  }
+
+  /** The square as it would be saved, saved nowhere yet. */
+  @Post("photos/products/:productId/crop")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(StaffGuard)
+  async cropSource(
+    @ActingStaff() staff: StaffContext,
+    @Param("productId") productId: string,
+    @Body(zodPipe(productPhotoCropSchema)) body: ProductPhotoCropInput,
+  ) {
+    requirePermission(staff, "manageProducts");
+
+    return this.photos.cropSource(productId, body);
+  }
+
+  @Post("photos/products/:productId")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(StaffGuard)
+  async applySource(
+    @ActingStaff() staff: StaffContext,
+    @Param("productId") productId: string,
+    @Body(zodPipe(productPhotoCropSchema)) body: ProductPhotoCropInput,
+  ) {
+    requirePermission(staff, "manageProducts");
+
+    return this.photos.applySource(productId, body);
   }
 
   /**

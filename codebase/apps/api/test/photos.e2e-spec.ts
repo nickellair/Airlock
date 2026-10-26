@@ -332,4 +332,206 @@ describe("product photos", () => {
       expect(body.error.message).toContain("already been handled");
     });
   });
+
+  /* --- one product, one photo, cropped by hand ------------------------- */
+
+  describe("setting one product's photo", () => {
+    /**
+     * A product nobody else in this file is using.
+     *
+     * Taken from the end of the catalogue rather than named, because Acme's own
+     * codes are sparse — BAK0003 does not exist — and a hardcoded code is one
+     * export away from failing for a reason that has nothing to do with
+     * photos. afterAll puts each one's photo back.
+     */
+    let spare: { id: string; code: string; name: string; imageUrl: string | null }[] = [];
+
+    async function freshProduct() {
+      if (spare.length === 0) {
+        spare = await prisma.product.findMany({
+          where: { archivedAt: null },
+          orderBy: { code: "desc" },
+          take: 20,
+          select: { id: true, code: true, name: true, imageUrl: true },
+        });
+      }
+
+      const product = spare.shift()!;
+      touched.push({ id: product.id, imageUrl: product.imageUrl });
+      return product;
+    }
+
+    /**
+     * Half red, half blue, so a crop's horizontal position is visible in the
+     * result. A centre crop of this is half and half; a right-hand crop is
+     * blue. That is the whole point — a test that only checked the size would
+     * pass even if the coordinates were ignored.
+     */
+    async function twoTone(width = 1200, height = 600): Promise<Buffer> {
+      const half = Math.round(width / 2);
+      const left = await sharp({
+        create: { width: half, height, channels: 3, background: "#d02828" },
+      })
+        .png()
+        .toBuffer();
+      const right = await sharp({
+        create: { width: width - half, height, channels: 3, background: "#2850d0" },
+      })
+        .png()
+        .toBuffer();
+
+      return sharp({
+        create: { width, height, channels: 3, background: "#000000" },
+      })
+        .composite([
+          { input: left, left: 0, top: 0 },
+          { input: right, left: half, top: 0 },
+        ])
+        .jpeg()
+        .toBuffer();
+    }
+
+    /** The average colour of a stored photo, as [r, g, b]. */
+    async function averageOf(url: string): Promise<[number, number, number]> {
+      const { body } = await request(http).get(url).expect(200);
+      const { data } = await sharp(body)
+        .resize(1, 1, { fit: "fill" })
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+
+      return [data[0]!, data[1]!, data[2]!];
+    }
+
+    async function source(product: { id: string }, image?: Buffer) {
+      const { body } = await request(http)
+        .post(`/photos/products/${product.id}/source`)
+        .attach("file", image ?? (await twoTone()), "whatever.jpg")
+        .expect(200);
+
+      return body;
+    }
+
+    it("keeps the uploaded photo as something to crop against", async () => {
+      const product = await freshProduct();
+      const body = await source(product);
+
+      expect(body.width).toBe(1200);
+      expect(body.height).toBe(600);
+      expect(body.url).toBe(`/media/products/${body.token}`);
+      // The working copy is a WebP, which is what the media route serves.
+      expect(body.token).toMatch(/\.webp$/);
+    });
+
+    it("cuts the square the caller asked for, not the middle", async () => {
+      const product = await freshProduct();
+      const upload = await source(product);
+
+      const { body } = await request(http)
+        .post(`/photos/products/${product.id}/crop`)
+        .send({ token: upload.token, crop: { x: 600, y: 0, size: 600 } })
+        .expect(200);
+
+      const [red, , blue] = await averageOf(body.url);
+      expect(blue).toBeGreaterThan(red);
+    });
+
+    it("writes nothing to the product until it is applied", async () => {
+      const product = await freshProduct();
+      const upload = await source(product);
+
+      await request(http)
+        .post(`/photos/products/${product.id}/crop`)
+        .send({ token: upload.token, crop: { x: 0, y: 0, size: 600 } })
+        .expect(200);
+
+      const after = await prisma.product.findUniqueOrThrow({
+        where: { id: product.id },
+        select: { imageUrl: true },
+      });
+      expect(after.imageUrl).toBe(product.imageUrl);
+    });
+
+    it("applies the same square the preview showed", async () => {
+      const product = await freshProduct();
+      const upload = await source(product);
+      const crop = { x: 600, y: 0, size: 600 };
+
+      const preview = await request(http)
+        .post(`/photos/products/${product.id}/crop`)
+        .send({ token: upload.token, crop })
+        .expect(200);
+
+      const applied = await request(http)
+        .post(`/photos/products/${product.id}`)
+        .send({ token: upload.token, crop })
+        .expect(200);
+
+      // Content-addressed, so the same cut is the same key — the picture the
+      // last screen showed is the picture that gets saved, not one like it.
+      expect(applied.body.imageUrl).toBe(preview.body.url);
+
+      const after = await prisma.product.findUniqueOrThrow({
+        where: { id: product.id },
+        select: { imageUrl: true },
+      });
+      expect(after.imageUrl).toBe(applied.body.imageUrl);
+    });
+
+    it("is 800 square whatever shape went in", async () => {
+      const product = await freshProduct();
+      const upload = await source(product, await twoTone(400, 1500));
+
+      const { body } = await request(http)
+        .post(`/photos/products/${product.id}/crop`)
+        .send({ token: upload.token, crop: { x: 0, y: 0, size: 400 } })
+        .expect(200);
+
+      const { body: bytes } = await request(http).get(body.url).expect(200);
+      const meta = await sharp(bytes).metadata();
+      expect([meta.width, meta.height]).toEqual([800, 800]);
+    });
+
+    it("pulls a crop that hangs over the edge back inside", async () => {
+      const product = await freshProduct();
+      const upload = await source(product);
+
+      // The browser rounds; sharp throws. Clamping is the kinder answer.
+      await request(http)
+        .post(`/photos/products/${product.id}/crop`)
+        .send({ token: upload.token, crop: { x: 1100, y: 500, size: 900 } })
+        .expect(200);
+    });
+
+    it("refuses a token that is not a key it wrote", async () => {
+      const product = await freshProduct();
+
+      const { body } = await request(http)
+        .post(`/photos/products/${product.id}/crop`)
+        .send({
+          token: "../../../etc/passwd",
+          crop: { x: 0, y: 0, size: 100 },
+        })
+        .expect(404);
+
+      expect(body.error.message).toContain("no longer available");
+    });
+
+    it("refuses a product that does not exist", async () => {
+      await request(http)
+        .post("/photos/products/nope/source")
+        .attach("file", await twoTone(), "whatever.jpg")
+        .expect(404);
+    });
+
+    it("refuses a file it cannot read as an image", async () => {
+      const product = await freshProduct();
+
+      const { body } = await request(http)
+        .post(`/photos/products/${product.id}/source`)
+        .attach("file", Buffer.from("not a picture"), "notes.txt")
+        .expect(400);
+
+      expect(body.error.message).toContain("could not be read");
+    });
+  });
 });
