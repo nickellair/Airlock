@@ -102,7 +102,6 @@ export function PhotoDrawer({
                 : "Upload and match"}
             </Button>
 
-            <hr className="border-border" />
             <ImportHistory runs={history} />
           </form>
         )}

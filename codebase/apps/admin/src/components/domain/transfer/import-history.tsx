@@ -13,46 +13,49 @@ import { Eyebrow } from "@/components/ui/eyebrow";
  * leaving it out would make an abandoned upload look like it never happened.
  */
 export function ImportHistory({ runs }: { runs: ImportRunSummary[] }) {
-  if (runs.length === 0) {
-    return (
-      <p className="text-xs text-muted">
-        Nothing imported here yet. Past imports will be listed, with who ran
-        them and what changed.
-      </p>
-    );
-  }
+  // Before the first import the section is absent rather than present and
+  // empty. The upload control is directly above it, so an empty state here
+  // could only restate the thing the reader is already looking at.
+  if (runs.length === 0) return null;
 
   return (
-    <div className="space-y-2">
-      <Eyebrow as="h3">Past imports</Eyebrow>
+    <>
+      <hr className="border-border" />
 
-      <ul className="divide-y divide-border overflow-hidden rounded-card border border-border">
-        {runs.map((run) => (
-          <li key={run.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
-            <ClockIcon size={14} className="shrink-0 text-icon-muted" />
+      <div className="space-y-2">
+        <Eyebrow as="h3">Import history</Eyebrow>
 
-            <span className="min-w-0 flex-1 truncate text-[13px] text-ink">
-              {run.fileName}
-            </span>
+        <ul className="divide-y divide-border overflow-hidden rounded-card border border-border">
+          {runs.map((run) => (
+            <li
+              key={run.id}
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5"
+            >
+              <ClockIcon size={14} className="shrink-0 text-icon-muted" />
 
-            <StatusBadge status={run.status} />
+              <span className="min-w-0 flex-1 truncate text-[13px] text-ink">
+                {run.fileName}
+              </span>
 
-            <span className="w-full text-xs text-muted sm:w-auto">
-              {run.by} · <DateText iso={run.at} withTime />
-              {run.status === "applied" && (
-                <>
-                  {" · "}
-                  <span className="font-semibold text-ink">
-                    Added {run.added} · Updated {run.updated} · Skipped{" "}
-                    {run.skipped}
-                  </span>
-                </>
-              )}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+              <StatusBadge status={run.status} />
+
+              <span className="w-full text-xs text-muted sm:w-auto">
+                {run.by} · <DateText iso={run.at} withTime />
+                {run.status === "applied" && (
+                  <>
+                    {" · "}
+                    <span className="font-semibold text-ink">
+                      Added {run.added} · Updated {run.updated} · Skipped{" "}
+                      {run.skipped}
+                    </span>
+                  </>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
   );
 }
 

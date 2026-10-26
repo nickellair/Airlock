@@ -158,10 +158,7 @@ export function ImportDrawer({
         {state.step === "done" && <DoneStep state={state} />}
 
         {state.step === "choose" && (
-          <>
-            <hr className="border-border" />
-            <ImportHistory runs={history} />
-          </>
+          <ImportHistory runs={history} />
         )}
       </div>
     </Drawer>
