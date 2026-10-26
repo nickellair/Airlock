@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { ChevronDownIcon, LogOutIcon, UserIcon } from "@/components/icons";
+import { ChevronDownIcon, InfoIcon, LogOutIcon, UserIcon } from "@/components/icons";
+import { WALKTHROUGH_REPLAY } from "./walkthrough";
 import { useDismissable } from "@/components/ui/use-dismissable";
 import { initial } from "@/lib/format";
 import { cn } from "@/lib/utils/cn";
@@ -89,6 +90,18 @@ export function AccountMenu({
             <UserIcon size={15} className="flex-none text-icon-muted" />
             Account
           </Link>
+
+          {/* Without this, dismissing the tour once makes it unreachable —
+              which matters most to whoever is about to demonstrate it. */}
+          <button
+            role="menuitem"
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(WALKTHROUGH_REPLAY))}
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-ink hover:bg-sunken"
+          >
+            <InfoIcon size={15} className="flex-none text-icon-muted" />
+            Walkthrough
+          </button>
 
           {/*
             A form, not a link: signing out revokes the session at the API and

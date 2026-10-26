@@ -100,6 +100,8 @@ export function Sidebar({ counts }: { counts: SidebarCounts }) {
                   <li key={item.href} className="mb-1">
                     <Link
                       href={item.href}
+                      // What the walkthrough lights up.
+                      data-tour={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex items-center gap-3 rounded-icon px-3 py-2.5 text-[13.5px] font-medium transition-colors",
