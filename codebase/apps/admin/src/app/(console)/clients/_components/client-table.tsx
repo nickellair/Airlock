@@ -1,4 +1,3 @@
-import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { DataTable, type Column } from "@/components/ui/data-table";
@@ -6,23 +5,25 @@ import { Pagination } from "@/components/ui/pagination";
 import { listClients, type ClientQuery, type ClientSummary } from "@/lib/data";
 
 const COLUMNS: Column<ClientSummary>[] = [
-  {
-    key: "client",
-    header: "Client",
-    cell: (client) => (
-      <span className="flex items-center gap-2.5">
-        <Avatar name={client.name} size="sm" />
-        <span>
-          <span className="block font-semibold text-ink">{client.name}</span>
-          <span className="block text-xs text-muted">{client.email}</span>
-        </span>
-      </span>
-    ),
-  },
+  // Code leads: it is the identifier Acme quotes, and the one imports match on.
+  // It and the name are one unit, so they sit on half the usual gutter —
+  // px-5 on both sides of a boundary is 40px, and this boundary gets 20.
   {
     key: "code",
     header: "Code",
+    className: "pr-2.5",
     cell: (client) => <span className="text-muted">{client.code}</span>,
+  },
+  {
+    key: "client",
+    header: "Client",
+    className: "pl-2.5",
+    cell: (client) => (
+      <span className="block">
+        <span className="block font-semibold text-ink">{client.name}</span>
+        <span className="block text-xs text-muted">{client.email}</span>
+      </span>
+    ),
   },
   {
     key: "contact",
@@ -76,6 +77,7 @@ export async function ClientTable({ query }: { query: ClientQuery }) {
         rows={rows}
         getRowKey={(client) => client.id}
         rowHref={(client) => `/clients/${client.id}`}
+        linkColumn="client"
         empty={{
           title: "No clients match these filters.",
           hint: "Clients are created here — nobody can sign themselves up.",
