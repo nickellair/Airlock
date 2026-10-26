@@ -1,6 +1,4 @@
 import { Sidebar } from "@/components/console/sidebar";
-import { requireSession } from "@/lib/auth/session";
-import { signOutAction } from "../account/actions";
 import { countActiveClients } from "@/lib/data/clients";
 import { countAwaitingAcknowledgement } from "@/lib/data/orders";
 import { countActiveProducts } from "@/lib/data/products";
@@ -15,19 +13,11 @@ import { countActiveProducts } from "@/lib/data/products";
  * nav stream in behind it.
  */
 export async function ConsoleSidebar() {
-  const [session, awaiting, clients, products] = await Promise.all([
-    requireSession(),
+  const [awaiting, clients, products] = await Promise.all([
     countAwaitingAcknowledgement(),
     countActiveClients(),
     countActiveProducts(),
   ]);
 
-  return (
-    <Sidebar
-      name={session.name}
-      role={session.role}
-      counts={{ awaiting, clients, products }}
-      onSignOut={signOutAction}
-    />
-  );
+  return <Sidebar counts={{ awaiting, clients, products }} />;
 }

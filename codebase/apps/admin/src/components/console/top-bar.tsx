@@ -2,9 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { CommandPalette } from "@/components/domain/command-palette/command-palette";
+import { AccountMenu } from "./account-menu";
 
 /**
- * The sticky header: page title, then the global search trigger.
+ * The sticky header: page title, then the global search trigger and the
+ * account menu.
  *
  * The title comes from the path rather than being passed down, because a
  * layout cannot read its children's data. Keeping the map here means adding a
@@ -23,11 +25,20 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/clients", title: "Clients" },
   { prefix: "/products", title: "Products" },
   { prefix: "/users", title: "Users" },
+  { prefix: "/account", title: "Account" },
 ];
 
 const HOME = { title: "Dashboard" };
 
-export function TopBar() {
+export function TopBar({
+  name,
+  role,
+  onSignOut,
+}: {
+  name: string;
+  role: string;
+  onSignOut: () => void | Promise<void>;
+}) {
   const pathname = usePathname();
   const match = TITLES.find((entry) => pathname.startsWith(entry.prefix));
   const { title } = match ?? HOME;
@@ -38,7 +49,10 @@ export function TopBar() {
         {title}
       </h1>
 
-      <CommandPalette />
+      <div className="flex items-center gap-3">
+        <CommandPalette />
+        <AccountMenu name={name} role={role} onSignOut={onSignOut} />
+      </div>
     </header>
   );
 }

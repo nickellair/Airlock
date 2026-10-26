@@ -50,6 +50,13 @@ export const UsersIcon = ({ className, size = 18 }: IconProps) => (
   </svg>
 );
 
+export const UserIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <circle cx="12" cy="8" r="3.4" />
+    <path d="M6.5 20a5.5 5.5 0 0 1 11 0" />
+  </svg>
+);
+
 export const BoxIcon = ({ className, size = 18 }: IconProps) => (
   <svg {...base(size)} className={className}>
     <path d="M21 8 12 3 3 8v8l9 5 9-5z" />

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { TopBar } from "@/components/console/top-bar";
 import { ConsoleSidebar } from "./_components/console-sidebar";
+import { ConsoleTopBar } from "./_components/console-top-bar";
 
 /**
  * The console shell: sidebar, header, scrolling content.
@@ -20,7 +20,7 @@ export default function ConsoleLayout({ children }: LayoutProps<"/">) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Suspense fallback={<div className="h-[73px] border-b border-border" />}>
-          <TopBar />
+          <ConsoleTopBar />
         </Suspense>
         <main id="main" className="flex-1 overflow-y-auto px-8 py-7">
           {children}

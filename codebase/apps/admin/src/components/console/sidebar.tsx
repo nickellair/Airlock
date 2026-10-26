@@ -5,13 +5,11 @@ import { usePathname } from "next/navigation";
 import {
   BoxIcon,
   GridIcon,
-  LogOutIcon,
   OrdersIcon,
   ShieldIcon,
   UsersIcon,
 } from "@/components/icons";
 import { BrandMark } from "@/components/ui/brand-mark";
-import { initial } from "@/lib/format";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -46,18 +44,7 @@ export interface SidebarCounts {
   products: number;
 }
 
-export function Sidebar({
-  name,
-  role,
-  counts,
-  onSignOut,
-}: {
-  name: string;
-  role: string;
-  counts: SidebarCounts;
-  /** The sign-out Server Action, passed in so this stays presentational. */
-  onSignOut: () => void | Promise<void>;
-}) {
+export function Sidebar({ counts }: { counts: SidebarCounts }) {
   const pathname = usePathname();
 
   const groups: NavGroup[] = [
@@ -148,50 +135,6 @@ export function Sidebar({
         ))}
       </nav>
 
-      <div className="flex items-center gap-2 border-t border-white/10 px-3 py-4">
-        {/*
-          The spec opens My account "from the user card in the sidebar", so
-          the card itself is the link rather than carrying a separate button.
-        */}
-        <Link
-          href="/account"
-          aria-current={pathname === "/account" ? "page" : undefined}
-          className={cn(
-            "flex min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-1.5 transition-colors",
-            pathname === "/account" ? "bg-white/10" : "hover:bg-white/5",
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className="grid size-9 flex-none place-items-center rounded-icon bg-gold text-[12px] font-extrabold text-on-gold"
-          >
-            {initial(name)}
-          </span>
-          <span className="min-w-0 flex-1 leading-tight">
-            <span className="block truncate text-[13px] font-bold text-white">
-              {name}
-            </span>
-            <span className="block truncate text-[10.5px] text-nav-muted">
-              {role}
-            </span>
-          </span>
-        </Link>
-
-        {/*
-          A form, not a link: signing out revokes the session at the API and
-          clears the cookie, which is a write. The prototype's link only
-          looked like it did something.
-        */}
-        <form action={onSignOut}>
-          <button
-            type="submit"
-            aria-label="Sign out"
-            className="flex-none rounded-control p-2 text-nav-muted transition-colors hover:bg-white/5 hover:text-white"
-          >
-            <LogOutIcon size={17} />
-          </button>
-        </form>
-      </div>
     </div>
   );
 }
