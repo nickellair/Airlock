@@ -52,7 +52,7 @@ export function PhotoDrawer({
     <Drawer
       returnHref={returnHref}
       title="Upload product photos"
-      subtitle="The file name is the product code — PC-BRB.jpg is PC-BRB's photo. Each one is cropped square."
+      subtitle="The file name is the product code."
       footer={
         <PhotoFooter
           state={state}
@@ -163,13 +163,12 @@ function PhotoGrid({
   return (
     <div className="space-y-6">
       <p className="text-xs text-muted">
-        Nothing is saved yet. {counts.new} new · {counts.replaces} would replace
-        an existing photo · {counts.unmatched + counts.unreadable} need
-        attention.
+        {counts.new} new · {counts.replaces} would replace an existing photo ·{" "}
+        {counts.unmatched + counts.unreadable} need attention.
       </p>
 
       {matched.length > 0 && (
-        <Group title={`New photos (${matched.length})`} hint="These will be saved.">
+        <Group title={`New photos (${matched.length})`}>
           <Tiles runId={runId} items={matched} />
         </Group>
       )}
@@ -214,14 +213,15 @@ function Group({
   children,
 }: {
   title: string;
-  hint: string;
+  /** Only where the group needs a rule the title cannot carry. */
+  hint?: string;
   children: React.ReactNode;
 }) {
   return (
     <section className="space-y-2">
       <div>
         <Eyebrow as="h3">{title}</Eyebrow>
-        <p className="mt-0.5 text-xs text-muted">{hint}</p>
+        {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
       </div>
       {children}
     </section>

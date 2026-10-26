@@ -1,7 +1,7 @@
 "use client";
 
 import { UploadIcon } from "@/components/icons";
-import { Menu, MenuLink, MenuNote, MenuSection } from "@/components/ui/menu";
+import { Menu, MenuLink, MenuSection } from "@/components/ui/menu";
 
 /**
  * The Import button, when a screen has more than one thing to import.
@@ -14,19 +14,17 @@ import { Menu, MenuLink, MenuNote, MenuSection } from "@/components/ui/menu";
 export function ImportMenu({
   options,
 }: {
-  options: { href: string; title: string; does: string }[];
+  options: { href: string; title: string }[];
 }) {
   return (
     <Menu label="Import" icon={<UploadIcon size={15} />}>
       <MenuSection label="What are you importing?">
         {options.map((option) => (
-          <MenuLink key={option.href} href={option.href} hint={option.does}>
+          <MenuLink key={option.href} href={option.href}>
             {option.title}
           </MenuLink>
         ))}
       </MenuSection>
-
-      <MenuNote>Nothing is saved until you have seen the preview.</MenuNote>
     </Menu>
   );
 }

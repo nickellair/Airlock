@@ -84,8 +84,8 @@ export function ImportDrawer({
       }
       subtitle={
         onlyClient
-          ? `${place.does} Rows for any other client are skipped — import those from the Clients list.`
-          : `${place.does} Rows are matched by ${place.matchedBy.toLowerCase()}.`
+          ? `Rows for any other client are skipped — import those from the Clients list.`
+          : `Rows are matched by ${place.matchedBy.toLowerCase()}.`
       }
       footer={
         <Footer
@@ -126,7 +126,7 @@ export function ImportDrawer({
         {state.step === "preview" && (
           <div className="space-y-4">
             <p className="text-xs text-muted">
-              Nothing has been saved yet. This is what{" "}
+              This is what{" "}
               <span className="font-semibold text-ink">
                 {state.preview.fileName}
               </span>{" "}
@@ -191,12 +191,7 @@ function ChooseStep({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-sunken px-4 py-3">
-        <div>
-          <Eyebrow as="h3">Step 1 · Start from the template</Eyebrow>
-          <p className="mt-0.5 text-xs text-muted">
-            The right columns and two example rows.
-          </p>
-        </div>
+        <Eyebrow as="h3">Step 1 · Start from the template</Eyebrow>
         <ButtonLink
           href={`/downloads/templates/${templateKind(place.kind)}`}
           size="sm"

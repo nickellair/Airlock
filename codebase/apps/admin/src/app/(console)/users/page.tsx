@@ -21,11 +21,7 @@ import { UserTable } from "./_components/user-table";
 export default function UsersPage({ searchParams }: PageProps<"/users">) {
   return (
     <div>
-      <Toolbar>
-        <p className="max-w-lg text-[13px] text-muted">
-          People who can sign in to the admin panel. Accounts are created here —
-          nobody can sign themselves up.
-        </p>
+      <Toolbar className="justify-end">
         <div className="flex flex-wrap items-center gap-2">
           {/* The spec gives Users an export but no import: an account is
               created here, deliberately, one at a time. */}

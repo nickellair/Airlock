@@ -64,7 +64,6 @@ export async function TransferBar({
           options={usable.map((kind) => ({
             href: href(kind),
             title: LABEL[kind],
-            does: DOES[kind],
           }))}
         />
       )}
@@ -83,14 +82,4 @@ const LABEL: Record<ImportKind, string> = {
   orders: TRANSFER.orders.title,
   priceSheet: TRANSFER.priceSheet.title,
   photos: "Product photos",
-};
-
-const DOES: Record<ImportKind, string> = {
-  products: TRANSFER.products.does,
-  clients: TRANSFER.clients.does,
-  addresses: TRANSFER.addresses.does,
-  approvedProducts: TRANSFER.approvedProducts.does,
-  orders: TRANSFER.orders.does,
-  priceSheet: TRANSFER.priceSheet.does,
-  photos: "Many at once. The file name is the product code.",
 };

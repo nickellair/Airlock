@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import type { ExportKind } from "@app/contracts";
 import { DownloadIcon } from "@/components/icons";
-import { Menu, MenuLink, MenuNote, MenuSection } from "@/components/ui/menu";
+import { Menu, MenuLink, MenuSection } from "@/components/ui/menu";
 
 /**
  * "Export → Excel or CSV → This view or Everything."
@@ -65,7 +65,6 @@ export function ExportMenu({
             <MenuLink
               key={item.kind}
               href={href(item.kind, "xlsx", "all")}
-              hint="Excel, everything"
               download
             >
               {item.label}
@@ -73,11 +72,6 @@ export function ExportMenu({
           ))}
         </MenuSection>
       )}
-
-      <MenuNote>
-        The columns match the import template, so you can edit in Excel and
-        import it straight back.
-      </MenuNote>
     </Menu>
   );
 }

@@ -102,12 +102,10 @@ export function MenuSection({
  */
 export function MenuLink({
   href,
-  hint,
   download,
   children,
 }: {
   href: string;
-  hint?: string;
   download?: boolean;
   children: React.ReactNode;
 }) {
@@ -116,18 +114,9 @@ export function MenuLink({
       role="menuitem"
       href={href}
       download={download}
-      className="block px-3 py-1.5 hover:bg-sunken"
+      className="block px-3 py-2 text-[13px] text-ink hover:bg-sunken"
     >
-      <span className="block text-[13px] text-ink">{children}</span>
-      {hint && <span className="block text-[11px] text-muted">{hint}</span>}
-    </a>
-  );
-}
-
-export function MenuNote({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="border-t border-border px-3 pb-1 pt-2 text-[11px] text-muted">
       {children}
-    </p>
+    </a>
   );
 }

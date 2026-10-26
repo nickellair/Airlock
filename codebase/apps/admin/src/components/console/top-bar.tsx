@@ -18,28 +18,25 @@ import { CommandPalette } from "@/components/domain/command-palette/command-pale
  * light content area", so this surface has to be able to move while the
  * cards behind it stay put.
  */
-const TITLES: { prefix: string; title: string; subtitle: string }[] = [
-  { prefix: "/orders", title: "Orders", subtitle: "Every order, newest first" },
-  { prefix: "/clients", title: "Clients", subtitle: "Accounts, branches and approved ranges" },
-  { prefix: "/products", title: "Products", subtitle: "The catalogue clients order from" },
-  { prefix: "/users", title: "Users", subtitle: "Acme staff and what they can do" },
+const TITLES: { prefix: string; title: string }[] = [
+  { prefix: "/orders", title: "Orders" },
+  { prefix: "/clients", title: "Clients" },
+  { prefix: "/products", title: "Products" },
+  { prefix: "/users", title: "Users" },
 ];
 
-const HOME = { title: "Dashboard", subtitle: "Today at Acme Foods" };
+const HOME = { title: "Dashboard" };
 
 export function TopBar() {
   const pathname = usePathname();
   const match = TITLES.find((entry) => pathname.startsWith(entry.prefix));
-  const { title, subtitle } = match ?? HOME;
+  const { title } = match ?? HOME;
 
   return (
     <header className="sticky top-0 z-10 flex items-center justify-between gap-6 border-b border-border-top-bar bg-top-bar px-8 py-4">
-      <div>
-        <h1 className="font-display text-[22px] leading-tight text-ink-top-bar">
-          {title}
-        </h1>
-        <p className="text-[12.5px] text-muted-top-bar">{subtitle}</p>
-      </div>
+      <h1 className="font-display text-[22px] leading-tight text-ink-top-bar">
+        {title}
+      </h1>
 
       <CommandPalette />
     </header>

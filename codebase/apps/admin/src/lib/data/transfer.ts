@@ -20,8 +20,6 @@ export interface TransferPlace {
   kind: ImportKind;
   /** What the import adds or changes, in the window's own words. */
   title: string;
-  /** The spec's "Import does" column, shown under the title. */
-  does: string;
   /** The spec's "Rows matched by" column. People ask this constantly. */
   matchedBy: string;
   /** Null where the spec gives no export for this place. */
@@ -32,42 +30,36 @@ export const TRANSFER: Record<Exclude<ImportKind, "photos">, TransferPlace> = {
   products: {
     kind: "products",
     title: "Products",
-    does: "Adds new products and updates existing ones.",
     matchedBy: "Product code",
     exportKind: "products",
   },
   clients: {
     kind: "clients",
     title: "Clients",
-    does: "Adds or updates client accounts.",
     matchedBy: "Client code",
     exportKind: "clients",
   },
   addresses: {
     kind: "addresses",
     title: "Delivery addresses",
-    does: "Adds or updates branches.",
     matchedBy: "Client code + Label",
     exportKind: "addresses",
   },
   approvedProducts: {
     kind: "approvedProducts",
     title: "Approved products & prices",
-    does: "Sets which products each client can order, at what price and MOQ.",
     matchedBy: "Client code + Product code",
     exportKind: "approvedProducts",
   },
   orders: {
     kind: "orders",
     title: "Order references",
-    does: "Updates SO numbers only. Items and prices are never changed by import.",
     matchedBy: "Order reference",
     exportKind: "orders",
   },
   priceSheet: {
     kind: "priceSheet",
     title: "Acme price sheet",
-    does: "Acme's own format: one tab per client, with CODE, PRODUCT, UOM, PRICE and REMARKS.",
     matchedBy: "Tab name + Product code",
     exportKind: null,
   },
