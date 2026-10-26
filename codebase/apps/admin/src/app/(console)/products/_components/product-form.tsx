@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { divisionSchema, type Division } from "@app/contracts";
+import type { Division } from "@app/contracts";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/field";
 import { FormStatus } from "@/components/ui/form-status";
@@ -32,6 +32,7 @@ export function ProductForm({
   productId,
   defaults,
   categories,
+  divisions,
 }: {
   /** "new" when adding. */
   productId: string;
@@ -46,6 +47,8 @@ export function ProductForm({
     status: "active" | "inactive";
   };
   categories: readonly string[];
+  /** Every division in use, for the combobox. A new name creates a new one. */
+  divisions: readonly string[];
 }) {
   const [state, formAction] = useActionState(saveProductAction, IDLE);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
@@ -73,19 +76,24 @@ export function ProductForm({
           error={errors?.code?.at(0)}
           required
         />
-        <SelectField
+        {/* A combobox, not a select: the list is whatever divisions exist,
+            and typing a name that is not in it is how a new one is added. The
+            same shape as Category below, which has always worked this way. */}
+        <TextField
           label="Division"
           name="division"
           defaultValue={defaults.division}
+          list="product-divisions"
+          hint="Pick one, or type a new one to add it."
           error={errors?.division?.at(0)}
-        >
-          {divisionSchema.options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </SelectField>
+          required
+        />
       </div>
+      <datalist id="product-divisions">
+        {divisions.map((division) => (
+          <option key={division} value={division} />
+        ))}
+      </datalist>
 
       <TextField
         label="Category"

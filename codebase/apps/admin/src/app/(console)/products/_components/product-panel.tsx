@@ -1,7 +1,12 @@
 import { Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/overlay";
 import { Tabs } from "@/components/ui/tabs";
-import { getProduct, listCategories, type ProductQuery } from "@/lib/data";
+import {
+  getProduct,
+  listCategories,
+  listDivisionCounts,
+  type ProductQuery,
+} from "@/lib/data";
 import { ClientAccessList } from "./client-access-list";
 import { PhotoButton } from "./photo-editor";
 import { ProductForm } from "./product-form";
@@ -36,7 +41,10 @@ export async function ProductPanel({
     );
   }
 
-  const categories = await listCategories(query.division);
+  const [categories, divisionCounts] = await Promise.all([
+    listCategories(query.division),
+    listDivisionCounts(),
+  ]);
   const panelHref = productsHref(query, { product: productId });
 
   return (
@@ -96,6 +104,7 @@ export async function ProductPanel({
               <ProductForm
                 productId={product?.id ?? "new"}
                 categories={categories}
+                divisions={divisionCounts.map((entry) => entry.division)}
                 defaults={{
                   code: product?.code ?? "",
                   name: product?.name ?? "",
