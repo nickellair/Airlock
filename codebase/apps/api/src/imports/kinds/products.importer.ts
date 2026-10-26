@@ -1,4 +1,4 @@
-import { divisionSchema, isSuspiciousPriceChange, type Division } from "@app/contracts";
+import { isSuspiciousPriceChange } from "@app/contracts";
 import type { PrismaService } from "../../prisma/prisma.service.js";
 import { aed, changed, type Importer, type RowVerdict } from "../importer.js";
 import {
@@ -14,7 +14,7 @@ import {
 interface ProductValues {
   code: string;
   name: string;
-  division: Division;
+  division: string;
   category: string;
   packing: string;
   unit: string;
@@ -23,25 +23,40 @@ interface ProductValues {
   status: "active" | "inactive";
 }
 
-type Loaded = Map<string, {
-  name: string;
-  division: string;
-  category: string;
-  packing: string;
-  unit: string;
-  basePriceFils: number;
-  moq: number | null;
-  status: string;
-}>;
+interface Loaded {
+  existing: Map<string, {
+    name: string;
+    division: string;
+    category: string;
+    packing: string;
+    unit: string;
+    basePriceFils: number;
+    moq: number | null;
+    status: string;
+  }>;
+  /** Every division in use, lowercased, mapped to its real spelling. */
+  divisions: Map<string, string>;
+}
 
 /**
  * The Products import: adds new products and updates existing ones, matched
  * on product code.
  *
  * A new category under a known division is created automatically — it is just
- * a text column, so there is nothing to create beyond using it. An unknown
- * *division* needs attention, because divisions are a fixed list that only
- * decision D1 changes.
+ * a text column, so there is nothing to create beyond using it.
+ *
+ * An unknown *division* still needs attention, which is a deliberate split
+ * from the product form. Divisions stopped being a fixed list on 26 Oct 2026
+ * and the form creates one by typing it — but there a person is naming a
+ * division on purpose, one at a time. A spreadsheet is hundreds of rows with
+ * nobody reading them, and one typo would otherwise found "Acme Gourmey", drag
+ * forty products into it and add a tab to the catalogue, silently. So the
+ * sheet may file products under divisions that exist and the preview names
+ * any it does not recognise, which is exactly what the needs-attention bucket
+ * is for. Create the division in the form first, then import.
+ *
+ * Case and spacing are forgiven: a sheet shouting "ACME FROZEN" is filed under
+ * Acme Frozen rather than flagged.
  */
 export const productsImporter: Importer<ProductValues, Loaded> = {
   kind: "products",
@@ -79,14 +94,10 @@ export const productsImporter: Importer<ProductValues, Loaded> = {
     if (!code) return { ok: false, reason: "Product code is missing", label };
     if (!name) return { ok: false, reason: "Product name is missing", label };
 
-    const division = divisionSchema.safeParse(cleanText(values.division));
-    if (!division.success) {
-      return {
-        ok: false,
-        reason: `Unknown division "${cleanText(values.division)}"`,
-        label,
-      };
-    }
+    // Whether the division *exists* is decided in diff, which can see the
+    // catalogue. Here it only has to be present.
+    const division = cleanText(values.division);
+    if (!division) return { ok: false, reason: "Division is missing", label };
 
     const basePriceFils = parsePriceFils(values.basePrice);
     if (basePriceFils === null) {
@@ -110,7 +121,7 @@ export const productsImporter: Importer<ProductValues, Loaded> = {
       values: {
         code,
         name,
-        division: division.data,
+        division,
         category,
         packing: formatPacking(values.packing),
         unit,
@@ -122,19 +133,45 @@ export const productsImporter: Importer<ProductValues, Loaded> = {
   },
 
   async load(prisma, rows) {
-    const products = await prisma.product.findMany({
-      where: { code: { in: rows.map((row) => row.code) }, archivedAt: null },
-      select: {
-        code: true, name: true, division: true, category: true,
-        packing: true, unit: true, basePriceFils: true, moq: true, status: true,
-      },
-    });
+    const [products, divisions] = await Promise.all([
+      prisma.product.findMany({
+        where: { code: { in: rows.map((row) => row.code) }, archivedAt: null },
+        select: {
+          code: true, name: true, division: true, category: true,
+          packing: true, unit: true, basePriceFils: true, moq: true, status: true,
+        },
+      }),
+      prisma.product.findMany({
+        where: { archivedAt: null },
+        distinct: ["division"],
+        select: { division: true },
+      }),
+    ]);
 
-    return new Map(products.map((product) => [product.code, product]));
+    return {
+      existing: new Map(products.map((product) => [product.code, product])),
+      divisions: new Map(
+        divisions.map((row) => [row.division.toLowerCase(), row.division]),
+      ),
+    };
   },
 
   diff(values, loaded): RowVerdict {
-    const existing = loaded.get(values.code);
+    const division = loaded.divisions.get(values.division.toLowerCase());
+
+    if (!division) {
+      return {
+        verdict: "needsAttention",
+        changes: [],
+        reason: `Unknown division "${values.division}"`,
+      };
+    }
+
+    // Filed under the spelling the catalogue already uses, so the preview
+    // shows what will actually be written and "ACME FROZEN" is not a change.
+    values.division = division;
+
+    const existing = loaded.existing.get(values.code);
     if (!existing) return { verdict: "new", changes: [] };
 
     const changes = [

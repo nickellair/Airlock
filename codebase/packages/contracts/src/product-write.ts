@@ -6,11 +6,13 @@ import { divisionSchema, productStatusSchema, productTagSchema, unitSchema } fro
 /**
  * What staff send to create or change a catalogue product.
  *
- * Note `division` is the enum here while the list filter is a plain string.
- * That is deliberate rather than an oversight: filing a product under a
- * division that does not exist is a bug worth a 400, but *filtering* by an
- * unknown one is a stale URL that should simply find nothing. The database
- * column is text so decision D1 stays a data change.
+ * Note `division` is required here while the list filter leaves it optional.
+ * Saving a product needs somewhere to file it; filtering by a division nobody
+ * uses is a stale URL that should simply find nothing.
+ *
+ * Neither end checks the division against a list any more. A division exists
+ * because a product is in it, so the first product saved into "Acme Chilled"
+ * creates it — which is the whole of the add-a-division feature.
  *
  * `status` is optional: the product form in the admin carries it alongside the
  * details and saves both at once, and splitting that into two requests would

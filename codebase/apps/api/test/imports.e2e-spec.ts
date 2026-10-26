@@ -107,17 +107,18 @@ describe("imports", () => {
 
       const file = await sheet(header, [
         // New.
-        ["ZZIMP001", "TEST IMPORT PRODUCT", "Acme Frozen", "Testing", "1 x 1kg", "kg", "10.00", "", "active"],
+        ["ZZIMP001", "TEST IMPORT PRODUCT", "Acme Gourmet", "Testing", "1 x 1kg", "kg", "10.00", "", "active"],
         // Unchanged: the row the database already holds.
         [
           existing.code, existing.name, existing.division, existing.category,
           existing.packing, existing.unit, (existing.basePriceFils / 100).toFixed(2),
           existing.moq ?? "", existing.status,
         ],
-        // Needs attention: a division that is not one of Acme's.
+        // Needs attention: a division no product is filed under. Divisions
+        // are data now, so an unknown one is one that does not exist yet.
         ["ZZIMP002", "BAD DIVISION", "Acme Imaginary", "Testing", "1 x 1kg", "kg", "5.00", "", "active"],
         // Needs attention: no price.
-        ["ZZIMP003", "NO PRICE", "Acme Frozen", "Testing", "1 x 1kg", "kg", "", "", "active"],
+        ["ZZIMP003", "NO PRICE", "Acme Gourmet", "Testing", "1 x 1kg", "kg", "", "", "active"],
       ]);
 
       const result = await preview("products", file);
@@ -141,7 +142,7 @@ describe("imports", () => {
 
     it("applies exactly the rows the preview showed", async () => {
       const file = await sheet(header, [
-        ["ZZIMP001", "TEST IMPORT PRODUCT", "Acme Frozen", "Testing", "1 x 1kg", "kg", "10.00", "", "active"],
+        ["ZZIMP001", "TEST IMPORT PRODUCT", "Acme Gourmet", "Testing", "1 x 1kg", "kg", "10.00", "", "active"],
         ["ZZIMP002", "BAD DIVISION", "Acme Imaginary", "Testing", "1 x 1kg", "kg", "5.00", "", "active"],
       ]);
       const result = await preview("products", file);
@@ -164,7 +165,7 @@ describe("imports", () => {
 
     it("reports a second run over the same file as updated, not new", async () => {
       const file = await sheet(header, [
-        ["ZZIMP001", "TEST IMPORT RENAMED", "Acme Frozen", "Testing", "1 x 1kg", "kg", "10.00", "", "active"],
+        ["ZZIMP001", "TEST IMPORT RENAMED", "Acme Gourmet", "Testing", "1 x 1kg", "kg", "10.00", "", "active"],
       ]);
       const result = await preview("products", file);
 
@@ -178,7 +179,7 @@ describe("imports", () => {
 
     it("refuses to apply the same run twice", async () => {
       const file = await sheet(header, [
-        ["ZZIMP001", "TEST IMPORT PRODUCT", "Acme Frozen", "Testing", "1 x 1kg", "kg", "10.00", "", "active"],
+        ["ZZIMP001", "TEST IMPORT PRODUCT", "Acme Gourmet", "Testing", "1 x 1kg", "kg", "10.00", "", "active"],
       ]);
       const result = await preview("products", file);
 
@@ -191,7 +192,7 @@ describe("imports", () => {
     });
 
     it("rejects a file with no column for the code", async () => {
-      const file = await sheet(["Name", "Division"], [["x", "Acme Frozen"]]);
+      const file = await sheet(["Name", "Division"], [["x", "Acme Gourmet"]]);
 
       const { body } = await request(http)
         .post("/imports/products/preview")

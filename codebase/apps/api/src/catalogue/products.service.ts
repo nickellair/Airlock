@@ -2,6 +2,11 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import type { ProductInput, ProductStatus } from "@app/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
 
+/** Collapse the whitespace a copy-paste leaves behind. */
+function tidy(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
 /**
  * Catalogue writes.
  *
@@ -18,10 +23,41 @@ export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(input: ProductInput): Promise<{ id: string }> {
+    const division = await this.normaliseDivision(input.division);
+
     return this.prisma.product.create({
-      data: { ...input, status: input.status ?? "active" },
+      data: { ...input, division, status: input.status ?? "active" },
       select: { id: true },
     });
+  }
+
+  /**
+   * The spelling a division is already stored under, if it is stored at all.
+   *
+   * Divisions are free text, which is what lets Acme add one without a deploy.
+   * The cost is that "acme gourmet", "Acme  Gourmet" and "Acme Gourmet " would each
+   * found a new division and split the catalogue three ways, with nothing to
+   * show for it but a confusing set of tabs.
+   *
+   * So: tidy the whitespace, then look for a case-insensitive match among the
+   * divisions that exist and defer to it. A genuinely new name passes through
+   * tidied and is created by the write itself. This is a convergence rule, not
+   * a validation one — nothing is ever rejected.
+   */
+  private async normaliseDivision(division: string): Promise<string> {
+    const wanted = tidy(division);
+
+    const existing = await this.prisma.product.findMany({
+      where: { archivedAt: null },
+      distinct: ["division"],
+      select: { division: true },
+    });
+
+    const match = existing.find(
+      (row) => row.division.toLowerCase() === wanted.toLowerCase(),
+    );
+
+    return match?.division ?? wanted;
   }
 
   /**
@@ -33,10 +69,11 @@ export class ProductsService {
    */
   async update(productId: string, input: ProductInput): Promise<{ id: string }> {
     await this.require(productId);
+    const division = await this.normaliseDivision(input.division);
 
     return this.prisma.product.update({
       where: { id: productId },
-      data: input,
+      data: { ...input, division },
       select: { id: true },
     });
   }

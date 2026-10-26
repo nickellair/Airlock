@@ -80,10 +80,44 @@ describe("catalogue and client writes", () => {
       expect(body.error.message).toContain("code");
     });
 
-    it("rejects a division that is not one of Acme's", async () => {
+    /*
+     * Divisions stopped being an enum on 26 Oct 2026: Acme adds one by filing a
+     * product under it. What is still refused is an empty one, and what is
+     * quietly corrected is a spelling that already exists in another case.
+     */
+    it("creates a division by being the first product in it", async () => {
+      const created = await request(http)
+        .post("/products")
+        .send({ ...product, code: "ZZTEST010", division: "Acme Imaginary" })
+        .expect(201);
+      productIds.push(created.body.id);
+
+      const { body } = await request(http).get("/products/divisions").expect(200);
+      const divisions = (body as { division: string }[]).map((d) => d.division);
+
+      expect(divisions).toContain("Acme Imaginary");
+    });
+
+    it("files a differently-cased name under the division that exists", async () => {
+      const created = await request(http)
+        .post("/products")
+        .send({ ...product, code: "ZZTEST011", division: "  acme   frozen  " })
+        .expect(201);
+      productIds.push(created.body.id);
+
+      const { body } = await request(http)
+        .get(`/products/${created.body.id}`)
+        .expect(200);
+
+      // Acme Frozen exists for this suite because beforeAll filed a product
+      // under it. Not "acme frozen", and not a second tab in the catalogue.
+      expect(body.division).toBe("Acme Frozen");
+    });
+
+    it("still refuses a division that is only whitespace", async () => {
       const { body } = await request(http)
         .post("/products")
-        .send({ ...product, code: "ZZTEST002", division: "Acme Imaginary" })
+        .send({ ...product, code: "ZZTEST012", division: "   " })
         .expect(400);
 
       expect(body.error.issues?.[0]?.path).toBe("division");
