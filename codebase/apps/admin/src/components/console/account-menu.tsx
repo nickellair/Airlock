@@ -78,13 +78,13 @@ export function AccountMenu({
       {open && (
         <div
           role="menu"
-          onClick={() => setOpen(false)}
           className="absolute right-0 z-20 mt-1.5 w-48 overflow-hidden rounded-card border border-border bg-card py-1 shadow-lg"
         >
           <Link
             role="menuitem"
             href="/account"
             aria-current={pathname === "/account" ? "page" : undefined}
+            onClick={() => setOpen(false)}
             className="flex items-center gap-2 px-3 py-2 text-[13px] text-ink hover:bg-sunken"
           >
             <UserIcon size={15} className="flex-none text-icon-muted" />
@@ -96,7 +96,10 @@ export function AccountMenu({
           <button
             role="menuitem"
             type="button"
-            onClick={() => window.dispatchEvent(new Event(WALKTHROUGH_REPLAY))}
+            onClick={() => {
+              setOpen(false);
+              window.dispatchEvent(new Event(WALKTHROUGH_REPLAY));
+            }}
             className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-ink hover:bg-sunken"
           >
             <InfoIcon size={15} className="flex-none text-icon-muted" />
@@ -107,6 +110,11 @@ export function AccountMenu({
             A form, not a link: signing out revokes the session at the API and
             clears the cookie, which is a write. The prototype's link only
             looked like it did something.
+
+            Note what is missing: this row does not close the menu. Closing it
+            unmounts the form between the click and the submit event, so the
+            Server Action never runs and the button silently does nothing.
+            The redirect takes the whole menu with it a moment later anyway.
           */}
           <form action={onSignOut}>
             <button
