@@ -4,7 +4,7 @@ import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEFAULT_PERMISSIONS } from "@app/contracts";
 import { prisma } from "./prisma-test-client.js";
-import { startApp } from "./test-app.js";
+import { ACTING, startApp } from "./test-app.js";
 
 describe("staff accounts", () => {
   let app: INestApplication<App>;
@@ -26,7 +26,7 @@ describe("staff accounts", () => {
     const { body } = await request(http).get("/staff/me").expect(200);
 
     expect(body).toMatchObject({
-      email: "sam@acmefoods.example",
+      email: ACTING.email,
       role: "Administrator",
     });
     // Derived from passwordSetAt, which is the one lossy direction between
@@ -37,12 +37,9 @@ describe("staff accounts", () => {
   it("lists the staff by name with a permission count", async () => {
     const { body } = await request(http).get("/staff").expect(200);
 
-    expect(body).toHaveLength(3);
-    expect(body.map((row: { name: string }) => row.name)).toEqual([
-      "Sam Carter",
-      "Jordan Lee",
-      "Alex Morgan",
-    ]);
+    // One account now: Acme's own. The suite adds and removes others below,
+    // so this asserts the seeded baseline rather than a number.
+    expect(body.map((row: { name: string }) => row.name)).toEqual([ACTING.name]);
     expect(body[0].permissionCount).toBe(6);
   });
 
@@ -63,7 +60,7 @@ describe("staff accounts", () => {
   it("refuses an email another account already uses", async () => {
     const { body } = await request(http)
       .post("/staff")
-      .send({ name: "Clash", email: "sam@acmefoods.example", role: "Sales" })
+      .send({ name: "Clash", email: ACTING.email, role: "Sales" })
       .expect(409);
 
     expect(body.error.code).toBe("conflict");

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MOV_FILS, orderTotals } from "@app/contracts";
 import { OrdersService } from "../src/orders/orders.service.js";
 import { prisma } from "./prisma-test-client.js";
-import { startApp } from "./test-app.js";
+import { ACTING, startApp } from "./test-app.js";
 
 /**
  * The order write path.
@@ -88,7 +88,7 @@ describe("order writes", () => {
         expect(after.body.soNumber).toBe("SO-99001");
         expect(after.body.history.at(-1)).toMatchObject({
           action: "Acknowledged",
-          by: "Sam Carter",
+          by: ACTING.name,
         });
       });
     });

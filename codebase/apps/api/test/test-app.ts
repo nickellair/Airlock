@@ -8,6 +8,7 @@ import { ApiExceptionFilter } from "../src/common/errors/api-exception.filter.js
 import { StaffGuard } from "../src/auth/session.guard.js";
 import type { StaffContext } from "../src/common/staff/staff-context.js";
 import { prisma } from "./prisma-test-client.js";
+import { readFixtures } from "../prisma/seed/fixtures.js";
 
 /**
  * The app under test.
@@ -26,7 +27,15 @@ import { prisma } from "./prisma-test-client.js";
  * The acting staff member is the seeded Administrator, resolved from the
  * database, so the ids frozen onto OrderEvent and ImportRun are real ones.
  */
-const SEEDED_ADMINISTRATOR = "sam@acmefoods.example";
+/**
+ * Read from the fixtures rather than written out again, so renaming the
+ * account in one place does not leave a dozen specs asserting a ghost.
+ */
+export const ACTING = readFixtures().staff.find(
+  (member) => member.role === "Administrator",
+)!;
+
+const SEEDED_ADMINISTRATOR = ACTING.email;
 
 export interface TestApp {
   app: INestApplication<App>;

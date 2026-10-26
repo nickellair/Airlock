@@ -298,22 +298,34 @@ describe("referential rules", () => {
       const event = await tx.orderEvent.findFirstOrThrow({
         where: { byStaffId: { not: null } },
       });
-      if (!event.byStaffId) throw new Error("Need a staff-linked event");
 
-      await tx.client.updateMany({
-        where: { accountManagerId: event.byStaffId },
-        data: { accountManagerId: null },
+      // A leaver made for the purpose. Deleting the seeded administrator
+      // would test the fixtures' shape rather than the rule, now that the
+      // seed holds one account and it owns every session in the suite.
+      const leaver = await tx.staff.create({
+        data: {
+          name: "Temporary Leaver",
+          email: "leaver@example.invalid",
+          role: "Operations",
+          permissions: ["viewOrders"],
+          status: "active",
+        },
       });
-      await tx.staff.delete({ where: { id: event.byStaffId } });
+      await tx.orderEvent.update({
+        where: { id: event.id },
+        data: { byStaffId: leaver.id, byName: leaver.name },
+      });
+
+      await tx.staff.delete({ where: { id: leaver.id } });
 
       const after = await tx.orderEvent.findUniqueOrThrow({
         where: { id: event.id },
       });
 
       // The link is gone; the frozen display name is what keeps the history
-      // reading "Acknowledged by Sam".
+      // reading "Acknowledged by" whoever did it.
       expect(after.byStaffId).toBeNull();
-      expect(after.byName).toBe(event.byName);
+      expect(after.byName).toBe(leaver.name);
     });
   });
 

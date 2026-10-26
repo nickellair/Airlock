@@ -5,7 +5,7 @@ import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ImportPreview, ImportRowPreview } from "@app/contracts";
 import { prisma } from "./prisma-test-client.js";
-import { startApp } from "./test-app.js";
+import { ACTING, startApp } from "./test-app.js";
 
 /** Build a one-sheet workbook in memory, the way a person would in Excel. */
 async function sheet(header: string[], rows: (string | number)[][]) {
@@ -378,7 +378,7 @@ describe("imports", () => {
         .expect(200);
 
       expect(body.length).toBeGreaterThan(0);
-      expect(body[0]).toMatchObject({ kind: "products", by: "Sam Carter" });
+      expect(body[0]).toMatchObject({ kind: "products", by: ACTING.name });
     });
   });
 });

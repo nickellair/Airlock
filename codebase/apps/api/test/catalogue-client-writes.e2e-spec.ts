@@ -3,7 +3,7 @@ import request from "supertest";
 import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "./prisma-test-client.js";
-import { startApp } from "./test-app.js";
+import { ACTING, startApp } from "./test-app.js";
 
 /**
  * Catalogue and client writes.
@@ -231,7 +231,7 @@ describe("catalogue and client writes", () => {
         version: 1,
         change: "created",
         label: "Test Kitchen",
-        changedByName: "Sam Carter",
+        changedByName: ACTING.name,
       });
     });
 

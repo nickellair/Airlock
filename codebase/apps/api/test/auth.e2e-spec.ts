@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { CODE_MAX_ATTEMPTS } from "@app/contracts";
 import { MailSender, type MailMessage } from "../src/mail/mail-sender.js";
 import { prisma } from "./prisma-test-client.js";
-import { startApp } from "./test-app.js";
+import { ACTING, startApp } from "./test-app.js";
 
 /**
  * Authentication, against the real guard.
@@ -25,7 +25,7 @@ describe("authentication", () => {
   let http: App;
   const sent: MailMessage[] = [];
 
-  const STAFF = "sam@acmefoods.example";
+  const STAFF = ACTING.email;
   const UNKNOWN = "nobody@example.com";
 
   /**
@@ -34,7 +34,7 @@ describe("authentication", () => {
    * This suite sets passwords, signs people in and deactivates them, all of
    * which write to columns the round-trip test compares against the
    * fixtures. Nulling them afterwards would be tidy and wrong: the seed has
-   * Sam with a password already set, and the suite has to leave the
+   * the administrator with a password already set, and the suite has to leave the
    * database as it found it, not as it would like it.
    */
   let seededStaff: {
@@ -45,6 +45,27 @@ describe("authentication", () => {
     lastSignInAt: Date | null;
     invitedAt: Date | null;
   }[] = [];
+
+  /**
+   * A throwaway colleague.
+   *
+   * These cases need an account that is not the one the suite signs in as —
+   * deactivating yourself mid-suite ends it. They used to borrow a spare from
+   * the seed, which held three staff; it now holds exactly one, so they make
+   * their own and remove it afterwards. Less convenient, and no longer
+   * dependent on how many people the fixtures happen to invent.
+   */
+  async function colleague() {
+    return prisma.staff.create({
+      data: {
+        name: "Temporary Colleague",
+        email: `colleague-${Date.now()}@example.invalid`,
+        role: "Operations",
+        permissions: ["viewOrders"],
+        status: "active",
+      },
+    });
+  }
 
   beforeAll(async () => {
     ({ app, http } = await startApp({ realGuard: true }));
@@ -164,9 +185,7 @@ describe("authentication", () => {
     });
 
     it("will not send a code to a deactivated account", async () => {
-      const staff = await prisma.staff.findFirstOrThrow({
-        where: { email: { not: STAFF } },
-      });
+      const staff = await colleague();
       await prisma.staff.update({
         where: { id: staff.id },
         data: { status: "inactive" },
@@ -176,10 +195,7 @@ describe("authentication", () => {
         await requestCode(staff.email);
         expect(sent).toHaveLength(0);
       } finally {
-        await prisma.staff.update({
-          where: { id: staff.id },
-          data: { status: "active" },
-        });
+        await prisma.staff.delete({ where: { id: staff.id } });
       }
     });
   });
@@ -385,9 +401,7 @@ describe("authentication", () => {
      * the browsers they left open.
      */
     it("stops working when the account is deactivated", async () => {
-      const other = await prisma.staff.findFirstOrThrow({
-        where: { email: { not: STAFF } },
-      });
+      const other = await colleague();
       await prisma.signInCode.deleteMany({});
       const token = await signIn(other.email);
 
@@ -402,10 +416,10 @@ describe("authentication", () => {
           .set("authorization", `Bearer ${token}`)
           .expect(401);
       } finally {
-        await prisma.staff.update({
-          where: { id: other.id },
-          data: { status: "active" },
-        });
+        await prisma.session.deleteMany({ where: { staffId: other.id } });
+        await prisma.signInEvent.deleteMany({ where: { staffId: other.id } });
+        await prisma.signInCode.deleteMany({ where: { staffId: other.id } });
+        await prisma.staff.delete({ where: { id: other.id } });
       }
     });
 

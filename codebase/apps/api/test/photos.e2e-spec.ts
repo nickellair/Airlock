@@ -5,7 +5,7 @@ import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PhotoPreview } from "@app/contracts";
 import { prisma } from "./prisma-test-client.js";
-import { startApp } from "./test-app.js";
+import { ACTING, startApp } from "./test-app.js";
 
 /** A real JPEG, deliberately not square, so the crop has something to do. */
 async function photo(width = 1200, height = 600, colour = "#8a2"): Promise<Buffer> {
@@ -207,7 +207,7 @@ describe("product photos", () => {
       .expect(200);
 
     expect(body.length).toBeGreaterThan(0);
-    expect(body[0]).toMatchObject({ kind: "photos", by: "Sam Carter" });
+    expect(body[0]).toMatchObject({ kind: "photos", by: ACTING.name });
     expect(String(body[0].fileName)).toMatch(/photos?$/);
   });
 
