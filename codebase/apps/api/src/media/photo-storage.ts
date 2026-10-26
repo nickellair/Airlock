@@ -1,64 +1,34 @@
 import { createHash } from "node:crypto";
-import fs from "node:fs/promises";
-import path from "node:path";
-import { Injectable } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import type { Env } from "../config/env.js";
 
 /**
  * Where product photos live.
  *
- * A port with one adapter today. The proposal puts hosting on Azure, so this
- * will eventually be Blob Storage; writing to a directory is the local
- * version of the same thing, and keeping the seam means that change is one
- * class rather than a search for `fs` calls.
+ * A port with two adapters, for the same reason MailSender is one: which
+ * service holds the bytes is a deployment question, not a design one. A
+ * directory on a developer's disk and a blob container in Azure answer the
+ * same three questions, so nothing above this interface knows which is in use.
  *
  * Files are content-addressed — the key is a hash of the bytes — which makes
  * uploading the same photo twice idempotent and means a photo is never
  * overwritten in place while a page is rendering it.
  */
-@Injectable()
-export class PhotoStorage {
-  private readonly root: string;
-
-  constructor(config: ConfigService<Env, true>) {
-    this.root = path.resolve(config.get("MEDIA_ROOT", { infer: true }));
-  }
-
-  /** The public path a stored key is served at. */
+export abstract class PhotoStorage {
+  /**
+   * The public path a stored key is served at.
+   *
+   * The same in both adapters, deliberately: the API serves the bytes either
+   * way, so moving photos into Blob Storage does not rewrite a single
+   * `Product.imageUrl` already in the database. See the decision log for what
+   * that costs and when to revisit it.
+   */
   urlFor(key: string): string {
     return `/media/products/${key}`;
   }
 
-  async put(key: string, data: Buffer): Promise<void> {
-    const file = this.pathFor(key);
-    await fs.mkdir(path.dirname(file), { recursive: true });
-    await fs.writeFile(file, data);
-  }
+  abstract put(key: string, data: Buffer): Promise<void>;
 
-  async read(key: string): Promise<Buffer | null> {
-    try {
-      return await fs.readFile(this.pathFor(key));
-    } catch {
-      return null;
-    }
-  }
-
-  /**
-   * Resolve a key to a path inside the media root, and nowhere else.
-   *
-   * The key reaches here from a URL, so "../../etc/passwd" is a thing someone
-   * will try. Rejecting anything that escapes the root is the whole job.
-   */
-  private pathFor(key: string): string {
-    const file = path.resolve(this.root, key);
-
-    if (!file.startsWith(this.root + path.sep)) {
-      throw new Error(`Refusing a media key that escapes the root: ${key}`);
-    }
-
-    return file;
-  }
+  /** The bytes, or null when there is nothing stored under that key. */
+  abstract read(key: string): Promise<Buffer | null>;
 }
 
 /** The content address of some bytes: the key they are stored under. */

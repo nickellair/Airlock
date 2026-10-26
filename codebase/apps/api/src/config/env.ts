@@ -36,6 +36,17 @@ export const envSchema = z.object({
   MEDIA_ROOT: z.string().default("./media"),
 
   /**
+   * The blob container product photos live in, when they live in one.
+   *
+   * Set, and photos go to Azure Blob Storage, authenticated with the API's
+   * managed identity — `https://<account>.blob.core.windows.net/<container>`.
+   * Unset, and they go to MEDIA_ROOT on disk, which is what a developer wants
+   * and what a deployed container must not rely on: its filesystem is replaced
+   * on every revision and is not shared between replicas.
+   */
+  MEDIA_BLOB_URL: z.string().url().optional(),
+
+  /**
    * Keys the sign-in codes.
    *
    * A 6-digit code has a million possibilities, so any plain hash of one in a
