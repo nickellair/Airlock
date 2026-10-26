@@ -59,3 +59,4 @@ outside the wiki.
 | ---- | ----- |
 | 9 Sep 2026 | [Acme's remarks on the proposal](2026-09-09-acme-remarks-on-proposal.md) |
 | 13 Oct 2026 | [Tooling bootstrap for the three-app codebase](2026-10-13-tooling-bootstrap.md) |
+| 26 Oct 2026 | [Address, not branch, is the product's term](2026-10-26-address-not-branch.md) |
