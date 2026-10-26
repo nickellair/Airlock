@@ -2,11 +2,15 @@ import type {
   ImportKind,
   ImportPreview,
   ImportResult,
+  PhotoCrop,
   PhotoPosition,
   PhotoPreview,
   PhotoPreviewItem,
   PhotoResult,
   PriceSheetMapping,
+  ProductPhotoCropResult,
+  ProductPhotoResult,
+  ProductPhotoSource,
 } from "@app/contracts";
 import { api } from "@/lib/api/client";
 
@@ -75,4 +79,44 @@ export function confirmPhotos(
   apply: string[],
 ): Promise<PhotoResult> {
   return api.post<PhotoResult>(`/photos/${runId}/confirm`, { apply });
+}
+
+// --- one product's photo ---------------------------------------------------
+
+/** Step 1: hand the file over and get back something to crop against. */
+export function uploadProductPhotoSource(
+  productId: string,
+  file: File,
+): Promise<ProductPhotoSource> {
+  const form = new FormData();
+  form.append("file", file);
+
+  return api.upload<ProductPhotoSource>(
+    `/photos/products/${productId}/source`,
+    form,
+  );
+}
+
+/** Step 2: the square as it would be saved, saved nowhere yet. */
+export function cropProductPhoto(
+  productId: string,
+  token: string,
+  crop: PhotoCrop,
+): Promise<ProductPhotoCropResult> {
+  return api.post<ProductPhotoCropResult>(
+    `/photos/products/${productId}/crop`,
+    { token, crop },
+  );
+}
+
+/** Step 3: the same square, kept. */
+export function applyProductPhoto(
+  productId: string,
+  token: string,
+  crop: PhotoCrop,
+): Promise<ProductPhotoResult> {
+  return api.post<ProductPhotoResult>(`/photos/products/${productId}`, {
+    token,
+    crop,
+  });
 }

@@ -1,9 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/overlay";
 import { Tabs } from "@/components/ui/tabs";
-import { Thumb } from "@/components/ui/thumb";
 import { getProduct, listCategories, type ProductQuery } from "@/lib/data";
 import { ClientAccessList } from "./client-access-list";
+import { PhotoButton } from "./photo-editor";
 import { ProductForm } from "./product-form";
 import { productsHref } from "./product-urls";
 
@@ -82,12 +82,14 @@ export async function ProductPanel({
             <ClientAccessList productId={product.id} />
           ) : (
             <>
-              {product?.imageUrl && (
+              {/* Shown whether or not there is a photo yet: with none, this
+                  is the only way to add one. */}
+              {product && (
                 <div className="mb-4">
-                  <Thumb
-                    src={product.imageUrl}
+                  <PhotoButton
+                    href={`${panelHref}&photo=1`}
+                    src={product.imageUrl ?? null}
                     name={product.name}
-                    size={88}
                   />
                 </div>
               )}

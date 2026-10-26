@@ -3,10 +3,24 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { divisionSchema, productCodeSchema } from "@app/contracts";
-import { requireSession } from "@/lib/auth/session";
+import {
+  divisionSchema,
+  photoCropSchema,
+  productCodeSchema,
+  type PhotoCrop,
+  type ProductPhotoCropResult,
+  type ProductPhotoResult,
+  type ProductPhotoSource,
+} from "@app/contracts";
+import { ApiError } from "@/lib/api/client";
+import { can, requireSession } from "@/lib/auth/session";
 import { parseAedToFils } from "@/lib/format";
 import { addProduct, updateProduct } from "@/lib/data/products.mutations";
+import {
+  applyProductPhoto,
+  cropProductPhoto,
+  uploadProductPhotoSource,
+} from "@/lib/data/transfer.mutations";
 import { actionError, actionSuccess, type ActionState } from "@/lib/forms";
 
 /**
@@ -90,4 +104,86 @@ export async function saveProductAction(
   }
 
   return actionSuccess("Saved");
+}
+
+/* --- the product's photo -------------------------------------------------
+ * Three steps, mirroring the API: take the file, cut the square, keep it.
+ * Only the last one writes to the product, so closing the window at any
+ * earlier point leaves the catalogue exactly as it was.
+ *
+ * These are called directly rather than through `useActionState`, because the
+ * crop is a drag rather than a submit — a form round trip per pixel would be
+ * absurd, and the editor needs the reply in hand to draw the next step.
+ */
+
+/** A failure the user can act on, or a rethrow. See importAction. */
+function photoProblem(error: unknown): { error: string } {
+  if (error instanceof ApiError && error.status < 500) {
+    return { error: error.message };
+  }
+  throw error;
+}
+
+async function mayManageProducts(): Promise<boolean> {
+  return can(await requireSession(), "manageProducts");
+}
+
+export async function uploadProductPhotoAction(
+  productId: string,
+  formData: FormData,
+): Promise<ProductPhotoSource | { error: string }> {
+  if (!(await mayManageProducts())) {
+    return { error: "You do not have permission to change product photos." };
+  }
+
+  const file = formData.get("file");
+
+  if (!(file instanceof File) || file.size === 0) {
+    return { error: "Choose a photo to upload." };
+  }
+
+  try {
+    return await uploadProductPhotoSource(productId, file);
+  } catch (error) {
+    return photoProblem(error);
+  }
+}
+
+export async function cropProductPhotoAction(
+  productId: string,
+  token: string,
+  crop: PhotoCrop,
+): Promise<ProductPhotoCropResult | { error: string }> {
+  if (!(await mayManageProducts())) {
+    return { error: "You do not have permission to change product photos." };
+  }
+
+  try {
+    return await cropProductPhoto(productId, token, photoCropSchema.parse(crop));
+  } catch (error) {
+    return photoProblem(error);
+  }
+}
+
+export async function applyProductPhotoAction(
+  productId: string,
+  token: string,
+  crop: PhotoCrop,
+): Promise<ProductPhotoResult | { error: string }> {
+  if (!(await mayManageProducts())) {
+    return { error: "You do not have permission to change product photos." };
+  }
+
+  try {
+    const result = await applyProductPhoto(
+      productId,
+      token,
+      photoCropSchema.parse(crop),
+    );
+    // The catalogue list and the panel behind the window both show the photo.
+    revalidatePath("/products");
+    return result;
+  } catch (error) {
+    return photoProblem(error);
+  }
 }

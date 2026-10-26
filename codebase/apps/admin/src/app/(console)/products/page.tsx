@@ -14,6 +14,7 @@ import { TransferBar, TransferPanel } from "@/components/domain/transfer";
 import { TableSkeleton } from "../_components/section-skeleton";
 import { DivisionTabs } from "./_components/division-tabs";
 import { productsHref } from "./_components/product-urls";
+import { PhotoDialog } from "./_components/photo-dialog";
 import { ProductPanel } from "./_components/product-panel";
 import { ProductTable } from "./_components/product-table";
 
@@ -49,6 +50,10 @@ export default function ProductsPage({ searchParams }: PageProps<"/products">) {
 
       <Suspense fallback={null}>
         <Panel searchParams={searchParams} />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <PhotoWindow searchParams={searchParams} />
       </Suspense>
 
       <Suspense fallback={null}>
@@ -120,6 +125,24 @@ async function ImportWindow({ searchParams }: { searchParams: Params }) {
 
   return (
     <TransferPanel param={params.import} returnHref={productsHref(query)} />
+  );
+}
+
+/** Opened from the thumbnail; a product has to exist before it can have one. */
+async function PhotoWindow({ searchParams }: { searchParams: Params }) {
+  const params = await searchParams;
+  const productId = typeof params.product === "string" ? params.product : "";
+  if (productId === "" || productId === "new" || params.photo !== "1") {
+    return null;
+  }
+
+  const query = parseQuery(productQuerySchema, params);
+
+  return (
+    <PhotoDialog
+      productId={productId}
+      returnHref={productsHref(query, { product: productId })}
+    />
   );
 }
 
