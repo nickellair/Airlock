@@ -47,7 +47,7 @@ reader does not "fix" them and discover why they were that way.
   and it is better than any firewall arrangement.
 - **Status:** ⛔ Forced
 
-### D3 · Photo storage stays deferred
+### D3 · Photo storage stays deferred — **superseded 26 Oct 2026**
 - **Decision:** no storage account, no volume mount. `MEDIA_ROOT` is set to
   `/tmp/acme-media`.
 - **Why set it explicitly if it is ephemeral anyway:** the default `./media`
@@ -58,7 +58,9 @@ reader does not "fix" them and discover why they were that way.
 - **What is lost:** photos vanish on every revision, and with two replicas a
   photo uploaded to one is a 404 on the other. `Product.imageUrl` survives in
   Postgres and points at bytes that are gone.
-- **Status:** ⏳ Temporary — before anyone uploads a photo they expect to keep
+- **Status:** ⏳ Temporary — **done**. Superseded by
+  [Blob Storage for product photos](2026-10-26-blob-storage.md), which was the
+  exit condition this entry named.
 
 ### D4 · Migrations run on the pipeline agent, not in the environment
 - **Decision:** a `Migrate` stage running `pnpm db:deploy`, between `Image` and

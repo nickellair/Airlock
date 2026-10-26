@@ -127,19 +127,26 @@ services" rule and Microsoft-hosted agents have Azure IPs. **Narrowing that
 rule breaks this stage.** The day Postgres goes private, a `migrate` target in
 the Dockerfile run as a Container Apps Job becomes the right answer instead.
 
+## Product photos
+
+Photos live in a private blob container on the storage account this template
+creates, written and read by the API's managed identity. Shared-key access is
+off, so there is no connection string and no account key: `az storage blob ...`
+against this account needs `--auth-mode login`, and a data-plane role of your
+own. Control-plane Owner does not grant one.
+
+The container is private and the API goes on serving the bytes through
+`GET /media/products/*key`. That is deliberate — every `imageUrl` already in
+the database is an API-relative path, so nothing needed rewriting, and no
+public URL exists that could leak and could not be revoked. It costs one hop
+per image, which the route's `immutable` caching makes a once-per-photo cost.
+
+Until 26 Oct 2026 photos lived on the container filesystem. That was not merely
+impermanent: with `maxReplicas: 2`, a photo uploaded through one replica was a
+404 through the other. See
+[the decision log](decision-log/2026-10-26-blob-storage.md).
+
 ## What is deliberately missing
-
-**Persistent photo storage.** Uploaded product photos live on the container
-filesystem, which Container Apps replaces on every revision, so they do not
-survive a deploy — and with more than one replica a photo uploaded to one is a
-404 on the others. `MEDIA_ROOT` is set to `/tmp/acme-media` explicitly so this
-behaves predictably: the default resolves to a root-owned directory the `node`
-user cannot write to, which fails as `EACCES` rather than as documented
-impermanence.
-
-`PhotoStorage` is already a port, so the fix is a Blob Storage adapter plus a
-storage account, additive to this template. Do it before anyone uploads a
-photo they expect to keep.
 
 **The mobile app cannot reach the API.** Ingress is internal, and
 `EXPO_PUBLIC_API_URL` is baked into the Expo bundle at build time, so a device
