@@ -2,8 +2,9 @@ packages:
   - "apps/*"
   - "packages/*"
 
-# One React for the whole workspace. Expo SDK 57 pins React tightly and is the
-# least flexible consumer, so it chooses the version; Next tolerates 19.2.3.
+# One React for the whole workspace. Expo is the least flexible consumer, so it
+# chooses the version: React Native 0.88 (SDK 58) has a `react: ^19.3.0` peer.
+# apps/admin already declares 19.3.0, so this pin no longer holds it back.
 # Two copies of React in one bundle causes "Invalid hook call" with no useful
 # stack trace. Verify with: pnpm why react
 # One ESLint major too: eslint-config-expo bundles an eslint-plugin-react that
@@ -11,9 +12,9 @@ packages:
 # eslint-config-next is on 9. Pin until both configs support 10.
 overrides:
   eslint: 9.39.5
-  react: 19.2.3
-  react-dom: 19.2.3
-  "@types/react": 19.2.4
+  react: 19.3.0
+  react-dom: 19.3.0
+  "@types/react": 19.3.0
 
 # --- pnpm settings ---
 # These live here, not in .npmrc: pnpm 10.6+ reads its own settings from this

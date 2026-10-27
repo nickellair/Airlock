@@ -55,20 +55,19 @@ export const gradients = {
 /**
  * The two radial gradients.
  *
- * expo-linear-gradient has no radial mode — its own SDK 57 doc points at the
- * style prop instead. On React Native 0.86 that prop is still prefixed:
- * `experimental_backgroundImage`. reactnative.dev documents the unprefixed
- * `backgroundImage`, which is 0.88. When RN is upgraded, grep for
- * `experimental_` — there are exactly two call sites (ui/thumb.tsx and the
- * splash glow).
+ * expo-linear-gradient has no radial mode — its own doc points at the style
+ * prop instead. React Native 0.88 declares BOTH `backgroundImage` and the
+ * older `experimental_backgroundImage`, so the prefixed form did not break on
+ * the SDK 58 upgrade and is what both call sites still use (ui/thumb.tsx and
+ * the splash glow). Moving to the unprefixed name is a visual change that
+ * needs checking on a device, so it waits for a build we can actually see.
+ * Grep `experimental_` when the prefixed alias is finally dropped.
  */
 export const radials = {
   /** Behind a product photo, so a cut-out PNG sits on a soft dome. */
-  thumb:
-    "radial-gradient(circle at 50% 34%, #ffffff 0%, #ffffff 46%, #f0ece2 100%)",
+  thumb: "radial-gradient(circle at 50% 34%, #ffffff 0%, #ffffff 46%, #f0ece2 100%)",
   /** The category tile's flatter dome. */
   tile: "radial-gradient(circle at 50% 36%, #ffffff 0%, #f4f1e8 100%)",
   /** The splash's breathing gold bloom. */
-  splashGlow:
-    "radial-gradient(circle, rgba(200,162,74,0.22) 0%, transparent 65%)",
+  splashGlow: "radial-gradient(circle, rgba(200,162,74,0.22) 0%, transparent 65%)",
 } as const;

@@ -38,10 +38,10 @@ export function PressableScale({
   ...rest
 }: Props) {
   const reduced = useReduceMotion();
-// NOTE: useState with a lazy initialiser, not useRef(...).current. An
-// Animated.Value must be created once, but reading `.current` during render is
-// what the react-hooks/refs rule (and the React Compiler) forbids. useState
-// gives the same create-once guarantee without touching a ref.
+  // NOTE: useState with a lazy initialiser, not useRef(...).current. An
+  // Animated.Value must be created once, but reading `.current` during render is
+  // what the react-hooks/refs rule (and the React Compiler) forbids. useState
+  // gives the same create-once guarantee without touching a ref.
   const [progress] = useState(() => new Animated.Value(0));
 
   const animate = (to: number) => {
@@ -53,7 +53,10 @@ export function PressableScale({
     }).start();
   };
 
-  const animatedStyle: Animated.WithAnimatedObject<ViewStyle> = reduced
+  // RN 0.88 removed Animated.WithAnimatedObject. WithAnimatedValue is the
+  // replacement and does the same job: it maps recursively, so an object type
+  // comes back with each leaf widened to accept an Animated node.
+  const animatedStyle: Animated.WithAnimatedValue<ViewStyle> = reduced
     ? {
         opacity: progress.interpolate({
           inputRange: [0, 1],

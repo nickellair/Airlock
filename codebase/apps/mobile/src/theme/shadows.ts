@@ -3,7 +3,7 @@ import type { BoxShadowValue, ViewStyle } from "react-native";
 /**
  * Shadows: soft, long and slightly green. Never harsh black.
  *
- * WHY boxShadow AND NOT elevation. React Native 0.86 ships `boxShadow` as a
+ * WHY boxShadow AND NOT elevation. React Native ships `boxShadow` as a
  * stable, cross-platform ViewStyle prop. The legacy Android path is
  * `elevation`, which is BLACK and tied to z-order — it physically cannot
  * render "0 24px 60px rgba(11,61,46,0.22)". So boxShadow is the real token and

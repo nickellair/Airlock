@@ -32,10 +32,16 @@ const config: ExpoConfig = {
         resizeMode: "contain",
       },
     ],
-    // Light status bar content from the first native frame. In SDK 57 this
-    // plugin replaces the old top-level androidStatusBar key, and
-    // StatusBarProps itself has no backgroundColor/translucent any more.
+    // Light status bar content from the first native frame. This plugin
+    // replaces the old top-level androidStatusBar key, and StatusBarProps
+    // itself has no backgroundColor/translucent (RN 0.88 removed them).
     ["expo-status-bar", { style: "light" }],
+    // SDK 58 expects both of these registered: `expo install --check` fails
+    // without them. Bare strings on purpose — fonts are still loaded at
+    // runtime by useFonts() so the app keeps working in Expo Go, and
+    // expo-image needs no build-time options here.
+    "expo-font",
+    "expo-image",
   ],
   ios: {
     supportsTablet: false,

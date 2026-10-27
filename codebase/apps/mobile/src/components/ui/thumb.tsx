@@ -20,8 +20,8 @@ interface Props {
  *
  * The dome is why cut-out PNGs on transparent backgrounds don't look like they
  * are floating. It uses `experimental_backgroundImage`: expo-linear-gradient
- * has no radial mode, and on React Native 0.86 the style prop is still
- * prefixed (it loses the prefix in 0.88 — grep `experimental_` on an upgrade).
+ * has no radial mode. RN 0.88 declares the unprefixed `backgroundImage` too,
+ * but keeps this alias working — see src/theme/gradients.ts.
  *
  * expo-image rather than RN's Image so that when `imageUrl` becomes a remote
  * URL in phase 2, cachePolicy and placeholder are already here.

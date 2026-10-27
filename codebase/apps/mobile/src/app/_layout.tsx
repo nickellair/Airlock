@@ -3,10 +3,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
-import {
-  SafeAreaProvider,
-  initialWindowMetrics,
-} from "react-native-safe-area-context";
+import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 import { FONT_MAP } from "@/lib/fonts";
 import { colors } from "@/theme";
 import { ToastHost } from "@/components/ui";
@@ -34,7 +31,8 @@ export default function RootLayout() {
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       {/* Every header is green and both full-screen treatments are dark, so
           the status bar is light everywhere and no screen overrides it.
-          Note SDK 57's StatusBarProps has no backgroundColor/translucent —
+          Note StatusBarProps has no backgroundColor/translucent (RN 0.88
+          removed them from StatusBar outright) —
           the android bar is configured by the expo-status-bar config plugin. */}
       <StatusBar style="light" />
       <ToastHost>
@@ -49,10 +47,7 @@ export default function RootLayout() {
           {/* Pushed, not presented as a modal: the design slides it in from
               the right and gives it its own full-bleed green header, which a
               modal's inset card would gutter at the top. */}
-          <Stack.Screen
-            name="address"
-            options={{ animation: "slide_from_right" }}
-          />
+          <Stack.Screen name="address" options={{ animation: "slide_from_right" }} />
 
           {/* A full-screen takeover with no way to swipe back out: an order
               that has been placed cannot be un-placed by a gesture. */}
