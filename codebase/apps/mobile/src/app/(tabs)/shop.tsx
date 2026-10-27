@@ -1,11 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  Dimensions,
-  FlatList,
-  SectionList,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Dimensions, FlatList, SectionList, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Card,
@@ -87,13 +81,15 @@ export default function Shop() {
     () => categories(filterProducts(products, { division })),
     [products, division],
   );
-  const grouped = useMemo(
-    () => sections(visible, showLanding),
-    [visible, showLanding],
-  );
+  const grouped = useMemo(() => sections(visible, showLanding), [visible, showLanding]);
 
   const width = Dimensions.get("window").width - space.screen * 2;
-  const cartLines = state === "cart-active" ? DEMO_CART : [];
+  // The floating order bar is rendered by the tabs layout from DEMO_CART, so
+  // the clearance under the list has to be decided by that SAME list. Asking a
+  // different question here (the old check was `state === "cart-active"`) left
+  // the bar visible on a plain /shop with no space reserved for it, sitting on
+  // top of the last product row.
+  const orderBarVisible = DEMO_CART.length > 0;
 
   return (
     <View style={styles.screen}>
@@ -153,7 +149,7 @@ export default function Shop() {
           stickySectionHeadersEnabled={false}
           contentContainerStyle={[
             styles.list,
-            { paddingBottom: scrollBottomInset(insets.bottom, cartLines.length > 0) },
+            { paddingBottom: scrollBottomInset(insets.bottom, orderBarVisible) },
           ]}
           ListHeaderComponent={
             showLanding ? (
@@ -238,7 +234,9 @@ export default function Shop() {
               <ProductRow product={item} index={index} />
             </View>
           )}
-          ListEmptyComponent={<ZeroResults query={query} onBrowse={() => setQuery("")} />}
+          ListEmptyComponent={
+            <ZeroResults query={query} onBrowse={() => setQuery("")} />
+          }
         />
       )}
     </View>
@@ -253,13 +251,7 @@ export default function Shop() {
  * screen with no way forward is the one state most often left as a dead end,
  * and browsing is the alternative actually available here.
  */
-function ZeroResults({
-  query,
-  onBrowse,
-}: {
-  query: string;
-  onBrowse: () => void;
-}) {
+function ZeroResults({ query, onBrowse }: { query: string; onBrowse: () => void }) {
   return (
     <EmptyState
       icon={<SearchIcon size={30} color={colors.muted} />}
