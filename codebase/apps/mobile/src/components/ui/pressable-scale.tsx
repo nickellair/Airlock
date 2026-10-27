@@ -9,6 +9,12 @@ import {
 import { motion } from "@/theme";
 import { useReduceMotion } from "@/lib/use-reduce-motion";
 
+/**
+ * Created once at module scope: createAnimatedComponent must never run during
+ * render, or every render remounts the subtree.
+ */
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 interface Props extends Omit<PressableProps, "style"> {
   style?: StyleProp<ViewStyle>;
   /** Fires on press-in, before navigation, so the buzz feels immediate. */
@@ -84,8 +90,14 @@ export function PressableScale({
         ],
       };
 
+  // The caller's style goes on the PRESSABLE ITSELF, not on an inner wrapper.
+  // It used to sit on a nested Animated.View, which meant layout styles never
+  // reached the element the parent actually lays out: a `flex: 1` tab collapsed
+  // to its content width and the four tabs bunched up on the left with their
+  // labels touching. Animating the pressable directly also means the whole
+  // control dips on press, background included, instead of just its contents.
   return (
-    <Pressable
+    <AnimatedPressable
       disabled={disabled}
       onPressIn={() => {
         if (disabled) return;
@@ -94,10 +106,9 @@ export function PressableScale({
       }}
       onPressOut={() => animate(0)}
       {...rest}
+      style={[style, disabled ? undefined : animatedStyle]}
     >
-      <Animated.View style={[style, disabled ? undefined : animatedStyle]}>
-        {children}
-      </Animated.View>
-    </Pressable>
+      {children}
+    </AnimatedPressable>
   );
 }
