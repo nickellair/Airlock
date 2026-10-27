@@ -37,13 +37,15 @@ export function productImage(
   return undefined;
 }
 
-/** The tile artwork for a category rail entry. */
-export function categoryImage(category: string): number | undefined {
-  const url = CATEGORY_FALLBACK[category];
-  return url ? MEDIA[url] : undefined;
-}
-
-/** True when a path resolves to something bundled. Used by the media test. */
+/**
+ * True when a path resolves to something bundled.
+ *
+ * Note there is deliberately no `categoryImage(category)` helper. The approved
+ * design builds each category tile from its FIRST PRODUCT's photo
+ * (CatalogHome.tsx:27), not from a category-to-image map — so the tile is a
+ * selector concern, derived from the data, and CATEGORY_FALLBACK exists only
+ * for a product whose own photo is missing.
+ */
 export function hasMedia(imageUrl: string): boolean {
   return Boolean(MEDIA[imageUrl]);
 }
