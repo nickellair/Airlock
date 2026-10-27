@@ -45,6 +45,25 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="index" options={{ animation: "fade" }} />
+
+          {/* Pushed, not presented as a modal: the design slides it in from
+              the right and gives it its own full-bleed green header, which a
+              modal's inset card would gutter at the top. */}
+          <Stack.Screen
+            name="address"
+            options={{ animation: "slide_from_right" }}
+          />
+
+          {/* A full-screen takeover with no way to swipe back out: an order
+              that has been placed cannot be un-placed by a gesture. */}
+          <Stack.Screen
+            name="order-placed"
+            options={{
+              presentation: "fullScreenModal",
+              animation: "fade",
+              gestureEnabled: false,
+            }}
+          />
         </Stack>
       </ToastHost>
     </SafeAreaProvider>
