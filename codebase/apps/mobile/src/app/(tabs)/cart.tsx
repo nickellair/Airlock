@@ -43,11 +43,7 @@ export default function Cart() {
   const insets = useSafeAreaInsets();
 
   const lines =
-    state === "empty"
-      ? []
-      : state === "below-mov"
-        ? DEMO_CART_BELOW_MOV
-        : DEMO_CART;
+    state === "empty" ? [] : state === "below-mov" ? DEMO_CART_BELOW_MOV : DEMO_CART;
 
   // A client with one address gets it chosen for them; this one has seven, so
   // the unset state is reachable and worth designing.
@@ -72,7 +68,9 @@ export default function Cart() {
             <Text variant="micro" color={colors.onGreenMuted}>
               {lines.length === 0
                 ? "Review & confirm"
-                : `${itemCount(items)} · ready to submit`}
+                : canPlace
+                  ? `${itemCount(items)} · ready to submit`
+                  : itemCount(items)}
             </Text>
             <Text variant="headerTitle" color={colors.card}>
               My Cart
@@ -98,19 +96,13 @@ export default function Cart() {
           title="Your cart is empty."
           body="Add items from your approved products to build an order."
           action={
-            <GreenButton
-              label="Browse products"
-              onPress={() => router.push("/shop")}
-            />
+            <GreenButton label="Browse products" onPress={() => router.push("/shop")} />
           }
         />
       ) : (
         <>
           <ScrollView contentContainerStyle={styles.body}>
-            <DeliverToRow
-              address={address}
-              onPress={() => router.push("/address")}
-            />
+            <DeliverToRow address={address} onPress={() => router.push("/address")} />
 
             <View>
               <Text variant="label" color={colors.muted} style={styles.label}>
@@ -138,9 +130,7 @@ export default function Cart() {
             </View>
           </ScrollView>
 
-          <View
-            style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}
-          >
+          <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
             {!meetsMinimum ? <MovNotice totals={totals} /> : null}
 
             <GoldButton
