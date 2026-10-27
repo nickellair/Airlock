@@ -25,6 +25,8 @@ export const radii = {
   icon: 10,
   /** Small icon tiles inside a row. */
   iconSm: 11,
+  /** The item-count badge on a category tile (the design's rounded-md). */
+  badge: 6,
   /** Category tiles and the assistant orb. */
   tile: 16,
   /** The splash monogram and the assistant card. */
