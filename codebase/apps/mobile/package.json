@@ -40,7 +40,8 @@
     "lint": "eslint . && pnpm check:tokens",
     "check:tokens": "node scripts/check-tokens.mjs",
     "test": "vitest run",
-    "media": "node scripts/copy-media.mjs"
+    "media": "node scripts/copy-media.mjs",
+    "fixtures": "node scripts/build-fixtures.mjs"
   },
   "private": true
 }
