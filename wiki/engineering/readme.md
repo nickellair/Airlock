@@ -12,7 +12,7 @@ Three apps and the code they share, in `codebase/`:
 | --------- | ----- | ---- |
 | `apps/api` | NestJS 12 (ESM) | Owns the database and every business rule. The only thing that touches Postgres. |
 | `apps/admin` | Next.js 16 | Admin panel for Acme staff. Talks to the API through its own route handlers. |
-| `apps/mobile` | Expo SDK 57 / React Native | Customer app, iOS + Android. |
+| `apps/mobile` | Expo SDK 58 / React Native | Customer app, iOS + Android. |
 | `packages/contracts` | zod | Request/response schemas and domain types shared by all three. |
 | `packages/tsconfig` | — | Shared TypeScript configs. |
 
