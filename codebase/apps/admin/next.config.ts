@@ -29,6 +29,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   /* config options here */
   cacheComponents: true,
+  experimental: {
+    // Set by `next upgrade --agent=security` when moving 16.4.0 to 16.4.3,
+    // which closed a published advisory. It records how the upgrade was done.
+    agentUpgrade: "security",
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
