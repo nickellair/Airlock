@@ -3,7 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { ChevronDownIcon, InfoIcon, LogOutIcon, UserIcon } from "@/components/icons";
+import {
+  ChevronDownIcon,
+  FileIcon,
+  InfoIcon,
+  LogOutIcon,
+  UserIcon,
+} from "@/components/icons";
 import { WALKTHROUGH_REPLAY } from "./walkthrough";
 import { useDismissable } from "@/components/ui/use-dismissable";
 import { initial } from "@/lib/format";
@@ -89,6 +95,17 @@ export function AccountMenu({
           >
             <UserIcon size={15} className="flex-none text-icon-muted" />
             Account
+          </Link>
+
+          <Link
+            role="menuitem"
+            href="/docs"
+            aria-current={pathname.startsWith("/docs") ? "page" : undefined}
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 px-3 py-2 text-[13px] text-ink hover:bg-sunken"
+          >
+            <FileIcon size={15} className="flex-none text-icon-muted" />
+            Docs
           </Link>
 
           {/* Without this, dismissing the tour once makes it unreachable —

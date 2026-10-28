@@ -1,0 +1,79 @@
+export const meta = {
+  title: "Order management",
+  summary:
+    "Where orders come from, the four statuses and what each one means, and what Acme does at every step.",
+  order: 4,
+};
+
+## Where an order comes from
+
+A client builds a basket in their app, picks which of their delivery addresses
+it is going to, and places it. That is the whole of their side.
+
+The moment they do, three things happen and none of them can be undone by
+editing something later:
+
+- the order gets a reference like **AC-841205**, which is how they will refer
+  to it ever after
+- it keeps its own copy of every item, with the name, packing, price and
+  quantity as they were at that moment
+- it keeps the delivery address as it was written that day
+
+So an order is a record of what was agreed, not a live view of today's
+catalogue. Change a price tomorrow and yesterday's order is untouched.
+
+There is no payment step. The button says **Place order**, not Pay.
+
+## What the money means
+
+An order shows a subtotal, VAT at 5%, and an **estimated total**.
+
+Estimated is the right word and worth keeping. Acme's invoice is the final bill,
+and weights, substitutions and short deliveries can all move the number
+between placing and invoicing.
+
+## The four statuses
+
+An order moves forward one step at a time, and only forward.
+
+| Status | What it means | What the client sees |
+| --- | --- | --- |
+| Placed | The client has sent it. Nobody at Acme has looked yet | Placed · waiting for Acme |
+| Acknowledged | Acme has accepted it and it is being prepared | Acknowledged |
+| Dispatched | It has left the warehouse | Dispatched |
+| Delivered | It has arrived | Delivered |
+
+Every change appears in the client's app straight away. There is nothing to
+send or publish.
+
+## What you do
+
+Open an order from **Orders**, or from the client's own Orders tab. The button
+at the top tells you what comes next.
+
+| From | Button | What it asks for |
+| --- | --- | --- |
+| Placed | Acknowledge order | Acme's SO number |
+| Acknowledged | Mark as dispatched | Nothing |
+| Dispatched | Mark as delivered | Nothing |
+
+The SO number is Acme's own sales order reference. It is the one number you type
+in, and it is searchable afterwards. That matters when somebody calls about
+an order and quotes a number from your system rather than ours.
+
+Dispatching and delivering are a single confirmation each. Nothing else is
+asked for.
+
+## Finding one
+
+The search box on **Orders** takes an order reference, a client name or an SO
+number. The orders waiting on Acme are the ones to look at first, and the
+dashboard counts them for you.
+
+## History
+
+Every order carries its own history: what changed, who changed it, and when.
+It reads plainly, like *Acknowledged by Acme Admin, 16 Jun, 10:42*.
+
+The name is kept as text, so history stays readable even after somebody leaves
+and their account is gone.

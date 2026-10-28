@@ -1,0 +1,96 @@
+export const meta = {
+  title: "Product management",
+  summary:
+    "The catalogue: adding products, pricing them, giving them a photo, and taking them out again.",
+  order: 3,
+};
+
+## The catalogue is not what clients see
+
+Everything Acme sells lives in **Products**. That is the master list.
+
+No client sees it. A client only sees the products on their own approved
+list, at their own price. So adding a product here does not offer it to
+anybody. It makes it available to be offered.
+
+## Adding one
+
+**Products** then **Add product**. What you fill in:
+
+| Field | What it is for |
+| --- | --- |
+| Product code | Unique, and what spreadsheet imports match on |
+| Name | What the client reads |
+| Division | The top-level grouping |
+| Category | The grouping inside a division |
+| Packing | How it comes, like 10 x 1kg / carton. Display only |
+| Unit | What a client orders in, like carton or kg |
+| Base price | The default price, before any client's own is set |
+| Status | Active or inactive |
+
+The product code is worth care. It is how imports find an existing product
+instead of creating a second one, and how photo uploads match a file to a
+product.
+
+### Adding a division
+
+Division is not a fixed list. Start typing in the field and it offers the ones
+already in use. Type a name that is not there and you have made a new one, as
+soon as you save.
+
+Spelling is forgiven on the way in. Type `acme gourmet` when `Acme Gourmet`
+already exists and it files under the existing one rather than starting a
+rival with the same name in a different case.
+
+A division exists because products are in it. Move the last product out of one
+and it stops appearing.
+
+## Base price and what a client pays
+
+The base price is the starting point, not the bill.
+
+What any client actually pays is set on their own **Approved products** tab,
+and it can differ from the base price and from every other client. Changing a
+base price here does not change what anyone is already paying, and it never
+touches an order that has already been placed.
+
+The **Client access** tab on a product answers the other direction: which
+clients can order this, and the range of prices they pay for it.
+
+## Photos
+
+Click the photo on a product's Details tab. Choose a file, drag and zoom to
+frame it, look at the square you are about to save, then keep it.
+
+Every photo is cropped square and stored the same way, so a mixed bag of
+supplier shots still looks deliberate in the app.
+
+For many at once, use the photo import instead. It matches each file to a
+product by filename: `PC-BRB.jpg` becomes PC-BRB's photo. Anything it cannot
+match is listed for you rather than guessed at.
+
+## Hiding and removing
+
+There are two ways to take a product out, and they are not the same.
+
+**Inactive** hides it from clients and keeps everything else. It stays on the
+approved lists it is already on, and turning it active again puts it straight
+back. Use this for something seasonal or temporarily out of stock.
+
+**Archive** takes it out of the catalogue for good, and removes it from every
+client's approved list at the same time. That pairing is deliberate: a product
+nobody can see but everybody can still order would be a trap.
+
+Neither deletes anything. Past orders keep their own copy of the name, packing
+and price as they were on the day, so an archived product still reads
+correctly on an order from last year.
+
+## Importing and exporting
+
+The whole catalogue moves by spreadsheet. Export it, edit it, import it back.
+
+Imports match on product code, and they never delete. A row for a code that
+exists updates it; a row for one that does not creates it; anything missing
+from your file is simply left alone.
+
+You always see what a file would do before it does it.

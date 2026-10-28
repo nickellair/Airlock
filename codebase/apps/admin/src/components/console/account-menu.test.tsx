@@ -60,6 +60,14 @@ describe("the account menu", () => {
     expect(screen.queryByRole("menuitem", { name: /sign out/i })).toBeNull();
   });
 
+  it("offers the docs", async () => {
+    await openMenu();
+
+    expect(
+      screen.getByRole("menuitem", { name: /^docs$/i }).getAttribute("href"),
+    ).toBe("/docs");
+  });
+
   it("points at the account page", async () => {
     await openMenu();
 

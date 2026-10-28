@@ -1,0 +1,97 @@
+export const meta = {
+  title: "User management",
+  summary:
+    "Who at Acme can sign in, what each person is allowed to do, and how accounts are made.",
+  order: 1,
+};
+
+## Nobody signs themselves up
+
+There is no sign-up page. Every Acme account is created in **Users** by an
+Administrator, and that is the only way one comes into existence.
+
+When you add someone you give three things: their name, their work email, and
+a role. They get an invitation email straight away. You do not set a password
+for them, and you never need to know one.
+
+## The three roles
+
+Roles are fixed. You cannot invent a new one.
+
+| Role | What it is for |
+| --- | --- |
+| Administrator | Everything, including adding and removing other staff |
+| Sales | Looking after clients, their prices and their orders |
+| Operations | Working through orders as they come in |
+
+Picking a role sets a starting point, not a cage. What someone can actually do
+is decided by the switches below, and the role simply decides which of them
+start switched on.
+
+## The six switches
+
+Open anyone in **Users** and you will see six permissions. Each one can be
+turned on or off for that person, whatever their role.
+
+| Switch | What it lets them do |
+| --- | --- |
+| Manage Products | Add and edit products, upload product photos, import and export the catalogue |
+| Manage Clients | Create clients and edit their details |
+| Manage Pricing | Set what a client pays, and change a product's base price |
+| View Orders | See the order book, the dashboard and search |
+| Update Order Status | Acknowledge, dispatch and deliver orders |
+| Manage Users | Add staff, change their roles and permissions, deactivate them |
+
+These are what each role starts with:
+
+| | Administrator | Sales | Operations |
+| --- | --- | --- | --- |
+| Manage Products | On | Off | Off |
+| Manage Clients | On | On | Off |
+| Manage Pricing | On | On | Off |
+| View Orders | On | On | On |
+| Update Order Status | On | On | On |
+| Manage Users | On | Off | Off |
+
+One rule sits outside the switches. **Only an Administrator can add, edit or
+remove a client's delivery addresses.** Not Sales, not Operations, even
+though both can otherwise manage clients. Getting an address wrong sends food
+to the wrong kitchen, so it is deliberately a narrow door.
+
+## Signing in
+
+Everyone signs in the same way, and it does not involve a password.
+
+1. Type your work email.
+2. airlock emails you a six-digit code.
+3. Type the code in.
+
+The code works once and lasts ten minutes. Ask for another if it expires.
+
+If the email you typed has no account, the screen says the same thing it says
+for one that does. That is on purpose: it means nobody can use the sign-in
+page to find out who works at Acme.
+
+## Passwords are optional
+
+A password is an extra, not a requirement, and it only works in the admin
+panel. Only you can set your own, from **My account**. An Administrator cannot
+set one for you, and neither can anyone else.
+
+Once you have one, the sign-in screen offers it as an alternative. The emailed
+code still works, always. Forgotten your password? Sign in with a code and
+change it.
+
+An Administrator can **remove** somebody's password from their page in Users.
+Removing it does not lock them out. They go back to signing in with a code.
+
+## Invitations and turning people off
+
+The invitation email can be sent again at any time from the person's page.
+The panel shows when it last went out, so you are not clicking blind.
+
+Deactivating somebody stops them signing in immediately, and anything they
+have already done keeps their name on it. An order acknowledged by someone who
+has since left still says so.
+
+You cannot deactivate yourself.

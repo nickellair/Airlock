@@ -1,0 +1,90 @@
+export const meta = {
+  title: "Client management",
+  summary:
+    "Setting up a client, keeping their delivery addresses right, and deciding what they can order and at what price.",
+  order: 2,
+};
+
+## A client is a business
+
+Never a person. A restaurant, a hotel, a central kitchen: the company Acme
+invoices. The people who place orders belong to that business.
+
+Only Acme creates a client. There is no way for one to sign themselves up, and
+no public catalogue for them to browse first.
+
+## Adding one
+
+**Clients** then **Add client** walks through four short steps: the business
+and its code, the account details, at least one delivery address, and a review
+before anything is saved.
+
+The client code is yours and must be unique. It is also what imports match on
+later, so it is worth getting right the first time.
+
+At the end you can send the welcome email. That email invites them to download
+the app and sign in with the address you entered. There is no password in it,
+because there are no passwords for clients at all.
+
+## The four tabs
+
+Open a client and you get four tabs. Each answers a different question.
+
+### Details
+
+Everything from the sign-up steps, editable: company name, code, contact,
+payment terms, the Acme person who looks after them, and whether the account is
+active. You can also resend the welcome email from here.
+
+### Addresses
+
+One card per place you deliver to, whether that is a branch, a kitchen or a
+loading bay. Each has a short label the client picks from when ordering, plus the full address,
+the site contact and a phone number.
+
+Two things to know.
+
+**Only an Administrator can change these.** Sales and Operations can see them
+and can do everything else on the client, but not this.
+
+**Nothing is ever really deleted.** Every add, edit and removal is kept, with
+who did it and when. An order placed last month still shows the address as it
+was written that day, even if it has been corrected since.
+
+Clients cannot add their own. They choose from what is here, and ask you if
+they need somewhere new.
+
+### Approved products
+
+The most important tab, and the one that makes the product work.
+
+Each client has their own list of what they are allowed to order. A product
+that is not on it does not exist as far as they are concerned. They cannot
+search for it, see it or ask for it.
+
+For each row you set:
+
+- the **price this client pays**, which can differ from the product's base
+  price and from what any other client pays
+- an optional **minimum order quantity**
+
+A client only ever sees their own prices. They cannot change one, negotiate it
+in the app, or talk the assistant into it.
+
+Prices are frozen the moment an order is placed. Changing one here never
+reaches back into an order already in the system, so correcting a price is
+always safe.
+
+You can edit a row in place, add products in bulk, or import a whole price
+list from a spreadsheet.
+
+### Orders
+
+Everything this client has ordered, newest first. Opening one shows the same
+order panel as the main Orders page, so there is nothing new to learn here.
+
+## Turning a client off
+
+Setting a client to inactive stops them ordering, and keeps everything they
+have ever done. Their past orders, prices and addresses stay exactly where
+they are.
