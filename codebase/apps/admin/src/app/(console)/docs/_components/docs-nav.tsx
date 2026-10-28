@@ -43,7 +43,9 @@ export function DocsNav({
                 href={`/docs/${article.slug}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "block rounded-control px-3 py-1.5 text-[13px] transition-colors",
+                  // py-2 gives a ~36px row. The sidebar's own nav items use py-2.5;
+                  // anything tighter is a small target on a phone.
+                  "block rounded-control px-3 py-2 text-[13px] transition-colors",
                   active
                     ? "bg-sunken font-semibold text-ink"
                     : "text-muted hover:bg-sunken hover:text-ink",

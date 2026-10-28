@@ -68,13 +68,21 @@ function Anchor({ href = "", ...props }: ComponentProps<"a">) {
 }
 
 export const mdxComponents = {
-  h1: (props: { children?: ReactNode }) => (
-    // An article's title comes from `meta`, so a stray `#` in the body is a
-    // second-level heading in disguise. Render it as one.
-    <h2 className={H2}>{props.children}</h2>
-  ),
-  h2: (props: { children?: ReactNode }) => <h2 className={H2}>{props.children}</h2>,
-  h3: (props: { children?: ReactNode }) => <h3 className={H3}>{props.children}</h3>,
+  /*
+   * Markdown levels are shifted down one on the way out, and that is about
+   * the document outline rather than the look.
+   *
+   * The page already has an `h1` (the top bar) and an `h2` (the article
+   * title). Rendering `##` as an `h2` would make every section a sibling of
+   * the title it belongs under, which is what a screen reader reads out: a
+   * flat list of eight headings with no article above them. Shifting by one
+   * gives h1 Docs, h2 the article, h3 its sections, h4 below that.
+   *
+   * The classes stay put, so nothing moves on screen.
+   */
+  h1: (props: { children?: ReactNode }) => <h3 className={H2}>{props.children}</h3>,
+  h2: (props: { children?: ReactNode }) => <h3 className={H2}>{props.children}</h3>,
+  h3: (props: { children?: ReactNode }) => <h4 className={H3}>{props.children}</h4>,
 
   p: (props: { children?: ReactNode }) => (
     <p className="mt-4 text-base leading-7 text-ink">{props.children}</p>

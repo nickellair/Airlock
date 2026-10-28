@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { ReactNode } from "react";
+import { cacheLife } from "next/cache";
 import { compile, run } from "@mdx-js/mdx";
 import remarkGfm from "remark-gfm";
 import * as runtime from "react/jsx-runtime";
@@ -61,6 +62,16 @@ const DOCS_DIR = path.join(process.cwd(), "src", "content", "docs");
  */
 async function compiledArticles(): Promise<{ slug: string; code: string }[]> {
   "use cache";
+  /*
+   * `max`, and this is a correctness setting rather than a tuning one.
+   *
+   * The default profile revalidates after fifteen minutes, which would send a
+   * background refresh back to `fs.readdir` in a container that has no
+   * `src/content` to read. The articles cannot change without a new build
+   * anyway, and a new build is a new cache, so there is nothing to refresh
+   * toward. `max` is the profile for content that only changes on deploy.
+   */
+  cacheLife("max");
 
   const files = (await fs.readdir(DOCS_DIR))
     .filter((file) => file.endsWith(".mdx"))
