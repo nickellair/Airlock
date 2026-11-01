@@ -10,24 +10,42 @@ interface Props {
   /** How far it rises. */
   offset?: number;
   style?: StyleProp<ViewStyle>;
+  /**
+   * False renders the final values immediately, with no animation.
+   *
+   * For a virtualised list, whose rows mount and unmount as they scroll. The
+   * entrance belongs to the list arriving, not to every row that happens to
+   * cross the viewport, and a row that re-animates each time it scrolls back
+   * into view is both a cost and a distraction.
+   */
+  animate?: boolean;
 }
 
 /**
  * The design's entrance: "things fade and slide in (about half a second)".
  *
- * Under reduce motion this renders the final values immediately — no animation
- * at all, rather than a faster one.
+ * Under reduce motion this renders the final values immediately, no animation
+ * at all rather than a faster one.
  */
-export function Entrance({ children, delay = 0, offset = 8, style }: Props) {
+export function Entrance({
+  children,
+  delay = 0,
+  offset = 8,
+  style,
+  animate = true,
+}: Props) {
   const reduced = useReduceMotion();
+  // Reduce motion and a list that has already settled want the same thing:
+  // the end state, now.
+  const still = reduced || !animate;
 // NOTE: useState with a lazy initialiser, not useRef(...).current. An
 // Animated.Value must be created once, but reading `.current` during render is
 // what the react-hooks/refs rule (and the React Compiler) forbids. useState
 // gives the same create-once guarantee without touching a ref.
-  const [progress] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  const [progress] = useState(() => new Animated.Value(still ? 1 : 0));
 
   useEffect(() => {
-    if (reduced) {
+    if (still) {
       progress.setValue(1);
       return;
     }
@@ -42,7 +60,7 @@ export function Entrance({ children, delay = 0, offset = 8, style }: Props) {
 
     animation.start();
     return () => animation.stop();
-  }, [delay, progress, reduced]);
+  }, [delay, progress, still]);
 
   return (
     <Animated.View

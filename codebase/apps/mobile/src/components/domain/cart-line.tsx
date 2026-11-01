@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 import { Divider, PressableScale, Stepper, Text, Thumb } from "@/components/ui";
 import { LockIcon, TrashIcon } from "@/components/icons";
@@ -10,10 +11,10 @@ interface Props {
   line: Line;
   /** Hairline above every row but the first, so rows read as one list. */
   divided?: boolean;
-  onIncrease?: () => void;
+  onIncrease?: (productId: string) => void;
   /** At the product's minimum this removes the line, same as the trash. */
-  onDecrease?: () => void;
-  onRemove?: () => void;
+  onDecrease?: (productId: string) => void;
+  onRemove?: (productId: string) => void;
 }
 
 /**
@@ -30,8 +31,14 @@ interface Props {
  *
  * No confirmation dialog on it either: a removal is cheap to redo from the
  * product list, and the better pattern is undo rather than "are you sure?".
+ *
+ * Memoised, with handlers that take the product id, for the same reason
+ * ProductRow is. The cart provider sits above the tab layout, so every tap on
+ * a stepper anywhere re-renders this whole subtree; taking the id as an
+ * argument lets the screen pass the provider's own stable functions, and only
+ * the row that actually changed does any work.
  */
-export function CartLineRow({
+export const CartLineRow = memo(function CartLineRow({
   line,
   divided = false,
   onIncrease,
@@ -68,8 +75,8 @@ export function CartLineRow({
           <View style={styles.controls}>
             <Stepper
               quantity={quantity}
-              onIncrease={onIncrease}
-              onDecrease={onDecrease}
+              onIncrease={onIncrease && (() => onIncrease(product.productId))}
+              onDecrease={onDecrease && (() => onDecrease(product.productId))}
             />
             <Text variant="price" color={colors.ink}>
               {formatAed(lineTotal)}
@@ -78,7 +85,7 @@ export function CartLineRow({
         </View>
 
         <PressableScale
-          onPress={onRemove}
+          onPress={onRemove && (() => onRemove(product.productId))}
           hitSlop={hitSlopFor(20)}
           accessibilityRole="button"
           accessibilityLabel={`Remove ${product.name}`}
@@ -89,7 +96,7 @@ export function CartLineRow({
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   row: {
