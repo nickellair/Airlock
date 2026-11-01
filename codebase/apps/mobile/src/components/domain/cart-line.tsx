@@ -1,11 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import {
-  Divider,
-  PressableScale,
-  Stepper,
-  Text,
-  Thumb,
-} from "@/components/ui";
+import { Divider, PressableScale, Stepper, Text, Thumb } from "@/components/ui";
 import { LockIcon, TrashIcon } from "@/components/icons";
 import { colors, hitSlopFor, radii, space } from "@/theme";
 import { formatAed } from "@/lib/format";
@@ -16,6 +10,10 @@ interface Props {
   line: Line;
   /** Hairline above every row but the first, so rows read as one list. */
   divided?: boolean;
+  onIncrease?: () => void;
+  /** At the product's minimum this removes the line, same as the trash. */
+  onDecrease?: () => void;
+  onRemove?: () => void;
 }
 
 /**
@@ -33,7 +31,13 @@ interface Props {
  * No confirmation dialog on it either: a removal is cheap to redo from the
  * product list, and the better pattern is undo rather than "are you sure?".
  */
-export function CartLineRow({ line, divided = false }: Props) {
+export function CartLineRow({
+  line,
+  divided = false,
+  onIncrease,
+  onDecrease,
+  onRemove,
+}: Props) {
   const { product, quantity } = line;
   const lineTotal = product.clientPriceFils * quantity;
 
@@ -42,10 +46,7 @@ export function CartLineRow({ line, divided = false }: Props) {
       {divided ? <Divider /> : null}
 
       <View style={styles.row}>
-        <Thumb
-          source={productImage(product.imageUrl, product.category)}
-          size={58}
-        />
+        <Thumb source={productImage(product.imageUrl, product.category)} size={58} />
 
         <View style={styles.body}>
           <Text variant="productName" numberOfLines={2}>
@@ -65,7 +66,11 @@ export function CartLineRow({ line, divided = false }: Props) {
           </View>
 
           <View style={styles.controls}>
-            <Stepper quantity={quantity} />
+            <Stepper
+              quantity={quantity}
+              onIncrease={onIncrease}
+              onDecrease={onDecrease}
+            />
             <Text variant="price" color={colors.ink}>
               {formatAed(lineTotal)}
             </Text>
@@ -73,6 +78,7 @@ export function CartLineRow({ line, divided = false }: Props) {
         </View>
 
         <PressableScale
+          onPress={onRemove}
           hitSlop={hitSlopFor(20)}
           accessibilityRole="button"
           accessibilityLabel={`Remove ${product.name}`}

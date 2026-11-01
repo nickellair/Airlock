@@ -2,7 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { TabList, TabSlot, TabTrigger, Tabs } from "expo-router/ui";
 import { AcmeTabBar } from "@/components/nav/tab-bar";
 import { OrderBar } from "@/components/nav/order-bar";
-import { DEMO_CART } from "@/lib/data";
+import { useCart } from "@/lib/cart/cart-context";
 import { colors } from "@/theme";
 
 /**
@@ -28,7 +28,9 @@ import { colors } from "@/theme";
  * keeps the bar visible on exactly those sub-views.
  */
 export default function TabsLayout() {
-  const cartCount = DEMO_CART.reduce((n, l) => n + l.quantity, 0);
+  // Both the badge and the floating bar read the one cart, so they cannot
+  // disagree about what is in it.
+  const { lines, itemCount } = useCart();
 
   return (
     <Tabs>
@@ -36,8 +38,8 @@ export default function TabsLayout() {
         <TabSlot />
       </View>
 
-      <OrderBar lines={DEMO_CART} />
-      <AcmeTabBar cartCount={cartCount} />
+      <OrderBar lines={lines} />
+      <AcmeTabBar cartCount={itemCount} />
 
       <TabList style={styles.hidden}>
         <TabTrigger name="shop" href="/shop" />

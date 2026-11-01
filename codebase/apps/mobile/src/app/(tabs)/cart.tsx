@@ -17,7 +17,8 @@ import { CartLineRow } from "@/components/domain/cart-line";
 import { DeliverToRow } from "@/components/domain/deliver-to-row";
 import { MovNotice } from "@/components/domain/mov-notice";
 import { OrderSummary } from "@/components/domain/order-summary";
-import { ADDRESSES, DEMO_CART, DEMO_CART_BELOW_MOV } from "@/lib/data";
+import { ADDRESSES, DEMO_CART_BELOW_MOV } from "@/lib/data";
+import { useCart } from "@/lib/cart/cart-context";
 import { colors, space } from "@/theme";
 import { itemCount } from "@/lib/format";
 import { tapPlaceOrder } from "@/lib/haptics";
@@ -41,9 +42,18 @@ const STATES = [
 export default function Cart() {
   const state = useScreenState(STATES, "ready");
   const insets = useSafeAreaInsets();
+  const cart = useCart();
 
+  // The designed states keep forcing a particular basket, so ?state=empty and
+  // ?state=below-mov stay reviewable without anyone having to empty the real
+  // cart to see them. Every other state reads the live one.
   const lines =
-    state === "empty" ? [] : state === "below-mov" ? DEMO_CART_BELOW_MOV : DEMO_CART;
+    state === "empty" ? [] : state === "below-mov" ? DEMO_CART_BELOW_MOV : cart.lines;
+
+  // Editing is off while a state is forced. The controls would otherwise
+  // write to the live cart while the screen renders a fixture, so a tap would
+  // change the badge and do nothing visible to the row under your finger.
+  const editable = state !== "empty" && state !== "below-mov";
 
   // A client with one address gets it chosen for them; this one has seven, so
   // the unset state is reachable and worth designing.
@@ -117,6 +127,15 @@ export default function Cart() {
                     key={line.product.productId}
                     line={line}
                     divided={i > 0}
+                    onIncrease={
+                      editable ? () => cart.increase(line.product.productId) : undefined
+                    }
+                    onDecrease={
+                      editable ? () => cart.decrease(line.product.productId) : undefined
+                    }
+                    onRemove={
+                      editable ? () => cart.remove(line.product.productId) : undefined
+                    }
                   />
                 ))}
               </Card>

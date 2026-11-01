@@ -17,13 +17,8 @@ import { AssistantButton, AssistantCard } from "@/components/domain/assistant";
 import { CategoryTile } from "@/components/domain/category-tile";
 import { DivisionCard } from "@/components/domain/division-card";
 import { ProductRow } from "@/components/domain/product-row";
-import {
-  ADDRESSES,
-  ANNOUNCEMENTS,
-  CLIENT,
-  DEMO_CART,
-  getApprovedProducts,
-} from "@/lib/data";
+import { ADDRESSES, ANNOUNCEMENTS, CLIENT, getApprovedProducts } from "@/lib/data";
+import { useCart } from "@/lib/cart/cart-context";
 import {
   categories,
   categoryLead,
@@ -55,6 +50,7 @@ export default function Shop() {
   const state = useScreenState(STATES, "default");
   const insets = useSafeAreaInsets();
   const products = getApprovedProducts();
+  const cart = useCart();
 
   const [query, setQuery] = useState(
     state === "searching" ? "chicken" : state === "empty-search" ? "salmon" : "",
@@ -84,12 +80,13 @@ export default function Shop() {
   const grouped = useMemo(() => sections(visible, showLanding), [visible, showLanding]);
 
   const width = Dimensions.get("window").width - space.screen * 2;
-  // The floating order bar is rendered by the tabs layout from DEMO_CART, so
-  // the clearance under the list has to be decided by that SAME list. Asking a
+  // The floating order bar is rendered by the tabs layout from the cart, so
+  // the clearance under the list has to be decided by that SAME cart. Asking a
   // different question here (the old check was `state === "cart-active"`) left
   // the bar visible on a plain /shop with no space reserved for it, sitting on
-  // top of the last product row.
-  const orderBarVisible = DEMO_CART.length > 0;
+  // top of the last product row. Now that the cart is live, emptying it also
+  // reclaims the clearance on the next render.
+  const orderBarVisible = cart.lines.length > 0;
 
   return (
     <View style={styles.screen}>
@@ -231,7 +228,14 @@ export default function Shop() {
           }
           renderItem={({ item, index }) => (
             <View style={styles.rowWrap}>
-              <ProductRow product={item} index={index} />
+              <ProductRow
+                product={item}
+                index={index}
+                quantity={cart.quantityOf(item.productId)}
+                onAdd={() => cart.add(item)}
+                onIncrease={() => cart.increase(item.productId)}
+                onDecrease={() => cart.decrease(item.productId)}
+              />
             </View>
           )}
           ListEmptyComponent={

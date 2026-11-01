@@ -1,12 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import {
-  AddButton,
-  Card,
-  Entrance,
-  Stepper,
-  Text,
-  Thumb,
-} from "@/components/ui";
+import { AddButton, Card, Entrance, Stepper, Text, Thumb } from "@/components/ui";
 import { Money } from "./money";
 import { colors, radii, space } from "@/theme";
 import { productImage } from "@/lib/media";
@@ -18,6 +11,10 @@ interface Props {
   index?: number;
   /** Non-zero renders the stepper in place of + ADD. */
   quantity?: number;
+  onAdd?: () => void;
+  onIncrease?: () => void;
+  /** At the product's minimum this removes the line, so the row returns to + ADD. */
+  onDecrease?: () => void;
 }
 
 /**
@@ -32,7 +29,14 @@ interface Props {
  * The + ADD to stepper swap happens in place, on the row, which is the
  * closest feedback can sit to the action that caused it.
  */
-export function ProductRow({ product, index = 0, quantity = 0 }: Props) {
+export function ProductRow({
+  product,
+  index = 0,
+  quantity = 0,
+  onAdd,
+  onIncrease,
+  onDecrease,
+}: Props) {
   const active = quantity > 0;
   const source = productImage(product.imageUrl, product.category);
 
@@ -68,9 +72,13 @@ export function ProductRow({ product, index = 0, quantity = 0 }: Props) {
         </View>
 
         {active ? (
-          <Stepper quantity={quantity} />
+          <Stepper
+            quantity={quantity}
+            onIncrease={onIncrease}
+            onDecrease={onDecrease}
+          />
         ) : (
-          <AddButton />
+          <AddButton onPress={onAdd} />
         )}
       </Card>
     </Entrance>

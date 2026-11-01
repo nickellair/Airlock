@@ -5,6 +5,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { CartProvider } from "@/lib/cart/cart-context";
 import { FONT_MAP } from "@/lib/fonts";
 import { colors } from "@/theme";
 import { ToastHost } from "@/components/ui";
@@ -49,40 +50,45 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        {/* Every header is green and both full-screen treatments are dark, so
+      <CartProvider>
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+          {/* Every header is green and both full-screen treatments are dark, so
           the status bar is light everywhere and no screen overrides it.
           Note StatusBarProps has no backgroundColor/translucent (RN 0.88
           removed them from StatusBar outright).
           The android bar is configured by the expo-status-bar config plugin. */}
-        <StatusBar style="light" />
-        <ToastHost>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.cream },
-            }}
-          >
-            <Stack.Screen name="index" options={{ animation: "fade" }} />
+          <StatusBar style="light" />
+          <ToastHost>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.cream },
+              }}
+            >
+              <Stack.Screen name="index" options={{ animation: "fade" }} />
 
-            {/* Pushed, not presented as a modal: the design slides it in from
+              {/* Pushed, not presented as a modal: the design slides it in from
               the right and gives it its own full-bleed green header, which a
               modal's inset card would gutter at the top. */}
-            <Stack.Screen name="address" options={{ animation: "slide_from_right" }} />
+              <Stack.Screen
+                name="address"
+                options={{ animation: "slide_from_right" }}
+              />
 
-            {/* A full-screen takeover with no way to swipe back out: an order
+              {/* A full-screen takeover with no way to swipe back out: an order
               that has been placed cannot be un-placed by a gesture. */}
-            <Stack.Screen
-              name="order-placed"
-              options={{
-                presentation: "fullScreenModal",
-                animation: "fade",
-                gestureEnabled: false,
-              }}
-            />
-          </Stack>
-        </ToastHost>
-      </SafeAreaProvider>
+              <Stack.Screen
+                name="order-placed"
+                options={{
+                  presentation: "fullScreenModal",
+                  animation: "fade",
+                  gestureEnabled: false,
+                }}
+              />
+            </Stack>
+          </ToastHost>
+        </SafeAreaProvider>
+      </CartProvider>
     </QueryClientProvider>
   );
 }
