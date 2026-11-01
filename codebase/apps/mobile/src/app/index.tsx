@@ -117,7 +117,7 @@ export default function Splash() {
 
   return (
     <Pressable
-      style={styles.fill}
+      style={styles.screen}
       onPress={() => router.replace("/sign-in")}
       onLongPress={() => router.push("/dev")}
       accessibilityRole="button"
@@ -237,6 +237,18 @@ const GLOW = 360;
 const RING = 140;
 
 const styles = StyleSheet.create({
+  /**
+   * The Pressable fills, and nothing else.
+   *
+   * It used to share `fill` with the gradient inside it, which carries
+   * `alignItems: "center"`. On the cross axis that centres a child at its own
+   * measured width rather than stretching it, so `flex: 1` sized the gradient
+   * vertically while its width collapsed to the widest thing in it, the
+   * wordmark. The result was a green column down the middle of the screen
+   * with the cream page background either side of it. Centring belongs on the
+   * gradient, which is what is doing the centring; the Pressable just fills.
+   */
+  screen: { flex: 1 },
   fill: { flex: 1, alignItems: "center", justifyContent: "center" },
   glow: {
     position: "absolute",
