@@ -13,7 +13,7 @@ import { emailSchema } from "@app/contracts";
 import { GoldButton, Text, TextField } from "@/components/ui";
 import { colors, gradients, radii, space } from "@/theme";
 import { useScreenState } from "@/lib/use-screen-state";
-import { auth, AuthError } from "@/lib/auth/auth-client";
+import { auth, ApiError } from "@/lib/auth/auth-client";
 
 const STATES = ["default", "invalid-email", "sending"] as const;
 
@@ -51,7 +51,7 @@ export default function SignIn() {
 
   // The API writes its own human-facing copy and this screen shows it rather
   // than restating it. See failureFrom() in the auth client.
-  const failure = sendCode.error instanceof AuthError ? sendCode.error.message : null;
+  const failure = sendCode.error instanceof ApiError ? sendCode.error.message : null;
   const invalid = state === "invalid-email";
 
   return (

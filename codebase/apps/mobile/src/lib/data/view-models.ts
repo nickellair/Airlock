@@ -1,9 +1,4 @@
-import type {
-  ApprovedProductRow,
-  Division,
-  OrderStatus,
-  ProductTag,
-} from "@app/contracts";
+import type { ClientProductRow, Division, OrderStatus } from "@app/contracts";
 
 /**
  * Shapes the screens render.
@@ -17,22 +12,17 @@ import type {
 /**
  * A product on the Shop screen.
  *
- * `ApprovedProductRow` is the contract's shape for a client's approved range,
- * but it is missing four things the customer app needs that the admin's own
- * list did not: `category` (grouping, the chip row and the tile rail),
- * `division` (the "Shop by division" row), `brand` (search matches "name, code
- * or brand") and `tag` (the "Best seller" badge).
+ * This used to extend ApprovedProductRow locally with the four fields the
+ * customer app needs and the admin's list did not: category, division, brand
+ * and tag. The note here said to raise it "when GET /clients/me/products is
+ * designed", and that endpoint now exists and returns exactly those fields as
+ * ClientProductRow.
  *
- * Extended here rather than in @app/contracts on purpose: there is no shop
- * endpoint yet, so adding fields to the shared package would be guessing at a
- * response nobody serves. Raise it when GET /clients/me/products is designed.
+ * So this is an alias rather than an extension: there is one definition, in
+ * the contract both ends import, and the two cannot drift. The name stays
+ * because the screens read better for it.
  */
-export interface ShopProduct extends ApprovedProductRow {
-  division: Division;
-  category: string;
-  brand: string;
-  tag?: ProductTag;
-}
+export type ShopProduct = ClientProductRow;
 
 /** One division on the Shop's division row, with its item count. */
 export interface DivisionSummary {

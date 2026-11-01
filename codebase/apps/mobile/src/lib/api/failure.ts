@@ -1,23 +1,26 @@
 /**
  * The API's error envelope, and what this app makes of it.
  *
- * Split out of auth-client.ts rather than living beside the adapters, because
- * that module imports expo-secure-store and so cannot load under plain Node,
- * and vitest here is configured for pure modules only (see vitest.config.mts).
- * Parsing is the part that can be silently wrong if the envelope ever changes
- * shape, so it is the part worth pinning with tests. The verified shape is:
+ * Every endpoint answers a failure the same way, so this is API wide rather
+ * than anything to do with signing in. It started beside the auth adapters
+ * and moved here when the catalogue became a second caller.
+ *
+ * Kept free of native imports so it loads under plain Node: vitest here is
+ * configured for pure modules only (see vitest.config.mts), and parsing is
+ * the part that goes silently wrong if the envelope changes shape. The
+ * verified shape, captured from the running API, is:
  *
  *     {"error":{"code":"unauthenticated","message":"...","requestId":"..."}}
  */
 
-/** A sign-in failure the UI can show. `code` is stable, `message` is for a person. */
-export class AuthError extends Error {
+/** A failure the UI can show. `code` is stable, `message` is for a person. */
+export class ApiError extends Error {
   constructor(
     message: string,
     readonly code: string,
   ) {
     super(message);
-    this.name = "AuthError";
+    this.name = "ApiError";
   }
 }
 
@@ -25,7 +28,7 @@ export class AuthError extends Error {
 export const FALLBACK_MESSAGE = "Something went wrong. Try again.";
 
 /**
- * Reads an AuthError out of a parsed response body.
+ * Reads an ApiError out of a parsed response body.
  *
  * The API deliberately answers every sign-in failure with the one code
  * `unauthenticated`, so that nothing distinguishes a wrong code on a real
@@ -39,19 +42,19 @@ export const FALLBACK_MESSAGE = "Something went wrong. Try again.";
  * Everything is checked rather than cast. This parses data from the network,
  * where a shape that "cannot happen" is one proxy or one API version away.
  */
-export function authErrorFromBody(body: unknown): AuthError {
+export function apiErrorFromBody(body: unknown): ApiError {
   const error =
     typeof body === "object" && body !== null && "error" in body
       ? (body as { error?: unknown }).error
       : undefined;
 
   if (typeof error !== "object" || error === null) {
-    return new AuthError(FALLBACK_MESSAGE, "unknown");
+    return new ApiError(FALLBACK_MESSAGE, "unknown");
   }
 
   const { code, message } = error as { code?: unknown; message?: unknown };
 
-  return new AuthError(
+  return new ApiError(
     typeof message === "string" && message !== "" ? message : FALLBACK_MESSAGE,
     typeof code === "string" && code !== "" ? code : "unknown",
   );

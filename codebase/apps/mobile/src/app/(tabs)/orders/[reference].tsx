@@ -15,7 +15,8 @@ import { ArrowLeft, BoxIcon } from "@/components/icons";
 import { AddressCard } from "@/components/domain/address-card";
 import { OrderSummary } from "@/components/domain/order-summary";
 import { StatusTimeline } from "@/components/domain/status-timeline";
-import { clientStatusLabel, getOrder } from "@/lib/data";
+import { clientStatusLabel } from "@/lib/data";
+import { useOrder } from "@/lib/data/queries";
 import { colors, scrollBottomInset, space } from "@/theme";
 import { formatAed } from "@/lib/format";
 import { productImage } from "@/lib/media";
@@ -35,9 +36,14 @@ import { productImage } from "@/lib/media";
 export default function OrderDetail() {
   const { reference } = useLocalSearchParams<{ reference: string }>();
   const insets = useSafeAreaInsets();
-  const order = getOrder(reference);
+  const { data: order, isPending } = useOrder(reference ?? "");
 
+  // Still fetching is not the same as not found, and the designed empty
+  // state says "Order not found", so it must not show while a request is in
+  // flight.
   if (!order) {
+    if (isPending) return <View style={styles.screen} />;
+
     return (
       <View style={styles.screen}>
         <GreenHeader>
@@ -102,17 +108,13 @@ export default function OrderDetail() {
               <View key={line.productId}>
                 {i > 0 ? <Divider /> : null}
                 <View style={styles.line}>
-                  <Thumb
-                    source={productImage(line.imageUrl, "")}
-                    size={44}
-                  />
+                  <Thumb source={productImage(line.imageUrl, "")} size={44} />
                   <View style={styles.lineBody}>
                     <Text variant="productName" numberOfLines={2}>
                       {line.name}
                     </Text>
                     <Text variant="micro" color={colors.muted}>
-                      {line.quantity} × {formatAed(line.unitPriceFils)} /{" "}
-                      {line.unit}
+                      {line.quantity} × {formatAed(line.unitPriceFils)} / {line.unit}
                     </Text>
                   </View>
                   <Text variant="bodyStrong">
@@ -148,13 +150,7 @@ function BackLink() {
   );
 }
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.section}>
       <Text variant="label" color={colors.muted}>

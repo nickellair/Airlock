@@ -1,12 +1,13 @@
 import { signInCodeSchema, type SessionUser, type SignedIn } from "@app/contracts";
-import { apiUrl, authMode } from "@/lib/config";
+import { authMode } from "@/lib/config";
+import { apiRequest } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/failure";
 import { CLIENT } from "@/lib/data";
 import { clearToken, readToken, saveToken } from "./session";
-import { AuthError, FALLBACK_MESSAGE, authErrorFromBody } from "./failure";
 
-// Re-exported so screens have one import for signing in, rather than needing
-// to know which half of this folder each piece came from.
-export { AuthError };
+// Re-exported so the sign-in screens have one import rather than needing to
+// know that the error type is shared with every other call.
+export { ApiError };
 
 /**
  * Signing in, as a port with two adapters.
@@ -30,7 +31,7 @@ export interface AuthClient {
    */
   requestCode(email: string): Promise<void>;
 
-  /** Exchange a code for a session. Throws AuthError if it is not accepted. */
+  /** Exchange a code for a session. Throws ApiError if it is not accepted. */
   verifyCode(email: string, code: string): Promise<SessionUser>;
 
   signOut(): Promise<void>;
@@ -58,7 +59,7 @@ const devAuthClient: AuthClient = {
 
   async verifyCode(email, code) {
     if (!signInCodeSchema.safeParse(code).success) {
-      throw new AuthError("Enter the 6-digit code from your email", "invalid_request");
+      throw new ApiError("Enter the 6-digit code from your email", "invalid_request");
     }
 
     await saveToken(DEV_TOKEN);
@@ -81,53 +82,23 @@ const devAuthClient: AuthClient = {
 
 // --- the real adapter ----------------------------------------------------
 
-async function post<T>(path: string, body: unknown, token?: string): Promise<T> {
-  let response: Response;
-
-  try {
-    response = await fetch(`${apiUrl}${path}`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        ...(token ? { authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    // fetch rejects only when the request never got an answer, so this is a
-    // reachability problem and not something the person typed.
-    throw new AuthError("Can't reach Acme right now. Check your connection.", "offline");
-  }
-
-  if (!response.ok) throw await failureFrom(response);
-
-  // Some of these endpoints answer 2xx with no body.
-  const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
-}
-
-/**
- * Turns an error response into an AuthError.
- *
- * The reading of the envelope lives in ./failure.ts, where it is unit tested
- * against a response captured from the running API. All this adds is the part
- * that cannot be tested without a network: a body that is not JSON at all.
- */
-async function failureFrom(response: Response): Promise<AuthError> {
-  try {
-    return authErrorFromBody(await response.json());
-  } catch {
-    return new AuthError(FALLBACK_MESSAGE, "unknown");
-  }
-}
-
 const apiAuthClient: AuthClient = {
   async requestCode(email) {
-    await post<void>("/auth/code", { email });
+    // Unauthenticated by definition: this is how a caller gets a token.
+    await apiRequest<void>("/auth/code", {
+      method: "POST",
+      body: { email },
+      authenticated: false,
+    });
   },
 
   async verifyCode(email, code) {
-    const signedIn = await post<SignedIn>("/auth/code/verify", { email, code });
+    const signedIn = await apiRequest<SignedIn>("/auth/code/verify", {
+      method: "POST",
+      body: { email, code },
+      authenticated: false,
+    });
+
     await saveToken(signedIn.token);
     return signedIn.user;
   },
@@ -135,16 +106,18 @@ const apiAuthClient: AuthClient = {
   async signOut() {
     const token = await readToken();
 
-    // Local first. A sign-out that fails on the wire must not leave the app
-    // believing it still has a session; the server copy expires on its own.
-    await clearToken();
-    if (!token) return;
-
-    try {
-      await post("/auth/sign-out", {}, token);
-    } catch {
-      // Already signed out as far as this device is concerned.
+    if (token) {
+      // Before clearing, because apiRequest reads the token from storage.
+      try {
+        await apiRequest("/auth/sign-out", { method: "POST", body: {} });
+      } catch {
+        // The server copy expires on its own. What matters is the next line.
+      }
     }
+
+    // Local last, and unconditional: a sign-out that failed on the wire must
+    // still leave this device without a session.
+    await clearToken();
   },
 };
 

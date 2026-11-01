@@ -6,6 +6,7 @@ import { useFonts } from "expo-font";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CartProvider } from "@/lib/cart/cart-context";
+import { ApiError } from "@/lib/api/failure";
 import { FONT_MAP } from "@/lib/fonts";
 import { colors } from "@/theme";
 import { ToastHost } from "@/components/ui";
@@ -27,9 +28,18 @@ SplashScreen.setOptions({ duration: 400, fade: true });
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // A phone drops its connection constantly. Two quiet retries absorb
-      // most of that before a screen has to show its offline state.
-      retry: 2,
+      /**
+       * Retry reachability, never a refusal.
+       *
+       * A phone drops its connection constantly, so two quiet retries absorb
+       * most of that before a screen shows its offline state. A 4xx is the
+       * opposite case: a rejected token does not become valid on the third
+       * attempt, and retrying one turned a single 401 into three requests.
+       */
+      retry: (failureCount, error) =>
+        error instanceof ApiError && error.code !== "offline"
+          ? false
+          : failureCount < 2,
       staleTime: 30_000,
     },
   },

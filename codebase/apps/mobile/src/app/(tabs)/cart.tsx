@@ -1,6 +1,7 @@
+import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { meetsMinimumOrderValue, orderTotals } from "@app/contracts";
 import {
   Card,
@@ -17,8 +18,10 @@ import { CartLineRow } from "@/components/domain/cart-line";
 import { DeliverToRow } from "@/components/domain/deliver-to-row";
 import { MovNotice } from "@/components/domain/mov-notice";
 import { OrderSummary } from "@/components/domain/order-summary";
-import { ADDRESSES, DEMO_CART_BELOW_MOV } from "@/lib/data";
+import { DEMO_CART_BELOW_MOV, type CartLine } from "@/lib/data";
+import { useAddresses, usePlaceOrder } from "@/lib/data/queries";
 import { useCart } from "@/lib/cart/cart-context";
+import { ApiError } from "@/lib/api/failure";
 import { colors, space } from "@/theme";
 import { itemCount } from "@/lib/format";
 import { tapPlaceOrder } from "@/lib/haptics";
@@ -44,20 +47,48 @@ export default function Cart() {
   const insets = useSafeAreaInsets();
   const cart = useCart();
 
+  const { data: addresses = [] } = useAddresses();
+  const placeOrder = usePlaceOrder();
+
+  /**
+   * The basket being placed, held still until this screen is behind the
+   * confirmation.
+   *
+   * The cart is cleared the instant the server answers, so without this the
+   * screen emptied itself and flashed "Your cart is empty" for the length of
+   * the confirmation screen's fade. Holding a copy from the tap until the
+   * screen is next focused means what the client is walking away from still
+   * shows what they just placed.
+   */
+  const [placing, setPlacing] = useState<CartLine[] | null>(null);
+
+  // Coming back to the tab releases the hold. By then the order is placed and
+  // the real cart, empty, is what belongs on screen.
+  useFocusEffect(
+    useCallback(() => {
+      setPlacing(null);
+    }, []),
+  );
+
   // The designed states keep forcing a particular basket, so ?state=empty and
   // ?state=below-mov stay reviewable without anyone having to empty the real
   // cart to see them. Every other state reads the live one.
   const lines =
-    state === "empty" ? [] : state === "below-mov" ? DEMO_CART_BELOW_MOV : cart.lines;
+    state === "empty"
+      ? []
+      : state === "below-mov"
+        ? DEMO_CART_BELOW_MOV
+        : (placing ?? cart.lines);
 
-  // Editing is off while a state is forced. The controls would otherwise
-  // write to the live cart while the screen renders a fixture, so a tap would
-  // change the badge and do nothing visible to the row under your finger.
-  const editable = state !== "empty" && state !== "below-mov";
+  // Editing is off while a state is forced, and while an order is in flight.
+  // The controls would otherwise write to the live cart while the screen
+  // renders something else, so a tap would change the badge and do nothing
+  // visible to the row under your finger.
+  const editable = state !== "empty" && state !== "below-mov" && placing === null;
 
   // A client with one address gets it chosen for them; this one has seven, so
   // the unset state is reachable and worth designing.
-  const address = state === "no-address" ? undefined : ADDRESSES[0];
+  const address = state === "no-address" ? undefined : addresses[0];
 
   const totals = orderTotals(
     lines.map((l) => ({
@@ -77,9 +108,9 @@ export default function Cart() {
           <View style={styles.headerText}>
             <Text variant="micro" color={colors.onGreenMuted}>
               {lines.length === 0
-                ? "Review & confirm"
+                ? "No items yet"
                 : canPlace
-                  ? `${itemCount(items)} · ready to submit`
+                  ? `${itemCount(items)} · ready when you are`
                   : itemCount(items)}
             </Text>
             <Text variant="headerTitle" color={colors.card}>
@@ -127,15 +158,9 @@ export default function Cart() {
                     key={line.product.productId}
                     line={line}
                     divided={i > 0}
-                    onIncrease={
-                      editable ? () => cart.increase(line.product.productId) : undefined
-                    }
-                    onDecrease={
-                      editable ? () => cart.decrease(line.product.productId) : undefined
-                    }
-                    onRemove={
-                      editable ? () => cart.remove(line.product.productId) : undefined
-                    }
+                    onIncrease={editable ? cart.increase : undefined}
+                    onDecrease={editable ? cart.decrease : undefined}
+                    onRemove={editable ? cart.remove : undefined}
                   />
                 ))}
               </Card>
@@ -152,12 +177,60 @@ export default function Cart() {
           <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
             {!meetsMinimum ? <MovNotice totals={totals} /> : null}
 
+            {/* The server has the last word on whether an order may be
+                placed, and it checks things this screen cannot: that the
+                account is still active, that every product is still approved.
+                Its message is written for a person, so it is shown as it
+                arrives. */}
+            {placeOrder.error instanceof ApiError ? (
+              <Text variant="metaStrong" color={colors.danger} style={styles.note}>
+                {placeOrder.error.message}
+              </Text>
+            ) : null}
+
             <GoldButton
               label="Place order →"
+              busy={placing !== null}
+              busyLabel="Placing your order"
               disabled={!canPlace}
               disabledLabel={!address ? "Select address" : "Place order →"}
               onHaptic={tapPlaceOrder}
-              onPress={() => router.push("/order-placed")}
+              onPress={() => {
+                if (!address) return;
+
+                // Held before the request goes out, not after it returns, so
+                // there is no frame in which the screen is neither editable
+                // nor visibly working.
+                setPlacing(lines);
+
+                placeOrder.mutate(
+                  {
+                    addressId: address.id,
+                    // Ids and quantities only. Prices come from the client's
+                    // approved range on the server, never from here.
+                    lines: lines.map((line) => ({
+                      productId: line.product.productId,
+                      quantity: line.quantity,
+                    })),
+                  },
+                  {
+                    onSuccess: ({ reference }) => {
+                      // The basket has been placed, so it is no longer a
+                      // basket. Clearing before navigating also means a back
+                      // gesture cannot resubmit it, and the hold above is what
+                      // keeps this screen looking untouched while it happens.
+                      cart.clear();
+                      router.push({
+                        pathname: "/order-placed",
+                        params: reference ? { reference } : {},
+                      });
+                    },
+                    // Nothing was placed, so the hold comes off and the basket
+                    // is editable again underneath the message.
+                    onError: () => setPlacing(null),
+                  },
+                );
+              }}
             />
 
             <Text variant="micro" color={colors.muted} style={styles.note}>

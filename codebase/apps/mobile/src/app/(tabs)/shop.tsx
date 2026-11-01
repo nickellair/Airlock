@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Dimensions, FlatList, SectionList, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -17,7 +17,8 @@ import { AssistantButton, AssistantCard } from "@/components/domain/assistant";
 import { CategoryTile } from "@/components/domain/category-tile";
 import { DivisionCard } from "@/components/domain/division-card";
 import { ProductRow } from "@/components/domain/product-row";
-import { ADDRESSES, ANNOUNCEMENTS, CLIENT, getApprovedProducts } from "@/lib/data";
+import { ANNOUNCEMENTS, CLIENT, type ShopProduct } from "@/lib/data";
+import { useAddresses, useProducts } from "@/lib/data/queries";
 import { useCart } from "@/lib/cart/cart-context";
 import {
   categories,
@@ -49,7 +50,8 @@ const STATES = [
 export default function Shop() {
   const state = useScreenState(STATES, "default");
   const insets = useSafeAreaInsets();
-  const products = getApprovedProducts();
+  const { data: products = [], isPending } = useProducts();
+  const { data: addresses = [] } = useAddresses();
   const cart = useCart();
 
   const [query, setQuery] = useState(
@@ -60,7 +62,51 @@ export default function Shop() {
   );
   const [division, setDivision] = useState<string | undefined>(undefined);
 
-  const loading = state === "loading";
+  /**
+   * The category the chip rail hoists to the front.
+   *
+   * The rail is ordered by item count, so a small category like Non-food sits
+   * far off the right edge. Arriving there from the landing left the rail
+   * reading as though nothing was selected at all, which breaks the one thing
+   * navigation-patterns asks of it: the user should always be able to see
+   * where they are. The arriving category is pulled to the front, right after
+   * All, where it is visible without scrolling.
+   *
+   * Set when the rail appears and then held, rather than recomputed on every
+   * tap. A rail that re-sorts on selection slides the chip out from under the
+   * finger that just tapped it, and both jakobs-law and the consistency rule
+   * in navigation-patterns argue against navigation that moves underneath
+   * someone. Hoisting only on arrival buys the visibility and never moves a
+   * chip anyone is touching.
+   */
+  const [hoisted, setHoisted] = useState<string | undefined>(
+    state === "category" ? "Poultry & Chicken" : undefined,
+  );
+
+  const chooseCategory = (name: string) => {
+    setCategory(name);
+    setHoisted(name);
+  };
+
+  /**
+   * Whether the list has finished arriving.
+   *
+   * The row entrance belongs to the list appearing, not to every row that
+   * crosses the viewport. Rows mount and unmount as they scroll, so leaving
+   * the animation on meant each one faded in again on the way back up, and
+   * paid for an Animated.Value and a timing to do it. animation-principles:
+   * do not animate for the sake of it, and test on low-powered devices.
+   */
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(true), 700);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // The designed loading state and a real pending fetch render the same
+  // skeleton, so the screen has one answer rather than two.
+  const loading = state === "loading" || isPending;
   const searching = query.trim() !== "";
   // The landing block (announcements, assistant, divisions, category rail) is
   // the browse entry point; a search or a chosen category replaces it with
@@ -79,6 +125,42 @@ export default function Shop() {
   );
   const grouped = useMemo(() => sections(visible, showLanding), [visible, showLanding]);
 
+  const chipRail = useMemo(() => {
+    const names = categoryRail.map((c) => c.name);
+    // A hoisted category can fall out of the rail when the division changes,
+    // so it only leads when it is still one of the options.
+    const lead = hoisted && names.includes(hoisted) ? [hoisted] : [];
+    return ["All", ...lead, ...names.filter((n) => n !== hoisted)];
+  }, [categoryRail, hoisted]);
+
+  /**
+   * One row, with the cart's own action functions passed straight through.
+   *
+   * Not `onAdd={() => cart.add(item)}`. A closure built here is a new value on
+   * every render, so every mounted row would fail ProductRow's memo check and
+   * re-render for one tap. These come from the provider and never change
+   * identity, which leaves `quantity` as the only prop that moves, and it
+   * moves for exactly one row.
+   */
+  const { add, increase, decrease, quantityOf } = cart;
+
+  const renderProduct = useCallback(
+    ({ item, index }: { item: ShopProduct; index: number }) => (
+      <View style={styles.rowWrap}>
+        <ProductRow
+          product={item}
+          index={index}
+          animate={!settled}
+          quantity={quantityOf(item.productId)}
+          onAdd={add}
+          onIncrease={increase}
+          onDecrease={decrease}
+        />
+      </View>
+    ),
+    [settled, quantityOf, add, increase, decrease],
+  );
+
   const width = Dimensions.get("window").width - space.screen * 2;
   // The floating order bar is rendered by the tabs layout from the cart, so
   // the clearance under the list has to be decided by that SAME cart. Asking a
@@ -96,7 +178,7 @@ export default function Shop() {
             <View style={styles.location}>
               <MapPinIcon size={11} color={colors.goldSoft} />
               <Text variant="micro" color={colors.onGreenMuted} numberOfLines={1}>
-                {ADDRESSES[0]?.area ?? "Dubai, UAE"}
+                {addresses[0]?.area ?? "Dubai, UAE"}
               </Text>
             </View>
             <Text variant="headerTitle" color={colors.card} numberOfLines={1}>
@@ -123,7 +205,7 @@ export default function Shop() {
           <FlatList
             horizontal
             showsHorizontalScrollIndicator={false}
-            data={["All", ...categoryRail.map((c) => c.name)]}
+            data={chipRail}
             keyExtractor={(c) => c}
             contentContainerStyle={styles.chipContent}
             renderItem={({ item }) => (
@@ -144,6 +226,15 @@ export default function Shop() {
           sections={grouped}
           keyExtractor={(item) => item.productId}
           stickySectionHeadersEnabled={false}
+          /* This range is 195 rows and the default window is 21 screens, which
+             mounts very nearly all of them at once. Every cart tap then had to
+             reconcile the lot, which is where the 15 second list updates in
+             the Metro log came from. Three screens either side is ample runway
+             for a flick and bounds the work to something a phone finishes
+             inside a frame. */
+          windowSize={7}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
           contentContainerStyle={[
             styles.list,
             { paddingBottom: scrollBottomInset(insets.bottom, orderBarVisible) },
@@ -166,7 +257,9 @@ export default function Shop() {
                   )}
                 />
 
-                <AssistantCard />
+                <View style={styles.assistant}>
+                  <AssistantCard />
+                </View>
 
                 <Section title="Shop by division">
                   <View style={styles.divisionRow}>
@@ -199,7 +292,7 @@ export default function Shop() {
                         category={item.name}
                         count={item.count}
                         lead={categoryLead(products, item.name)}
-                        onPress={() => setCategory(item.name)}
+                        onPress={() => chooseCategory(item.name)}
                       />
                     )}
                   />
@@ -226,18 +319,7 @@ export default function Shop() {
               </View>
             ) : null
           }
-          renderItem={({ item, index }) => (
-            <View style={styles.rowWrap}>
-              <ProductRow
-                product={item}
-                index={index}
-                quantity={cart.quantityOf(item.productId)}
-                onAdd={() => cart.add(item)}
-                onIncrease={() => cart.increase(item.productId)}
-                onDecrease={() => cart.decrease(item.productId)}
-              />
-            </View>
-          )}
+          renderItem={renderProduct}
           ListEmptyComponent={
             <ZeroResults query={query} onBrowse={() => setQuery("")} />
           }
@@ -330,6 +412,11 @@ const styles = StyleSheet.create({
   list: { paddingTop: space.md },
   landing: { gap: space.lg, marginBottom: space.xs },
   announcements: { paddingHorizontal: space.screen },
+  // The landing's one block that did not carry the page gutter, so it ran
+  // edge to edge while the carousel above it and the division cards below it
+  // were both inset. layout-grid: align to the grid, and keep the margin
+  // consistent, since nothing here is a deliberate full-bleed treatment.
+  assistant: { paddingHorizontal: space.screen },
   gap: { width: space.sm },
   section: { gap: space.sm },
   sectionHead: {

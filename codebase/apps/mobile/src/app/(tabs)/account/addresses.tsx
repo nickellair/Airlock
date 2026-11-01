@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { GreenHeader, PressableScale, Text } from "@/components/ui";
 import { ArrowLeft, LockIcon } from "@/components/icons";
 import { AddressCard } from "@/components/domain/address-card";
-import { ADDRESSES } from "@/lib/data";
+import { useAddresses } from "@/lib/data/queries";
 import { colors, radii, scrollBottomInset, space } from "@/theme";
 
 /**
@@ -16,6 +16,7 @@ import { colors, radii, scrollBottomInset, space } from "@/theme";
  * notice says who to ask instead.
  */
 export default function Addresses() {
+  const { data: addresses = [] } = useAddresses();
   const insets = useSafeAreaInsets();
 
   return (
@@ -43,7 +44,7 @@ export default function Addresses() {
           { paddingBottom: scrollBottomInset(insets.bottom) },
         ]}
       >
-        {ADDRESSES.map((address) => (
+        {addresses.map((address) => (
           <AddressCard key={address.id} address={address} />
         ))}
 

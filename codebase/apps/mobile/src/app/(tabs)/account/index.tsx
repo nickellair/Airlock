@@ -2,13 +2,7 @@ import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import {
-  Card,
-  GreenHeader,
-  IconTile,
-  PressableScale,
-  Text,
-} from "@/components/ui";
+import { Card, GreenHeader, IconTile, PressableScale, Text } from "@/components/ui";
 import {
   ChevronRight,
   LogOutIcon,
@@ -17,7 +11,8 @@ import {
   PhoneCallIcon,
 } from "@/components/icons";
 import { AssistantButton } from "@/components/domain/assistant";
-import { ACCOUNT_MANAGER, ADDRESSES, CLIENT } from "@/lib/data";
+import { ACCOUNT_MANAGER, CLIENT } from "@/lib/data";
+import { useAddresses } from "@/lib/data/queries";
 import { colors, gradients, radii, scrollBottomInset, space } from "@/theme";
 import { initial } from "@/lib/format";
 
@@ -33,21 +28,18 @@ import { initial } from "@/lib/format";
  * saying before it happens rather than after.
  */
 export default function Account() {
+  const { data: addresses = [] } = useAddresses();
   const insets = useSafeAreaInsets();
 
   const signOut = () =>
-    Alert.alert(
-      "Sign out?",
-      "You'll need a new code emailed to you to sign back in.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Sign out",
-          style: "destructive",
-          onPress: () => router.replace("/sign-in"),
-        },
-      ],
-    );
+    Alert.alert("Sign out?", "You'll need a new code emailed to you to sign back in.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Sign out",
+        style: "destructive",
+        onPress: () => router.replace("/sign-in"),
+      },
+    ]);
 
   return (
     <View style={styles.screen}>
@@ -83,7 +75,7 @@ export default function Account() {
           <Row
             icon={<MapPinIcon size={15} color={colors.green} />}
             label="Delivery addresses"
-            detail={`${ADDRESSES.length}`}
+            detail={`${addresses.length}`}
             onPress={() => router.push("/account/addresses")}
           />
           <Row

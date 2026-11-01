@@ -2,15 +2,10 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import {
-  GoldButton,
-  GreenHeader,
-  PressableScale,
-  Text,
-} from "@/components/ui";
+import { GoldButton, GreenHeader, PressableScale, Text } from "@/components/ui";
 import { ArrowLeft, LockIcon } from "@/components/icons";
 import { AddressCard } from "@/components/domain/address-card";
-import { ADDRESSES } from "@/lib/data";
+import { useAddresses } from "@/lib/data/queries";
 import { colors, radii, space } from "@/theme";
 import { useScreenState } from "@/lib/use-screen-state";
 
@@ -29,9 +24,10 @@ const STATES = ["none-selected", "selected"] as const;
  */
 export default function ChooseAddress() {
   const state = useScreenState(STATES, "selected");
+  const { data: addresses = [] } = useAddresses();
   const insets = useSafeAreaInsets();
   const [chosen, setChosen] = useState<string | undefined>(
-    state === "selected" ? ADDRESSES[0]?.id : undefined,
+    state === "selected" ? addresses[0]?.id : undefined,
   );
 
   return (
@@ -61,7 +57,7 @@ export default function ChooseAddress() {
       </GreenHeader>
 
       <ScrollView contentContainerStyle={styles.body}>
-        {ADDRESSES.map((address) => (
+        {addresses.map((address) => (
           <AddressCard
             key={address.id}
             address={address}
@@ -73,8 +69,8 @@ export default function ChooseAddress() {
         <View style={styles.lock}>
           <LockIcon size={11} color={colors.muted} />
           <Text variant="micro" color={colors.muted} style={styles.lockText}>
-            Need a new delivery point? Contact your Acme account manager.
-            Addresses are managed by Acme.
+            Need a new delivery point? Contact your Acme account manager. Addresses are
+            managed by Acme.
           </Text>
         </View>
       </ScrollView>

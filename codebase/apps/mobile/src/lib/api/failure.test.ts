@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AuthError, FALLBACK_MESSAGE, authErrorFromBody } from "./failure";
+import { ApiError, FALLBACK_MESSAGE, apiErrorFromBody } from "./failure";
 
 /**
  * The envelope below is not invented: it is what the running API returned for
@@ -16,24 +16,24 @@ const VERIFIED_RESPONSE = {
   },
 };
 
-describe("authErrorFromBody", () => {
+describe("apiErrorFromBody", () => {
   it("passes the API's own words through unchanged", () => {
-    const error = authErrorFromBody(VERIFIED_RESPONSE);
+    const error = apiErrorFromBody(VERIFIED_RESPONSE);
 
     expect(error.message).toBe("That code isn't right. Try again.");
     expect(error.code).toBe("unauthenticated");
   });
 
   it("is a real Error, so it survives instanceof in the screens", () => {
-    const error = authErrorFromBody(VERIFIED_RESPONSE);
+    const error = apiErrorFromBody(VERIFIED_RESPONSE);
 
     expect(error).toBeInstanceOf(Error);
-    expect(error).toBeInstanceOf(AuthError);
-    expect(error.name).toBe("AuthError");
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.name).toBe("ApiError");
   });
 
   it("ignores requestId rather than leaking it into the message", () => {
-    expect(authErrorFromBody(VERIFIED_RESPONSE).message).not.toContain("1fd6c9aa");
+    expect(apiErrorFromBody(VERIFIED_RESPONSE).message).not.toContain("1fd6c9aa");
   });
 
   // Everything below is a shape the API should never send. They are here
@@ -50,21 +50,21 @@ describe("authErrorFromBody", () => {
     ["an error that is not an object", { error: "unauthenticated" }],
     ["an error that is null", { error: null }],
   ])("falls back on %s", (_label, body) => {
-    const error = authErrorFromBody(body);
+    const error = apiErrorFromBody(body);
 
     expect(error.message).toBe(FALLBACK_MESSAGE);
     expect(error.code).toBe("unknown");
   });
 
   it("falls back on an empty message but keeps a usable code", () => {
-    const error = authErrorFromBody({ error: { code: "conflict", message: "" } });
+    const error = apiErrorFromBody({ error: { code: "conflict", message: "" } });
 
     expect(error.message).toBe(FALLBACK_MESSAGE);
     expect(error.code).toBe("conflict");
   });
 
   it("keeps the message when only the code is unusable", () => {
-    const error = authErrorFromBody({ error: { code: 401, message: "Slow down." } });
+    const error = apiErrorFromBody({ error: { code: 401, message: "Slow down." } });
 
     expect(error.message).toBe("Slow down.");
     expect(error.code).toBe("unknown");

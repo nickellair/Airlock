@@ -25,3 +25,12 @@ export const apiUrl: string =
  * nobody remembered to start. Opting in to the network is the deliberate act.
  */
 export const authMode: "dev" | "api" = extra.authMode === "api" ? "api" : "dev";
+
+/**
+ * Whether the app talks to the API at all, for data as well as sign-in.
+ *
+ * Derived from authMode rather than given a variable of its own, because the
+ * two cannot sensibly disagree: without a real session there is no token, so
+ * every client endpoint would answer 401. One switch, one answer.
+ */
+export const usesApi = authMode === "api";

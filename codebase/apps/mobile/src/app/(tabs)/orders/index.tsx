@@ -5,7 +5,8 @@ import { Card, EmptyState, GreenHeader, Skeleton, Text } from "@/components/ui";
 import { BoxIcon } from "@/components/icons";
 import { AssistantButton } from "@/components/domain/assistant";
 import { OrderCard } from "@/components/domain/order-card";
-import { getOrders, orderCard } from "@/lib/data";
+import { orderCard } from "@/lib/data";
+import { useOrders } from "@/lib/data/queries";
 import { colors, scrollBottomInset, space } from "@/theme";
 import { useScreenState } from "@/lib/use-screen-state";
 
@@ -15,7 +16,8 @@ const STATES = ["default", "empty", "loading"] as const;
 export default function Orders() {
   const state = useScreenState(STATES, "default");
   const insets = useSafeAreaInsets();
-  const orders = state === "empty" ? [] : getOrders();
+  const { data: fetched = [], isPending } = useOrders();
+  const orders = state === "empty" ? [] : fetched;
 
   return (
     <View style={styles.screen}>
@@ -33,7 +35,7 @@ export default function Orders() {
         </View>
       </GreenHeader>
 
-      {state === "loading" ? (
+      {state === "loading" || isPending ? (
         <View style={styles.body}>
           {[0, 1, 2].map((i) => (
             <Card key={i} style={styles.skeletonCard}>

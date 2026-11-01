@@ -13,7 +13,7 @@ import { CODE_RESEND_SECONDS } from "@app/contracts";
 import { CodeInput, PressableScale, Text } from "@/components/ui";
 import { colors, gradients, space } from "@/theme";
 import { useScreenState } from "@/lib/use-screen-state";
-import { auth, AuthError } from "@/lib/auth/auth-client";
+import { auth, ApiError } from "@/lib/auth/auth-client";
 
 const STATES = ["default", "resend-ready", "wrong", "locked", "expired"] as const;
 
@@ -82,7 +82,7 @@ export default function Verify() {
    * response means the two cannot drift. The designed states below still
    * stand in when there is no server to answer.
    */
-  const failure = error instanceof AuthError ? error.message : null;
+  const failure = error instanceof ApiError ? error.message : null;
 
   const message: string | null =
     failure ??

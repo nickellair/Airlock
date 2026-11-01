@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { orderTotals } from "@app/contracts";
 import { GoldButton, Text } from "@/components/ui";
 import { CheckIcon, PhoneCallIcon } from "@/components/icons";
-import { ADDRESSES, DEMO_CART } from "@/lib/data";
+import { DEMO_CART } from "@/lib/data";
+import { usesApi } from "@/lib/config";
+import { useAddresses, useOrder } from "@/lib/data/queries";
 import { colors, gradients, motion, radii, space } from "@/theme";
 import { formatAed } from "@/lib/format";
 import { useReduceMotion } from "@/lib/use-reduce-motion";
@@ -30,18 +32,41 @@ import { useReduceMotion } from "@/lib/use-reduce-motion";
  * The product pages govern wording, the prototype governs the visuals.
  */
 export default function OrderPlaced() {
+  // The reference the server gave this order. Absent under the demo, which
+  // places nothing, so the screen keeps the one the design was drawn with.
+  const { reference } = useLocalSearchParams<{ reference?: string }>();
   const insets = useSafeAreaInsets();
   const reduced = useReduceMotion();
 
   const [check] = useState(() => new Animated.Value(0));
   const [copy] = useState(() => new Animated.Value(0));
 
-  const totals = orderTotals(
-    DEMO_CART.map((l) => ({
-      quantity: l.quantity,
-      unitPriceFils: l.product.clientPriceFils,
-    })),
-  );
+  /**
+   * The order that was just placed, read back by its reference.
+   *
+   * Not the cart: the cart was cleared on success, and in any case the server
+   * priced the order from the client's approved range, so its numbers are the
+   * ones worth showing. Under the demo there is no reference and no order, so
+   * this falls back to the basket the design was drawn with.
+   *
+   * Against the API it falls back to nothing instead, and the total appears a
+   * beat after the reference does. Progressive reveal of a secondary fact,
+   * which the label holds the row height for, beats a placeholder that is
+   * really another order's total on the one screen whose figure gets read out
+   * over the phone.
+   */
+  const { data: placed } = useOrder(reference ?? "");
+  const { data: addresses = [] } = useAddresses();
+
+  const lines =
+    placed?.lines ??
+    (usesApi
+      ? undefined
+      : DEMO_CART.map((l) => ({
+          quantity: l.quantity,
+          unitPriceFils: l.product.clientPriceFils,
+        })));
+  const totals = lines ? orderTotals(lines) : undefined;
 
   useEffect(() => {
     if (reduced) {
@@ -97,11 +122,7 @@ export default function OrderPlaced() {
           <Text variant="display" color={colors.card} style={styles.centre}>
             Order placed
           </Text>
-          <Text
-            variant="body"
-            color={colors.onGreenBody}
-            style={styles.centre}
-          >
+          <Text variant="body" color={colors.onGreenBody} style={styles.centre}>
             Thanks, we&apos;ve got your order.
           </Text>
 
@@ -110,15 +131,18 @@ export default function OrderPlaced() {
               Your reference
             </Text>
             <Text variant="reference" color={colors.card}>
-              AC-841205
+              {reference ?? "AC-841205"}
             </Text>
           </View>
 
           <View style={styles.facts}>
-            <Fact label="Delivery address" value={ADDRESSES[0]?.label ?? ""} />
+            <Fact
+              label="Delivery address"
+              value={placed?.address.label ?? addresses[0]?.label ?? ""}
+            />
             <Fact
               label="Estimated total"
-              value={formatAed(totals.totalFils)}
+              value={totals ? formatAed(totals.totalFils) : ""}
             />
           </View>
 
@@ -132,10 +156,7 @@ export default function OrderPlaced() {
       </View>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.xl }]}>
-        <GoldButton
-          label="View my orders"
-          onPress={() => router.replace("/orders")}
-        />
+        <GoldButton label="View my orders" onPress={() => router.replace("/orders")} />
       </View>
     </LinearGradient>
   );
