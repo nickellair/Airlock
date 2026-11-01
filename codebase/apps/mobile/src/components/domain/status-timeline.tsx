@@ -66,7 +66,7 @@ export function StatusTimeline({ order }: { order: Order }) {
                 {current ? step.clientLabel : step.label}
               </Text>
               <Text variant="micro" color={colors.muted}>
-                {event ? formatDateTime(event.at) : "—"}
+                {event ? formatDateTime(event.at) : "·"}
               </Text>
             </View>
           </View>

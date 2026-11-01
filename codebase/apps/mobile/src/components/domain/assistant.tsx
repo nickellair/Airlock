@@ -65,7 +65,7 @@ export function AssistantCard() {
             </View>
           </View>
           <Text variant="micro" color={colors.onGreenBody} numberOfLines={2}>
-            Reorder your staples or build an order in seconds — just ask.
+            Reorder your staples or build an order in seconds. Just ask.
           </Text>
         </View>
 

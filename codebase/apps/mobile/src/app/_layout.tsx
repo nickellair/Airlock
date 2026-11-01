@@ -32,8 +32,8 @@ export default function RootLayout() {
       {/* Every header is green and both full-screen treatments are dark, so
           the status bar is light everywhere and no screen overrides it.
           Note StatusBarProps has no backgroundColor/translucent (RN 0.88
-          removed them from StatusBar outright) —
-          the android bar is configured by the expo-status-bar config plugin. */}
+          removed them from StatusBar outright).
+          The android bar is configured by the expo-status-bar config plugin. */}
       <StatusBar style="light" />
       <ToastHost>
         <Stack
