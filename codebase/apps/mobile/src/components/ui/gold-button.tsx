@@ -1,4 +1,10 @@
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { colors, radii, shadows, gradients, MIN_TOUCH } from "@/theme";
 import { PressableScale } from "./pressable-scale";
@@ -10,6 +16,17 @@ interface Props {
   disabled?: boolean;
   /** The copy shown instead of `label` while disabled, e.g. "Select address". */
   disabledLabel?: string;
+  /**
+   * An action of this button's is in flight.
+   *
+   * Separate from `disabled`, and checked first, because the two say opposite
+   * things. Disabled means you cannot do this yet. Busy means you already did
+   * it and it is happening. A busy button rendered as merely disabled is how
+   * Place order spent the whole request looking untouched.
+   */
+  busy?: boolean;
+  /** The copy shown while `busy`. */
+  busyLabel?: string;
   onHaptic?: () => void;
   trailing?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -27,11 +44,24 @@ export function GoldButton({
   onPress,
   disabled = false,
   disabledLabel,
+  busy = false,
+  busyLabel,
   onHaptic,
   trailing,
   style,
 }: Props) {
   const text = disabled ? (disabledLabel ?? label) : label;
+
+  if (busy) {
+    return (
+      <View style={[styles.base, styles.disabled, style]}>
+        <ActivityIndicator size="small" color={colors.muted} />
+        <Text variant="button" color={colors.muted}>
+          {busyLabel ?? label}
+        </Text>
+      </View>
+    );
+  }
 
   if (disabled) {
     return (
