@@ -30,6 +30,43 @@ Node and pnpm are pinned in `.tool-versions` and managed by asdf — you do not 
 versions by hand. If `node -v` disagrees with that file, fix your asdf setup before
 anything else.
 
+### Just the customer app
+
+The customer app runs the whole demo on its own. `EXPO_PUBLIC_AUTH_MODE` defaults to
+`dev`, which signs in on any six digits and serves every screen from fixtures, so there
+is no API to start, no database to seed and no Docker to install.
+
+```bash
+cd codebase
+pnpm install
+pnpm dev:mobile
+```
+
+Scan the QR code with Expo Go, then sign in with any email address and any six digits.
+
+No `.env` is needed for this. Expo reads `apps/mobile/.env`, not `codebase/.env`, and
+the defaults in `apps/mobile/app.config.ts` are already the demo ones. `pnpm dev:mobile`
+builds `packages/contracts` on the way through, which the app imports by its built
+entry point, so there is no separate build step to remember.
+
+### Pointing the customer app at a running API
+
+Start the API with `pnpm dev`, then start Expo from its own directory:
+
+```bash
+cd apps/mobile
+EXPO_PUBLIC_AUTH_MODE=api EXPO_PUBLIC_API_URL=http://<your-lan-ip>:3001 npx expo start --lan
+```
+
+Two things differ from the demo command. A phone cannot reach `localhost`, so the app
+needs the machine's LAN address. And the variables go on the Expo command rather than
+in front of `pnpm dev:mobile`, because Turborepo defaults to strict environment mode
+and passes through only the variables `turbo.json` names. Running Expo directly skips
+Turborepo, so if you have never run `pnpm dev:mobile`, run `pnpm build` once first to
+produce `packages/contracts/dist`.
+
+Sign-in sends a real code in this mode. "Where email goes" below says where to read it.
+
 ## Everyday commands
 
 | Command                                | What it does                                                    |
@@ -43,8 +80,22 @@ anything else.
 | `pnpm db:studio`                       | Browse the database                                             |
 | `pnpm format`                          | Format everything                                               |
 
-Mailpit catches every email the API sends: <http://localhost:8025>. Nothing reaches a
-real address from a dev machine.
+## Where email goes
+
+With no `SMTP_URL` set, which is what `.env.example` gives you, the API prints each
+message to its own log rather than sending it. A sign-in code shows up in the `pnpm dev`
+output.
+
+To read messages as mail instead, point the API at the Mailpit container that
+`pnpm services` already starts, and open <http://localhost:8025>:
+
+```bash
+SMTP_URL=smtp://localhost:1025
+```
+
+Set that yourself rather than uncommenting the `SMTP_URL` line in `.env.example`. That
+one is the Brevo relay and it sends for real, to whatever address you signed in as.
+Mailpit is the only local setting that cannot leave the machine.
 
 ## Two things to know
 
