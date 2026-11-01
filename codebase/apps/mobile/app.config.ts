@@ -36,12 +36,13 @@ const config: ExpoConfig = {
     // replaces the old top-level androidStatusBar key, and StatusBarProps
     // itself has no backgroundColor/translucent (RN 0.88 removed them).
     ["expo-status-bar", { style: "light" }],
-    // SDK 58 expects both of these registered: `expo install --check` fails
-    // without them. Bare strings on purpose — fonts are still loaded at
+    // SDK 58 expects these registered: `expo install --check` fails
+    // without them. Bare strings on purpose: fonts are still loaded at
     // runtime by useFonts() so the app keeps working in Expo Go, and
-    // expo-image needs no build-time options here.
+    // expo-image and expo-secure-store need no build-time options.
     "expo-font",
     "expo-image",
+    "expo-secure-store",
   ],
   ios: {
     supportsTablet: false,
