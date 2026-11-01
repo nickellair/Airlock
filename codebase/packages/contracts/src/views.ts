@@ -1,4 +1,4 @@
-import type { Division } from "./product.js";
+import type { Division, ProductTag } from "./product.js";
 import type { OrderStatus } from "./order.js";
 import type { Role } from "./staff.js";
 
@@ -76,6 +76,25 @@ export interface ApprovedProductRow {
   moq?: number;
   /** True when this client pays something other than the base price. */
   isCustomPrice: boolean;
+}
+
+/**
+ * The same row, as the customer app needs it.
+ *
+ * ApprovedProductRow is the admin's shape: it answers "what may this client
+ * order, at what price". The customer app also has to group by category,
+ * filter by division, match a search against brand and badge a tag, so those
+ * four come across too.
+ *
+ * apps/mobile carried exactly these four as a local extension while there was
+ * no endpoint to define them, with a note to raise it "when GET
+ * /clients/me/products is designed". This is that shape, now that it is.
+ */
+export interface ClientProductRow extends ApprovedProductRow {
+  division: Division;
+  category: string;
+  brand: string;
+  tag?: ProductTag;
 }
 
 export interface ClientAccessRow {

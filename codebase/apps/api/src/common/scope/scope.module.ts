@@ -28,25 +28,63 @@ interface ScopedRequest {
         request: ScopedRequest,
         prisma: PrismaService,
       ): ScopedPrismaClient => {
-        const scope = request.scope;
+        /**
+         * Resolved on first use, not here.
+         *
+         * Nest instantiates REQUEST-scoped providers through loadPerContext,
+         * which runs BEFORE the guard pipeline. So at factory time the guard
+         * has not run and `request.scope` is always absent, however correct
+         * the auth layer is. Reading it on first property access instead
+         * moves the check to the only moment it can succeed: inside a
+         * handler, which by then a guard has admitted.
+         *
+         * The checks themselves are unchanged, and so is scoped-prisma.ts.
+         * This only defers them.
+         */
+        let client: ScopedPrismaClient | undefined;
 
-        if (!scope) {
-          throw new Error(
-            "No scope on the request. The auth layer must set it before a " +
-              "customer-facing handler runs.",
-          );
-        }
+        const resolve = (): ScopedPrismaClient => {
+          if (client) return client;
 
-        if (!isClientScope(scope)) {
-          // Staff requests legitimately cross clients and must use
-          // PrismaService directly. Mixing the two is a wiring bug.
-          throw new Error(
-            "A staff request reached CLIENT_PRISMA. Staff code should inject " +
-              "PrismaService; only customer-facing modules use the scoped client.",
-          );
-        }
+          const scope = request.scope;
 
-        return scopedPrisma(prisma, scope);
+          if (!scope) {
+            throw new Error(
+              "No scope on the request. A customer-facing handler ran without " +
+                "ClientGuard, which is the only thing that sets it.",
+            );
+          }
+
+          if (!isClientScope(scope)) {
+            // Staff requests legitimately cross clients and must use
+            // PrismaService directly. Mixing the two is a wiring bug.
+            throw new Error(
+              "A staff request reached CLIENT_PRISMA. Staff code should inject " +
+                "PrismaService; only customer-facing modules use the scoped client.",
+            );
+          }
+
+          client = scopedPrisma(prisma, scope);
+          return client;
+        };
+
+        return new Proxy({} as ScopedPrismaClient, {
+          get: (_target, property) => {
+            // Nest awaits whatever a factory returns, and awaiting an object
+            // reads `then` on it to see whether it is a promise. Resolving on
+            // that access would force the scope check back to instantiation
+            // time, which is the exact thing this defers. Answering undefined
+            // keeps the proxy a plain object rather than a thenable.
+            //
+            // Symbols go the same way: inspection, logging and equality
+            // checks reach for them, and none of those is a query.
+            if (property === "then" || typeof property === "symbol") {
+              return undefined;
+            }
+
+            return resolve()[property as keyof ScopedPrismaClient];
+          },
+        });
       },
     },
   ],

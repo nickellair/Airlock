@@ -1,0 +1,190 @@
+import { Inject, Injectable, Scope as InjectionScope } from "@nestjs/common";
+import type { Address, ClientProductRow, Order, ProductTag } from "@app/contracts";
+import { CLIENT_PRISMA } from "../common/scope/scope.module.js";
+import type { ScopedPrismaClient } from "../common/scope/scoped-prisma.js";
+
+/**
+ * Every read the customer app makes.
+ *
+ * Injects CLIENT_PRISMA and never PrismaService, which is the whole point:
+ * the scope filter is merged into each query by construction, so a missing
+ * `clientId` here narrows nothing and leaks nothing. There is deliberately no
+ * clientId parameter on any method below. If one appears, something has gone
+ * wrong.
+ *
+ * REQUEST scoped, because CLIENT_PRISMA is: it is built per request from the
+ * scope ClientGuard put there.
+ */
+@Injectable({ scope: InjectionScope.REQUEST })
+export class MeRepository {
+  constructor(@Inject(CLIENT_PRISMA) private readonly prisma: ScopedPrismaClient) {}
+
+  /**
+   * The client's whole approved range.
+   *
+   * Unpaginated on purpose. The customer app groups the catalogue by category
+   * and filters it on the device, and a real range is a few hundred rows, so
+   * paging it would cost a round trip per scroll and buy nothing.
+   */
+  async products(): Promise<ClientProductRow[]> {
+    const rows = await this.prisma.approvedProduct.findMany({
+      orderBy: { product: { name: "asc" } },
+      include: { product: true },
+    });
+
+    return rows.map((row) => ({
+      productId: row.productId,
+      code: row.product.code,
+      name: row.product.name,
+      // The client's override wins when set: Acme's sheets sometimes carry a
+      // different packing, unit or minimum for one client.
+      packing: row.packing ?? row.product.packing,
+      unit: row.unit ?? row.product.unit,
+      imageUrl: row.product.imageUrl ?? undefined,
+      basePriceFils: row.product.basePriceFils,
+      clientPriceFils: row.clientPriceFils,
+      moq: row.moq ?? row.product.moq ?? undefined,
+      isCustomPrice: row.clientPriceFils !== row.product.basePriceFils,
+      division: row.product.division,
+      category: row.product.category,
+      brand: row.product.brand,
+      // Stored as free text rather than an enum column, so this is the one
+      // field that could hold something outside the union. Treated as absent
+      // instead of trusted, because a bad tag would render as a badge.
+      tag: asTag(row.product.tag),
+    }));
+  }
+
+  /** The client's delivery addresses. Removed ones are not offered. */
+  async addresses(): Promise<Address[]> {
+    const rows = await this.prisma.address.findMany({
+      where: { removedAt: null },
+      orderBy: { label: "asc" },
+    });
+
+    return rows.map((row) => ({
+      id: row.id,
+      label: row.label,
+      line: row.line,
+      area: row.area,
+      siteContact: row.siteContact,
+      phone: row.phone,
+    }));
+  }
+
+  /** The client's orders, newest first. */
+  async orders(): Promise<Order[]> {
+    const rows = await this.prisma.order.findMany({
+      orderBy: { placedAt: "desc" },
+      include: {
+        lines: { orderBy: { position: "asc" } },
+        events: { orderBy: { at: "asc" } },
+        addressVersion: true,
+      },
+    });
+
+    return rows.map(toOrder);
+  }
+
+  /**
+   * One order by its reference.
+   *
+   * findFirst rather than findUnique, and not a style choice: the scoped
+   * client refuses findUnique outright, because its `where` takes only unique
+   * fields and so cannot carry a scope filter. Another client's reference
+   * therefore returns null here rather than their order.
+   */
+  async order(reference: string): Promise<Order | null> {
+    const row = await this.prisma.order.findFirst({
+      where: { reference },
+      include: {
+        lines: { orderBy: { position: "asc" } },
+        events: { orderBy: { at: "asc" } },
+        addressVersion: true,
+      },
+    });
+
+    return row ? toOrder(row) : null;
+  }
+}
+
+const TAGS: ReadonlySet<string> = new Set([
+  "Best seller",
+  "Premium",
+  "Chef's pick",
+  "New",
+]);
+
+function asTag(tag: string | null): ProductTag | undefined {
+  return tag && TAGS.has(tag) ? (tag as ProductTag) : undefined;
+}
+
+/**
+ * The same mapping OrdersRepository.get uses.
+ *
+ * Kept separate rather than shared because that one reads through the
+ * unscoped client for staff. Sharing the query would mean sharing the client
+ * it runs on, which is exactly what the scope boundary exists to prevent.
+ */
+
+function toOrder(row: {
+  reference: string;
+  status: Order["status"];
+  clientId: string;
+  addressId: string | null;
+  placedAt: Date;
+  soNumber: string | null;
+  addressVersion: {
+    addressId: string;
+    label: string;
+    line: string;
+    area: string;
+    siteContact: string;
+    phone: string;
+  };
+  lines: {
+    productId: string | null;
+    code: string;
+    name: string;
+    brand: string;
+    packing: string;
+    unit: string;
+    imageUrl: string | null;
+    quantity: number;
+    unitPriceFils: number;
+  }[];
+  events: { at: Date; byName: string; action: string }[];
+}): Order {
+  return {
+    reference: row.reference,
+    status: row.status,
+    clientId: row.clientId,
+    addressId: row.addressId ?? row.addressVersion.addressId,
+    address: {
+      id: row.addressVersion.addressId,
+      label: row.addressVersion.label,
+      line: row.addressVersion.line,
+      area: row.addressVersion.area,
+      siteContact: row.addressVersion.siteContact,
+      phone: row.addressVersion.phone,
+    },
+    lines: row.lines.map((line) => ({
+      productId: line.productId ?? "",
+      code: line.code,
+      name: line.name,
+      brand: line.brand,
+      packing: line.packing,
+      unit: line.unit,
+      imageUrl: line.imageUrl ?? undefined,
+      quantity: line.quantity,
+      unitPriceFils: line.unitPriceFils,
+    })),
+    placedAt: row.placedAt.toISOString(),
+    soNumber: row.soNumber ?? undefined,
+    history: row.events.map((event) => ({
+      at: event.at.toISOString(),
+      by: event.byName,
+      action: event.action,
+    })),
+  };
+}

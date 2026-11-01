@@ -6,13 +6,17 @@ import {
   type ExecutionContext,
 } from "@nestjs/common";
 import type { Request } from "express";
-import type { Permission, Role } from "@app/contracts";
+import type { Permission, Role, SessionUser } from "@app/contracts";
 import type { StaffContext, StaffRequest } from "../common/staff/staff-context.js";
+import type { Scope } from "../common/scope/client-scope.js";
 import { AuthService } from "./auth.service.js";
 
 /** What the guard attaches, beyond the staff context handlers already read. */
 export interface SessionRequest extends StaffRequest {
   sessionId?: string;
+  sessionUser?: SessionUser;
+  /** Set by ClientGuard only. ScopeModule reads it to build CLIENT_PRISMA. */
+  scope?: Scope;
 }
 
 /**
@@ -101,6 +105,48 @@ export class SessionGuard implements CanActivate {
 }
 
 /**
+ * The customer-facing guard.
+ *
+ * Accepts a client's token only, and does the one thing the other two do not:
+ * it puts a `Scope` on the request. That is what ScopeModule reads to build
+ * CLIENT_PRISMA, and until this existed scope.module.ts was right to say its
+ * only producer was "a test or a development stub". This is the real one.
+ *
+ * A staff token is refused rather than quietly scoped to nothing. Acme staff
+ * have their own API, and a staff member arriving on a customer route is a
+ * routing mistake rather than a permission question. Refusing also keeps the
+ * invariant ScopeModule relies on: a request either carries a client scope or
+ * never reaches a customer handler at all.
+ */
+@Injectable()
+export class ClientGuard implements CanActivate {
+  constructor(private readonly auth: AuthService) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<Request & SessionRequest>();
+    const token = bearerToken(request);
+
+    if (!token) throw unauthenticated();
+
+    const session = await this.auth.resolve(token);
+    if (!session) throw unauthenticated();
+
+    if (session.user.kind !== "client") {
+      throw new UnauthorizedException({
+        code: "unauthenticated",
+        message: "This is a customer endpoint.",
+      });
+    }
+
+    request.sessionId = session.sessionId;
+    request.sessionUser = session.user;
+    request.scope = { kind: "client", clientId: session.user.client.id };
+
+    return true;
+  }
+}
+
+/**
  * The token, from the Authorization header.
  *
  * Header rather than cookie, and deliberately so: the API serves two clients
@@ -142,12 +188,31 @@ export const CurrentSession = createParamDecorator(
   },
 );
 
+/**
+ * `@CurrentClient() clientId` — the signed-in client, taken from the scope.
+ *
+ * The only sanctioned way for a customer handler to learn which client it is
+ * acting for. Never from a path or body parameter: that is the difference
+ * between a client reading their own orders and reading anyone's.
+ */
+export const CurrentClient = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): string => {
+    const { scope } = context.switchToHttp().getRequest<SessionRequest>();
+
+    if (!scope || scope.kind !== "client") {
+      throw new Error(
+        "No client scope on the request. Add @UseGuards(ClientGuard) to the controller.",
+      );
+    }
+
+    return scope.clientId;
+  },
+);
+
 /** `@CurrentUser() user` — staff or client, for the endpoints that serve both. */
 export const CurrentUser = createParamDecorator(
   (_data: unknown, context: ExecutionContext) => {
-    const request = context
-      .switchToHttp()
-      .getRequest<{ sessionUser?: unknown }>();
+    const request = context.switchToHttp().getRequest<{ sessionUser?: unknown }>();
 
     if (!request.sessionUser) {
       throw new Error(

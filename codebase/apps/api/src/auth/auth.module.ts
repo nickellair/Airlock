@@ -1,7 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 import { AuthController } from "./auth.controller.js";
 import { AuthService } from "./auth.service.js";
-import { SessionGuard, StaffGuard } from "./session.guard.js";
+import { ClientGuard, SessionGuard, StaffGuard } from "./session.guard.js";
 
 /**
  * Global because every other module's controllers use StaffGuard.
@@ -13,7 +13,7 @@ import { SessionGuard, StaffGuard } from "./session.guard.js";
 @Global()
 @Module({
   controllers: [AuthController],
-  providers: [AuthService, StaffGuard, SessionGuard],
-  exports: [AuthService, StaffGuard, SessionGuard],
+  providers: [AuthService, StaffGuard, SessionGuard, ClientGuard],
+  exports: [AuthService, StaffGuard, SessionGuard, ClientGuard],
 })
 export class AuthModule {}
