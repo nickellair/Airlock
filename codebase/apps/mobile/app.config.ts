@@ -7,6 +7,11 @@ import type { ExpoConfig } from "expo/config";
 // one-build-many-releases. Never put a secret here; a bundle is public.
 const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3001";
 
+// "dev" (the default) signs in with any six digits and never calls the API,
+// which is what the demo runs on. "api" uses the real endpoints. See
+// src/lib/config.ts for why the safe default is the offline one.
+const authMode = process.env.EXPO_PUBLIC_AUTH_MODE ?? "dev";
+
 const config: ExpoConfig = {
   name: "airlock",
   slug: "airlock",
@@ -66,6 +71,7 @@ const config: ExpoConfig = {
   },
   extra: {
     apiUrl,
+    authMode,
   },
 };
 

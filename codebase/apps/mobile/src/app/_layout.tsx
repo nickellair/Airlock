@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { FONT_MAP } from "@/lib/fonts";
 import { colors } from "@/theme";
 import { ToastHost } from "@/components/ui";
@@ -13,6 +14,25 @@ import { ToastHost } from "@/components/ui";
 // serif and then snaps.
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ duration: 400, fade: true });
+
+/**
+ * One cache for the app, built at module scope.
+ *
+ * A QueryClient constructed during render is a brand new cache on every
+ * render, which does not fail loudly: it just means nothing is ever cached
+ * and every screen refetches. Same class of mistake as calling
+ * createAnimatedComponent in a render, and same fix.
+ */
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // A phone drops its connection constantly. Two quiet retries absorb
+      // most of that before a screen has to show its offline state.
+      retry: 2,
+      staleTime: 30_000,
+    },
+  },
+});
 
 export default function RootLayout() {
   const [loaded, error] = useFonts(FONT_MAP);
@@ -28,39 +48,41 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
 
   return (
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      {/* Every header is green and both full-screen treatments are dark, so
+    <QueryClientProvider client={queryClient}>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        {/* Every header is green and both full-screen treatments are dark, so
           the status bar is light everywhere and no screen overrides it.
           Note StatusBarProps has no backgroundColor/translucent (RN 0.88
           removed them from StatusBar outright).
           The android bar is configured by the expo-status-bar config plugin. */}
-      <StatusBar style="light" />
-      <ToastHost>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.cream },
-          }}
-        >
-          <Stack.Screen name="index" options={{ animation: "fade" }} />
+        <StatusBar style="light" />
+        <ToastHost>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.cream },
+            }}
+          >
+            <Stack.Screen name="index" options={{ animation: "fade" }} />
 
-          {/* Pushed, not presented as a modal: the design slides it in from
+            {/* Pushed, not presented as a modal: the design slides it in from
               the right and gives it its own full-bleed green header, which a
               modal's inset card would gutter at the top. */}
-          <Stack.Screen name="address" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="address" options={{ animation: "slide_from_right" }} />
 
-          {/* A full-screen takeover with no way to swipe back out: an order
+            {/* A full-screen takeover with no way to swipe back out: an order
               that has been placed cannot be un-placed by a gesture. */}
-          <Stack.Screen
-            name="order-placed"
-            options={{
-              presentation: "fullScreenModal",
-              animation: "fade",
-              gestureEnabled: false,
-            }}
-          />
-        </Stack>
-      </ToastHost>
-    </SafeAreaProvider>
+            <Stack.Screen
+              name="order-placed"
+              options={{
+                presentation: "fullScreenModal",
+                animation: "fade",
+                gestureEnabled: false,
+              }}
+            />
+          </Stack>
+        </ToastHost>
+      </SafeAreaProvider>
+    </QueryClientProvider>
   );
 }

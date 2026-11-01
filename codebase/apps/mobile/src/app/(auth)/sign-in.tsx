@@ -8,10 +8,12 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import { useMutation } from "@tanstack/react-query";
 import { emailSchema } from "@app/contracts";
 import { GoldButton, Text, TextField } from "@/components/ui";
 import { colors, gradients, radii, space } from "@/theme";
 import { useScreenState } from "@/lib/use-screen-state";
+import { auth, AuthError } from "@/lib/auth/auth-client";
 
 const STATES = ["default", "invalid-email", "sending"] as const;
 
@@ -29,13 +31,28 @@ const STATES = ["default", "invalid-email", "sending"] as const;
  */
 export default function SignIn() {
   const state = useScreenState(STATES, "default");
-  const [email, setEmail] = useState(
-    state === "default" ? "" : "chef@restaurant",
-  );
+  const [email, setEmail] = useState(state === "default" ? "" : "chef@restaurant");
 
-  const invalid = state === "invalid-email";
-  const sending = state === "sending";
+  /**
+   * Asking for the code.
+   *
+   * Which adapter answers is decided in src/lib/auth/auth-client.ts, so this
+   * screen reads the same under the demo and against the real API. The
+   * designed states still drive the UI alongside the mutation, which is what
+   * keeps /sign-in?state=sending reviewable without a server.
+   */
+  const sendCode = useMutation({
+    mutationFn: () => auth.requestCode(email),
+    onSuccess: () => router.push({ pathname: "/verify", params: { email } }),
+  });
+
+  const sending = state === "sending" || sendCode.isPending;
   const canSend = emailSchema.safeParse(email).success;
+
+  // The API writes its own human-facing copy and this screen shows it rather
+  // than restating it. See failureFrom() in the auth client.
+  const failure = sendCode.error instanceof AuthError ? sendCode.error.message : null;
+  const invalid = state === "invalid-email";
 
   return (
     <LinearGradient {...gradients.signIn} style={styles.fill}>
@@ -58,11 +75,7 @@ export default function SignIn() {
           <Text variant="display" color={colors.card}>
             Welcome back
           </Text>
-          <Text
-            variant="body"
-            color={colors.onGreenBody}
-            style={styles.lead}
-          >
+          <Text variant="body" color={colors.onGreenBody} style={styles.lead}>
             Sign in with your work email
           </Text>
 
@@ -82,9 +95,9 @@ export default function SignIn() {
               editable={!sending}
             />
 
-            {invalid ? (
+            {invalid || failure ? (
               <Text variant="meta" color={colors.goldSoft}>
-                That doesn&apos;t look like an email address.
+                {failure ?? "That doesn't look like an email address."}
               </Text>
             ) : null}
 
@@ -92,29 +105,16 @@ export default function SignIn() {
               label={sending ? "Sending…" : "Send code"}
               disabled={sending || !canSend}
               disabledLabel={sending ? "Sending…" : "Send code"}
-              onPress={() =>
-                router.push({
-                  pathname: "/verify",
-                  params: { email },
-                })
-              }
+              onPress={() => sendCode.mutate()}
             />
 
-            <Text
-              variant="micro"
-              color={colors.onGreenBody}
-              style={styles.centre}
-            >
+            <Text variant="micro" color={colors.onGreenBody} style={styles.centre}>
               Accounts are created by Acme. Contact your account manager.
             </Text>
           </View>
         </ScrollView>
 
-        <Text
-          variant="micro"
-          color={colors.onGreenFooter}
-          style={styles.footer}
-        >
+        <Text variant="micro" color={colors.onGreenFooter} style={styles.footer}>
           Acme Foods · Dubai, UAE · Closed B2B system
         </Text>
       </KeyboardAvoidingView>
