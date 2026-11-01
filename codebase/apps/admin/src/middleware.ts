@@ -34,24 +34,6 @@ const PUBLIC_PATHS = ["/sign-in"];
  */
 const ALWAYS_ALLOWED = ["/signed-out"];
 
-/**
- * The header the console shell reads to know which page it is drawing.
- *
- * A layout cannot see the current route on the server, and the top bar's
- * heading depends on it. Reading it from `usePathname()` made that heading
- * client-only, so the page had no `h1` at all until JavaScript ran. Middleware
- * already sees every request, so it can simply say.
- */
-export const PATHNAME_HEADER = "x-pathname";
-
-/** Continue, telling the server which path this is. */
-function proceed(request: NextRequest) {
-  const headers = new Headers(request.headers);
-  headers.set(PATHNAME_HEADER, request.nextUrl.pathname);
-
-  return NextResponse.next({ request: { headers } });
-}
-
 function matches(pathname: string, paths: string[]): boolean {
   return paths.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
@@ -62,15 +44,15 @@ export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const signedIn = request.cookies.has(SESSION_COOKIE);
 
-  if (matches(pathname, ALWAYS_ALLOWED)) return proceed(request);
+  if (matches(pathname, ALWAYS_ALLOWED)) return NextResponse.next();
 
   if (matches(pathname, PUBLIC_PATHS)) {
     // Already signed in: there is nothing on the sign-in screen for you.
     if (signedIn) return NextResponse.redirect(new URL("/", request.url));
-    return proceed(request);
+    return NextResponse.next();
   }
 
-  if (signedIn) return proceed(request);
+  if (signedIn) return NextResponse.next();
 
   /**
    * Remember where they were going, so signing in lands them there rather

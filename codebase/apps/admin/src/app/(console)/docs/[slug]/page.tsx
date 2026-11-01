@@ -49,6 +49,27 @@ async function Article({
   const articles = await listArticles();
   const article = articles.find((entry) => entry.slug === slug);
 
+  /*
+   * An unknown slug renders the not-found page, but under a 200 rather than a
+   * 404, and that cannot be fixed from this file. Three things were measured
+   * against a production build before settling for it:
+   *
+   *  - `dynamicParams = false` is the usual way to reject an unlisted param.
+   *    It fails the build here: "Route segment config dynamicParams is not
+   *    compatible with nextConfig.cacheComponents". The migration guide says
+   *    to delete the export and call `notFound()` instead, which is this.
+   *  - Awaiting `params` above this boundary does not help either. Measured:
+   *    still 200, because the console layout streams its own shell first and
+   *    the status is committed with it, long before this component runs.
+   *  - Making the route dynamic would allow a real 404 and is the one thing
+   *    forbidden outright: the container has no `src/content` to render from.
+   *
+   * So the body is right and the status is wrong, for every reader of an
+   * authenticated internal console that no crawler sees. Fixing it properly
+   * means rejecting the slug in middleware, which would need the article list
+   * hardcoded there and would cost the feature its whole point: adding an
+   * article is dropping a file in a folder and nothing else.
+   */
   if (!article) notFound();
 
   const { Content } = article;
@@ -79,14 +100,23 @@ async function Article({
   );
 }
 
-/** Holds the two columns while the slug resolves, so nothing jumps. */
+/**
+ * Holds the two columns while the slug resolves, so nothing jumps.
+ *
+ * `aria-busy` and the screen-reader line are not decoration: every other
+ * skeleton in the app carries them (`_components/section-skeleton.tsx`), and
+ * without them this one is a silent pause followed by content appearing
+ * unannounced. `animate-pulse` matches those too, so a wait looks the same
+ * wherever it happens.
+ */
 function Loading() {
   return (
-    <div className="flex flex-col gap-8 lg:flex-row lg:gap-10">
+    <div className="flex flex-col gap-8 lg:flex-row lg:gap-10" aria-busy="true">
+      <span className="sr-only">Loading article</span>
       <div className="lg:w-52 lg:flex-none" />
       <div className="min-w-0 flex-1">
-        <div className="h-8 w-64 rounded-control bg-sunken" />
-        <div className="mt-3 h-5 w-full max-w-prose rounded-control bg-sunken" />
+        <div className="h-8 w-64 animate-pulse rounded-control bg-sunken" />
+        <div className="mt-3 h-5 w-full max-w-prose animate-pulse rounded-control bg-sunken" />
       </div>
     </div>
   );
