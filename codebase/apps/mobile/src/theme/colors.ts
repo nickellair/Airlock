@@ -53,8 +53,9 @@ export const colors = {
   onGreenBody: "#aecabd",
   /** Placeholder and icon inside the green search field. */
   onGreenFaint: "#8ea99c",
-  /** The sign-in footer, the dimmest readable step. */
-  onGreenFooter: "#5f7a6d",
+  /** The sign-in footer: the dimmest step that still clears WCAG AA (4.60:1
+   * on `green`). Anything darker fails, which is why this is not dimmer. */
+  onGreenFooter: "#8aa598",
 
   /** The gold gradient's end stop. Note this is NOT goldDk. */
   goldGradientEnd: "#b08a35",
