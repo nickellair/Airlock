@@ -2,6 +2,11 @@ import { signInCodeSchema, type SessionUser, type SignedIn } from "@app/contract
 import { apiUrl, authMode } from "@/lib/config";
 import { CLIENT } from "@/lib/data";
 import { clearToken, readToken, saveToken } from "./session";
+import { AuthError, FALLBACK_MESSAGE, authErrorFromBody } from "./failure";
+
+// Re-exported so screens have one import for signing in, rather than needing
+// to know which half of this folder each piece came from.
+export { AuthError };
 
 /**
  * Signing in, as a port with two adapters.
@@ -29,17 +34,6 @@ export interface AuthClient {
   verifyCode(email: string, code: string): Promise<SessionUser>;
 
   signOut(): Promise<void>;
-}
-
-/** A sign-in failure the UI can show. `code` is stable, `message` is for a person. */
-export class AuthError extends Error {
-  constructor(
-    message: string,
-    readonly code: string,
-  ) {
-    super(message);
-    this.name = "AuthError";
-  }
 }
 
 // --- the demo adapter ----------------------------------------------------
@@ -115,30 +109,15 @@ async function post<T>(path: string, body: unknown, token?: string): Promise<T> 
 /**
  * Turns an error response into an AuthError.
  *
- * The API deliberately answers every sign-in failure with the one code
- * `unauthenticated`, so that nothing distinguishes a wrong code on a real
- * account from any code on an address that does not exist. What it varies is
- * `message`, which it writes for a person to read.
- *
- * Those strings are already this app's copy, word for word: the API's
- * `SAYS.wrongCode` is "That code isn't right. Try again.", which is what the
- * Code screen was designed to say. So the message is shown as it arrives
- * rather than being mapped to a local string that could drift from it.
+ * The reading of the envelope lives in ./failure.ts, where it is unit tested
+ * against a response captured from the running API. All this adds is the part
+ * that cannot be tested without a network: a body that is not JSON at all.
  */
 async function failureFrom(response: Response): Promise<AuthError> {
-  const fallback = "Something went wrong. Try again.";
-
   try {
-    const body = (await response.json()) as {
-      error?: { code?: string; message?: string };
-    };
-
-    return new AuthError(
-      body.error?.message ?? fallback,
-      body.error?.code ?? "unknown",
-    );
+    return authErrorFromBody(await response.json());
   } catch {
-    return new AuthError(fallback, "unknown");
+    return new AuthError(FALLBACK_MESSAGE, "unknown");
   }
 }
 
