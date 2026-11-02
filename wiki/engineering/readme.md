@@ -2,7 +2,8 @@
 
 How airlock is built, and why it's built that way. For *what* we're building, start at
 [Product › Overview](../product/01-overview.md). For getting a machine running, go to
-[Development](development/readme.md).
+[Development](development/readme.md). For what stands between the customer app and a
+tester's phone, go to [UAT](uat-plan.md).
 
 ## The shape of it
 
