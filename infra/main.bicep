@@ -126,8 +126,8 @@ var tags = {
 /**
  * Both apps need the other's address, and neither may reference the other.
  *
- * The admin needs the API's internal FQDN for API_URL; the API needs the
- * admin's external FQDN for the links inside invitation emails. Reading
+ * The admin needs the API's FQDN for API_URL; the API needs the admin's for
+ * the links inside invitation emails. Reading
  * `.properties.configuration.ingress.fqdn` in both directions is a circular
  * dependency and fails to compile (BCP079).
  *
@@ -135,11 +135,17 @@ var tags = {
  * `<app>.internal.<domain>` when not — and `defaultDomain` belongs to the
  * environment, which both apps already depend on. So both addresses are
  * derived from the environment and neither app refers to the other.
+ *
+ * THAT DETERMINISM IS WHY THE INGRESS FLIP WAS NEVER ONE LINE. The API used
+ * to be `<app>.internal.<domain>`, and flipping `external` without changing
+ * this line would have left the admin pointed at a name that no longer
+ * resolves. The admin would have started failing every read, in a deployment
+ * whose only intended change was to let a phone in.
  */
 var defaultDomain = containerEnvironment.properties.defaultDomain
-var apiInternalFqdn = '${apiAppName}.internal.${defaultDomain}'
+var apiFqdn = '${apiAppName}.${defaultDomain}'
 var adminExternalUrl = 'https://${adminAppName}.${defaultDomain}'
-var apiBaseUrl = empty(adminApiUrlOverride) ? 'https://${apiInternalFqdn}' : adminApiUrlOverride
+var apiBaseUrl = empty(adminApiUrlOverride) ? 'https://${apiFqdn}' : adminApiUrlOverride
 
 /**
  * The password is percent-encoded because it sits in the middle of a URL.
@@ -497,26 +503,37 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
       activeRevisionsMode: 'Single'
       ingress: {
         /**
-         * Internal. Nothing in a browser ever reaches the API.
+         * External, so the customer app can reach it.
          *
-         * Every admin-to-API call is server-side — lib/api/client.ts is
-         * `server-only`, and the product photo proxy streams through the Next
-         * server using relative URLs. There is no NEXT_PUBLIC_ variable.
+         * This was internal until the mobile app needed it. React Native bakes
+         * EXPO_PUBLIC_API_URL into its bundle at build time and a device has
+         * nothing to resolve an `.internal.` name with, so there was no way to
+         * ship a phone build without this. See the decision log entry for the
+         * flip, which supersedes D1 of 2026-10-22.
          *
-         * This does block the React Native app, which bakes
-         * EXPO_PUBLIC_API_URL into its bundle and cannot reach an internal
-         * name. Flipping `external` to true is an in-place update, but the
-         * API has no CORS and no rate limiting today, so that flip is more
-         * than one line.
+         * What had to land first, and did: per-IP rate limiting on the three
+         * endpoints that take no session (see apps/api/src/auth/throttle.ts).
+         * Those three are now the whole public attack surface; everything else
+         * is behind SessionGuard, StaffGuard or ClientGuard.
+         *
+         * CORS is deliberately still absent. A React Native fetch is not
+         * browser-enforced and the API sets no cookies, so there is nothing
+         * for CORS to permit. Add it when a browser client exists, not before.
          */
-        external: false
+        external: true
         targetPort: 3001
         transport: 'auto'
-        // Permitted, not required. Lets API_URL fall back to http:// if the
-        // managed certificate does not cover the two-label internal name,
-        // without an ingress change. The traffic never leaves the
-        // environment's internal network either way.
-        allowInsecure: true
+        /**
+         * No plaintext, now that this is on the internet.
+         *
+         * It was permitted while ingress was internal, because the managed
+         * certificate does not cover the two-label `.internal.` name and the
+         * traffic never left the environment's own network. Neither is true
+         * any more: the external FQDN is covered, and Android release builds
+         * block cleartext by default, so a phone could not use http even if
+         * this allowed it.
+         */
+        allowInsecure: false
       }
       registries: [
         {
@@ -571,6 +588,18 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
             // Invitation emails embed this. The default is localhost, which
             // would send staff a dead link.
             { name: 'ADMIN_URL', value: adminExternalUrl }
+            /**
+             * One proxy in front: the Container Apps ingress.
+             *
+             * Express needs this to work `req.ip` back out of X-Forwarded-For,
+             * and the rate limiter on the auth endpoints counts per IP, so a
+             * wrong number here does not fail loudly. Too low and every caller
+             * looks like the ingress and shares one budget; too high and a
+             * caller can forge an address and mint its own. Verify after any
+             * ingress change: two callers on different addresses must throttle
+             * independently.
+             */
+            { name: 'TRUST_PROXY_HOPS', value: '1' }
             { name: 'DATABASE_URL', secretRef: 'database-url' }
             { name: 'AUTH_SECRET', secretRef: 'auth-secret' }
             { name: 'SMTP_URL', secretRef: 'smtp-url' }
@@ -755,7 +784,10 @@ output registryName string = registry.name
 output adminAppName string = admin.name
 output adminUrl string = 'https://${admin.properties.configuration.ingress.fqdn}'
 output apiAppName string = api.name
-output apiInternalUrl string = apiBaseUrl
+// Public since the ingress flip, and the value an EAS build bakes in as
+// EXPO_PUBLIC_API_URL. Read from real ingress rather than the derived name,
+// so a deploy reports the address that actually exists.
+output apiUrl string = 'https://${api.properties.configuration.ingress.fqdn}'
 output postgresFqdn string = postgres.properties.fullyQualifiedDomainName
 output postgresDatabase string = databaseName
 output photoStorageAccount string = storage.name

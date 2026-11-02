@@ -148,8 +148,16 @@ impermanent: with `maxReplicas: 2`, a photo uploaded through one replica was a
 
 ## What is deliberately missing
 
-**The mobile app cannot reach the API.** Ingress is internal, and
-`EXPO_PUBLIC_API_URL` is baked into the Expo bundle at build time, so a device
-on a mobile network has nothing to resolve. Flipping `external` to true is an
-in-place update — but the API has no CORS configuration and no rate limiting,
-so that flip is more than one line.
+**No CORS, and no WAF in front of the API.** Since 2 Nov 2026 the API has a
+public FQDN so the customer app can reach it, and the three endpoints that take
+no session are rate limited per IP. CORS was left out on purpose: a React
+Native fetch is not browser-enforced and the API sets no cookies, so there is
+nothing for it to permit. The first browser client that is not the admin will
+need it. See
+[the ingress entry](decision-log/2026-11-02-api-public-ingress.md).
+
+**Verify `TRUST_PROXY_HOPS` after any ingress change.** The rate limits count
+per IP, and Express only recovers the caller's address from `X-Forwarded-For`
+if it is told how many hops to trust. Both failure modes are silent: too low
+and every caller shares one budget, too high and a caller can forge an address.
+Two callers on different addresses must throttle independently.
