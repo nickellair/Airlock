@@ -25,11 +25,17 @@ import {
   type SetThemeInput,
   type VerifyCodeInput,
 } from "@app/contracts";
+import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { ActingStaff } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 import { AuthService, type SignInContext } from "./auth.service.js";
 import { callerIp } from "./device.js";
+import {
+  PASSWORD_THROTTLE,
+  REQUEST_CODE_THROTTLE,
+  VERIFY_CODE_THROTTLE,
+} from "./throttle.js";
 import {
   CurrentSession,
   CurrentUser,
@@ -55,6 +61,8 @@ export class AuthController {
    */
   @Post("code")
   @HttpCode(HttpStatus.ACCEPTED)
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: REQUEST_CODE_THROTTLE })
   async requestCode(
     @Body(zodPipe(requestCodeSchema)) body: RequestCodeInput,
     @Req() request: Request,
@@ -66,6 +74,8 @@ export class AuthController {
 
   @Post("code/verify")
   @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: VERIFY_CODE_THROTTLE })
   async verifyCode(
     @Body(zodPipe(verifyCodeSchema)) body: VerifyCodeInput,
     @Req() request: Request,
@@ -76,6 +86,8 @@ export class AuthController {
   /** The optional password branch. Staff only; see the service. */
   @Post("password")
   @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: PASSWORD_THROTTLE })
   async signInWithPassword(
     @Body(zodPipe(passwordSignInSchema)) body: PasswordSignInInput,
     @Req() request: Request,

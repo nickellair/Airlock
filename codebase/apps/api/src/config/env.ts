@@ -27,6 +27,27 @@ export const envSchema = z.object({
   DATABASE_URL: z.string().url(),
 
   /**
+   * How many reverse proxies sit in front of this API.
+   *
+   * Express works `req.ip` back from the right-hand end of X-Forwarded-For,
+   * trusting this many hops. It is what makes a per-IP rate limit mean
+   * anything. At 0 behind a proxy every caller looks like the proxy and the
+   * limit becomes one shared budget; set it higher than the real number of
+   * hops and a caller can prepend a forged address and mint a budget of its
+   * own. Both failures are quiet, which is why this is configuration rather
+   * than a constant.
+   *
+   * 0 in development, where nothing is in front. Azure Container Apps ingress
+   * is one hop. Verify it after any ingress change rather than assuming: two
+   * callers on different addresses must throttle independently.
+   *
+   * Note this is deliberately NOT what `callerIp` in auth/device.ts does.
+   * That one reads the left-hand end for a history row a person reads, and
+   * says in its own comment that it must not be reused for a rate limit.
+   */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+
+  /**
    * Where uploaded product photos are written.
    *
    * A directory today; Azure Blob Storage in production, which is a change of

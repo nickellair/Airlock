@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { LoggerModule } from "nestjs-pino";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { AppController } from "./app.controller.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { AppService } from "./app.service.js";
@@ -18,6 +19,7 @@ import { PrismaModule } from "./prisma/prisma.module.js";
 import { SearchModule } from "./search/search.module.js";
 import { StaffAccountsModule } from "./staff/staff.module.js";
 import { validateEnv } from "./config/env.js";
+import { REQUEST_CODE_THROTTLE } from "./auth/throttle.js";
 import { pinoHttpOptions } from "./config/logger.js";
 
 @Module({
@@ -36,6 +38,30 @@ import { pinoHttpOptions } from "./config/logger.js";
 
     // Logging, redaction and request ids: see config/logger.ts.
     LoggerModule.forRoot({ pinoHttp: pinoHttpOptions }),
+
+    /**
+     * Rate limiting, configured here and applied nowhere by default.
+     *
+     * Registered so ThrottlerGuard has something to read, and deliberately
+     * not bound as an APP_GUARD. The admin panel calls this API server-side,
+     * so every one of its reads arrives from one address; a global per-IP
+     * limit would meter the whole admin panel through that single budget.
+     * The guard is attached by hand to the three routes that take no session.
+     * The default below is the one those routes override. See auth/throttle.ts.
+     */
+    ThrottlerModule.forRoot({
+      // The library's own wording is "ThrottlerException: Too Many Requests",
+      // and the global filter passes a message straight through to the
+      // caller, so without this the class name reaches a person's screen.
+      errorMessage: "Too many attempts. Wait a few minutes and try again.",
+      throttlers: [
+        {
+          name: "default",
+          limit: REQUEST_CODE_THROTTLE.limit,
+          ttl: REQUEST_CODE_THROTTLE.ttl,
+        },
+      ],
+    }),
 
     PrismaModule,
     // Both global: AuthModule provides the guard every staff controller

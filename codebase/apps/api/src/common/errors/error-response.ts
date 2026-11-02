@@ -32,6 +32,7 @@ export type ErrorCode =
   | "forbidden"
   | "not_found"
   | "conflict"
+  | "rate_limited"
   | "internal";
 
 /** The code a bare HttpException maps to when it carries none of its own. */
@@ -47,6 +48,11 @@ export function codeForStatus(status: number): ErrorCode {
       return "not_found";
     case 409:
       return "conflict";
+    // The auth endpoints are the only routes that throttle. Without this a
+    // 429 fell through to "internal", which told a client the wrong thing
+    // about whose fault it was and whether waiting would help.
+    case 429:
+      return "rate_limited";
     default:
       return "internal";
   }

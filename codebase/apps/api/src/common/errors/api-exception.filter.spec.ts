@@ -1,4 +1,5 @@
 import { ForbiddenException, NotFoundException } from "@nestjs/common";
+import { ThrottlerException } from "@nestjs/throttler";
 import type { Logger } from "nestjs-pino";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -29,6 +30,17 @@ function run(exception: unknown, requestId?: string) {
 }
 
 describe("ApiExceptionFilter", () => {
+  it("calls a throttled request rate_limited, not internal", () => {
+    // ThrottlerException is a plain HttpException carrying a 429 and no code
+    // of its own, so it lands in the same branch as any other bare throw.
+    // Before 429 was mapped it fell through to "internal", which told the
+    // caller the server had broken rather than that it should wait.
+    const { status, body } = run(new ThrottlerException());
+
+    expect(status).toBe(429);
+    expect(body.error.code).toBe("rate_limited");
+  });
+
   it("turns a ZodError into a 400 that names the offending fields", () => {
     const schema = z.object({ lines: z.array(z.object({ quantity: z.number() })) });
     const parsed = schema.safeParse({ lines: [{ quantity: "two" }] });
