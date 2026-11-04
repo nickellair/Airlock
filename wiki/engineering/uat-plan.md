@@ -4,8 +4,66 @@ What has to be true before a tester can install an Android build, place an order
 on a phone, and have Acme staff see it in the admin panel. Written down because
 most of the work is not in the app: it is ingress, DNS and data.
 
-**Status as of 2 Nov 2026.** Workstream 1 has landed in code and is waiting on a
+**Status as of 4 Nov 2026.** Workstream 1 has landed in code and is waiting on a
 deploy. Everything else is open.
+
+## Remaining work
+
+Tick as each is verified. Ordering matters only where noted; the Brevo item has
+DNS lead time, so it should run alongside everything else rather than after.
+
+**Blocking, and owned outside engineering**
+
+- [ ] Verify `acmefoods.example` in Brevo. No client can sign in on a device until
+      this passes, and there is no workaround. Confirm by checking Brevo's own
+      transactional log, not ours: the API returns `202` either way.
+
+**Infrastructure, one approved command each**
+
+- [ ] Deploy the Bicep so the ingress flip, `allowInsecure: false` and
+      `TRUST_PROXY_HOPS` take effect. Committed already; CI rolls images only.
+- [ ] Record the resulting API FQDN. No production hostname exists anywhere in
+      this repo, and Workstream 3 bakes this value into the build.
+- [ ] Verify `TRUST_PROXY_HOPS`: two callers on different addresses must
+      throttle independently. Wrong either way and it fails silently.
+- [ ] Rotate `ACME_PG_PASSWORD`. Coordinate the password manager, the environment
+      `infra/dev.bicepparam` reads, and the `airlock-dev-secrets` variable
+      group together, or the pipeline's `DATABASE_URL` stops matching.
+
+**Workstream 2, data**
+
+- [ ] Add a manually triggered, environment-gated `Seed` stage to
+      `azure-pipelines.yml`, with `admin:bootstrap` folded in.
+- [ ] Run it, then point one client's email at an inbox the tester controls.
+- [ ] Confirm that client's approved range is non-empty. An empty range signs in
+      fine and fails only at checkout.
+
+**Workstream 3, the APK**
+
+- [ ] `eas init` to link an Expo project.
+- [ ] Add a `uat` profile: `android.buildType: "apk"`, `node: "24.21.0"`, and
+      both `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_AUTH_MODE: "api"`.
+- [ ] Add an `eas-build-post-install` hook building `@app/contracts`.
+- [ ] `npx expo install --check` before the first prebuild.
+
+**Workstream 4, release-build holes**
+
+- [ ] Guard the `/dev` long-press in `src/app/index.tsx` behind `__DEV__`.
+- [ ] Decide whether `?state=` harnesses ship in a release build.
+- [ ] Make a misconfigured build fail loudly instead of silently serving
+      fixtures from `src/lib/config.ts`.
+
+**Known defects, not blockers**
+
+- [ ] Choosing a delivery address has no effect. The cart always sends
+      `addresses[0]`, and `address.tsx` discards the selection on `router.back()`.
+
+**Local environment**
+
+- [ ] Remove `export NODE_ENV=development` from `~/.zprofile`. It makes
+      `next build` load React's development build during prerender, which fails
+      as `Cannot read properties of null (reading 'useContext')` on
+      `/_global-error`. Until then, prefix with `env -u NODE_ENV`.
 
 ## The five blockers
 
