@@ -589,6 +589,23 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
             // would send staff a dead link.
             { name: 'ADMIN_URL', value: adminExternalUrl }
             /**
+             * The sender Brevo will actually accept.
+             *
+             * The schema default is no-reply@acmefoods.example, and Brevo
+             * refuses it: the address is not a verified sender and the domain
+             * is not authenticated, so mail is accepted over SMTP and then
+             * rejected internally. The API cannot see that happen. It logs a
+             * successful send and returns 202 either way, which is why this
+             * went unnoticed for a fortnight.
+             *
+             * app@acmefoods.example is verified as a single sender, which is
+             * what makes it send at all. Its DKIM is still Brevo's default
+             * rather than one for acmefoods.example, so DMARC does not align
+             * and placement is not guaranteed. Authenticating the domain is
+             * the real fix and is still outstanding.
+             */
+            { name: 'MAIL_FROM', value: 'Acme Foods <app@acmefoods.example>' }
+            /**
              * One proxy in front: the Container Apps ingress.
              *
              * Express needs this to work `req.ip` back out of X-Forwarded-For,
