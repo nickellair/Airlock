@@ -119,7 +119,11 @@ export default function Splash() {
     <Pressable
       style={styles.screen}
       onPress={() => router.replace("/sign-in")}
-      onLongPress={() => router.push("/dev")}
+      // Development only, like the Account row that leads to the same place.
+      // This one was missed, so a release build opened the screen-state index
+      // on a long press of the mark, and `scheme: "airlock"` made it
+      // reachable by deep link besides.
+      onLongPress={__DEV__ ? () => router.push("/dev") : undefined}
       accessibilityRole="button"
       accessibilityLabel="airlock. Tap to continue."
     >

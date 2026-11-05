@@ -13,6 +13,7 @@ import { emailSchema } from "@app/contracts";
 import { GoldButton, Text, TextField } from "@/components/ui";
 import { colors, gradients, radii, space } from "@/theme";
 import { useScreenState } from "@/lib/use-screen-state";
+import { usesApi } from "@/lib/config";
 import { auth, ApiError } from "@/lib/auth/auth-client";
 
 const STATES = ["default", "invalid-email", "sending"] as const;
@@ -113,6 +114,25 @@ export default function SignIn() {
             </Text>
           </View>
         </ScrollView>
+
+        {/* The one place the app says out loud which build this is.
+            config.ts falls back to demo mode silently when the build-time
+            variables are missing, by design, so the demo still works when
+            nobody set anything. The cost is that a UAT build meant for the
+            API is indistinguishable from a working one: it signs in on any
+            six digits, shows a full catalogue and accepts an order, and none
+            of it leaves the phone. Saying so here costs a line of fine print
+            and removes the only failure in this app that looks like success.
+
+            Quaternary by visual-hierarchy: it sits in the footer tier with
+            the existing line, below the one primary action, in the gold the
+            screen already uses for labels so it is findable without
+            competing. */}
+        {!usesApi ? (
+          <Text variant="micro" color={colors.goldSoft} style={styles.centre}>
+            Demo build · data is bundled, orders are not sent
+          </Text>
+        ) : null}
 
         <Text variant="micro" color={colors.onGreenFooter} style={styles.footer}>
           Acme Foods · Dubai, UAE · Closed B2B system
