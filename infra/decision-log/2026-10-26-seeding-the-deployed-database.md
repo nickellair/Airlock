@@ -80,3 +80,50 @@ Two independent levers, and the cheaper one is not infrastructure.
 - Add the manual `Seed` stage to `azure-pipelines.yml` (D2), environment-gated.
 - Note in `infra/README.md` that reseeding no longer requires a firewall rule
   once that stage exists.
+
+## Implemented, 7 Nov 2026
+
+The `Seed` stage D2 asked for is now in `azure-pipelines.yml`: `trigger: manual`,
+`dependsOn: Migrate`, `environment: airlock-dev`, with `admin:bootstrap`
+folded in after the seed. `Deploy` deliberately does not depend on it, so code
+still ships without data. It needs one new value in the
+`airlock-dev-secrets` group, `ADMIN_PASSWORD`.
+
+### D3's check is now code, and it was scoped too narrowly
+
+D3 says to count products whose `imageUrl` points at `/media/products/` before
+a reset, because blobs outlive the rows that reference them. That check now runs
+as a stage step: `pnpm seed:preflight`, which is
+`apps/api/prisma/check-seed-safety.ts`. It fails the stage rather than printing
+a number, and `SEED_FORCE=1` in the variable group is the deliberate override.
+
+The scoping was the part worth correcting. "Before any `--reset`" is not far
+enough. `wipe()` only runs on `--reset`, which makes a plain `pnpm db:seed` read
+as safe, and the Database stage running it twice to prove idempotency reinforces
+that reading. But idempotent against the fixtures is not the same as harmless to
+a database somebody has been using. Every step upserts with `update: fields`,
+and those field sets include columns the admin panel owns:
+
+- `product.imageUrl`, reverted to the fixture path. No fixture points at
+  `/media/products/`, so every uploaded photo is orphaned. This is the only
+  unrecoverable one, and the only one the preflight fails on.
+- `client.email`, reverted to the fixture address. This is the column the UAT
+  plan says to point at a tester's inbox, so that edit does not survive a
+  reseed. The preflight warns.
+- `address.removedAt`, set back to null, so an address an Administrator removed
+  comes back. Only an Administrator can remove it again. The preflight warns.
+
+Orders are genuinely safe: `seedOrders` skips any `reference` that already
+exists rather than upserting, because an order is frozen once placed.
+
+Verified by doing it rather than by reading it. Pointing two products at
+`/media/products/` and one client at a different address made the preflight
+refuse with a non-zero exit; `SEED_FORCE=1` made it continue; and the restoring
+`pnpm db:seed` reverted both edits, which is the behaviour described above
+observed directly.
+
+### Still open from Next steps
+
+- Batching the `--reset` writes (D1) is not done.
+- `infra/README.md` still does not mention that reseeding no longer needs a
+  firewall rule.
