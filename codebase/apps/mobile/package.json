@@ -43,7 +43,8 @@
     "check:tokens": "node scripts/check-tokens.mjs",
     "test": "vitest run",
     "media": "node scripts/copy-media.mjs",
-    "fixtures": "node scripts/build-fixtures.mjs"
+    "fixtures": "node scripts/build-fixtures.mjs",
+    "eas-build-post-install": "pnpm --filter @app/contracts build"
   },
   "private": true
 }

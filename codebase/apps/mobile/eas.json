@@ -11,6 +11,17 @@
         "EXPO_PUBLIC_API_URL": "http://localhost:3001"
       }
     },
+    "uat": {
+      "distribution": "internal",
+      "node": "24.21.0",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://ca-airlock-api-dev.example.uaenorth.azurecontainerapps.io",
+        "EXPO_PUBLIC_AUTH_MODE": "api"
+      }
+    },
     "staging": {
       "distribution": "internal",
       "channel": "staging",
