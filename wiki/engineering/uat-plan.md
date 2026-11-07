@@ -55,9 +55,15 @@ DNS lead time, so it should run alongside everything else rather than after.
 
 **Workstream 2, data**
 
-- [ ] Add a manually triggered, environment-gated `Seed` stage to
-      `azure-pipelines.yml`, with `admin:bootstrap` folded in.
-- [ ] Run it, then point one client's email at an inbox the tester controls.
+- [x] Add a manually triggered, environment-gated `Seed` stage to
+      `azure-pipelines.yml`, with `admin:bootstrap` folded in. Written and
+      checked, not yet run.
+- [ ] Add `ADMIN_PASSWORD` to the `airlock-dev-secrets` variable group, 10 to
+      200 characters. It is the only new value the stage needs, and the stage
+      fails without it.
+- [ ] Run the stage, then point one client's email at an inbox the tester
+      controls. In that order: the seed overwrites `client.email`, so the edit
+      does not survive a later run.
 - [ ] Confirm that client's approved range is non-empty. An empty range signs in
       fine and fails only at checkout.
 
@@ -105,7 +111,7 @@ Each was verified in code rather than assumed.
 | 1   | The API had no public address                                       | `infra/main.bicep` ingress                                                               | Done, deployed and verified |
 | 2   | No rate limiting, and the flip was gated on it                      | no throttler dependency, no `APP_GUARD`                                                  | Done                        |
 | 3   | Every EAS profile ships the offline demo, and none builds an `.apk` | `codebase/apps/mobile/eas.json`                                                          | Open                        |
-| 4   | The deployed database is empty                                      | `azure-pipelines.yml` Migrate runs `db:deploy` and `db:check`, never `db:seed`           | Open                        |
+| 4   | The deployed database is empty                                      | `azure-pipelines.yml` Migrate runs `db:deploy` and `db:check`, never `db:seed`           | Seed stage written, not run |
 | 5   | Client sign-in needs working email, which had no sender             | [decision log, 21 Oct](../../infra/decision-log/2026-10-21-email-sender-not-verified.md) | Sends; placement unproven   |
 
 **Blocker 5 was recorded as having no workaround. That was wrong,** and the
@@ -176,18 +182,27 @@ is binding: seeding the deployed database runs **inside Azure as a manually
 triggered, environment-gated pipeline stage**, never from a workstation. The
 only Postgres firewall rule allows Azure services, not arbitrary client IPs.
 
-1. Add a `Seed` stage to `azure-pipelines.yml` modelled on `Migrate`: manual
-   trigger, `environment: airlock-dev`, variable group
-   `airlock-dev-secrets`.
-2. Fold `pnpm admin:bootstrap` into it. Seeded staff rows carry no password by
-   design, and the script has the same firewall constraint as the seed.
-3. Before any `--reset`, count products whose `imageUrl` points at
-   `/media/products/`. Non-zero means uploaded photos would be orphaned.
-4. Point one client's email at an inbox the tester controls, through
-   `/clients/[clientId]` in the admin. Seeded client domains are fictional and
-   will bounce.
+The stage exists as of 7 Nov: `trigger: manual`, `dependsOn: Migrate`,
+`environment: airlock-dev`, four steps after the usual Node setup. What is
+left is running it.
 
-Two traps worth an afternoon each:
+1. ✅ The `Seed` stage, modelled on `Migrate`. `Deploy` deliberately does not
+   depend on it, so code still ships without data, and a manual stage can be
+   started against an earlier run without rebuilding.
+2. ✅ `admin:bootstrap` folded in, after the seed rather than before. It targets
+   `app@acmefoods.example` on purpose, which is the single row in `staff.json`:
+   that row claims a password but carries no hash, because the seed writes
+   `passwordSetAt` and never a credential. Bootstrapping a different address
+   would leave two Administrators, one unable to sign in.
+3. ✅ The uploaded-photo count is now a step rather than a thing to remember:
+   `pnpm seed:preflight` fails the stage instead of printing a number.
+   `SEED_FORCE=1` in the variable group is the deliberate override.
+4. Add `ADMIN_PASSWORD` to the variable group, then run the stage and approve
+   the environment.
+5. Point one client's email at an inbox the tester controls, through
+   `/clients/[clientId]` in the admin. Do this after seeding, not before.
+
+Three traps worth an afternoon each:
 
 - `findSubject` checks **Staff before Client**. If the tester's address exists
   in both tables they get a staff session and `/me/*` answers "This is a
@@ -197,6 +212,21 @@ Two traps worth an afternoon each:
   There is no per-product "add to range" control in the admin;
   `addApprovedProducts` has no callers and the spreadsheet import is the only
   wired path. Seeding supplies the range, so verify it landed.
+- **A reseed is not a no-op against a database in use, and it reads like one.**
+  `wipe()` only runs on `--reset`, and CI seeds twice to prove idempotency, so
+  plain `pnpm db:seed` looks harmless. Every step upserts with `update: fields`,
+  and those field sets include `product.imageUrl` (reverting uploaded photos to
+  the fixture path and orphaning the blobs), `client.email` (reverting the
+  tester redirection) and `address.removedAt` (resurrecting a removed address).
+  Orders are the exception and are genuinely safe, because `seedOrders` skips an
+  existing `reference` rather than upserting. `seed:preflight` now fails on the
+  first of those and warns on the other two.
+- **Two of the 2133 seeded client addresses are on real domains,**
+  `procurement@copperpotkitchen.example` and `orders@saltwaterfishbar.example`. The other
+  2131 are `@*.invalid` and bounce harmlessly. Now that mail actually sends,
+  requesting a code for either of those two delivers to a third party. Worth
+  pointing them at `.invalid` addresses in the fixtures before the tester starts
+  poking at sign-in.
 
 ## Workstream 3 · Make EAS produce a UAT APK
 
