@@ -1,4 +1,5 @@
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -12,7 +13,9 @@ import {
 } from "@/components/icons";
 import { AssistantButton } from "@/components/domain/assistant";
 import { ACCOUNT_MANAGER, CLIENT } from "@/lib/data";
-import { useAddresses } from "@/lib/data/queries";
+import { useAddresses, useSessionClient } from "@/lib/data/queries";
+import { auth } from "@/lib/auth/auth-client";
+import { usesApi } from "@/lib/config";
 import { colors, gradients, radii, scrollBottomInset, space } from "@/theme";
 import { initial } from "@/lib/format";
 
@@ -29,15 +32,36 @@ import { initial } from "@/lib/format";
  */
 export default function Account() {
   const { data: addresses = [] } = useAddresses();
+  const { data: client } = useSessionClient();
+  const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
 
+  /**
+   * Signing out has to clear three things, not one.
+   *
+   * This used to navigate and nothing else, which left the bearer token in
+   * secure storage, the session alive on the server, and every answered query
+   * in the cache. The next client to sign in on the device would have seen
+   * the previous one's catalogue until each query happened to refetch.
+   */
   const signOut = () =>
     Alert.alert("Sign out?", "You'll need a new code emailed to you to sign back in.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Sign out",
         style: "destructive",
-        onPress: () => router.replace("/sign-in"),
+        onPress: () => {
+          void (async () => {
+            try {
+              await auth.signOut();
+            } finally {
+              // Whatever happened on the wire, this device ends up at sign-in
+              // with nothing cached from the session that just ended.
+              queryClient.clear();
+              router.replace("/sign-in");
+            }
+          })();
+        },
       },
     ]);
 
@@ -54,19 +78,19 @@ export default function Account() {
         <LinearGradient {...gradients.greenCta} style={styles.profile}>
           <IconTile size={44} background={colors.gold} radius={radii.tile}>
             <Text variant="cardTitle" color={colors.onGold}>
-              {initial(CLIENT.name)}
+              {initial(client?.name ?? "")}
             </Text>
           </IconTile>
 
           <View style={styles.profileText}>
             <Text variant="cardTitle" color={colors.card} numberOfLines={1}>
-              {CLIENT.name}
+              {client?.name ?? "Your account"}
             </Text>
             <Text variant="micro" color={colors.goldSoft}>
-              {CLIENT.code}
+              {client?.code ?? ""}
             </Text>
             <Text variant="micro" color={colors.onGreenBody} numberOfLines={1}>
-              {CLIENT.email}
+              {client?.email ?? ""}
             </Text>
           </View>
         </LinearGradient>
@@ -90,15 +114,24 @@ export default function Account() {
           />
         </Card>
 
-        <View style={styles.manager}>
-          <Text variant="label" color={colors.muted}>
-            Your account manager
-          </Text>
-          <Text variant="bodyStrong">{ACCOUNT_MANAGER}</Text>
-          <Text variant="micro" color={colors.muted}>
-            Payment terms · {CLIENT.paymentTerms}
-          </Text>
-        </View>
+        {/*
+          Demo only, deliberately. Neither the account manager nor the payment
+          terms is in the sign-in response, and /me has no profile route, so
+          against the API there is nothing true to put here. Rendering the
+          fixture would state one client's terms as another's, which is worse
+          than an absent row. GET /me/profile is what this is waiting on.
+        */}
+        {usesApi ? null : (
+          <View style={styles.manager}>
+            <Text variant="label" color={colors.muted}>
+              Your account manager
+            </Text>
+            <Text variant="bodyStrong">{ACCOUNT_MANAGER}</Text>
+            <Text variant="micro" color={colors.muted}>
+              Payment terms · {CLIENT.paymentTerms}
+            </Text>
+          </View>
+        )}
 
         <PressableScale
           onPress={signOut}

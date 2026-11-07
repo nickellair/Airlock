@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Address, Order, PlaceOrderInput } from "@app/contracts";
 import { apiRequest } from "@/lib/api/client";
+import { readSessionClient } from "@/lib/auth/session";
 import { usesApi } from "@/lib/config";
 import {
   ADDRESSES,
+  CLIENT,
   getApprovedProducts,
   getOrder,
   getOrders,
@@ -33,6 +35,36 @@ export function useProducts() {
     ...(usesApi
       ? {}
       : { initialData: getApprovedProducts(), staleTime: FIXTURE_STALE_TIME }),
+  });
+}
+
+/**
+ * Who is signed in.
+ *
+ * The one hook here with no endpoint behind it, because the API has none:
+ * `/me` serves products, addresses and orders. A client's own name, code and
+ * email come back once, in the sign-in response, and auth-client.ts puts them
+ * in secure storage, so this reads from there.
+ *
+ * Written in the same shape as the others on purpose. If `GET /me/profile`
+ * ever exists, and it is what payment terms and the account manager are
+ * waiting on, it replaces the body of this function and no screen changes.
+ */
+export function useSessionClient() {
+  return useQuery({
+    queryKey: ["session-client"],
+    queryFn: () => readSessionClient(),
+    ...(usesApi
+      ? {}
+      : {
+          initialData: {
+            id: CLIENT.id,
+            code: CLIENT.code,
+            name: CLIENT.name,
+            email: CLIENT.email,
+          },
+          staleTime: FIXTURE_STALE_TIME,
+        }),
   });
 }
 

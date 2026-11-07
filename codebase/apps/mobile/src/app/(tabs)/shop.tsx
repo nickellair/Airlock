@@ -17,8 +17,8 @@ import { AssistantButton, AssistantCard } from "@/components/domain/assistant";
 import { CategoryTile } from "@/components/domain/category-tile";
 import { DivisionCard } from "@/components/domain/division-card";
 import { ProductRow } from "@/components/domain/product-row";
-import { ANNOUNCEMENTS, CLIENT, type ShopProduct } from "@/lib/data";
-import { useAddresses, useProducts } from "@/lib/data/queries";
+import { ANNOUNCEMENTS, type ShopProduct } from "@/lib/data";
+import { useAddresses, useProducts, useSessionClient } from "@/lib/data/queries";
 import { useCart } from "@/lib/cart/cart-context";
 import {
   categories,
@@ -52,6 +52,7 @@ export default function Shop() {
   const insets = useSafeAreaInsets();
   const { data: products = [], isPending } = useProducts();
   const { data: addresses = [] } = useAddresses();
+  const { data: client } = useSessionClient();
   const cart = useCart();
 
   const [query, setQuery] = useState(
@@ -182,7 +183,7 @@ export default function Shop() {
               </Text>
             </View>
             <Text variant="headerTitle" color={colors.card} numberOfLines={1}>
-              {CLIENT.name}
+              {client?.name ?? "Your account"}
             </Text>
           </View>
           <AssistantButton />

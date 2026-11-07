@@ -3,7 +3,13 @@ import { authMode } from "@/lib/config";
 import { apiRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/failure";
 import { CLIENT } from "@/lib/data";
-import { clearToken, readToken, saveToken } from "./session";
+import {
+  clearSessionClient,
+  clearToken,
+  readToken,
+  saveSessionClient,
+  saveToken,
+} from "./session";
 
 // Re-exported so the sign-in screens have one import rather than needing to
 // know that the error type is shared with every other call.
@@ -62,21 +68,22 @@ const devAuthClient: AuthClient = {
       throw new ApiError("Enter the 6-digit code from your email", "invalid_request");
     }
 
-    await saveToken(DEV_TOKEN);
-
-    return {
-      kind: "client",
-      client: {
-        id: CLIENT.id,
-        code: CLIENT.code,
-        name: CLIENT.name,
-        email,
-      },
+    const client = {
+      id: CLIENT.id,
+      code: CLIENT.code,
+      name: CLIENT.name,
+      email,
     };
+
+    await saveToken(DEV_TOKEN);
+    await saveSessionClient(client);
+
+    return { kind: "client", client };
   },
 
   async signOut() {
     await clearToken();
+    await clearSessionClient();
   },
 };
 
@@ -100,6 +107,14 @@ const apiAuthClient: AuthClient = {
     });
 
     await saveToken(signedIn.token);
+
+    // The only time the API names the client. `/me` serves products,
+    // addresses and orders, so there is no second chance to ask: drop it here
+    // and every screen falls back to the bundled demo client instead.
+    if (signedIn.user.kind === "client") {
+      await saveSessionClient(signedIn.user.client);
+    }
+
     return signedIn.user;
   },
 
@@ -116,8 +131,10 @@ const apiAuthClient: AuthClient = {
     }
 
     // Local last, and unconditional: a sign-out that failed on the wire must
-    // still leave this device without a session.
+    // still leave this device without a session, and without the last
+    // client's name sitting in storage for the next one to see.
     await clearToken();
+    await clearSessionClient();
   },
 };
 
