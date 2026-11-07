@@ -221,12 +221,14 @@ Three traps worth an afternoon each:
   Orders are the exception and are genuinely safe, because `seedOrders` skips an
   existing `reference` rather than upserting. `seed:preflight` now fails on the
   first of those and warns on the other two.
-- **Two of the 2133 seeded client addresses are on real domains,**
-  `procurement@copperpotkitchen.example` and `orders@saltwaterfishbar.example`. The other
-  2131 are `@*.invalid` and bounce harmlessly. Now that mail actually sends,
-  requesting a code for either of those two delivers to a third party. Worth
-  pointing them at `.invalid` addresses in the fixtures before the tester starts
-  poking at sign-in.
+- **Two of the 2133 seeded client addresses used to be real domains.** Fixed on
+  7 Nov: the two pilot clients now carry `.invalid` like the other 2131, so no
+  address in the fixtures can route. This mattered only once mail could leave
+  the environment, because requesting a code for a client address sends it to
+  whoever owns that domain. The same edit covered the client import template,
+  whose example rows were real-looking too and become real client records if
+  somebody imports the template without replacing them. Change these in
+  `apps/api/scripts/build-fixtures.mjs`, never in the generated JSON.
 
 ## Workstream 3 · Make EAS produce a UAT APK
 
