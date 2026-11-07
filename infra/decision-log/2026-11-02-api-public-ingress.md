@@ -95,11 +95,74 @@ recorded, which is the part worth reading below.
 - There is no WAF and no Front Door in front of this. Throttling the three open
   endpoints is the whole of the defence.
 
+## Deployed and verified, 7 Nov 2026
+
+Applied by hand with Owner as deployment `acme-ingress-flip-20261107`, pinned to
+image tag `20261107.1` rather than the `latest` that `dev.bicepparam` defaults
+to, so the revision still traces back to the build that produced it.
+
+**The API's public address, which existed nowhere in this repository before
+today:**
+
+```
+https://ca-airlock-api-dev.example.uaenorth.azurecontainerapps.io
+```
+
+That is the value `EXPO_PUBLIC_API_URL` takes in the EAS `uat` profile. The API
+is on revision `ca-airlock-api-dev--0000011` and the admin on
+`ca-airlock-admin-dev--0000013`, both healthy, both on `20261107.1`.
+
+### D4's verification, closed in both directions
+
+D4 said two callers on different addresses must throttle independently, and not
+to assume it. Both failure modes were tested rather than one.
+
+| Test | Result |
+| --- | --- |
+| 20 requests to `POST /auth/code` from one address | 202 each |
+| Requests 21 to 23 from that address | 429, `code: "rate_limited"` |
+| Same, forging `X-Forwarded-For`, single and as a chain | 429, no bypass |
+| Same, forging `X-Real-IP` and `X-Azure-ClientIP` | 429, no bypass |
+| One request from a second address, while the first was throttled | 202 |
+| `http://` to the API | 301 to `https://` |
+| `/me/products` with no session | 401 `unauthenticated` |
+
+The forged-header rows are the "too high" half. Container Apps ingress appends
+the real client address to `X-Forwarded-For`, so with one trusted hop Express
+reads that appended value and a forged entry sits further left, where it is
+never consulted.
+
+The second-address row is the "too low" half. It was run from Azure Cloud Shell
+inside the ten minute window, while the first address was still throttled. Order
+matters here: a 202 from a second address *after* the window expires proves
+nothing, because the first address would answer 202 again too.
+
+### Two things to expect on the next hand-run deploy
+
+**`what-if` is mostly noise, and knowing which kind saves re-reading it.** It
+reported ten resources modified; four lines mattered. It prints unevaluated
+`reference()` expressions as though the value had changed, reports
+service-managed properties the template omits as deletions, and diffs arrays by
+position, so listing the same three probes in a different order showed as three
+modifications. Postgres appeared only because `iops`, `tier` and `type` are
+derived by the service from `storageSizeGB`, which did not change.
+
+**`what-if` cannot see `@secure()` values,** so it says nothing either way about
+the Postgres password this template re-supplies on every run. The protection is
+to read the live values off the running app with
+`az containerapp secret list --show-values` and export those, rather than
+trusting a separate copy to still match. `/readyz` answering 200 afterwards is
+the proof the database did not rotate, because it is the only check that opens a
+connection.
+
 ## Next steps
 
-- Deploy the template, by hand, with Owner. `az deployment group create` is the
-  only way infrastructure changes land; CI rolls images only.
-- Record the resulting FQDN. It is the value an EAS build bakes in, and no
-  production hostname is written down anywhere in this repo today.
-- Update `infra/README.md`, whose "What is deliberately missing" section still
-  says the mobile app cannot reach the API.
+- ✅ Deployed by hand with Owner, 7 Nov 2026.
+- ✅ FQDN recorded above.
+- ✅ `infra/README.md` was corrected in the same pass as the template. Its "What
+  is deliberately missing" section is current.
+- The pipeline's API smoke test can curl a real request now and still does not.
+  `azure-pipelines.yml` and the comment in `main.bicep` both say an internal app
+  cannot be curled, and both are stale.
+- The per-address mail ceiling in the open questions above is unchanged, and is
+  now reachable from the internet rather than only from inside the environment.
