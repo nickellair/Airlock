@@ -84,10 +84,25 @@ Two independent levers, and the cheaper one is not infrastructure.
 ## Implemented, 7 Nov 2026
 
 The `Seed` stage D2 asked for is now in `azure-pipelines.yml`: `trigger: manual`,
-`dependsOn: Migrate`, `environment: airlock-dev`, with `admin:bootstrap`
-folded in after the seed. `Deploy` deliberately does not depend on it, so code
-still ships without data. It needs one new value in the
-`airlock-dev-secrets` group, `ADMIN_PASSWORD`.
+`environment: airlock-dev`, with `admin:bootstrap` folded in after the seed.
+`Deploy` deliberately does not depend on it, so code still ships without data.
+It needs one new value in the `airlock-dev-secrets` group, `ADMIN_PASSWORD`.
+
+**A manual stage may not declare a dependency.** Written with
+`dependsOn: Migrate` it failed validation in under two seconds: "Manually
+triggered stages cannot have dependencies. Please remove the dependsOn
+property." `condition` cannot reference `succeeded()` either, for the same
+reason, so the branch check stands alone. Worth knowing before writing another
+one, because the failure is instant and reads like a syntax error rather than a
+rule.
+
+Losing `dependsOn: Migrate` meant losing the guarantee that migrations had been
+applied before rows were written, so the stage now runs `pnpm db:check` as its
+first step. That is a better guard than the dependency was: `prisma migrate
+diff --exit-code` reads the schema that is actually deployed, rather than
+trusting that one stage of one particular run reported success. A database
+somebody migrated by hand, or an older run started out of order, fails there
+instead of taking fixture rows it has no columns for.
 
 ### D3's check is now code, and it was scoped too narrowly
 
