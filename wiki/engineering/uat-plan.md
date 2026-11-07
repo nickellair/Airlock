@@ -93,6 +93,12 @@ DNS lead time, so it should run alongside everything else rather than after.
 
 - [ ] Choosing a delivery address has no effect. The cart always sends
       `addresses[0]`, and `address.tsx` discards the selection on `router.back()`.
+- [ ] There is no `GET /me/profile`, so the app cannot show a client their own
+      payment terms or account manager. `/me` serves products, addresses and
+      orders only, and the sign-in response carries just id, code, name and
+      email. Those two rows are hidden in api mode rather than filled from the
+      bundled fixture, which would have stated one client's terms as another's.
+      Adding the route is a change to `useSessionClient` and nowhere else.
 
 **Local environment**
 
