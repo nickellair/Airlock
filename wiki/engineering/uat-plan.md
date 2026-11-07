@@ -182,9 +182,12 @@ is binding: seeding the deployed database runs **inside Azure as a manually
 triggered, environment-gated pipeline stage**, never from a workstation. The
 only Postgres firewall rule allows Azure services, not arbitrary client IPs.
 
-The stage exists as of 7 Nov: `trigger: manual`, `dependsOn: Migrate`,
-`environment: airlock-dev`, four steps after the usual Node setup. What is
-left is running it.
+The stage exists as of 7 Nov: `trigger: manual`, `environment: airlock-dev`,
+five steps after the usual Node setup. What is left is running it.
+
+It declares no `dependsOn`, because Azure DevOps rejects a manual stage that
+has one. `pnpm db:check` runs first instead, which asserts the deployed schema
+matches the migrations and is the stronger check anyway.
 
 1. ✅ The `Seed` stage, modelled on `Migrate`. `Deploy` deliberately does not
    depend on it, so code still ships without data, and a manual stage can be
