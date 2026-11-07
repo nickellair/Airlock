@@ -74,6 +74,13 @@ variables:
     value: ca-airlock-api-dev
   - name: logsName
     value: log-airlock-dev
+  # The one Administrator who can sign in without a working mailbox, created by
+  # the Seed stage. Deliberately the same address as the single row in
+  # staff.json: that row claims a password but carries no hash, because the seed
+  # writes passwordSetAt and never a credential. Bootstrapping any other address
+  # would leave two Administrators, one of which cannot sign in.
+  - name: adminEmail
+    value: app@acmefoods.example
   # -----------------------------------------------------------------------
 
   # One immutable tag per build, so a deployed revision can always be traced
@@ -285,6 +292,123 @@ stages:
                   workingDirectory: $(workingDirectory)
                   env:
                     DATABASE_URL: $(DATABASE_URL)
+
+  # ------------------------------------------------------------------- seed
+  # UAT data, on demand, and never on a push.
+  #
+  # `trigger: manual` leaves this stage unstarted in every run, so an ordinary
+  # merge deploys code and touches no rows. You start it from the run's stage
+  # list, which also means it can be started against an earlier run without
+  # rebuilding anything.
+  #
+  # Two deliberate human actions guard it: starting the stage, and approving
+  # the airlock-dev environment. That is proportionate, because this is the
+  # only stage that writes data rather than schema.
+  #
+  # Why it is a pipeline stage and not something run from a workstation:
+  # D2 of 26 Oct binds it. The only Postgres firewall rule admits Azure
+  # services, not arbitrary client addresses, so no workstation can reach the
+  # database. A Microsoft-hosted agent has an Azure address, which is the same
+  # reason the Migrate stage works.
+  #
+  # It runs on the agent rather than in the deployed image for the reason
+  # Migrate records: the runtime image carries production dependencies only, so
+  # it has no prisma/ directory, no Prisma CLI and no tsx.
+  #
+  # Deploy deliberately does not depend on this. Code ships without data.
+  - stage: Seed
+    displayName: Seed the dev database and bootstrap an administrator
+    dependsOn: Migrate
+    trigger: manual
+    condition: >-
+      and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: seed
+        environment: airlock-dev
+        variables:
+          # DATABASE_URL, already here for Migrate, plus ADMIN_PASSWORD, which
+          # has to be added before the first run. It is the only new value this
+          # stage needs: 10 to 200 characters, no complexity rule, because
+          # passwordSchema in @app/contracts is what bootstrap-admin enforces.
+          - group: airlock-dev-secrets
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                # Deployment jobs do not check out by default.
+                - checkout: self
+
+                - template: .azure/steps/setup-node.yml
+                  parameters:
+                    workingDirectory: $(workingDirectory)
+                    nodeVersion: $(nodeVersion)
+                    pnpmVersion: $(pnpmVersion)
+
+                # Both are required and neither is implied by the install:
+                # there is no postinstall hook anywhere in the workspace. The
+                # seed imports @app/contracts to parse the fixtures and the
+                # generated client to write them, so skipping either fails at
+                # import time rather than at the first query.
+                - script: pnpm --filter @app/contracts build
+                  displayName: Build the contracts
+                  workingDirectory: $(workingDirectory)
+
+                - script: pnpm db:generate
+                  displayName: Generate the Prisma client
+                  workingDirectory: $(workingDirectory)
+
+                # Counts what a re-seed would overwrite and refuses if any
+                # product carries a photo uploaded through the admin panel.
+                #
+                # Worth reading the script's header before overriding this.
+                # `db:seed` reads as safe, because it takes no --reset and the
+                # Database stage runs it twice to prove idempotency. It is not
+                # safe against a database somebody has been using: every step
+                # upserts with `update: fields`, and those field sets include
+                # product.imageUrl and client.email. A re-seed reverts both.
+                # The photo is the unrecoverable one, because the blob survives
+                # with nothing referencing it.
+                #
+                # To override, add SEED_FORCE = 1 to the variable group, run,
+                # then remove it. While it is absent this macro expands to its
+                # own literal text, which is not "1", so the guard holds.
+                - script: pnpm seed:preflight
+                  displayName: Check what a re-seed would overwrite
+                  workingDirectory: $(workingDirectory)
+                  env:
+                    DATABASE_URL: $(DATABASE_URL)
+                    SEED_FORCE: $(SEED_FORCE)
+
+                # Secret variables are NOT placed in the environment
+                # automatically. Without the explicit env: mapping below the
+                # seed reports a missing DATABASE_URL rather than a missing
+                # secret, which reads like a configuration bug in the script.
+                - script: pnpm db:seed
+                  displayName: Seed
+                  workingDirectory: $(workingDirectory)
+                  env:
+                    DATABASE_URL: $(DATABASE_URL)
+
+                # After the seed, never before. seedStaff upserts the fixture
+                # row for this same address and derives passwordSetAt from the
+                # fixture, so bootstrapping first would have the seed rewrite
+                # the column that records the credential was set.
+                #
+                # Idempotent by design: running it again resets the password on
+                # the same account rather than creating a second one, which is
+                # also how a lost password is recovered.
+                #
+                # Keep the tester's *client* address different from this one.
+                # findSubject checks Staff before Client, so an address present
+                # in both tables yields a staff session and every /me/* route
+                # answers "This is a customer endpoint."
+                - script: pnpm --filter api admin:bootstrap
+                  displayName: Bootstrap the administrator
+                  workingDirectory: $(workingDirectory)
+                  env:
+                    DATABASE_URL: $(DATABASE_URL)
+                    ADMIN_EMAIL: $(adminEmail)
+                    ADMIN_PASSWORD: $(ADMIN_PASSWORD)
 
   # ----------------------------------------------------------------- deploy
   - stage: Deploy
