@@ -23,6 +23,7 @@
     "services:reset": "docker compose down -v && pnpm services && pnpm db:migrate && pnpm db:seed",
     "db:migrate": "pnpm --filter api db:migrate",
     "db:seed": "pnpm --filter api db:seed",
+    "seed:preflight": "pnpm --filter api seed:preflight",
     "db:generate": "pnpm --filter api db:generate",
     "db:check": "pnpm --filter api db:check",
     "db:verify": "pnpm --filter api db:verify",
