@@ -54,6 +54,24 @@ import { pinoHttpOptions } from "./config/logger.js";
       // and the global filter passes a message straight through to the
       // caller, so without this the class name reaches a person's screen.
       errorMessage: "Too many attempts. Wait a few minutes and try again.",
+      /**
+       * Inert under test, unless a suite asks for it.
+       *
+       * `auth.e2e-spec.ts` signs in roughly thirty times, every request from
+       * 127.0.0.1, because almost every case it covers needs a live session
+       * first. Against a per-IP budget of twenty that suite throttles itself
+       * from request twenty-one onward, which is what it did: nine cases went
+       * from 202 to 429, the suite stopped before its cleanup, and the staff
+       * row it leaves behind then failed two cardinality assertions in other
+       * files. Eleven failures, one cause.
+       *
+       * Keyed on NODE_ENV rather than a bare flag so it can only ever be off
+       * where NODE_ENV is literally "test". Production and development both
+       * throttle. `throttle.e2e-spec.ts` sets ACME_TEST_THROTTLE to opt back
+       * in, so the limiter still has a test proving it answers 429.
+       */
+      skipIf: () =>
+        process.env.NODE_ENV === "test" && process.env.ACME_TEST_THROTTLE !== "1",
       throttlers: [
         {
           name: "default",
