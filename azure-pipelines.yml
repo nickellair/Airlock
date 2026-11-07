@@ -315,13 +315,21 @@ stages:
   # Migrate records: the runtime image carries production dependencies only, so
   # it has no prisma/ directory, no Prisma CLI and no tsx.
   #
+  # It declares no dependsOn, and not by preference: Azure DevOps rejects a
+  # manual stage that has one, with "Manually triggered stages cannot have
+  # dependencies." `condition` cannot reference `succeeded()` either, for the
+  # same reason, so it checks the branch alone.
+  #
+  # That gives up the guarantee that Migrate ran first, so the stage verifies
+  # the database itself with `pnpm db:check` before writing a row. That is the
+  # better guard regardless: it reads the schema that is actually deployed,
+  # rather than trusting that one stage of one particular run reported success.
+  #
   # Deploy deliberately does not depend on this. Code ships without data.
   - stage: Seed
     displayName: Seed the dev database and bootstrap an administrator
-    dependsOn: Migrate
     trigger: manual
-    condition: >-
-      and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
     jobs:
       - deployment: seed
         environment: airlock-dev
@@ -343,6 +351,17 @@ stages:
                     workingDirectory: $(workingDirectory)
                     nodeVersion: $(nodeVersion)
                     pnpmVersion: $(pnpmVersion)
+
+                # Stands in for the dependsOn a manual stage may not declare.
+                # `prisma migrate diff --exit-code` against the migrations
+                # directory, so an unmigrated or hand-edited database fails
+                # here rather than taking fixture rows it has no columns for.
+                # First, so it fails before anything is built.
+                - script: pnpm db:check
+                  displayName: Assert the schema matches the migrations
+                  workingDirectory: $(workingDirectory)
+                  env:
+                    DATABASE_URL: $(DATABASE_URL)
 
                 # Both are required and neither is implied by the install:
                 # there is no postinstall hook anywhere in the workspace. The
