@@ -4,31 +4,54 @@ What has to be true before a tester can install an Android build, place an order
 on a phone, and have Acme staff see it in the admin panel. Written down because
 most of the work is not in the app: it is ingress, DNS and data.
 
-**Status as of 4 Nov 2026.** Workstream 1 has landed in code and is waiting on a
-deploy. Everything else is open.
+**Status as of 7 Nov 2026.** Workstreams 1 and 4 are done, and Workstream 1 is
+deployed and verified against the live API. Workstream 2 is the critical path
+now: the deployed database holds migrations only, so no account exists for any
+address and nothing downstream can be tested until the gated `Seed` stage runs.
 
 ## Remaining work
 
 Tick as each is verified. Ordering matters only where noted; the Brevo item has
 DNS lead time, so it should run alongside everything else rather than after.
 
-**Blocking, and owned outside engineering**
+**Mail, owned outside engineering · downgraded from blocking**
 
-- [ ] Verify `acmefoods.example` in Brevo. No client can sign in on a device until
-      this passes, and there is no workaround. Confirm by checking Brevo's own
-      transactional log, not ours: the API returns `202` either way.
+- [x] Get a sender Brevo will accept. `app@acmefoods.example` is verified as a
+      single sender, and `MAIL_FROM` was deployed pointing at it on 7 Nov. That
+      removes the reason mail was rejected outright, though no send has been
+      observed yet, for the reason in the next item. This was previously
+      recorded as "no client can sign in until
+      `acmefoods.example` is verified, and there is no workaround", which was
+      wrong: single-sender verification is a workaround, and it is in place.
+- [ ] Test actual delivery once Workstream 2 has seeded an account. Nothing
+      sends today for a reason unrelated to Brevo: `requestCode` returns before
+      it issues a code when the address has no account, and the deployed
+      database has none. Confirm in Brevo's own transactional log, not ours,
+      because the API returns `202` either way. Check the Junk folder.
+- [ ] Authenticate the domain in Brevo, which is the real fix and still
+      outstanding. Until DKIM is `acmefoods.example`'s rather than Brevo's
+      default, DMARC does not align and placement is not guaranteed. This is now
+      a deliverability risk to watch, not a blocker to wait on.
 
 **Infrastructure, one approved command each**
 
-- [ ] Deploy the Bicep so the ingress flip, `allowInsecure: false` and
-      `TRUST_PROXY_HOPS` take effect. Committed already; CI rolls images only.
-- [ ] Record the resulting API FQDN. No production hostname exists anywhere in
-      this repo, and Workstream 3 bakes this value into the build.
-- [ ] Verify `TRUST_PROXY_HOPS`: two callers on different addresses must
-      throttle independently. Wrong either way and it fails silently.
-- [ ] Rotate `ACME_PG_PASSWORD`. Coordinate the password manager, the environment
+- [x] Deploy the Bicep so the ingress flip, `allowInsecure: false` and
+      `TRUST_PROXY_HOPS` take effect. Applied 7 Nov as
+      `acme-ingress-flip-20261107`, pinned to image tag `20261107.1` rather than
+      the `latest` that `dev.bicepparam` defaults to.
+- [x] Record the resulting API FQDN. It is
+      `https://ca-airlock-api-dev.example.uaenorth.azurecontainerapps.io`,
+      and the canonical copy with its verification evidence is in
+      [the ingress entry](../../infra/decision-log/2026-11-02-api-public-ingress.md).
+- [x] Verify `TRUST_PROXY_HOPS`: two callers on different addresses must
+      throttle independently. Verified in both directions, including that a
+      forged `X-Forwarded-For`, `X-Real-IP` or `X-Azure-ClientIP` cannot mint a
+      fresh budget.
+- [ ] Rotate `ACME_PG_PASSWORD`, `ACME_AUTH_SECRET`, `ADMIN_PASSWORD` and the Brevo
+      SMTP key. All four are in local chat transcripts, now on two machines.
+      Rotating the Postgres password means the password manager, the environment
       `infra/dev.bicepparam` reads, and the `airlock-dev-secrets` variable
-      group together, or the pipeline's `DATABASE_URL` stops matching.
+      group moving together, or the pipeline's `DATABASE_URL` stops matching.
 
 **Workstream 2, data**
 
@@ -41,17 +64,24 @@ DNS lead time, so it should run alongside everything else rather than after.
 **Workstream 3, the APK**
 
 - [ ] `eas init` to link an Expo project.
-- [ ] Add a `uat` profile: `android.buildType: "apk"`, `node: "24.21.0"`, and
-      both `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_AUTH_MODE: "api"`.
+- [ ] Add a `uat` profile: `android.buildType: "apk"`, `node: "24.21.0"`,
+      `EXPO_PUBLIC_AUTH_MODE: "api"` and `EXPO_PUBLIC_API_URL` set to the FQDN
+      recorded above.
 - [ ] Add an `eas-build-post-install` hook building `@app/contracts`.
 - [ ] `npx expo install --check` before the first prebuild.
 
-**Workstream 4, release-build holes**
+**Workstream 4, release-build holes** · code complete in `946de5b`
 
-- [ ] Guard the `/dev` long-press in `src/app/index.tsx` behind `__DEV__`.
-- [ ] Decide whether `?state=` harnesses ship in a release build.
-- [ ] Make a misconfigured build fail loudly instead of silently serving
-      fixtures from `src/lib/config.ts`.
+- [x] Guard the `/dev` long-press in `src/app/index.tsx` behind `__DEV__`.
+- [x] Decide whether `?state=` harnesses ship in a release build. They do not:
+      `use-screen-state.ts` returns the fallback outright when `__DEV__` is
+      false, so the query parameter is inert rather than merely undocumented.
+- [x] Make a misconfigured build fail loudly instead of silently serving
+      fixtures from `src/lib/config.ts`. The sign-in screen carries a visible
+      "Demo build" marker whenever the build is not in api mode.
+- [ ] Confirm both `__DEV__` guards in the first APK. Expo Go runs a dev bundle,
+      so neither guard can be observed until a release build exists, which makes
+      this a Workstream 3 dependency rather than a Workstream 4 one.
 
 **Known defects, not blockers**
 
@@ -60,10 +90,11 @@ DNS lead time, so it should run alongside everything else rather than after.
 
 **Local environment**
 
-- [ ] Remove `export NODE_ENV=development` from `~/.zprofile`. It makes
-      `next build` load React's development build during prerender, which fails
+- [x] Removed `export NODE_ENV=development` from `~/.zprofile`. It made
+      `next build` load React's development build during prerender, which failed
       as `Cannot read properties of null (reading 'useContext')` on
-      `/_global-error`. Until then, prefix with `env -u NODE_ENV`.
+      `/_global-error`. Worth knowing if it reappears: the symptom points at the
+      app, the cause is the shell. `env -u NODE_ENV` is the workaround.
 
 ## The five blockers
 
@@ -71,16 +102,28 @@ Each was verified in code rather than assumed.
 
 | #   | Blocker                                                             | Evidence                                                                                 | State                       |
 | --- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------- |
-| 1   | The API had no public address                                       | `infra/main.bicep` ingress                                                               | Fixed in code, not deployed |
+| 1   | The API had no public address                                       | `infra/main.bicep` ingress                                                               | Done, deployed and verified |
 | 2   | No rate limiting, and the flip was gated on it                      | no throttler dependency, no `APP_GUARD`                                                  | Done                        |
 | 3   | Every EAS profile ships the offline demo, and none builds an `.apk` | `codebase/apps/mobile/eas.json`                                                          | Open                        |
 | 4   | The deployed database is empty                                      | `azure-pipelines.yml` Migrate runs `db:deploy` and `db:check`, never `db:seed`           | Open                        |
-| 5   | Client sign-in needs working email, which is unverified             | [decision log, 21 Oct](../../infra/decision-log/2026-10-21-email-sender-not-verified.md) | Open, owner task            |
+| 5   | Client sign-in needs working email, which had no sender             | [decision log, 21 Oct](../../infra/decision-log/2026-10-21-email-sender-not-verified.md) | Sends; placement unproven   |
 
-**Blocker 5 has no workaround and should be started first,** because DNS has
-lead time and nothing downstream can be tested without it. Sign-in codes are
-HMAC-SHA256 at rest, clients have no password branch, and production refuses to
-boot without `SMTP_URL`, so there is no way to read a code out of a log.
+**Blocker 5 was recorded as having no workaround. That was wrong,** and the
+correction matters because it was the reason to hold everything else. Verifying
+`app@acmefoods.example` as a single sender is a workaround, it is done, and
+`MAIL_FROM` has pointed at it since 7 Nov. No send has been observed yet,
+because nothing can send until an account exists, but the reason mail was
+rejected outright is gone. What is still missing is domain authentication, which
+affects whether a code lands in the inbox or the Junk folder, not whether it is
+accepted.
+
+Why there is still no way around mail itself: sign-in codes are HMAC-SHA256 at
+rest, clients have no password branch, and production refuses to boot without
+`SMTP_URL`, so a code cannot be read out of a log. Hardcoding one for the demo
+does not work either. The container runs `NODE_ENV=production`, so the usual
+dev-only guard is inert there, and `verifyCode` does not distinguish staff from
+client, so any bypass wide enough to help a tester would also accept a
+password-free staff session on a public endpoint.
 
 Current DNS for `acmefoods.example`: SPF exists but names only Microsoft 365
 (`include:spf.protection.outlook.com`), DMARC is `p=none`, and no Brevo DKIM
@@ -117,9 +160,12 @@ resolves, because Container Apps names differ by ingress mode and the admin's
 `API_URL` is derived from that name. Reasoning is recorded in
 [the ingress entry](../../infra/decision-log/2026-11-02-api-public-ingress.md).
 
-**Outstanding:** the deploy. Infrastructure is applied by a human with Owner,
-never by CI. Afterwards, record the resulting FQDN, because no production
-hostname is written down anywhere in this repo.
+**Deployed 7 Nov 2026** by hand with Owner, as infrastructure always is. The
+resulting address is `https://ca-airlock-api-dev.example.uaenorth.azurecontainerapps.io`.
+The limiter was then verified against the live API rather than assumed: 20
+requests to `POST /auth/code` returned 202, the next three returned 429 with
+`code: "rate_limited"`, forged client-address headers did not reset the budget,
+and a second address answered 202 while the first was still throttled.
 
 ## Workstream 2 · Load UAT data
 
@@ -175,7 +221,12 @@ Two traps worth an afternoon each:
 5. Let EAS generate the keystore, and record that it exists, because every later
    build has to reuse it.
 
-## Workstream 4 · Close the release-build holes
+## Workstream 4 · Close the release-build holes · done
+
+Closed in `946de5b`, with the four manual tests in the section above passed on a
+physical Android device. One item carries over to Workstream 3: neither
+`__DEV__` guard can be observed in Expo Go, because it runs a development
+bundle, so both need confirming in the first APK.
 
 1. `src/app/index.tsx` long-presses into `/dev` with **no `__DEV__` guard**. The
    Account entry is guarded; this one was missed. With `scheme: "airlock"`
@@ -190,8 +241,8 @@ Two traps worth an afternoon each:
 
 ## Verification, end to end
 
-1. `curl https://<api-fqdn>/me/products` returns **401**: reachable and guarded.
-2. Exceed the auth limit and get **429** with `code: "rate_limited"`.
+1. ✅ `curl <api-fqdn>/me/products` returns **401**: reachable and guarded.
+2. ✅ Exceed the auth limit and get **429** with `code: "rate_limited"`.
 3. Request a code for the tester's address and confirm it arrives. Check
    **Brevo's transactional log, not ours**: the API returns `202` whether or not
    Brevo accepted it, which is the whole reason blocker 5 went unnoticed.
