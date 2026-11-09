@@ -1,4 +1,4 @@
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Card, EmptyState, GreenHeader, Skeleton, Text } from "@/components/ui";
@@ -16,7 +16,7 @@ const STATES = ["default", "empty", "loading"] as const;
 export default function Orders() {
   const state = useScreenState(STATES, "default");
   const insets = useSafeAreaInsets();
-  const { data: fetched = [], isPending } = useOrders();
+  const { data: fetched = [], isPending, isRefetching, refetch } = useOrders();
   const orders = state === "empty" ? [] : fetched;
 
   return (
@@ -50,6 +50,19 @@ export default function Orders() {
         <FlatList
           data={orders}
           keyExtractor={(o) => o.reference}
+          /*
+            The only way a client can ask for fresh orders. Nothing polls and
+            nothing is pushed, so without this the only route to noticing that
+            Acme changed an order is to leave the tab and come back.
+          */
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => void refetch()}
+              tintColor={colors.green}
+              colors={[colors.green]}
+            />
+          }
           contentContainerStyle={[
             styles.body,
             { paddingBottom: scrollBottomInset(insets.bottom) },

@@ -1,4 +1,10 @@
-import { orderTotals, statusStep, type Order, type OrderTotals } from "@app/contracts";
+import {
+  orderTotals,
+  statusStep,
+  type Order,
+  type OrderRevision,
+  type OrderTotals,
+} from "@app/contracts";
 import { ACCOUNT_MANAGER, ADDRESSES, CLIENT, ACME_CONTACT } from "./fixtures/client";
 import { APPROVED_PRODUCTS } from "./fixtures/products.generated";
 import { ORDERS } from "./fixtures/orders";
@@ -40,11 +46,31 @@ export function totalsFor(
   return orderTotals(lines);
 }
 
+/**
+ * The change Acme made to this order, if they made one.
+ *
+ * The newest `revised` event, because history is oldest-first and only the
+ * latest state is worth showing. Today an order can be revised only once, as
+ * part of being acknowledged, but reading the last one rather than the first
+ * means that staying true costs nothing if that ever changes.
+ */
+export function latestRevision(order: Order): OrderRevision | undefined {
+  for (let i = order.history.length - 1; i >= 0; i -= 1) {
+    const event = order.history[i];
+    if (event?.kind === "revised" && event.revision) return event.revision;
+  }
+
+  return undefined;
+}
+
 /** An order as the Orders list shows it. */
 export function orderCard(order: Order): OrderCardVM {
   const totals = orderTotals(order.lines);
+  const revision = latestRevision(order);
 
   return {
+    revised: revision !== undefined,
+    shortItems: revision?.lines.length ?? 0,
     reference: order.reference,
     status: order.status,
     placedAt: order.placedAt,

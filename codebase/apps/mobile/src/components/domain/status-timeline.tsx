@@ -76,13 +76,30 @@ export function StatusTimeline({ order }: { order: Order }) {
   );
 }
 
-/** The history entry that moved the order to this status, if it happened. */
+/**
+ * The history entry that moved the order to this status, if it happened.
+ *
+ * This used to compare `action` to the step label for equality with the case
+ * folded, which quietly broke the moment an action read as anything else: an
+ * order acknowledged with changes says "Acknowledged with changes", matched
+ * nothing, and left the step undated. So the kind decides which events are
+ * even candidates, and the label is then matched at the start rather than
+ * whole, which is what lets a suffix exist at all.
+ */
 function eventFor(order: Order, status: OrderStatus) {
   const step = ORDER_STATUS_FLOW.find((s) => s.id === status);
   if (!step) return undefined;
-  return order.history.find(
-    (e) => e.action.toLowerCase() === step.label.toLowerCase(),
-  );
+
+  const label = step.label.toLowerCase();
+  const first = ORDER_STATUS_FLOW[0]?.id;
+
+  return order.history.find((e) => {
+    // The client places an order; every step after that is Acme moving it on.
+    if (e.kind === "placed") return status === first;
+    if (e.kind !== "status" && e.kind !== "revised") return false;
+
+    return e.action.toLowerCase().startsWith(label);
+  });
 }
 
 const styles = StyleSheet.create({

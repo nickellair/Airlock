@@ -4,6 +4,7 @@ import { apiRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/failure";
 import { CLIENT } from "@/lib/data";
 import {
+  clearSeenRevisions,
   clearSessionClient,
   clearToken,
   readToken,
@@ -84,6 +85,7 @@ const devAuthClient: AuthClient = {
   async signOut() {
     await clearToken();
     await clearSessionClient();
+    await clearSeenRevisions();
   },
 };
 
@@ -135,6 +137,9 @@ const apiAuthClient: AuthClient = {
     // client's name sitting in storage for the next one to see.
     await clearToken();
     await clearSessionClient();
+    // Which order changes were already shown is this client's business, not
+    // the next one's.
+    await clearSeenRevisions();
   },
 };
 

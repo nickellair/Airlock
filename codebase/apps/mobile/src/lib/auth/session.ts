@@ -67,3 +67,53 @@ export async function readSessionClient(): Promise<SessionClient | null> {
 export async function clearSessionClient(): Promise<void> {
   await SecureStore.deleteItemAsync(CLIENT_KEY);
 }
+
+const SEEN_REVISIONS_KEY = "acme.seen.revisions";
+
+/**
+ * Which order changes this device has already shown in full.
+ *
+ * Per device, and that is a consequence rather than a design: nothing records
+ * on the server that a client saw a change, because the client scope is
+ * read-only and placing an order is the one write a client may make. So this
+ * cannot be the guarantee that they were told. It only stops the full-screen
+ * notice reappearing on every launch for a change they have already read.
+ *
+ * The guarantee is the notice on the order itself, which is permanent and
+ * derives from the order rather than from anything kept here. Clearing this
+ * store, or reinstalling, shows the takeover again and loses nothing.
+ *
+ * Keyed by the revision event's timestamp, which is unique per order and does
+ * not change. A set of strings, so it stays correct if an order is ever
+ * revised more than once.
+ */
+export async function readSeenRevisions(): Promise<Set<string>> {
+  const raw = await SecureStore.getItemAsync(SEEN_REVISIONS_KEY);
+  if (!raw) return new Set();
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return new Set(
+      Array.isArray(parsed) ? parsed.filter((k) => typeof k === "string") : [],
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+export async function markRevisionSeen(key: string): Promise<void> {
+  const seen = await readSeenRevisions();
+  seen.add(key);
+
+  /*
+   * Capped, newest kept. An unbounded list in a store meant for small secrets
+   * would grow for the life of the install, and a client who has read the last
+   * fifty changes does not need the fifty-first remembered.
+   */
+  const kept = [...seen].slice(-50);
+  await SecureStore.setItemAsync(SEEN_REVISIONS_KEY, JSON.stringify(kept));
+}
+
+export async function clearSeenRevisions(): Promise<void> {
+  await SecureStore.deleteItemAsync(SEEN_REVISIONS_KEY);
+}

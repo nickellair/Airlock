@@ -15,7 +15,8 @@ import { ArrowLeft, BoxIcon } from "@/components/icons";
 import { AddressCard } from "@/components/domain/address-card";
 import { OrderSummary } from "@/components/domain/order-summary";
 import { StatusTimeline } from "@/components/domain/status-timeline";
-import { clientStatusLabel } from "@/lib/data";
+import { OrderRevisionNotice } from "@/components/domain/order-revision-notice";
+import { clientStatusLabel, latestRevision } from "@/lib/data";
 import { useOrder } from "@/lib/data/queries";
 import { colors, scrollBottomInset, space } from "@/theme";
 import { formatAed } from "@/lib/format";
@@ -62,6 +63,7 @@ export default function OrderDetail() {
   }
 
   const totals = orderTotals(order.lines);
+  const revision = latestRevision(order);
 
   return (
     <View style={styles.screen}>
@@ -81,6 +83,19 @@ export default function OrderDetail() {
           { paddingBottom: scrollBottomInset(insets.bottom) },
         ]}
       >
+        {/*
+          Above the timeline, and outside a Section, deliberately. This is the
+          one thing on the screen the client did not already know, so it is the
+          first thing they meet and it carries no section heading competing
+          with its own.
+        */}
+        {revision ? (
+          <OrderRevisionNotice
+            revision={revision}
+            reference={order.reference}
+          />
+        ) : null}
+
         <Section title="Progress">
           <Card style={styles.card}>
             <StatusTimeline order={order} />

@@ -76,11 +76,33 @@ export function useAddresses() {
   });
 }
 
+/**
+ * `refetchOnMount: "always"` on both order hooks, and not as a tuning choice.
+ *
+ * An order is the one thing here that Acme can change after the client has seen
+ * it: they can reduce a quantity or withdraw a line while acknowledging it.
+ * The default 30 second staleTime means a client who opens the app, looks at
+ * their orders and comes back to the tab can be shown a cached order that Acme
+ * has since changed, with no indication of it. Nothing in this app polls and
+ * nothing is pushed, so revisiting the screen is the only moment there is to
+ * catch up, and it has to actually ask.
+ *
+ * Products and addresses keep the default. Acme changing a price does not alter
+ * an order already placed, so staleness there costs a client nothing.
+ *
+ * Inside the `usesApi` branch, not above it. In fixture mode there is nothing
+ * to refetch from and the guarantee is that the demo touches no network at
+ * all, so an unconditional "always" here would fire a request at whatever
+ * EXPO_PUBLIC_API_URL happens to point at every time the Orders screen
+ * mounted, and fail offline for no benefit.
+ */
 export function useOrders() {
   return useQuery({
     queryKey: ["orders"],
     queryFn: () => apiRequest<Order[]>("/me/orders"),
-    ...(usesApi ? {} : { initialData: getOrders(), staleTime: FIXTURE_STALE_TIME }),
+    ...(usesApi
+      ? { refetchOnMount: "always" as const }
+      : { initialData: getOrders(), staleTime: FIXTURE_STALE_TIME }),
   });
 }
 
@@ -93,9 +115,11 @@ export function useOrder(reference: string) {
     enabled: reference !== "",
     // A reference with no fixture is the designed "not found" state, so there
     // is deliberately no initialData for it and the screen renders empty.
-    ...(usesApi || !fixture
-      ? {}
-      : { initialData: fixture, staleTime: FIXTURE_STALE_TIME }),
+    ...(usesApi
+      ? { refetchOnMount: "always" as const }
+      : fixture
+        ? { initialData: fixture, staleTime: FIXTURE_STALE_TIME }
+        : {}),
   });
 }
 

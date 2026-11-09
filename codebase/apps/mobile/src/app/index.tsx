@@ -13,6 +13,7 @@ import {
   space,
 } from "@/theme";
 import { useReduceMotion } from "@/lib/use-reduce-motion";
+import { readToken } from "@/lib/auth/session";
 
 /**
  * Splash. Port of prototype/src/components/mobile/Splash.tsx.
@@ -33,12 +34,32 @@ export default function Splash() {
   const [copy] = useState(() => new Animated.Value(0));
   const [loader] = useState(() => new Animated.Value(0));
 
+  /**
+   * Where to go after the splash, which until now was always Sign in.
+   *
+   * That meant a client with a live 90-day session signed in again on every
+   * launch, entering a code Acme had to email them, to reach an app that already
+   * had their token in secure storage. The token is the only question worth
+   * asking here: whether it is still good is the API's to answer, and
+   * `requireSession` on the other side already bounces a dead one.
+   *
+   * The dwell is kept. It is the splash's job and the design asks for it; this
+   * only decides where it lands.
+   */
   useEffect(() => {
-    const timer = setTimeout(
-      () => router.replace("/sign-in"),
-      motion.splashDwell,
-    );
-    return () => clearTimeout(timer);
+    let cancelled = false;
+
+    const timer = setTimeout(() => {
+      void (async () => {
+        const token = await readToken();
+        if (!cancelled) router.replace(token ? "/shop" : "/sign-in");
+      })();
+    }, motion.splashDwell);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {

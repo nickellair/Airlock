@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import { Card, Divider, PressableScale, Text } from "@/components/ui";
 import { StatusPill } from "./status-pill";
+import { BellIcon } from "@/components/icons";
 import { colors, space } from "@/theme";
 import { formatAed, formatDate, itemCount } from "@/lib/format";
 import type { OrderCardVM } from "@/lib/data";
@@ -22,6 +23,13 @@ interface Props {
  *
  * The preview is capped at three lines with a "+n more": enough to recognise
  * which order this is without the card becoming the order.
+ *
+ * A revised order makes the CARD deviate rather than adding a second badge
+ * beside the status pill. The card already carries one pill, and an element
+ * only draws the eye while its neighbours are consistent with each other, so a
+ * marker on top of a marker buys nothing. The gold edge and the line of text
+ * together are one signal, and the text is there because an edge colour alone
+ * would not survive greyscale or reach a screen reader.
  */
 export function OrderCard({ order, totalLines, onPress }: Props) {
   const hidden = totalLines - order.preview.length;
@@ -30,9 +38,13 @@ export function OrderCard({ order, totalLines, onPress }: Props) {
     <PressableScale
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Order ${order.reference}, ${order.status}`}
+      accessibilityLabel={
+        order.revised
+          ? `Order ${order.reference}, ${order.status}, ${order.shortItems} items short`
+          : `Order ${order.reference}, ${order.status}`
+      }
     >
-      <Card style={styles.card}>
+      <Card style={[styles.card, order.revised && styles.revised]}>
         <View style={styles.head}>
           <View style={styles.headText}>
             <Text variant="bodyStrong">{order.reference}</Text>
@@ -43,6 +55,17 @@ export function OrderCard({ order, totalLines, onPress }: Props) {
           </View>
           <StatusPill status={order.status} />
         </View>
+
+        {order.revised ? (
+          <View style={styles.flag}>
+            <BellIcon size={11} color={colors.warn} />
+            <Text variant="metaStrong" color={colors.warn}>
+              {order.shortItems === 1
+                ? "1 item short"
+                : `${order.shortItems} items short`}
+            </Text>
+          </View>
+        ) : null}
 
         <Divider variant="dashed" />
 
@@ -81,6 +104,9 @@ export function OrderCard({ order, totalLines, onPress }: Props) {
 
 const styles = StyleSheet.create({
   card: { padding: space.md, gap: space.sm },
+  /** The deviation. One card in the list differs; that is what gets noticed. */
+  revised: { borderLeftWidth: 3, borderLeftColor: colors.warn },
+  flag: { flexDirection: "row", alignItems: "center", gap: space.xs },
   head: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   headText: { flex: 1, minWidth: 0, gap: 1 },
   lines: { gap: 2 },

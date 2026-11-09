@@ -95,6 +95,20 @@ export default function RootLayout() {
                   gestureEnabled: false,
                 }}
               />
+
+              {/* The same treatment, for the same reason. Acme reducing an order
+              changes what the client is paying, so it gets the one interruption
+              this app allows rather than a notice they can scroll past. It is
+              shown once per change per device; the order itself keeps the
+              detail permanently. */}
+              <Stack.Screen
+                name="revision-notice"
+                options={{
+                  presentation: "fullScreenModal",
+                  animation: "fade",
+                  gestureEnabled: false,
+                }}
+              />
             </Stack>
           </ToastHost>
         </SafeAreaProvider>

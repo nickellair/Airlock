@@ -58,4 +58,14 @@ export interface OrderCardVM {
   estimatedTotalFils: number;
   /** The first few lines, for the "4 x Mozzarella Shredded..." preview. */
   preview: { quantity: number; name: string }[];
+  /**
+   * Acme reduced or withdrew something on this order.
+   *
+   * The card is the only place in the list that deviates when this is true,
+   * which is the whole mechanism: one card differing from its neighbours is
+   * noticed, and a second marker on every card would be noticed by nobody.
+   */
+  revised: boolean;
+  /** How many items Acme could not supply in full. Zero when none. */
+  shortItems: number;
 }

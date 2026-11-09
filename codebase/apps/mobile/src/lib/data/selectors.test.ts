@@ -166,12 +166,44 @@ describe("grouping", () => {
 
 describe("the order fixtures", () => {
   it("covers all four statuses, so the timeline is reviewable", () => {
-    expect(ORDERS.map((o) => o.status)).toEqual([
-      "placed",
-      "acknowledged",
-      "dispatched",
-      "delivered",
+    // Coverage, not a sequence. The point is that no step of the timeline is
+    // unreachable in dev mode; asserting the exact list made adding a fixture
+    // for any other reviewable state fail this for no reason.
+    expect(new Set(ORDERS.map((o) => o.status))).toEqual(
+      new Set(["placed", "acknowledged", "dispatched", "delivered"]),
+    );
+  });
+
+  it("includes an order Acme could not fill, so the change notice is reviewable", () => {
+    const revised = ORDERS.filter((order) =>
+      order.history.some((event) => event.kind === "revised"),
+    );
+
+    expect(revised).toHaveLength(1);
+
+    const revision = revised[0]?.history.find((e) => e.kind === "revised")
+      ?.revision;
+
+    expect(revision?.lines.map((line) => line.change)).toEqual([
+      "reduced",
+      "withdrawn",
     ]);
+    // A revision can only reduce, so the total can only fall.
+    expect(revision!.totalFilsAfter).toBeLessThan(revision!.totalFilsBefore);
+  });
+
+  it("drops a withdrawn line from the order rather than keeping it at zero", () => {
+    const revised = ORDERS.find((order) =>
+      order.history.some((event) => event.kind === "revised"),
+    );
+    const withdrawn = revised?.history
+      .find((e) => e.kind === "revised")
+      ?.revision?.lines.find((line) => line.change === "withdrawn");
+
+    expect(withdrawn).toBeDefined();
+    expect(revised?.lines.map((line) => line.code)).not.toContain(
+      withdrawn?.code,
+    );
   });
 
   it("uses the reference the spec quotes", () => {

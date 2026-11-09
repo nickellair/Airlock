@@ -3,6 +3,7 @@ import { TabList, TabSlot, TabTrigger, Tabs } from "expo-router/ui";
 import { AcmeTabBar } from "@/components/nav/tab-bar";
 import { OrderBar } from "@/components/nav/order-bar";
 import { useCart } from "@/lib/cart/cart-context";
+import { useRevisionAlert } from "@/lib/use-revision-alert";
 import { colors } from "@/theme";
 
 /**
@@ -31,6 +32,10 @@ export default function TabsLayout() {
   // Both the badge and the floating bar read the one cart, so they cannot
   // disagree about what is in it.
   const { lines, itemCount } = useCart();
+
+  // Here rather than at the splash, so the takeover's "View the order" has a
+  // mounted tab tree to navigate into. See use-revision-alert.ts.
+  useRevisionAlert();
 
   return (
     <Tabs>
