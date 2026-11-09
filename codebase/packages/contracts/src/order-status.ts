@@ -12,9 +12,10 @@ import type { OrderStatus } from "./order.js";
  *   D6 (agreed) moving to Dispatched asks for nothing. The spec still says it
  *       asks for a picklist and invoice number; the decision log removed both
  *       from the product entirely and is newer, so it wins. Do not add them.
- *   D7 (open)  Acme asked to collapse this to Placed and Delivered. If that is
- *       confirmed, delete the two middle steps from this array. Keeping every
- *       status literal in this one place is what makes that a small change.
+ *   D7 (agreed) Acme asked to collapse this to Placed and Delivered and it was
+ *       settled the other way: all four stay. Acknowledging is the step at
+ *       which Acme decides what it can actually supply, so it is where a
+ *       revision lives, and the two middle steps are no longer provisional.
  */
 
 /**

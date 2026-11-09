@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { soNumberSchema } from "./ids.js";
+import { reviseOrderSchema } from "./order-revision.js";
 
 /**
  * The bodies that change an order.
@@ -20,6 +21,18 @@ export const advanceOrderSchema = z.object({
    * body either way, because a generator still has to allow a correction.
    */
   soNumber: soNumberSchema.optional(),
+  /**
+   * Reductions to apply as part of acknowledging, when Acme cannot fill the
+   * order as placed.
+   *
+   * It rides on the advance rather than having a route of its own, and that is
+   * deliberate. Two calls would leave a window in which the customer's app
+   * shows an order still waiting for Acme whose contents have quietly changed,
+   * which is the exact surprise this exists to prevent. One call, one
+   * transaction, one history entry: the customer only ever sees a revised
+   * order that is already acknowledged.
+   */
+  revision: reviseOrderSchema.optional(),
 });
 export type AdvanceOrderInput = z.infer<typeof advanceOrderSchema>;
 
