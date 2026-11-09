@@ -1,3 +1,4 @@
+import type { ReviseOrderInput } from "@app/contracts";
 import { ApiError, api } from "@/lib/api/client";
 
 /**
@@ -10,22 +11,43 @@ import { ApiError, api } from "@/lib/api/client";
  */
 export type AdvanceResult =
   | { ok: true }
-  | { ok: false; reason: "not-found" | "already-final" | "so-number-required" };
+  | {
+      ok: false;
+      reason: "not-found" | "already-final" | "so-number-required";
+      /**
+       * The API's own wording, passed through rather than replaced.
+       *
+       * A revision is refused for reasons only the server knows, and they are
+       * specific and actionable: which item cannot go up, that an order cannot
+       * be emptied. Collapsing those into "could not be updated" would leave
+       * staff with no idea what to change.
+       */
+      message?: string;
+    };
 
 export async function advanceOrder(
   reference: string,
-  input: { soNumber?: string },
+  input: { soNumber?: string; revision?: ReviseOrderInput },
 ): Promise<AdvanceResult> {
   try {
     await api.post(`/orders/${encodeURIComponent(reference)}/advance`, {
       ...(input.soNumber ? { soNumber: input.soNumber } : {}),
+      ...(input.revision ? { revision: input.revision } : {}),
     });
     return { ok: true };
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.status === 404) return { ok: false, reason: "not-found" };
-      if (error.status === 409) return { ok: false, reason: "already-final" };
-      if (error.status === 400) return { ok: false, reason: "so-number-required" };
+      if (error.status === 409) {
+        return { ok: false, reason: "already-final", message: error.message };
+      }
+      if (error.status === 400) {
+        return {
+          ok: false,
+          reason: "so-number-required",
+          message: error.message,
+        };
+      }
     }
     throw error;
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { OrderStatus } from "@app/contracts";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { FormStatus } from "@/components/ui/form-status";
 import { IDLE } from "@/lib/forms";
 import { nextStep } from "@/lib/domain/order-status";
 import { advanceOrderStatusAction } from "../actions";
+import { ReviseLines, type RevisableLine } from "./revise-lines";
 
 /**
  * The one action available on an order, derived from its status.
@@ -20,6 +21,14 @@ import { advanceOrderStatusAction } from "../actions";
  * Delivered offers nothing.
  *
  * Nothing asks for a picklist or invoice number — decision D6 removed both.
+ *
+ * Acknowledging can also carry a revision, when Acme cannot ship the order as
+ * placed. It is the same form and the same submit on purpose: two steps would
+ * leave a window in which the client's app shows an order still waiting for Acme
+ * whose contents had quietly changed. The whole interaction lives here rather
+ * than in the Items section below, so staff never edit in one place and submit
+ * in another, and so the Items list keeps reading as the order as placed until
+ * the change is actually made.
  */
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -35,12 +44,17 @@ export function NextStepForm({
   reference,
   status,
   canUpdate,
+  lines,
 }: {
   reference: string;
   status: OrderStatus;
   canUpdate: boolean;
+  lines: readonly RevisableLine[];
 }) {
   const [state, formAction] = useActionState(advanceOrderStatusAction, IDLE);
+  const [revising, setRevising] = useState(false);
+  /** Position to its new quantity. Only lines staff actually changed. */
+  const [staged, setStaged] = useState<ReadonlyMap<number, number>>(new Map());
   const step = nextStep(status);
 
   if (!step) {
@@ -61,6 +75,27 @@ export function NextStepForm({
 
   const fieldErrors = state.status === "error" ? state.fieldErrors : undefined;
 
+  /**
+   * Only while placed, which is the one transition that is also a decision
+   * about what Acme can supply. After that the client has been told the order is
+   * accepted, and changing it again needs a conversation this product does not
+   * model. The server refuses it too.
+   */
+  const canRevise = status === "placed" && lines.length > 0;
+  const changes = [...staged.entries()].map(([position, quantity]) => ({
+    position,
+    quantity,
+  }));
+
+  function setStagedQuantity(position: number, quantity: number | undefined) {
+    setStaged((current) => {
+      const next = new Map(current);
+      if (quantity === undefined) next.delete(position);
+      else next.set(position, quantity);
+      return next;
+    });
+  }
+
   return (
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="reference" value={reference} />
@@ -76,7 +111,68 @@ export function NextStepForm({
         />
       )}
 
-      <SubmitButton label={step.label} />
+      {canRevise && (
+        <div className="space-y-2">
+          {revising ? (
+            <>
+              <p className="text-xs text-muted">
+                Enter what Acme can supply. Set an item to zero to withdraw it
+                from the order. Quantities can only go down.
+              </p>
+
+              <ReviseLines
+                lines={lines}
+                staged={staged}
+                onSet={setStagedQuantity}
+              />
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setRevising(false);
+                  setStaged(new Map());
+                }}
+              >
+                Cancel changes
+              </Button>
+            </>
+          ) : (
+            /*
+              Deliberately quiet. The overwhelmingly common case is an order
+              Acme can fill, and only one button on this panel should carry
+              weight: the gold one that acknowledges.
+            */
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setRevising(true)}
+            >
+              Some items are unavailable
+            </Button>
+          )}
+        </div>
+      )}
+
+      {/*
+        Serialised rather than one field per line, because the action takes it
+        as a single value and zod parses the whole shape at the edge. Absent
+        when nothing is staged, so an untouched order sends no revision at all
+        and takes exactly the path it did before this feature.
+      */}
+      {changes.length > 0 && (
+        <input
+          type="hidden"
+          name="revision"
+          value={JSON.stringify({ lines: changes })}
+        />
+      )}
+
+      <SubmitButton
+        label={changes.length > 0 ? `${step.label} with changes` : step.label}
+      />
       <FormStatus state={state} />
     </form>
   );

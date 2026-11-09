@@ -81,6 +81,17 @@ export async function OrderPanel({
             reference={order.reference}
             status={order.status}
             canUpdate={can(session, "updateOrderStatus")}
+            lines={order.lines.map((line, index) => ({
+              // `position` is what a revision names a line by. It is optional
+              // in the contract only so orders written before the field
+              // existed still parse; the index is the same number for those,
+              // because position is assigned by index at placement.
+              position: line.position ?? index,
+              name: line.name,
+              unit: line.unit,
+              quantity: line.quantity,
+              unitPriceFils: line.unitPriceFils,
+            }))}
           />
         </Section>
 
@@ -174,6 +185,29 @@ export async function OrderPanel({
                   by {event.by} ·{" "}
                   <DateText iso={event.at} withTime />
                 </span>
+
+                {/*
+                  The before and after, which is what "every change, who made
+                  it and when" has always promised and until now could not
+                  deliver: `action` is one line of prose with no room for it.
+                */}
+                {event.revision && (
+                  <ul className="mt-1.5 space-y-1 border-l border-border pl-3 text-xs text-muted">
+                    {event.revision.lines.map((line) => (
+                      <li key={line.code}>
+                        <span className="text-ink">{line.name}</span>
+                        {line.change === "withdrawn"
+                          ? ` withdrawn, was ${line.quantityBefore} ${line.unit}`
+                          : ` was ${line.quantityBefore}, now ${line.quantityAfter} ${line.unit}`}
+                      </li>
+                    ))}
+                    <li>
+                      Estimated total{" "}
+                      <Money fils={event.revision.totalFilsBefore} /> to{" "}
+                      <Money fils={event.revision.totalFilsAfter} />
+                    </li>
+                  </ul>
+                )}
               </li>
             ))}
           </ol>
