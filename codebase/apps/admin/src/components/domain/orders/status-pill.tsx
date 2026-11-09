@@ -13,15 +13,17 @@ const TONE_TO_BADGE = {
   warn: "warn",
   ok: "green",
   info: "info",
-} as const satisfies Record<StatusTone, "warn" | "green" | "info">;
+  done: "done",
+} as const satisfies Record<StatusTone, "warn" | "green" | "info" | "done">;
 
 export function StatusPill({ status }: { status: OrderStatus }) {
   const step = statusStep(status);
 
   return (
     <Badge tone={TONE_TO_BADGE[step.tone]} size="md">
-      {/* Delivered carries a tick, per the look-and-feel rules. */}
-      {status === "delivered" && <span aria-hidden="true">✓&nbsp;</span>}
+      {/* The closed order carries a tick, per the look-and-feel rules. Keyed
+          on the tone, so the tick and the filled colours stay one decision. */}
+      {step.tone === "done" && <span aria-hidden="true">✓&nbsp;</span>}
       {step.label}
     </Badge>
   );

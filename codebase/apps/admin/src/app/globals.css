@@ -95,6 +95,10 @@
   --tint-gold: #f3ecdc;
   --tint-violet: #f1e9f2;
   --tint-neutral: #f1efe8;
+  /* Not a tint. The closed order is a filled badge, which is how it reads
+     apart from Acknowledged rather than being a second shade of the same
+     green. Brand green, so the pair is 12.2:1 with white. */
+  --tint-done: var(--acme-green);
   /* Divisions get their own tints rather than borrowing the status palette: a
      division badge sits beside a status badge in the catalogue, and the two
      must not read as the same thing. Acme Gourmet reuses the gold tint, which is
@@ -174,6 +178,10 @@
   --tint-gold: #332a14;
   --tint-violet: #2c1d31;
   --tint-neutral: #1b2c25;
+  /* Brand green is LIGHTER than the dark card (#10261d), so the fill has to
+     lift to stay a fill: at #0b3d2e the badge and the card are the same
+     colour. White on this is 5.3:1. */
+  --tint-done: #1f7a52;
   --tint-frozen: #15283f;
   --tint-pantry: #162b22;
 
@@ -245,6 +253,7 @@
   --color-violet: var(--acme-violet);
   --color-gold-ink: var(--acme-gold-ink);
   --color-tint-neutral: var(--tint-neutral);
+  --color-tint-done: var(--tint-done);
   --color-tint-frozen: var(--tint-frozen);
   --color-tint-pantry: var(--tint-pantry);
   --color-frozen-ink: var(--acme-frozen-ink);

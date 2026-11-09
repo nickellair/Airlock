@@ -15,6 +15,8 @@ const badgeVariants = cva(
       tone: {
         neutral: "bg-tint-neutral text-muted",
         green: "bg-tint-ok text-ok",
+        /* Filled, not tinted: the one badge that closes something. */
+        done: "bg-tint-done text-on-dark",
         gold: "bg-tint-gold text-gold-ink",
         violet: "bg-tint-violet text-violet",
         info: "bg-tint-info text-info",

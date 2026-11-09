@@ -86,6 +86,7 @@ export default function UiReferencePage() {
         <div className="flex flex-wrap gap-2">
           <Badge tone="neutral">Base</Badge>
           <Badge tone="green">Active</Badge>
+          <Badge tone="done">Delivered</Badge>
           <Badge tone="gold">Custom</Badge>
           <Badge tone="violet">Administrator</Badge>
           <Badge tone="info">Operations</Badge>

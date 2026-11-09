@@ -1,5 +1,6 @@
 import { statusStep, type OrderStatus } from "@app/contracts";
 import { Pill } from "@/components/ui";
+import { CheckIcon } from "@/components/icons";
 import { toneColors } from "@/theme";
 
 /**
@@ -15,8 +16,26 @@ import { toneColors } from "@/theme";
  * It uses `label`, not `clientLabel`. The latter reads "Placed · waiting for
  * Acme", which is right for a timeline row with room to breathe and far too
  * long for a 9.5pt chip. The longer wording appears on the order detail.
+ *
+ * The closed order carries a tick, as the look-and-feel table asks. Both the
+ * tick and the filled colours hang off the one `done` tone, so the shape and
+ * the colour cannot drift apart, and the shape is what carries the meaning
+ * where colour cannot: in greyscale, and to anyone who finds two greens hard
+ * to tell apart. The timeline already works this way.
  */
 export function StatusPill({ status }: { status: OrderStatus }) {
   const step = statusStep(status);
-  return <Pill label={step.label} {...toneColors[step.tone]} />;
+  const tone = toneColors[step.tone];
+
+  return (
+    <Pill
+      label={step.label}
+      {...tone}
+      icon={
+        step.tone === "done" ? (
+          <CheckIcon size={11} color={tone.fg} />
+        ) : undefined
+      }
+    />
+  );
 }

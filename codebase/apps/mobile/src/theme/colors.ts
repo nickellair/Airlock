@@ -108,4 +108,14 @@ export const toneColors: Record<StatusTone, { fg: string; bg: string }> = {
   warn: { fg: colors.warn, bg: colors.tint.warn },
   ok: { fg: colors.ok, bg: colors.tint.ok },
   info: { fg: colors.info, bg: colors.tint.info },
+  /**
+   * The closed order: "Deep green with a tick" in the look-and-feel table, and
+   * the only filled pill in the app.
+   *
+   * Inverting figure and ground is what distinguishes it, not the hue. A
+   * second, deeper shade of green against the same pale tint would read as the
+   * same pill in a glance, in greyscale and to a deuteranope, which is how
+   * Acknowledged and Delivered came to look alike in the first place.
+   */
+  done: { fg: colors.card, bg: colors.green },
 };

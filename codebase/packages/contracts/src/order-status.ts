@@ -17,7 +17,19 @@ import type { OrderStatus } from "./order.js";
  *       status literal in this one place is what makes that a small change.
  */
 
-export type StatusTone = "warn" | "ok" | "info";
+/**
+ * How a status is coloured.
+ *
+ * Four tones for four statuses. Three could not say what the look-and-feel
+ * table says, which gives Acknowledged "Green" and Delivered "Deep green with
+ * a tick": both collapsed to `ok`, so the two ends of the journey arrived at
+ * the pill looking identical.
+ *
+ * `done` means the order is closed, not merely going well. The three live
+ * tones are soft tints; `done` inverts that, so it reads apart from `ok` by
+ * weight rather than by a second shade of green.
+ */
+export type StatusTone = "warn" | "ok" | "info" | "done";
 
 /** What staff must supply to move an order on. */
 export interface NextStep {
@@ -62,7 +74,7 @@ export const ORDER_STATUS_FLOW: readonly StatusStep[] = [
   {
     id: "delivered",
     label: "Delivered",
-    tone: "ok",
+    tone: "done",
     clientLabel: "Delivered",
     next: null,
   },
