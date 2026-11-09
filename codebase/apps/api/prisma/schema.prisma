@@ -34,13 +34,23 @@ enum RecordStatus {
   inactive
 }
 
-/// Mirrors orderStatusSchema. Decision D7 may collapse this to two values;
-/// the transitions live in @app/contracts/order-status, not here.
+/// Mirrors orderStatusSchema. All four are settled (decision D7); the
+/// transitions live in @app/contracts/order-status, not here.
 enum OrderStatus {
   placed
   acknowledged
   dispatched
   delivered
+}
+
+/// Mirrors orderEventKindSchema. What an event *is*, as against how it reads:
+/// `action` is prose for display, and anything that has to branch matches on
+/// this instead.
+enum OrderEventKind {
+  placed
+  status
+  soNumber
+  revised
 }
 
 /// Fixed. "No custom roles. The staff roles are fixed."
@@ -411,8 +421,14 @@ model Order {
   @@index([addressId])
 }
 
-/// A line on a placed order, frozen and never updated. Editing a product or a
-/// price must not rewrite history.
+/// A line on a placed order. The frozen copy below is never updated: editing a
+/// product or a price must not rewrite history.
+///
+/// Two columns are the exception, and only Acme moves them, only while
+/// acknowledging an order they cannot fill: `quantity` can be reduced, and
+/// `withdrawnAt` retires the line altogether. Every such change is recorded as
+/// an OrderEvent of kind `revised` carrying the before and after, so the
+/// original order is still answerable from history.
 model OrderLine {
   id      String @id @default(cuid())
   orderId String
@@ -440,6 +456,18 @@ model OrderLine {
   quantity      Int
   unitPriceFils Int
 
+  /// Set when Acme withdrew this line while acknowledging.
+  ///
+  /// The row stays rather than being deleted, for two reasons: the frozen copy
+  /// is the only remaining evidence of what was ordered, and @@unique([orderId,
+  /// position]) would otherwise need the surviving positions repacking, which
+  /// would move the handle a revision uses to name a line. Every read filters
+  /// on this; nothing outside a revision ever sets it.
+  ///
+  /// Not called removedAt, because Address.removedAt means a client's address
+  /// was deleted and this is a different idea.
+  withdrawnAt DateTime? @db.Timestamptz(6)
+
   @@unique([orderId, position])
   @@index([productId])
 }
@@ -460,6 +488,19 @@ model OrderEvent {
   byName    String
 
   action String
+
+  /// Defaulted so every row written before this column existed reads as what
+  /// it was: a status move.
+  kind OrderEventKind @default(status)
+
+  /// On a `revised` event, the before and after, validated by
+  /// orderRevisionSchema in @app/contracts.
+  ///
+  /// Json rather than two more tables, following ImportRun.preview: what staff
+  /// confirmed is stored verbatim, so the record cannot later disagree with a
+  /// recomputation. It also keeps the client-scope classification at one model
+  /// instead of needing a two-hop path the scoped client does not support.
+  detail Json?
 
   @@index([orderId, at])
   @@index([byStaffId])

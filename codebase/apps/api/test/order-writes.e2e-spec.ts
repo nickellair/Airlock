@@ -2,7 +2,7 @@ import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { MOV_FILS, orderTotals } from "@app/contracts";
+import { MOV_FILS, orderRevisionSchema, orderTotals } from "@app/contracts";
 import { OrdersService } from "../src/orders/orders.service.js";
 import { prisma } from "./prisma-test-client.js";
 import { ACTING, startApp } from "./test-app.js";
@@ -329,6 +329,313 @@ describe("order writes", () => {
           ],
         }),
       ).rejects.toThrow(/more than once/i);
+    });
+  });
+
+  /**
+   * Reducing an order while acknowledging it.
+   *
+   * These need a stronger restore than `restoring` above: that one puts back
+   * the status, the SO number and the events, and a revision also moves line
+   * quantities, `withdrawnAt` and all three stored totals. Restoring a subset
+   * would leave the seeded order quietly wrong for every test after it,
+   * including the round-trip suite that compares it to the fixtures.
+   */
+  describe("POST /orders/:reference/advance with a revision", () => {
+    async function revising<T>(
+      reference: string,
+      work: (lines: { position: number; quantity: number }[]) => Promise<T>,
+    ): Promise<T> {
+      const before = await prisma.order.findUniqueOrThrow({
+        where: { reference },
+        select: {
+          id: true,
+          status: true,
+          soNumber: true,
+          subtotalFils: true,
+          vatFils: true,
+          totalFils: true,
+          lines: {
+            orderBy: { position: "asc" },
+            select: { id: true, position: true, quantity: true, withdrawnAt: true },
+          },
+        },
+      });
+      const eventIds = (
+        await prisma.orderEvent.findMany({
+          where: { orderId: before.id },
+          select: { id: true },
+        })
+      ).map((event) => event.id);
+
+      try {
+        return await work(
+          before.lines.map((line) => ({
+            position: line.position,
+            quantity: line.quantity,
+          })),
+        );
+      } finally {
+        await prisma.orderEvent.deleteMany({
+          where: { orderId: before.id, id: { notIn: eventIds } },
+        });
+        for (const line of before.lines) {
+          await prisma.orderLine.update({
+            where: { id: line.id },
+            data: { quantity: line.quantity, withdrawnAt: line.withdrawnAt },
+          });
+        }
+        await prisma.order.update({
+          where: { id: before.id },
+          data: {
+            status: before.status,
+            soNumber: before.soNumber,
+            subtotalFils: before.subtotalFils,
+            vatFils: before.vatFils,
+            totalFils: before.totalFils,
+          },
+        });
+      }
+    }
+
+    /** A placed order with room to reduce one line and keep another. */
+    async function reducibleOrder(): Promise<string> {
+      const order = await prisma.order.findFirstOrThrow({
+        where: { status: "placed", lines: { some: { quantity: { gt: 1 } } } },
+        select: { reference: true },
+      });
+
+      return order.reference;
+    }
+
+    it("reduces a line and rewrites all three stored totals", async () => {
+      const reference = await reducibleOrder();
+
+      await revising(reference, async (lines) => {
+        const target = lines.find((line) => line.quantity > 1)!;
+
+        await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({
+            soNumber: "SO-99900",
+            revision: {
+              lines: [{ position: target.position, quantity: target.quantity - 1 }],
+            },
+          })
+          .expect(200);
+
+        const after = await prisma.order.findUniqueOrThrow({
+          where: { reference },
+          select: {
+            subtotalFils: true,
+            vatFils: true,
+            totalFils: true,
+            lines: {
+              where: { withdrawnAt: null },
+              select: { quantity: true, unitPriceFils: true },
+            },
+          },
+        });
+
+        // The stored money is what the contract makes of the standing lines.
+        // Nothing here recomputes it by hand: that is the whole invariant.
+        const expected = orderTotals(after.lines);
+
+        expect(after.subtotalFils).toBe(expected.subtotalFils);
+        expect(after.vatFils).toBe(expected.vatFils);
+        expect(after.totalFils).toBe(expected.totalFils);
+        // Order_totals_consistent, asserted rather than assumed.
+        expect(after.totalFils).toBe(after.subtotalFils + after.vatFils);
+      });
+    });
+
+    it("withdraws a line, and the order stops carrying it", async () => {
+      const reference = await reducibleOrder();
+
+      await revising(reference, async (lines) => {
+        // Not the only line: emptying an order is refused, and separately.
+        if (lines.length < 2) return;
+        const target = lines[0]!;
+
+        await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({
+            soNumber: "SO-99901",
+            revision: { lines: [{ position: target.position, quantity: 0 }] },
+          })
+          .expect(200);
+
+        const { body } = await request(http)
+          .get(`/orders/${reference}`)
+          .expect(200);
+
+        expect(body.lines).toHaveLength(lines.length - 1);
+        expect(
+          body.lines.some(
+            (line: { position: number }) => line.position === target.position,
+          ),
+        ).toBe(false);
+      });
+    });
+
+    it("leaves every frozen column exactly as it was", async () => {
+      const reference = await reducibleOrder();
+
+      await revising(reference, async (lines) => {
+        const target = lines.find((line) => line.quantity > 1)!;
+        const frozen = {
+          select: {
+            code: true,
+            name: true,
+            brand: true,
+            packing: true,
+            unit: true,
+            unitPriceFils: true,
+          },
+        } as const;
+
+        const before = await prisma.orderLine.findFirstOrThrow({
+          where: { order: { reference }, position: target.position },
+          ...frozen,
+        });
+
+        await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({
+            soNumber: "SO-99902",
+            revision: {
+              lines: [{ position: target.position, quantity: target.quantity - 1 }],
+            },
+          })
+          .expect(200);
+
+        const after = await prisma.orderLine.findFirstOrThrow({
+          where: { order: { reference }, position: target.position },
+          ...frozen,
+        });
+
+        // A revision moves the quantity. It must not touch the copy of the
+        // product the order was priced from.
+        expect(after).toEqual(before);
+      });
+    });
+
+    it("records the change as one event carrying the before and after", async () => {
+      const reference = await reducibleOrder();
+
+      await revising(reference, async (lines) => {
+        const target = lines.find((line) => line.quantity > 1)!;
+
+        await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({
+            soNumber: "SO-99903",
+            revision: {
+              lines: [{ position: target.position, quantity: target.quantity - 1 }],
+            },
+          })
+          .expect(200);
+
+        const { body } = await request(http)
+          .get(`/orders/${reference}`)
+          .expect(200);
+
+        const event = body.history.at(-1);
+
+        expect(event).toMatchObject({
+          kind: "revised",
+          action: "Acknowledged with changes",
+          by: ACTING.name,
+        });
+
+        // The payload is a contract shape, not an opaque blob, and this is
+        // what says so.
+        const revision = orderRevisionSchema.parse(event.revision);
+
+        expect(revision.lines).toHaveLength(1);
+        expect(revision.lines[0]).toMatchObject({
+          change: "reduced",
+          quantityBefore: target.quantity,
+          quantityAfter: target.quantity - 1,
+        });
+        expect(revision.totalFilsAfter).toBeLessThan(revision.totalFilsBefore);
+      });
+    });
+
+    it("refuses an increase, because a revision may only reduce", async () => {
+      const reference = await reducibleOrder();
+
+      await revising(reference, async (lines) => {
+        const target = lines[0]!;
+
+        const { body } = await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({
+            soNumber: "SO-99904",
+            revision: {
+              lines: [{ position: target.position, quantity: target.quantity + 1 }],
+            },
+          })
+          .expect(400);
+
+        expect(body.error.message).toMatch(/only be reduced/i);
+
+        // Refused means nothing moved, including the status.
+        const after = await prisma.order.findUniqueOrThrow({
+          where: { reference },
+          select: { status: true },
+        });
+        expect(after.status).toBe("placed");
+      });
+    });
+
+    it("refuses to empty an order, because there is nowhere for one to go", async () => {
+      const reference = await reducibleOrder();
+
+      await revising(reference, async (lines) => {
+        const { body } = await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({
+            soNumber: "SO-99905",
+            revision: {
+              lines: lines.map((line) => ({ position: line.position, quantity: 0 })),
+            },
+          })
+          .expect(400);
+
+        expect(body.error.message).toMatch(/cannot be emptied/i);
+
+        const after = await prisma.order.findUniqueOrThrow({
+          where: { reference },
+          select: { status: true },
+        });
+        expect(after.status).toBe("placed");
+      });
+    });
+
+    it("refuses a line this order does not have", async () => {
+      const reference = await reducibleOrder();
+
+      const { body } = await request(http)
+        .post(`/orders/${reference}/advance`)
+        .send({
+          soNumber: "SO-99906",
+          revision: { lines: [{ position: 999, quantity: 0 }] },
+        })
+        .expect(400);
+
+      expect(body.error.message).toMatch(/no line 999/i);
+    });
+
+    it("refuses to change an order that has already been acknowledged", async () => {
+      const reference = await referenceWithStatus("acknowledged");
+
+      const { body } = await request(http)
+        .post(`/orders/${reference}/advance`)
+        .send({ revision: { lines: [{ position: 0, quantity: 0 }] } })
+        .expect(409);
+
+      expect(body.error.message).toMatch(/being acknowledged/i);
     });
   });
 });

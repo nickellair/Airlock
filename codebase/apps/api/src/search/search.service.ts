@@ -40,7 +40,12 @@ export class SearchService {
         select: {
           reference: true,
           client: { select: { name: true } },
-          lines: { select: { quantity: true, unitPriceFils: true } },
+          lines: {
+            // A withdrawn line is not part of the order any more, so it must
+            // not be part of the total shown beside it.
+            where: { withdrawnAt: null },
+            select: { quantity: true, unitPriceFils: true },
+          },
         },
       }),
       this.prisma.product.findMany({

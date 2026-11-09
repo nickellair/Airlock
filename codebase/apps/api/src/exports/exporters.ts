@@ -238,7 +238,7 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
         include: {
           client: { select: { name: true } },
           addressVersion: { select: { label: true } },
-          _count: { select: { lines: true } },
+          _count: { select: { lines: { where: { withdrawnAt: null } } } },
         },
       });
 
@@ -271,17 +271,27 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
     async rows(prisma, filters) {
       const search = like(filters.q);
       const lines = await prisma.orderLine.findMany({
-        where: search
-          ? {
-              order: {
-                OR: [
-                  { reference: search },
-                  { soNumber: search },
-                  { client: { name: search } },
-                ],
-              },
-            }
-          : {},
+        /**
+         * Withdrawn lines are excluded, and that is what makes this export
+         * uploadable: decision D2 requires the orders CSV to be ready for Acme's
+         * ERP, so it has to say what Acme is actually shipping rather than what
+         * the customer first asked for. The withdrawal itself is on the
+         * order's history.
+         */
+        where: {
+          withdrawnAt: null,
+          ...(search
+            ? {
+                order: {
+                  OR: [
+                    { reference: search },
+                    { soNumber: search },
+                    { client: { name: search } },
+                  ],
+                },
+              }
+            : {}),
+        },
         orderBy: [{ order: { placedAt: "desc" } }, { position: "asc" }],
         include: {
           order: {

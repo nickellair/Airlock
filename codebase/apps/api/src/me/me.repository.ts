@@ -1,5 +1,12 @@
 import { Inject, Injectable, Scope as InjectionScope } from "@nestjs/common";
-import type { Address, ClientProductRow, Order, ProductTag } from "@app/contracts";
+import type {
+  Address,
+  ClientProductRow,
+  Order,
+  OrderEvent,
+  ProductTag,
+} from "@app/contracts";
+import { toHistory } from "../orders/order-history.js";
 import { CLIENT_PRISMA } from "../common/scope/scope.module.js";
 import type { ScopedPrismaClient } from "../common/scope/scoped-prisma.js";
 
@@ -77,7 +84,7 @@ export class MeRepository {
     const rows = await this.prisma.order.findMany({
       orderBy: { placedAt: "desc" },
       include: {
-        lines: { orderBy: { position: "asc" } },
+        lines: { where: { withdrawnAt: null }, orderBy: { position: "asc" } },
         events: { orderBy: { at: "asc" } },
         addressVersion: true,
       },
@@ -98,7 +105,7 @@ export class MeRepository {
     const row = await this.prisma.order.findFirst({
       where: { reference },
       include: {
-        lines: { orderBy: { position: "asc" } },
+        lines: { where: { withdrawnAt: null }, orderBy: { position: "asc" } },
         events: { orderBy: { at: "asc" } },
         addressVersion: true,
       },
@@ -144,6 +151,7 @@ function toOrder(row: {
   };
   lines: {
     productId: string | null;
+    position: number;
     code: string;
     name: string;
     brand: string;
@@ -153,7 +161,13 @@ function toOrder(row: {
     quantity: number;
     unitPriceFils: number;
   }[];
-  events: { at: Date; byName: string; action: string }[];
+  events: {
+    at: Date;
+    byName: string;
+    action: string;
+    kind: OrderEvent["kind"];
+    detail: unknown;
+  }[];
 }): Order {
   return {
     reference: row.reference,
@@ -170,6 +184,7 @@ function toOrder(row: {
     },
     lines: row.lines.map((line) => ({
       productId: line.productId ?? "",
+      position: line.position,
       code: line.code,
       name: line.name,
       brand: line.brand,
@@ -181,10 +196,6 @@ function toOrder(row: {
     })),
     placedAt: row.placedAt.toISOString(),
     soNumber: row.soNumber ?? undefined,
-    history: row.events.map((event) => ({
-      at: event.at.toISOString(),
-      by: event.byName,
-      action: event.action,
-    })),
+    history: toHistory(row.events),
   };
 }

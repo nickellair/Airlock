@@ -8,6 +8,7 @@ import {
   type Page,
 } from "@app/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { toHistory } from "./order-history.js";
 import {
   contains,
   pageOf,
@@ -93,7 +94,9 @@ export class OrdersRepository {
     const row = await this.prisma.order.findFirst({
       where: { reference },
       include: {
-        lines: { orderBy: { position: "asc" } },
+        // Withdrawn lines are absent from the order, not struck through: the
+        // revision on its history is what says one was there.
+        lines: { where: { withdrawnAt: null }, orderBy: { position: "asc" } },
         events: { orderBy: { at: "asc" } },
         addressVersion: true,
       },
@@ -116,6 +119,7 @@ export class OrdersRepository {
       },
       lines: row.lines.map((line) => ({
         productId: line.productId ?? "",
+        position: line.position,
         code: line.code,
         name: line.name,
         brand: line.brand,
@@ -127,11 +131,7 @@ export class OrdersRepository {
       })),
       placedAt: row.placedAt.toISOString(),
       soNumber: row.soNumber ?? undefined,
-      history: row.events.map((event) => ({
-        at: event.at.toISOString(),
-        by: event.byName,
-        action: event.action,
-      })),
+      history: toHistory(row.events),
     };
   }
 

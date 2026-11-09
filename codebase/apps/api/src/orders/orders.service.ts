@@ -11,7 +11,9 @@ import {
   shortfallToMinimumFils,
   statusAfter,
   statusStep,
+  type OrderRevision,
   type PlaceOrderInput,
+  type ReviseOrderInput,
 } from "@app/contracts";
 import { uniqueConstraintFields } from "../common/errors/prisma-error.js";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -28,6 +30,151 @@ interface ResolvedLine {
   imageUrl: string | null;
   quantity: number;
   unitPriceFils: number;
+}
+
+/** A standing line, as `advance` reads it when planning a revision. */
+interface RevisableLine {
+  id: string;
+  position: number;
+  code: string;
+  name: string;
+  unit: string;
+  quantity: number;
+  unitPriceFils: number;
+}
+
+interface PlannedChange {
+  lineId: string;
+  kind: "reduced" | "withdrawn";
+  quantityAfter: number;
+}
+
+interface RevisionPlan {
+  changes: PlannedChange[];
+  detail: OrderRevision;
+  totals: { subtotalFils: number; vatFils: number; totalFils: number };
+}
+
+/**
+ * Work out what a requested revision implies, and refuse it if it is not one.
+ *
+ * Pure, and separate from the transaction for that reason: every rule below is
+ * a property of the request and the order as read, so they are all decidable
+ * before anything is written, and all of them answer with a 400 rather than a
+ * half-applied revision.
+ *
+ * Four rules, each with a reason:
+ *
+ *  1. **Only while placed.** Revising is part of acknowledging an order Acme
+ *     cannot fill, not a standing power to edit. Once the customer has been
+ *     told the order is accepted, changing it again needs a conversation this
+ *     product does not model.
+ *  2. **Only downwards.** An increase would raise what the customer owes
+ *     without their consent, which is a new offer rather than information.
+ *  3. **No line twice.** Two instructions for one line have no defined
+ *     meaning, and silently taking the last would be a quantity nobody chose.
+ *  4. **Something has to survive.** orderSchema requires at least one line and
+ *     there is no cancelled status, so an emptied order has nowhere to go.
+ */
+function planRevision(
+  order: {
+    status: string;
+    subtotalFils: number;
+    totalFils: number;
+    lines: RevisableLine[];
+  },
+  input: ReviseOrderInput,
+): RevisionPlan {
+  if (order.status !== "placed") {
+    throw new ConflictException({
+      code: "conflict",
+      message:
+        "An order can only be changed while it is being acknowledged. This one has already moved on.",
+    });
+  }
+
+  const byPosition = new Map(order.lines.map((line) => [line.position, line]));
+  const seen = new Set<number>();
+  const changes: PlannedChange[] = [];
+  const detailLines: OrderRevision["lines"] = [];
+  /** Position to final quantity, starting from what is there now. */
+  const finalQuantities = new Map(
+    order.lines.map((line) => [line.position, line.quantity]),
+  );
+
+  for (const requested of input.lines) {
+    const line = byPosition.get(requested.position);
+
+    if (!line) {
+      throw new BadRequestException({
+        code: "invalid_request",
+        message: `This order has no line ${requested.position} left to change.`,
+      });
+    }
+
+    if (seen.has(requested.position)) {
+      throw new BadRequestException({
+        code: "invalid_request",
+        message: `${line.name} was given two different quantities.`,
+      });
+    }
+    seen.add(requested.position);
+
+    if (requested.quantity >= line.quantity) {
+      throw new BadRequestException({
+        code: "invalid_request",
+        message: `${line.name} can only be reduced. It is already ${line.quantity} ${line.unit}.`,
+      });
+    }
+
+    const withdrawn = requested.quantity === 0;
+
+    changes.push({
+      lineId: line.id,
+      kind: withdrawn ? "withdrawn" : "reduced",
+      quantityAfter: requested.quantity,
+    });
+
+    detailLines.push({
+      code: line.code,
+      name: line.name,
+      unit: line.unit,
+      change: withdrawn ? "withdrawn" : "reduced",
+      quantityBefore: line.quantity,
+      quantityAfter: requested.quantity,
+    });
+
+    finalQuantities.set(requested.position, requested.quantity);
+  }
+
+  const survivors = order.lines
+    .map((line) => ({
+      quantity: finalQuantities.get(line.position) ?? line.quantity,
+      unitPriceFils: line.unitPriceFils,
+    }))
+    .filter((line) => line.quantity > 0);
+
+  if (survivors.length === 0) {
+    throw new BadRequestException({
+      code: "invalid_request",
+      message:
+        "An order cannot be emptied. Leave at least one item, or call the client to agree what happens to this order.",
+    });
+  }
+
+  const totals = orderTotals(survivors);
+
+  return {
+    changes,
+    totals,
+    detail: {
+      lines: detailLines,
+      subtotalFilsBefore: order.subtotalFils,
+      totalFilsBefore: order.totalFils,
+      subtotalFilsAfter: totals.subtotalFils,
+      totalFilsAfter: totals.totalFils,
+    },
+  };
 }
 
 /**
@@ -57,11 +204,30 @@ export class OrdersService {
   async advance(
     reference: string,
     staff: StaffContext,
-    input: { soNumber?: string },
+    input: { soNumber?: string; revision?: ReviseOrderInput },
   ): Promise<{ status: string; soNumber?: string }> {
     const order = await this.prisma.order.findUnique({
       where: { reference },
-      select: { id: true, status: true },
+      select: {
+        id: true,
+        status: true,
+        subtotalFils: true,
+        totalFils: true,
+        // Only the lines still standing, in the order a revision names them.
+        lines: {
+          where: { withdrawnAt: null },
+          orderBy: { position: "asc" },
+          select: {
+            id: true,
+            position: true,
+            code: true,
+            name: true,
+            unit: true,
+            quantity: true,
+            unitPriceFils: true,
+          },
+        },
+      },
     });
 
     if (!order) {
@@ -88,6 +254,16 @@ export class OrdersService {
       });
     }
 
+    /**
+     * Planned before the transaction opens, because every input to it is
+     * immutable under the compare-and-swap below: this service is the only
+     * writer of an order, and the one concurrent change that could invalidate
+     * the plan is another advance, which the swap already rejects.
+     */
+    const plan = input.revision
+      ? planRevision(order, input.revision)
+      : null;
+
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({
         // The second predicate is the compare-and-swap. A concurrent caller
@@ -96,6 +272,9 @@ export class OrdersService {
         data: {
           status: next,
           ...(input.soNumber ? { soNumber: input.soNumber } : {}),
+          // Written in the same statement as the status, and not optional:
+          // Order_totals_consistent rejects any row where the three disagree.
+          ...(plan ? plan.totals : {}),
         },
       });
 
@@ -106,12 +285,32 @@ export class OrdersService {
         });
       }
 
+      if (plan) {
+        // Sequential rather than Promise.all: these share a transaction, and
+        // the interactive client serialises them anyway.
+        for (const change of plan.changes) {
+          await tx.orderLine.update({
+            where: { id: change.lineId },
+            data:
+              change.kind === "withdrawn"
+                ? { withdrawnAt: new Date() }
+                : { quantity: change.quantityAfter },
+          });
+        }
+      }
+
       await tx.orderEvent.create({
         data: {
           orderId: order.id,
           byStaffId: staff.staffId,
           byName: staff.name,
-          action: statusStep(next).label,
+          ...(plan
+            ? {
+                kind: "revised" as const,
+                action: `${statusStep(next).label} with changes`,
+                detail: plan.detail,
+              }
+            : { kind: "status" as const, action: statusStep(next).label }),
         },
       });
 
@@ -153,6 +352,7 @@ export class OrdersService {
           orderId: order.id,
           byStaffId: staff.staffId,
           byName: staff.name,
+          kind: "soNumber",
           action: `SO number set to ${soNumber}`,
         },
       });
@@ -164,13 +364,13 @@ export class OrdersService {
   /**
    * Place an order for a client.
    *
-   * NOT REACHABLE OVER HTTP YET, and that is the point: placing an order is a
-   * client action, so the route belongs to the customer-facing API and cannot
-   * exist until a request can prove which client it is. The service is built
-   * now because the money invariants need a real writer to test against.
+   * Reached over HTTP by POST /me/orders, which is the one write a customer
+   * may make: placing an order is a client action, so the route belongs to the
+   * customer-facing API and could not exist until a request could prove which
+   * client it is.
    *
-   * `clientId` is an argument rather than part of the input for the same
-   * reason — it will come from the request scope, never from the body.
+   * `clientId` is an argument rather than part of the input for that same
+   * reason — it comes from the request scope, never from the body.
    *
    * Prices are never taken from the caller. Every line is priced from the
    * client's approved range and the product's own fields are copied onto the
@@ -349,7 +549,9 @@ export class OrdersService {
             events: {
               // The client has no Staff row, so byStaffId stays null and the
               // name is frozen: "Placed by Copper Pot Kitchen".
-              create: [{ byName: order.clientName, action: "Placed" }],
+              create: [
+                { kind: "placed", byName: order.clientName, action: "Placed" },
+              ],
             },
           },
         });
