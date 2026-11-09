@@ -10,17 +10,22 @@ export const meta = {
 A client builds a basket in their app, picks which of their delivery addresses
 it is going to, and places it. That is the whole of their side.
 
-The moment they do, three things happen and none of them can be undone by
-editing something later:
+The moment they do, three things are fixed and no later edit anywhere can move
+them:
 
 - the order gets a reference like **AC-841205**, which is how they will refer
   to it ever after
-- it keeps its own copy of every item, with the name, packing, price and
-  quantity as they were at that moment
+- it keeps its own copy of every item, with the name, packing and price as they
+  were at that moment
 - it keeps the delivery address as it was written that day
 
 So an order is a record of what was agreed, not a live view of today's
 catalogue. Change a price tomorrow and yesterday's order is untouched.
+
+One thing is not fixed, and only Acme can move it: **a quantity can be reduced,
+or an item taken off, while you are acknowledging the order**. See "When Acme
+cannot fill an order" below. Nothing else about an item ever changes, and a
+revision can only ever reduce what the client owes.
 
 There is no payment step. The button says **Place order**, not Pay.
 
@@ -64,6 +69,38 @@ an order and quotes a number from your system rather than ours.
 Dispatching and delivering are a single confirmation each. Nothing else is
 asked for.
 
+## When Acme cannot fill an order
+
+Sometimes an item is not there, or not all of it is. Acknowledging the order is
+where you say so, because it is the moment you are deciding what Acme can
+actually supply.
+
+On a **Placed** order, under the SO number, there is **Some items are
+unavailable**. Open it and every item becomes editable:
+
+- type a lower number to supply less of it
+- set it to **0** to take it off the order altogether
+
+The panel shows what it comes to as you go, so you can see the client's new
+estimated total before you commit. The button then reads **Acknowledge order
+with changes**, and one press does both: the items move and the order is
+acknowledged together.
+
+Three rules the screen will hold you to:
+
+- **Quantities only go down.** Acme cannot add to a client's order or swap in
+  something else. If they want more, they place another order.
+- **An order cannot be emptied.** If nothing at all is available, leave the
+  order alone and call the client. There is no status for an order that was
+  cancelled, so emptying one would leave it stuck.
+- **Only while it is Placed.** Once an order is acknowledged, the client has
+  been told Acme accepted it, and changing it after that needs a phone call
+  rather than a form.
+
+The client is told without anyone having to send anything. Their app shows
+exactly what changed, item by item, with the old and new totals, and the order
+carries that record from then on.
+
 ## Finding one
 
 The search box on **Orders** takes an order reference, a client name or an SO
@@ -74,6 +111,10 @@ dashboard counts them for you.
 
 Every order carries its own history: what changed, who changed it, and when.
 It reads plainly, like *Acknowledged by Acme Admin, 16 Jun, 10:42*.
+
+Where an order was reduced, the history says so in full: each item that moved,
+what it was and what it became, and the estimated total either side. That is
+the record if anyone ever asks why an invoice is smaller than the order.
 
 The name is kept as text, so history stays readable even after somebody leaves
 and their account is gone.

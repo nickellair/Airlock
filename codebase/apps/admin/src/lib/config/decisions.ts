@@ -7,6 +7,10 @@
  *       columns or display. Note the spec's §3 still describes them; the
  *       decision log is newer and wins. Do not "fix" them back.
  *   D3 (agreed) only an Administrator may add, edit or remove an address.
+ *   D7 (agreed) the order flow keeps all four statuses. Acme asked to collapse
+ *       it to Placed and Delivered; it was settled the other way, because
+ *       acknowledging is where Acme decides what it can supply and therefore
+ *       where an order revision lives.
  */
 
 /**
