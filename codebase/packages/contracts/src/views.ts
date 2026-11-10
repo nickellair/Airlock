@@ -30,6 +30,9 @@ export interface OrderListItem {
   status: OrderStatus;
   clientId: string;
   clientName: string;
+  /** C-CPK-001. Sits under the name in the order book, not in a column of
+   * its own: the table already carries eight. */
+  clientCode: string;
   branchLabel: string;
   placedAt: string;
   itemCount: number;

@@ -59,7 +59,7 @@ export class OrdersRepository {
         skip: pagination.skip,
         take: pagination.take,
         include: {
-          client: { select: { id: true, name: true } },
+          client: { select: { id: true, name: true, code: true } },
           addressVersion: { select: { label: true } },
           _count: { select: { lines: true } },
         },
@@ -72,6 +72,7 @@ export class OrdersRepository {
       status: row.status,
       clientId: row.client.id,
       clientName: row.client.name,
+      clientCode: row.client.code,
       // What the order was actually delivered to, from the frozen snapshot.
       branchLabel: row.addressVersion.label,
       placedAt: row.placedAt.toISOString(),
@@ -99,6 +100,10 @@ export class OrdersRepository {
         lines: { where: { withdrawnAt: null }, orderBy: { position: "asc" } },
         events: { orderBy: { at: "asc" } },
         addressVersion: true,
+        // Only the code. The panel identifies the client by it, and a whole
+        // client row here would be a second copy of data the order book
+        // already holds.
+        client: { select: { code: true } },
       },
     });
 
@@ -108,6 +113,7 @@ export class OrdersRepository {
       reference: row.reference,
       status: row.status,
       clientId: row.clientId,
+      clientCode: row.client.code,
       addressId: row.addressId ?? row.addressVersion.addressId,
       address: {
         id: row.addressVersion.addressId,

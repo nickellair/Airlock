@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { addressSchema } from "./address.js";
 import { filsSchema } from "./money.js";
-import { orderReferenceSchema, soNumberSchema } from "./ids.js";
+import {
+  clientCodeSchema,
+  orderReferenceSchema,
+  soNumberSchema,
+} from "./ids.js";
 import { orderRevisionSchema } from "./order-revision.js";
 
 /**
@@ -107,6 +111,17 @@ export const orderSchema = z.object({
   reference: orderReferenceSchema,
   status: orderStatusSchema,
   clientId: z.string().min(1),
+  /**
+   * C-CPK-001, the client's own code.
+   *
+   * Optional because only the admin panel has a use for it. `/me/orders`
+   * serves one client their own orders, so repeating their code on every one
+   * tells them nothing they did not already know, and requiring it would mean
+   * filling it in the customer repository and in every mobile fixture for a
+   * field the customer app never renders. The same reasoning keeps `code`
+   * optional on a line.
+   */
+  clientCode: clientCodeSchema.optional(),
   /** The one address this order is delivered to. */
   addressId: z.string().min(1),
   /** Frozen copy of that address as it was when the order was placed. */
