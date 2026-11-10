@@ -21,7 +21,20 @@ const COLUMNS: Column<OrderListItem>[] = [
       <span className="font-semibold text-ink">{order.reference}</span>
     ),
   },
-  { key: "client", header: "Client", cell: (order) => order.clientName },
+  {
+    key: "client",
+    header: "Client",
+    // Name over code, rather than a code column of its own. This table already
+    // carries eight columns, and a ninth buys nothing: the code is how staff
+    // find the client in Acme's ERP, not something they scan the list by. The
+    // products table sets the same name-over-code precedent.
+    cell: (order) => (
+      <>
+        <span className="block leading-snug text-ink">{order.clientName}</span>
+        <span className="block text-xs text-muted">{order.clientCode}</span>
+      </>
+    ),
+  },
   {
     key: "branch",
     header: "Address",

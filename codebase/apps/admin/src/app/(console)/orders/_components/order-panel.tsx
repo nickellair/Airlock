@@ -66,6 +66,7 @@ export async function OrderPanel({
       title={order.reference}
       subtitle={
         <>
+          {order.clientCode ? `${order.clientCode} · ` : ""}
           {order.address.label} · <DateText iso={order.placedAt} />
         </>
       }
@@ -137,7 +138,12 @@ export async function OrderPanel({
                   <p className="text-[13px] font-semibold leading-snug text-ink">
                     {line.name}
                   </p>
+                  {/* Code first, which is the order the wiki lists an item
+                      in: photo, name, code, qty x price. It also left-aligns
+                      the codes down the list, so a column of them can be
+                      scanned without reading each line. */}
                   <p className="mt-0.5 text-xs text-muted">
+                    {line.code ? `${line.code} · ` : ""}
                     {line.quantity} × <Money fils={line.unitPriceFils} />
                     {line.packing ? ` · ${line.packing}` : ""}
                   </p>
