@@ -102,25 +102,45 @@ export class ImportsController {
     );
   }
 
-  /** Apply exactly what the preview showed. */
+  /**
+   * Apply exactly what the preview showed.
+   *
+   * Gated on the run's kind, not on having previewed it. These three routes
+   * once carried nothing but the staff guard, so anyone signed in could apply
+   * an addresses import an Administrator had previewed, or a price sheet, or
+   * read the rows of either. The permission a kind needs does not change
+   * between previewing it and applying it.
+   */
   @Post("runs/:runId/confirm")
   @HttpCode(HttpStatus.OK)
   async confirm(
     @ActingStaff() staff: StaffContext,
     @Param("runId") runId: string,
   ) {
+    authorise(staff, await this.imports.kindOf(runId));
+
     return this.imports.confirm(runId, staff);
   }
 
   @Post("runs/:runId/discard")
   @HttpCode(HttpStatus.OK)
-  async discard(@Param("runId") runId: string) {
+  async discard(
+    @ActingStaff() staff: StaffContext,
+    @Param("runId") runId: string,
+  ) {
+    authorise(staff, await this.imports.kindOf(runId));
+
     return this.imports.discard(runId);
   }
 
   /** The rows a preview produced, including the ones to fix and re-upload. */
   @Get("runs/:runId/rows")
-  async rows(@Param("runId") runId: string) {
+  async rows(
+    @ActingStaff() staff: StaffContext,
+    @Param("runId") runId: string,
+  ) {
+    authorise(staff, await this.imports.kindOf(runId));
+
     return this.imports.rows(runId);
   }
 
