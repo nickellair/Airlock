@@ -47,6 +47,14 @@ export const productQuerySchema = listQuerySchema.extend({
   division: z.string().trim().optional().catch(undefined),
   category: z.string().trim().optional().catch(undefined),
   status: recordStatus,
+  /**
+   * Leave out everything this client already has approved.
+   *
+   * The picker that adds products to a range asks for it. Filtering in SQL
+   * rather than in the admin, because a client's range runs to hundreds and
+   * the page of products to filter against would be several round trips.
+   */
+  notApprovedFor: z.string().trim().optional().catch(undefined),
 });
 export type ProductQuery = z.infer<typeof productQuerySchema>;
 

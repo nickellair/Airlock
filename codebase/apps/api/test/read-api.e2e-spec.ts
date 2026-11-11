@@ -139,6 +139,34 @@ describe("staff read API", () => {
       expect(body.total).toBe(0);
     });
 
+    /**
+     * What the picker that adds to a range asks for. Filtering in SQL is the
+     * only way it can be sure: a client's range runs to hundreds and one page
+     * of products cannot be checked against it.
+     */
+    it("leaves out what a client already has approved", async () => {
+      const clients = await request(http).get("/clients").expect(200);
+      const clientId = clients.body.rows[0].id;
+
+      const approved = await request(http)
+        .get(`/clients/${clientId}/products`)
+        .expect(200);
+
+      const { body } = await request(http)
+        .get(`/products?notApprovedFor=${clientId}`)
+        .expect(200);
+
+      expect(approved.body.total).toBeGreaterThan(0);
+      expect(body.total).toBe(fixtures.products.length - approved.body.total);
+
+      const approvedCodes = new Set(
+        approved.body.rows.map((row: { code: string }) => row.code),
+      );
+      for (const row of body.rows) {
+        expect(approvedCodes.has(row.code)).toBe(false);
+      }
+    });
+
     it("counts the divisions", async () => {
       const { body } = await request(http).get("/products/divisions").expect(200);
 

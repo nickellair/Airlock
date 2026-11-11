@@ -12,6 +12,8 @@ export interface ProductListParams extends ListParams {
   division?: string;
   category?: string;
   status?: "active" | "inactive";
+  /** A client id. Products already in that client's range are left out. */
+  notApprovedFor?: string;
 }
 
 /**
@@ -37,6 +39,9 @@ export class ProductsRepository {
       ...(params.category ? { category: params.category } : {}),
       ...(params.status ? { status: params.status } : {}),
       ...(search ? { OR: [{ name: search }, { code: search }] } : {}),
+      ...(params.notApprovedFor
+        ? { approved: { none: { clientId: params.notApprovedFor } } }
+        : {}),
     };
 
     const [rows, total] = await Promise.all([
