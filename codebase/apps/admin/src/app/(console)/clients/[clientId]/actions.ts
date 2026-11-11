@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { clientCodeSchema } from "@app/contracts";
-import { canManageAddresses, requireSession } from "@/lib/auth/session";
+import { can, canManageAddresses, requireSession } from "@/lib/auth/session";
 import { parseAedToFils } from "@/lib/format";
 import {
   addAddress,
+  addApprovedProducts,
   removeAddress,
   updateAddress,
   removeApprovedProduct,
@@ -153,6 +154,79 @@ export async function removeAddressAction(formData: FormData): Promise<void> {
 
   await removeAddress(clientId, addressId);
   revalidatePath(`/clients/${clientId}/addresses`);
+}
+
+/**
+ * Add the reviewed products to the range.
+ *
+ * The prices arrive as `price_<productId>` rather than as a repeated `price`
+ * field, because a repeated field only lines up with its product by position
+ * and a browser is free to reorder nothing while a person is free to submit
+ * anything. Keying by id means a mismatch is impossible rather than unlikely.
+ */
+export async function addApprovedProductsAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const session = await requireSession();
+  if (!can(session, "managePricing")) {
+    return actionError("Only someone who can set prices may add products.");
+  }
+
+  const clientId = String(formData.get("clientId") ?? "");
+  const productIds = formData.getAll("id").map(String).filter(Boolean);
+
+  if (!clientId || productIds.length === 0) {
+    return actionError("Choose at least one product.");
+  }
+
+  const items: { productId: string; clientPriceFils: number; moq?: number }[] =
+    [];
+  const errors: Record<string, string[]> = {};
+
+  for (const productId of productIds) {
+    const fils = parseAedToFils(
+      String(formData.get(`price_${productId}`) ?? ""),
+    );
+
+    if (fils === null) {
+      errors[`price_${productId}`] = ["Enter a price, for example 12.50"];
+      continue;
+    }
+
+    const rawMoq = String(formData.get(`moq_${productId}`) ?? "").trim();
+    const moq = rawMoq === "" ? undefined : Number(rawMoq);
+
+    if (moq !== undefined && (!Number.isInteger(moq) || moq < 1)) {
+      errors[`moq_${productId}`] = ["A minimum order is a whole number, or blank"];
+      continue;
+    }
+
+    items.push({
+      productId,
+      clientPriceFils: fils,
+      ...(moq === undefined ? {} : { moq }),
+    });
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return actionError("Check the highlighted rows.", errors);
+  }
+
+  const result = await addApprovedProducts(clientId, items);
+
+  if (!result.ok) {
+    return result.reason === "unavailable"
+      ? actionError("One of those products is archived and cannot be approved.")
+      : actionError("That client no longer exists.");
+  }
+
+  revalidatePath(`/clients/${clientId}/products`);
+  // The count rides back in the URL so the page can say what happened. The
+  // dialog has closed by then, so there is nowhere else to say it.
+  redirect(
+    `/clients/${clientId}/products?added=${result.added}&of=${items.length}`,
+  );
 }
 
 const priceSchema = z.object({

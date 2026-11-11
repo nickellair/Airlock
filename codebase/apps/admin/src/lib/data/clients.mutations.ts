@@ -1,5 +1,5 @@
 import type { Address } from "@app/contracts";
-import { api } from "@/lib/api/client";
+import { ApiError, api } from "@/lib/api/client";
 import { asResult } from "@/lib/api/result";
 
 /** Client, branch and pricing writes. */
@@ -122,15 +122,37 @@ export async function setApprovedPrice(
 }
 
 /** Add products to a client's range, skipping any they already have. */
+/**
+ * Not `asResult`, which keeps only an id.
+ *
+ * The API answers with how many rows it actually wrote, and that number is
+ * worth reading: it writes with `skipDuplicates`, so a product somebody
+ * approved in another tab a moment ago is skipped in silence. Reporting
+ * "3 added" when one of them was already there would be a small lie told
+ * every time it happens.
+ */
+export type AddApprovedResult =
+  | { ok: true; added: number }
+  | { ok: false; reason: "not-found" | "unavailable" };
+
 export async function addApprovedProducts(
   clientId: string,
   items: { productId: string; clientPriceFils: number; moq?: number }[],
-): Promise<ClientResult> {
-  return asResult(
-    api.post<{ id: string }>(`/clients/${clientId}/products`, { items }),
-    { 404: "not-found", 409: "not-found" },
-    clientId,
-  );
+): Promise<AddApprovedResult> {
+  try {
+    const { added } = await api.post<{ added: number }>(
+      `/clients/${clientId}/products`,
+      { items },
+    );
+    return { ok: true, added };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 404) return { ok: false, reason: "not-found" };
+      // The service answers an archived or unknown product with a 409.
+      if (error.status === 409) return { ok: false, reason: "unavailable" };
+    }
+    throw error;
+  }
 }
 
 export async function removeApprovedProduct(

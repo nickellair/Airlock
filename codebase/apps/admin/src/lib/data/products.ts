@@ -9,6 +9,7 @@ export async function listProducts(query: ProductQuery): Promise<Page<ProductRow
     division: query.division,
     category: query.category,
     status: query.status,
+    notApprovedFor: query.notApprovedFor,
   });
 }
 
