@@ -49,7 +49,7 @@ const COLUMNS: Column<OrderListItem>[] = [
     cell: (order) => {
       const address = nameAddress({
         label: order.branchLabel,
-        ...(order.branchCode ? { code: order.branchCode } : {}),
+        ...(order.addressCode ? { code: order.addressCode } : {}),
       });
 
       return (

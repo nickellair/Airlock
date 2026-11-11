@@ -41,7 +41,7 @@ export interface OrderListItem {
    * order book shows it under the label only where the two differ, so most
    * rows show one line as they always have.
    */
-  branchCode?: string;
+  addressCode?: string;
   placedAt: string;
   itemCount: number;
   /** Subtotal + VAT, so the table shows what the client was quoted. */

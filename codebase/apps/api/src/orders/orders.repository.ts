@@ -76,7 +76,7 @@ export class OrdersRepository {
       // What the order was actually delivered to, from the frozen snapshot.
       branchLabel: row.addressVersion.label,
       ...(row.addressVersion.code
-        ? { branchCode: row.addressVersion.code }
+        ? { addressCode: row.addressVersion.code }
         : {}),
       placedAt: row.placedAt.toISOString(),
       itemCount: row._count.lines,
