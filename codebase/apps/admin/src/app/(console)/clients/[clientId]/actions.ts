@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { clientCodeSchema } from "@app/contracts";
 import { canManageAddresses, requireSession } from "@/lib/auth/session";
@@ -8,6 +9,7 @@ import { parseAedToFils } from "@/lib/format";
 import {
   addAddress,
   removeAddress,
+  updateAddress,
   removeApprovedProduct,
   setApprovedPrice,
   updateClient,
@@ -97,6 +99,49 @@ export async function addAddressAction(
 
   revalidatePath(`/clients/${clientId}/addresses`);
   return actionSuccess("Address added");
+}
+
+const addressEditSchema = addressSchema.extend({
+  addressId: z.string().min(1),
+});
+
+/**
+ * Correct an address. Administrator only, like adding and removing one.
+ *
+ * On success it redirects rather than reporting "Saved", because the edit
+ * form lives behind `?edit=<id>`: leaving the parameter in place would leave
+ * the form open over a card that already shows the new values. The updated
+ * card is the confirmation.
+ */
+export async function updateAddressAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const session = await requireSession();
+  if (!canManageAddresses(session)) {
+    return actionError("Only an administrator can change delivery addresses.");
+  }
+
+  const parsed = addressEditSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return actionError("Check the highlighted fields.", fieldErrors(parsed.error));
+  }
+
+  const { clientId, addressId, ...address } = parsed.data;
+  const result = await updateAddress(clientId, addressId, address);
+
+  if (!result.ok) {
+    // The API answers a label clash with a sentence naming the label, but the
+    // reason is all that survives the result type, so the message is rebuilt
+    // here and attached to the field that caused it.
+    const taken = `Another address here already uses the label "${address.label}".`;
+    return result.reason === "code-taken"
+      ? actionError(taken, { label: [taken] })
+      : actionError("That address no longer exists.");
+  }
+
+  revalidatePath(`/clients/${clientId}/addresses`);
+  redirect(`/clients/${clientId}/addresses`);
 }
 
 export async function removeAddressAction(formData: FormData): Promise<void> {

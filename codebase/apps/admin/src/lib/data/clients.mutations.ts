@@ -73,6 +73,25 @@ export async function addAddress(
   );
 }
 
+/**
+ * Correct one. A full replace rather than a patch, because that is what the
+ * API takes: the form submits all five fields, prefilled.
+ */
+export async function updateAddress(
+  clientId: string,
+  addressId: string,
+  input: Omit<Address, "id">,
+): Promise<ClientResult> {
+  return asResult(
+    api.patch<{ id: string }>(
+      `/clients/${clientId}/addresses/${addressId}`,
+      input,
+    ),
+    { 404: "not-found", 409: "code-taken" },
+    clientId,
+  );
+}
+
 export async function removeAddress(
   clientId: string,
   addressId: string,

@@ -1,4 +1,4 @@
-import type { Address, Client } from "@app/contracts";
+import type { Address, AddressVersion, Client } from "@app/contracts";
 import { api, maybe } from "@/lib/api/client";
 import type { ApprovedQuery, ClientQuery } from "./queries";
 import type {
@@ -23,6 +23,19 @@ export async function getClient(clientId: string): Promise<Client | null> {
 export async function listAddresses(clientId: string): Promise<Address[]> {
   const client = await getClient(clientId);
   return client?.addresses ?? [];
+}
+
+/**
+ * Every version of one address, newest first.
+ *
+ * Read on demand rather than with the address list: a client can have dozens
+ * of addresses and nobody opens the history of all of them at once.
+ */
+export async function getAddressHistory(
+  clientId: string,
+  addressId: string,
+): Promise<AddressVersion[]> {
+  return api.get(`/clients/${clientId}/addresses/${addressId}/history`);
 }
 
 /** A client's approved range: the most important table in the admin panel. */
