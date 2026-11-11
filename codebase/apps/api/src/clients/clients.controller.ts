@@ -196,7 +196,27 @@ export class ClientsController {
   ) {
     requirePermission(staff, "managePricing");
 
-    return this.service.addApproved(clientId, body);
+    return this.service.addApproved(clientId, body, staff);
+  }
+
+  /**
+   * Every change to this client's range: who, what it was, what it became,
+   * and when. Readable by anyone who may open the client, like an address's
+   * history: changing a price needs managePricing, seeing who did does not.
+   */
+  @Get(":clientId/products/history")
+  async rangeHistory(
+    @ActingStaff() staff: StaffContext,
+    @Param("clientId") clientId: string,
+    @Query("productId") productId?: string,
+    @Query("page") page?: string,
+  ) {
+    requirePermission(staff, "manageClients");
+
+    return this.clients.rangeHistory(clientId, {
+      productId: productId?.trim() || undefined,
+      page: Number(page) || 1,
+    });
   }
 
   @Patch(":clientId/products/:productId")
@@ -208,7 +228,7 @@ export class ClientsController {
   ) {
     requirePermission(staff, "managePricing");
 
-    return this.service.setApprovedPrice(clientId, productId, body);
+    return this.service.setApprovedPrice(clientId, productId, body, staff);
   }
 
   @Delete(":clientId/products/:productId")
@@ -219,6 +239,6 @@ export class ClientsController {
   ) {
     requirePermission(staff, "managePricing");
 
-    return this.service.removeApproved(clientId, productId);
+    return this.service.removeApproved(clientId, productId, staff);
   }
 }

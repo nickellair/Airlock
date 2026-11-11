@@ -13,6 +13,9 @@ const sales: StaffContext = {
   name: "Alex Morgan",
   role: "Sales",
   permissions: ["manageClients", "managePricing", "viewOrders"],
+  sessionId: "session-1",
+  device: "Chrome on macOS",
+  ip: "10.0.0.1",
 };
 
 const administrator: StaffContext = {

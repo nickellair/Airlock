@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
+import { rangeEventDetailSchema } from "@app/contracts";
 import type {
   AddressVersion,
+  ApprovedProductEvent,
   ApprovedProductRow,
   Client,
   ClientAccessRow,
@@ -15,6 +17,9 @@ import {
   paginationFor,
   type ListParams,
 } from "../common/paging.js";
+
+/** Smaller than a table page: each entry is three lines, not one. */
+const RANGE_HISTORY_PAGE = 50;
 
 export interface ClientListParams extends ListParams {
   status?: "active" | "inactive";
@@ -203,6 +208,53 @@ export class ClientsRepository {
       changedAt: row.changedAt.toISOString(),
       changedByName: row.changedByName,
     }));
+  }
+
+  /**
+   * Every change to one client's range, newest first, a page at a time.
+   *
+   * Paged rather than capped: one price-sheet import can write hundreds of
+   * entries, and the removal from last week has to stay reachable behind
+   * them. A malformed detail drops to an empty list rather than failing the
+   * whole page, like an order's revision.
+   */
+  async rangeHistory(
+    clientId: string,
+    params: { productId?: string; page?: number },
+  ): Promise<Page<ApprovedProductEvent>> {
+    const pagination = paginationFor({ page: params.page }, RANGE_HISTORY_PAGE);
+    const where = {
+      clientId,
+      ...(params.productId ? { productId: params.productId } : {}),
+    };
+
+    const [rows, total] = await Promise.all([
+      this.prisma.approvedProductEvent.findMany({
+        where,
+        orderBy: { at: "desc" },
+        skip: pagination.skip,
+        take: pagination.take,
+      }),
+      this.prisma.approvedProductEvent.count({ where }),
+    ]);
+
+    const events = rows.map((row) => {
+      const detail = rangeEventDetailSchema.safeParse(row.detail);
+      return {
+        id: row.id,
+        at: row.at.toISOString(),
+        change: row.change,
+        ...(row.productId ? { productId: row.productId } : {}),
+        productCode: row.productCode,
+        productName: row.productName,
+        by: row.byName,
+        device: row.device,
+        ...(row.importRunId ? { importRunId: row.importRunId } : {}),
+        detail: detail.success ? detail.data : [],
+      };
+    });
+
+    return pageOf(events, total, pagination);
   }
 
   async listClientAccess(productId: string): Promise<ClientAccessRow[]> {

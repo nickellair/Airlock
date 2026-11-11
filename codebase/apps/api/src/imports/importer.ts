@@ -61,6 +61,8 @@ export interface Importer<Values, Loaded> {
     prisma: PrismaService,
     rows: Values[],
     staff: StaffContext,
+    /** The ImportRun being applied, so a history entry can point back at it. */
+    runId: string,
   ): Promise<void>;
 }
 

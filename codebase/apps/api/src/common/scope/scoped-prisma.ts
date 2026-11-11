@@ -40,6 +40,10 @@ const CLIENT_OWNED: Record<string, ScopePath> = {
   Order: { via: "column" },
   Address: { via: "column" },
   ApprovedProduct: { via: "column" },
+  // The range's history belongs to the client the same way the range does.
+  // Nothing in client scope reads it today; classified so the rule stays
+  // absolute, and so a client could only ever see their own.
+  ApprovedProductEvent: { via: "column" },
   OrderLine: { via: "relation", relation: "order" },
   OrderEvent: { via: "relation", relation: "order" },
   AddressVersion: { via: "relation", relation: "address" },

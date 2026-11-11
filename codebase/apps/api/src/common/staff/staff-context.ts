@@ -18,6 +18,16 @@ export interface StaffContext {
   readonly name: string;
   readonly role: Role;
   readonly permissions: readonly Permission[];
+  /**
+   * The sign-in this request runs under. Every history row written for a
+   * staff action records it, so a change can be tied to a session and from
+   * there to a device and an address. Null only outside HTTP, where there is
+   * no session: the test harness, never a real request.
+   */
+  readonly sessionId: string | null;
+  /** The described device ("Chrome on macOS") and the address it came from. */
+  readonly device: string;
+  readonly ip: string;
 }
 
 /** The request property StaffGuard sets and the decorator below reads. */
@@ -51,6 +61,36 @@ export const ActingStaff = createParamDecorator(
 
 export function can(staff: StaffContext, permission: Permission): boolean {
   return staff.permissions.includes(permission);
+}
+
+/**
+ * The actor, as a history row freezes them.
+ *
+ * One spread for the five columns every history table carries under the
+ * same names, so a writer cannot record who without also recording under
+ * which sign-in and from what. The columns default to "" and null, which is
+ * why this exists: a writer that copied an older snippet would record blanks
+ * and nothing would fail.
+ */
+export function actor(staff: StaffContext) {
+  return {
+    byStaffId: staff.staffId,
+    byName: staff.name,
+    sessionId: staff.sessionId,
+    device: staff.device,
+    ip: staff.ip,
+  };
+}
+
+/** The same for AddressVersion, whose actor columns are named changedBy. */
+export function changedBy(staff: StaffContext) {
+  return {
+    changedById: staff.staffId,
+    changedByName: staff.name,
+    sessionId: staff.sessionId,
+    device: staff.device,
+    ip: staff.ip,
+  };
 }
 
 /** Throws 403 unless the acting staff member holds the switch. */

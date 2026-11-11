@@ -43,12 +43,20 @@ export interface TestApp {
 }
 
 export async function startApp(
-  options: { realGuard?: boolean } = {},
+  options: {
+    realGuard?: boolean;
+    /**
+     * Act as this staff member instead of the seeded Administrator. For
+     * proving a refusal: a suite that only ever acts as the Administrator
+     * cannot show that anyone is ever told no.
+     */
+    as?: StaffContext;
+  } = {},
 ): Promise<TestApp> {
   const builder = Test.createTestingModule({ imports: [AppModule] });
 
   if (!options.realGuard) {
-    const staff = await actingStaff();
+    const staff = options.as ?? (await actingStaff());
     builder.overrideGuard(StaffGuard).useValue({
       canActivate: (context: {
         switchToHttp: () => { getRequest: () => { staff?: StaffContext } };
@@ -84,5 +92,9 @@ async function actingStaff(): Promise<StaffContext> {
     name: staff.name,
     role: staff.role as Role,
     permissions: staff.permissions as Permission[],
+    // No session: the guard is stubbed, so no sign-in ever happened.
+    sessionId: null,
+    device: "Test harness",
+    ip: "",
   };
 }

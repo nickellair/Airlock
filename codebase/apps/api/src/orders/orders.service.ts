@@ -1,3 +1,4 @@
+import { actor } from "../common/staff/staff-context.js";
 import {
   BadRequestException,
   ConflictException,
@@ -302,8 +303,7 @@ export class OrdersService {
       await tx.orderEvent.create({
         data: {
           orderId: order.id,
-          byStaffId: staff.staffId,
-          byName: staff.name,
+          ...actor(staff),
           ...(plan
             ? {
                 kind: "revised" as const,
@@ -350,8 +350,7 @@ export class OrdersService {
       await tx.orderEvent.create({
         data: {
           orderId: order.id,
-          byStaffId: staff.staffId,
-          byName: staff.name,
+          ...actor(staff),
           kind: "soNumber",
           action: `SO number set to ${soNumber}`,
         },

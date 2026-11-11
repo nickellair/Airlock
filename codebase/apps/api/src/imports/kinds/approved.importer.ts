@@ -9,6 +9,11 @@ import {
   parseMoq,
   parsePriceFils,
 } from "../normalise.js";
+import {
+  appendRangeEvents,
+  rangeDiff,
+  type RangeEventInput,
+} from "../../clients/range-events.js";
 
 interface ApprovedValues {
   clientCode: string;
@@ -110,7 +115,7 @@ export const approvedImporter: Importer<ApprovedValues, Loaded> = {
       }),
       prisma.product.findMany({
         where: { code: { in: productCodes }, archivedAt: null },
-        select: { id: true, code: true, packing: true, unit: true },
+        select: { id: true, code: true, name: true, packing: true, unit: true },
       }),
     ]);
 
@@ -181,7 +186,7 @@ export const approvedImporter: Importer<ApprovedValues, Loaded> = {
     return { verdict: "updated", changes, ...(warning ? { warning } : {}) };
   },
 
-  async apply(prisma, rows) {
+  async apply(prisma, rows, staff, runId) {
     const clientCodes = [...new Set(rows.map((row) => row.clientCode))];
     const productCodes = [...new Set(rows.map((row) => row.productCode))];
 
@@ -192,12 +197,36 @@ export const approvedImporter: Importer<ApprovedValues, Loaded> = {
       }),
       prisma.product.findMany({
         where: { code: { in: productCodes }, archivedAt: null },
-        select: { id: true, code: true, packing: true, unit: true },
+        select: { id: true, code: true, name: true, packing: true, unit: true },
       }),
     ]);
 
     const clientIdByCode = new Map(clients.map((c) => [c.code, c.id]));
     const productByCode = new Map(products.map((p) => [p.code, p]));
+
+    // One read for every pair in the file, so the loop is one upsert per row
+    // and the entries go in as one write at the end. Before this each row
+    // opened a transaction with three round trips inside: a 3,000-row sheet
+    // was 3,000 transactions and 9,000 statements, all serial.
+    const before = new Map(
+      (
+        await prisma.approvedProduct.findMany({
+          where: {
+            clientId: { in: [...clientIdByCode.values()] },
+            productId: { in: products.map((product) => product.id) },
+          },
+          select: {
+            clientId: true,
+            productId: true,
+            clientPriceFils: true,
+            moq: true,
+            packing: true,
+            unit: true,
+          },
+        })
+      ).map((row) => [`${row.clientId}:${row.productId}`, row]),
+    );
+    const events: RangeEventInput[] = [];
 
     for (const values of rows) {
       const clientId = clientIdByCode.get(values.clientCode);
@@ -217,7 +246,33 @@ export const approvedImporter: Importer<ApprovedValues, Loaded> = {
         create: { clientId, productId: product.id, ...data },
         update: data,
       });
+
+      // The preview already said "unchanged" for rows that match, and those
+      // never reach apply(). This catches the rest: an entry per row that
+      // moved something, pointing back at the run.
+      const existing = before.get(`${clientId}:${product.id}`) ?? null;
+      const detail = rangeDiff(existing, {
+        clientPriceFils: data.clientPriceFils,
+        moq: data.moq ?? null,
+        packing: data.packing,
+        unit: data.unit,
+      });
+      if (detail.length > 0) {
+        events.push({
+          clientId,
+          product: { id: product.id, code: product.code, name: product.name },
+          change: existing ? "priced" : "approved",
+          detail,
+          importRunId: runId,
+        });
+      }
     }
+
+    // One write for the whole file. An import interrupted mid-file leaves the
+    // rows written so far without their entries, which is the same partial
+    // state an interrupted import has always left behind: the run stays
+    // "previewed" and says so.
+    await appendRangeEvents(prisma, staff, events);
   },
 };
 

@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import type { ProductInput, ProductStatus } from "@app/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
+import type { StaffContext } from "../common/staff/staff-context.js";
+import { appendRangeEvents, rangeDiff } from "../clients/range-events.js";
 
 /** Collapse the whitespace a copy-paste leaves behind. */
 function tidy(value: string): string {
@@ -106,10 +108,31 @@ export class ProductsService {
    * Past orders are untouched: their lines hold a frozen copy, and the link
    * back to the product is `SetNull`, never a cascade.
    */
-  async archive(productId: string): Promise<{ id: string; unapproved: number }> {
+  async archive(
+    productId: string,
+    staff: StaffContext,
+  ): Promise<{ id: string; unapproved: number }> {
     await this.require(productId);
+    const product = await this.prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+      select: { code: true, name: true },
+    });
 
     return this.prisma.$transaction(async (tx) => {
+      // Read before delete: every client this leaves gets an entry saying so,
+      // with the price they had. Before this, the count went back in the HTTP
+      // response and was then gone for good.
+      const leaving = await tx.approvedProduct.findMany({
+        where: { productId },
+        select: {
+          clientId: true,
+          clientPriceFils: true,
+          moq: true,
+          packing: true,
+          unit: true,
+        },
+      });
+
       const { count } = await tx.approvedProduct.deleteMany({
         where: { productId },
       });
@@ -118,6 +141,17 @@ export class ProductsService {
         where: { id: productId },
         data: { archivedAt: new Date(), status: "inactive" },
       });
+
+      await appendRangeEvents(
+        tx,
+        staff,
+        leaving.map((row) => ({
+          clientId: row.clientId,
+          product: { id: productId, ...product },
+          change: "archived" as const,
+          detail: rangeDiff(row, null),
+        })),
+      );
 
       return { id: productId, unapproved: count };
     });

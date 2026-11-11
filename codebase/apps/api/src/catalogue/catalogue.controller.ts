@@ -158,6 +158,6 @@ export class CatalogueController {
   ) {
     requirePermission(staff, "manageProducts");
 
-    return this.service.archive(productId);
+    return this.service.archive(productId, staff);
   }
 }

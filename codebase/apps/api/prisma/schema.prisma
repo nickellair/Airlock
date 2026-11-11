@@ -110,6 +110,14 @@ enum AddressChange {
   removed
 }
 
+/// How a product's place in a client's range changed. See ApprovedProductEvent.
+enum RangeChange {
+  approved
+  priced
+  removed
+  archived
+}
+
 // ------------------------------------------------------------------ staff
 
 model Staff {
@@ -148,6 +156,7 @@ model Staff {
   addressChanges AddressVersion[]
   orderEvents    OrderEvent[]
   imports        ImportRun[]
+  rangeEvents    ApprovedProductEvent[]
   sessions       Session[]
   signIns        SignInEvent[]
   signInCodes    SignInCode[]
@@ -187,6 +196,7 @@ model Client {
 
   addresses   Address[]
   approved    ApprovedProduct[]
+  rangeEvents ApprovedProductEvent[]
   orders      Order[]
   sessions    Session[]
   signIns     SignInEvent[]
@@ -271,6 +281,13 @@ model AddressVersion {
   changedById   String?
   changedBy     Staff?   @relation(fields: [changedById], references: [id], onDelete: SetNull)
   changedByName String
+  /// The sign-in this was done under, and the device it was done from. The
+  /// device is the described kind ("Chrome on macOS"), not the raw agent.
+  /// Null and blank for anything written outside HTTP, such as the seed.
+  sessionId String?
+  session   Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  device    String   @default("")
+  ip        String   @default("")
 
   /// The orders that froze this exact version.
   orders Order[]
@@ -278,6 +295,7 @@ model AddressVersion {
   @@unique([addressId, version])
   @@index([addressId, changedAt])
   @@index([changedById])
+  @@index([sessionId])
 }
 
 // --------------------------------------------------------------- catalogue
@@ -322,6 +340,7 @@ model Product {
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
 
   approved   ApprovedProduct[]
+  rangeEvents ApprovedProductEvent[]
   orderLines OrderLine[]
 
   /// listProducts({division}) and the division tab counts.
@@ -363,6 +382,61 @@ model ApprovedProduct {
   @@id([clientId, productId])
   /// listClientAccess(productId) and ProductRow.clientCount.
   @@index([productId])
+}
+
+/// Every change to a product's place in a client's range. Append-only.
+///
+/// ApprovedProduct is hard-deleted on removal and on archive, and its key is
+/// composite, so once a product leaves a range there is no row for a history
+/// to hang off. This table stands on its own: the product's code and name are
+/// frozen onto it, the way OrderLine freezes them, so "who removed it, and
+/// what was it priced at" still reads after the product has gone.
+///
+/// `detail` lists each changed field as {field, from, to}, the shape every
+/// import preview already uses, validated by rangeEventDetailSchema in
+/// @app/contracts. Before-values are stored rather than reconstructed: a row
+/// says what the price was, instead of asking a reader to find the row before.
+model ApprovedProductEvent {
+  id String @id @default(cuid())
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  /// SetNull, not Cascade. Products are archived rather than deleted, but
+  /// the history has to survive if that ever changes.
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productCode String
+  productName String
+
+  change RangeChange
+  detail Json
+
+  at DateTime @default(now()) @db.Timestamptz(6)
+
+  /// Who, frozen the way OrderEvent freezes it.
+  byStaffId String?
+  byStaff   Staff?  @relation(fields: [byStaffId], references: [id], onDelete: SetNull)
+  byName    String
+
+  /// The sign-in this was done under, and the device it was done from. The
+  /// device is the described kind ("Chrome on macOS"), not the raw agent.
+  /// Null and blank for anything written outside HTTP, such as the seed.
+  sessionId String?
+  session   Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  device    String   @default("")
+  ip        String   @default("")
+
+  /// Set when the change came in through an import, so one run's rows read
+  /// back together.
+  importRunId String?
+  importRun   ImportRun? @relation(fields: [importRunId], references: [id], onDelete: SetNull)
+
+  @@index([clientId, at(sort: Desc)])
+  @@index([productId])
+  @@index([byStaffId])
+  @@index([sessionId])
+  @@index([importRunId])
 }
 
 // ------------------------------------------------------------------ orders
@@ -498,6 +572,13 @@ model OrderEvent {
   byStaffId String?
   byStaff   Staff?  @relation(fields: [byStaffId], references: [id], onDelete: SetNull)
   byName    String
+  /// The sign-in this was done under, and the device it was done from. The
+  /// device is the described kind ("Chrome on macOS"), not the raw agent.
+  /// Null and blank for anything written outside HTTP, such as the seed.
+  sessionId String?
+  session   Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  device    String   @default("")
+  ip        String   @default("")
 
   action String
 
@@ -516,6 +597,7 @@ model OrderEvent {
 
   @@index([orderId, at])
   @@index([byStaffId])
+  @@index([sessionId])
 }
 
 /// One upload, from preview through to confirmation.
@@ -548,13 +630,23 @@ model ImportRun {
   byStaffId String?
   byStaff   Staff?  @relation(fields: [byStaffId], references: [id], onDelete: SetNull)
   byName    String
+  /// The sign-in this was done under, and the device it was done from. The
+  /// device is the described kind ("Chrome on macOS"), not the raw agent.
+  /// Null and blank for anything written outside HTTP, such as the seed.
+  sessionId String?
+  session   Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  device    String   @default("")
+  ip        String   @default("")
 
   createdAt DateTime  @default(now()) @db.Timestamptz(6)
   appliedAt DateTime? @db.Timestamptz(6)
 
   /// The import history list, newest first, per kind.
+  rangeEvents ApprovedProductEvent[]
+
   @@index([kind, createdAt(sort: Desc)])
   @@index([byStaffId])
+  @@index([sessionId])
 }
 
 // -------------------------------------------------------------------- auth
@@ -630,6 +722,12 @@ model Session {
   ip        String @default("")
 
   createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  /// What was done under this sign-in. Read nowhere yet; written everywhere.
+  addressChanges AddressVersion[]
+  orderEvents    OrderEvent[]
+  imports        ImportRun[]
+  rangeEvents    ApprovedProductEvent[]
 
   @@index([staffId])
   @@index([clientId])

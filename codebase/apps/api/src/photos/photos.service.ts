@@ -1,3 +1,4 @@
+import { actor } from "../common/staff/staff-context.js";
 import {
   BadRequestException,
   ConflictException,
@@ -174,8 +175,7 @@ export class PhotosService {
         added: counts.new,
         updated: counts.replaces,
         skipped: counts.unmatched + counts.unreadable,
-        byStaffId: staff.staffId,
-        byName: staff.name,
+        ...actor(staff),
       },
       select: { id: true },
     });

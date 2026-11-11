@@ -317,7 +317,7 @@ describe("catalogue and client writes", () => {
       ]);
     });
 
-    it("reads a branch's history back, newest first", async () => {
+    it("reads an address's history back, newest first", async () => {
       const address = await prisma.address.findFirstOrThrow({
         where: { clientId, label: "Test Kitchen" },
       });
@@ -432,6 +432,112 @@ describe("catalogue and client writes", () => {
           where: { clientId, productId: productIds[0] },
         }),
       ).toBe(0);
+    });
+  });
+
+  /**
+   * The range row is hard-deleted on removal and on archive, so the only
+   * record of what a client paid, and who decided it, is the entry written
+   * beside each change. One product is walked through its whole life here.
+   */
+  describe("the range's history", () => {
+    let productId: string;
+
+    const history = async () =>
+      // A page: the screen reads it fifty at a time, so the API answers that way.
+      (await request(http).get(`/clients/${clientId}/products/history`).expect(200))
+        .body.rows as {
+        change: string;
+        productCode: string;
+        productName: string;
+        by: string;
+        detail: unknown[];
+        importRunId?: string;
+      }[];
+
+    beforeAll(async () => {
+      const created = await request(http)
+        .post("/products")
+        .send({ ...product, code: "ZZTEST009", name: "Test History Product" })
+        .expect(201);
+      productId = created.body.id;
+      productIds.push(productId);
+    });
+
+    it("records a product entering the range, with the price it was given", async () => {
+      await request(http)
+        .post(`/clients/${clientId}/products`)
+        .send({ items: [{ productId, clientPriceFils: 2_500, moq: 6 }] })
+        .expect(201);
+
+      const [entry] = await history();
+      expect(entry).toMatchObject({ change: "approved", productCode: "ZZTEST009", by: ACTING.name });
+      expect(entry!.detail).toEqual(
+        expect.arrayContaining([
+          { field: "price", from: null, to: 2_500 },
+          { field: "moq", from: null, to: 6 },
+        ]),
+      );
+    });
+
+    it("records a price change with what it was before", async () => {
+      await request(http)
+        .patch(`/clients/${clientId}/products/${productId}`)
+        .send({ clientPriceFils: 2_200, moq: 6 })
+        .expect(200);
+
+      const [entry] = await history();
+      expect(entry!.change).toBe("priced");
+      // Only the field that moved. MOQ was 6 and stays 6, so it is not listed.
+      expect(entry!.detail).toEqual([{ field: "price", from: 2_500, to: 2_200 }]);
+    });
+
+    it("writes nothing for a save that changed nothing", async () => {
+      const before = (await history()).length;
+
+      await request(http)
+        .patch(`/clients/${clientId}/products/${productId}`)
+        .send({ clientPriceFils: 2_200, moq: 6 })
+        .expect(200);
+
+      expect((await history()).length).toBe(before);
+    });
+
+    it("records a removal with the price the product had", async () => {
+      await request(http)
+        .delete(`/clients/${clientId}/products/${productId}`)
+        .expect(200);
+
+      const [entry] = await history();
+      expect(entry).toMatchObject({ change: "removed", productCode: "ZZTEST009" });
+      expect(entry!.detail).toEqual(
+        expect.arrayContaining([{ field: "price", from: 2_200, to: null }]),
+      );
+    });
+
+    it("records every client an archived product leaves", async () => {
+      await request(http)
+        .post(`/clients/${clientId}/products`)
+        .send({ items: [{ productId, clientPriceFils: 2_000 }] })
+        .expect(201);
+
+      await request(http).post(`/products/${productId}/archive`).expect(200);
+
+      const [entry] = await history();
+      expect(entry).toMatchObject({ change: "archived", productCode: "ZZTEST009" });
+      expect(entry!.detail).toEqual(
+        expect.arrayContaining([{ field: "price", from: 2_000, to: null }]),
+      );
+      // Frozen: the product's name still reads after it has left the catalogue.
+      expect(entry!.productName).toBe("Test History Product");
+    });
+
+    it("lists the whole life, newest first", async () => {
+      const changes = (await history())
+        .filter((entry) => entry.productCode === "ZZTEST009")
+        .map((entry) => entry.change);
+
+      expect(changes).toEqual(["archived", "approved", "removed", "priced", "approved"]);
     });
   });
 });

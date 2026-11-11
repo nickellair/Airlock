@@ -1,3 +1,4 @@
+import { actor } from "../common/staff/staff-context.js";
 import type ExcelJS from "exceljs";
 import {
   BadRequestException,
@@ -201,8 +202,7 @@ export class ImportsService {
         updated: counts.updated,
         skipped: counts.needsAttention,
         unchanged: counts.unchanged,
-        byStaffId: staff.staffId,
-        byName: staff.name,
+        ...actor(staff),
       },
       select: { id: true },
     });
@@ -329,6 +329,27 @@ export class ImportsService {
     return { rows, parsed, sheets };
   }
 
+  /**
+   * Which kind of import a run is, so the caller can check the permission
+   * that kind needs before anything is applied, thrown away or read back.
+   *
+   * A separate read rather than a check inside confirm(): every permission
+   * check in this API lives in a controller, and a run's kind is the one
+   * fact the controller cannot know from the URL alone.
+   */
+  async kindOf(runId: string): Promise<ImportKind> {
+    const run = await this.prisma.importRun.findUnique({
+      where: { id: runId },
+      select: { kind: true },
+    });
+
+    if (!run) {
+      throw new NotFoundException({ code: "not_found", message: "No such import." });
+    }
+
+    return run.kind;
+  }
+
   async confirm(runId: string, staff: StaffContext): Promise<ImportResult> {
     const run = await this.prisma.importRun.findUnique({ where: { id: runId } });
 
@@ -359,6 +380,7 @@ export class ImportsService {
       this.prisma,
       toApply.map((row) => row.values),
       staff,
+      runId,
     );
 
     const counts = countOf(stored);

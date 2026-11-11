@@ -1,3 +1,5 @@
+import type { Tx } from "../prisma/tx.js";
+import { changedBy } from "../common/staff/staff-context.js";
 import {
   ConflictException,
   Injectable,
@@ -12,10 +14,10 @@ import type {
   NewClientInput,
 } from "@app/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { appendRangeEvents, rangeDiff } from "./range-events.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 
 /** The Prisma client inside a transaction, which is all these helpers need. */
-type Tx = Parameters<Parameters<PrismaService["$transaction"]>[0]>[0];
 
 /**
  * Client, branch and pricing writes.
@@ -216,15 +218,28 @@ export class ClientsService {
 
   // --- approved range ------------------------------------------------------
 
-  /** The price this client pays. Past orders keep the price they froze. */
+  /**
+   * The price this client pays. Past orders keep the price they froze.
+   *
+   * The row is read before it is written so the entry can say what the price
+   * was. A save that changed nothing writes no entry: the history lists
+   * decisions, not clicks.
+   */
   async setApprovedPrice(
     clientId: string,
     productId: string,
     input: ApprovedPriceInput,
+    staff: StaffContext,
   ): Promise<{ clientId: string; productId: string }> {
     const existing = await this.prisma.approvedProduct.findUnique({
       where: { clientId_productId: { clientId, productId } },
-      select: { clientId: true },
+      select: {
+        clientPriceFils: true,
+        moq: true,
+        packing: true,
+        unit: true,
+        product: { select: { code: true, name: true } },
+      },
     });
 
     if (!existing) {
@@ -234,14 +249,30 @@ export class ClientsService {
       });
     }
 
-    await this.prisma.approvedProduct.update({
-      where: { clientId_productId: { clientId, productId } },
-      data: {
-        clientPriceFils: input.clientPriceFils,
-        moq: input.moq ?? null,
-        packing: input.packing ?? null,
-        unit: input.unit ?? null,
-      },
+    const next = {
+      clientPriceFils: input.clientPriceFils,
+      moq: input.moq ?? null,
+      packing: input.packing ?? null,
+      unit: input.unit ?? null,
+    };
+    const detail = rangeDiff(existing, next);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.approvedProduct.update({
+        where: { clientId_productId: { clientId, productId } },
+        data: next,
+      });
+
+      if (detail.length > 0) {
+        await appendRangeEvents(tx, staff, [
+          {
+            clientId,
+            product: { id: productId, ...existing.product },
+            change: "priced",
+            detail,
+          },
+        ]);
+      }
     });
 
     return { clientId, productId };
@@ -258,51 +289,111 @@ export class ClientsService {
   async addApproved(
     clientId: string,
     input: AddApprovedInput,
+    staff: StaffContext,
   ): Promise<{ added: number }> {
     await this.require(clientId);
 
-    const productIds = input.items.map((item) => item.productId);
-    const orderable = await this.prisma.product.count({
+    const productIds = [...new Set(input.items.map((item) => item.productId))];
+    const products = await this.prisma.product.findMany({
       where: { id: { in: productIds }, archivedAt: null },
+      select: { id: true, code: true, name: true },
     });
 
-    if (orderable !== new Set(productIds).size) {
+    if (products.length !== productIds.length) {
       throw new ConflictException({
         code: "conflict",
         message: "One of those products is archived or does not exist.",
       });
     }
 
-    const { count } = await this.prisma.approvedProduct.createMany({
-      data: input.items.map((item) => ({
-        clientId,
-        productId: item.productId,
-        clientPriceFils: item.clientPriceFils,
-        moq: item.moq ?? null,
-        packing: item.packing ?? null,
-        unit: item.unit ?? null,
-      })),
-      skipDuplicates: true,
+    const byId = new Map(products.map((product) => [product.id, product]));
+
+    const inserted = await this.prisma.$transaction(async (tx) => {
+      // Returns exactly the rows it inserted, so the entries name only the
+      // products that actually entered the range. A product already there,
+      // or listed twice in the request, is skipped by the database and
+      // never reaches the history: no pre-read, and no race between it and
+      // the write.
+      const rows = await tx.approvedProduct.createManyAndReturn({
+        data: input.items.map((item) => ({
+          clientId,
+          productId: item.productId,
+          clientPriceFils: item.clientPriceFils,
+          moq: item.moq ?? null,
+          packing: item.packing ?? null,
+          unit: item.unit ?? null,
+        })),
+        skipDuplicates: true,
+        select: {
+          productId: true,
+          clientPriceFils: true,
+          moq: true,
+          packing: true,
+          unit: true,
+        },
+      });
+
+      await appendRangeEvents(
+        tx,
+        staff,
+        rows.map((row) => ({
+          clientId,
+          product: byId.get(row.productId)!,
+          change: "approved" as const,
+          detail: rangeDiff(null, row),
+        })),
+      );
+
+      return rows;
     });
 
-    return { added: count };
+    return { added: inserted.length };
   }
 
   /**
    * Take a product out of a client's range.
    *
-   * A hard delete, deliberately. Removal is an on-screen act with no history
-   * requirement, and the composite primary key leaves no room for a tombstone.
+   * Still a hard delete: the composite primary key leaves no room for a
+   * tombstone. The history is what makes that safe now. The entry written
+   * here freezes the product's name and code and the price it had, so the
+   * removal reads on its own after the row is gone.
    */
   async removeApproved(
     clientId: string,
     productId: string,
+    staff: StaffContext,
   ): Promise<{ removed: boolean }> {
-    const { count } = await this.prisma.approvedProduct.deleteMany({
-      where: { clientId, productId },
+    const existing = await this.prisma.approvedProduct.findUnique({
+      where: { clientId_productId: { clientId, productId } },
+      select: {
+        clientPriceFils: true,
+        moq: true,
+        packing: true,
+        unit: true,
+        product: { select: { code: true, name: true } },
+      },
     });
 
-    return { removed: count > 0 };
+    if (!existing) return { removed: false };
+
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.approvedProduct.deleteMany({
+        where: { clientId, productId },
+      });
+
+      if (count > 0) {
+        await appendRangeEvents(tx, staff, [
+          {
+            clientId,
+            product: { id: productId, ...existing.product },
+            change: "removed",
+            detail: rangeDiff(existing, null),
+          },
+        ]);
+      }
+    });
+
+    return { removed: true };
   }
 
   // --- helpers -------------------------------------------------------------
@@ -341,8 +432,7 @@ export class ClientsService {
         area: values.area,
         siteContact: values.siteContact,
         phone: values.phone,
-        changedById: staff.staffId,
-        changedByName: staff.name,
+        ...changedBy(staff),
       },
     });
   }

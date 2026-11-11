@@ -11,6 +11,7 @@
 export * from "./money.js";
 export * from "./ids.js";
 export * from "./address.js";
+export * from "./range-event.js";
 export * from "./client.js";
 export * from "./product.js";
 export * from "./approved-product.js";

@@ -1,3 +1,4 @@
+import { actor } from "../../common/staff/staff-context.js";
 import { soNumberSchema, statusAfter, statusLabel } from "@app/contracts";
 import { changed, type Importer, type RowVerdict } from "../importer.js";
 import { cleanText } from "../normalise.js";
@@ -155,8 +156,10 @@ export const ordersImporter: Importer<OrderValues, Loaded> = {
         await tx.orderEvent.create({
           data: {
             orderId: order.id,
-            byStaffId: staff.staffId,
-            byName: staff.name,
+            ...actor(staff),
+            // Was left to the default, which is `status`, so an import that
+            // only filled the SO number read as a status change in history.
+            kind: next ? "status" : "soNumber",
             action: next
               ? statusLabel(next)
               : `SO number set to ${values.soNumber}`,

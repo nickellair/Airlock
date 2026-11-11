@@ -1,3 +1,4 @@
+import { changedBy } from "../../common/staff/staff-context.js";
 import { changed, type Importer, type RowVerdict } from "../importer.js";
 import { cleanText } from "../normalise.js";
 
@@ -198,8 +199,7 @@ export const addressesImporter: Importer<AddressValues, Loaded> = {
             version: (latest?.version ?? 0) + 1,
             change: latest ? "updated" : "created",
             ...fields,
-            changedById: staff.staffId,
-            changedByName: staff.name,
+            ...changedBy(staff),
           },
         });
       });

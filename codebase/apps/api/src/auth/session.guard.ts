@@ -10,6 +10,7 @@ import type { Permission, Role, SessionUser } from "@app/contracts";
 import type { StaffContext, StaffRequest } from "../common/staff/staff-context.js";
 import type { Scope } from "../common/scope/client-scope.js";
 import { AuthService } from "./auth.service.js";
+import { callerIp, describeDevice } from "./device.js";
 
 /** What the guard attaches, beyond the staff context handlers already read. */
 export interface SessionRequest extends StaffRequest {
@@ -55,12 +56,7 @@ export class StaffGuard implements CanActivate {
     const { staff } = session.user;
 
     request.sessionId = session.sessionId;
-    request.staff = {
-      staffId: staff.id,
-      name: staff.name,
-      role: staff.role as Role,
-      permissions: staff.permissions as Permission[],
-    } satisfies StaffContext;
+    request.staff = staffContextOf(staff, session.sessionId, request);
 
     return true;
   }
@@ -88,12 +84,7 @@ export class SessionGuard implements CanActivate {
 
     if (session.user.kind === "staff") {
       const { staff } = session.user;
-      request.staff = {
-        staffId: staff.id,
-        name: staff.name,
-        role: staff.role as Role,
-        permissions: staff.permissions as Permission[],
-      };
+      request.staff = staffContextOf(staff, session.sessionId, request);
     }
 
     // Stored for the handlers that need the whole user, not just the staff
@@ -144,6 +135,30 @@ export class ClientGuard implements CanActivate {
 
     return true;
   }
+}
+
+/**
+ * The acting staff member, as every history row will freeze them.
+ *
+ * One builder for both guards, so a write made through a session endpoint
+ * records the same sign-in and device as one made through a staff endpoint.
+ * The admin calls from its own server and forwards the person's browser agent
+ * and address, so these describe the person rather than the Next container.
+ */
+function staffContextOf(
+  staff: { id: string; name: string; role: string; permissions: string[] },
+  sessionId: string,
+  request: Request,
+): StaffContext {
+  return {
+    staffId: staff.id,
+    name: staff.name,
+    role: staff.role as Role,
+    permissions: staff.permissions as Permission[],
+    sessionId,
+    device: describeDevice(request.headers["user-agent"] ?? ""),
+    ip: callerIp(request.headers, request.ip),
+  };
 }
 
 /**

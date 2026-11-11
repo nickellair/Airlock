@@ -5,6 +5,7 @@ import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ImportPreview, ImportRowPreview } from "@app/contracts";
 import { prisma } from "./prisma-test-client.js";
+import type { StaffContext } from "../src/common/staff/staff-context.js";
 import { ACTING, startApp } from "./test-app.js";
 
 /** Build a one-sheet workbook in memory, the way a person would in Excel. */
@@ -33,6 +34,9 @@ describe("imports", () => {
     clientId: string;
     productId: string;
     clientPriceFils: number;
+    moq?: number | null;
+    packing?: string | null;
+    unit?: string | null;
   }[] = [];
 
   beforeAll(async () => {
@@ -49,7 +53,13 @@ describe("imports", () => {
             productId: row.productId,
           },
         },
-        data: { clientPriceFils: row.clientPriceFils },
+        // undefined leaves a column alone; null puts the blank back.
+        data: {
+          clientPriceFils: row.clientPriceFils,
+          moq: row.moq,
+          packing: row.packing,
+          unit: row.unit,
+        },
       });
     }
 
@@ -57,6 +67,9 @@ describe("imports", () => {
       where: { product: { code: { in: productCodes } } },
     });
     await prisma.product.deleteMany({ where: { code: { in: productCodes } } });
+    await prisma.approvedProductEvent.deleteMany({
+      where: { importRunId: { in: runIds } },
+    });
     await prisma.importRun.deleteMany({ where: { id: { in: runIds } } });
     await app.close();
     await prisma.$disconnect();
@@ -227,6 +240,51 @@ describe("imports", () => {
       expect(result.rows[0]!.warning).toContain("Typo?");
     });
 
+    it("records each row it changed, pointing back at the run", async () => {
+      // A price-only sheet clears MOQ, packing and unit, so a seeded row that
+      // carries any of them would make the diff wider than the assertion and
+      // would leave the database changed after the restore below.
+      const approved = await prisma.approvedProduct.findFirstOrThrow({
+        where: {
+          clientPriceFils: { gt: 1_000 },
+          moq: null,
+          packing: null,
+          unit: null,
+        },
+        include: { client: true, product: true },
+      });
+      prices.push({
+        clientId: approved.clientId,
+        productId: approved.productId,
+        clientPriceFils: approved.clientPriceFils,
+        moq: approved.moq,
+        packing: approved.packing,
+        unit: approved.unit,
+      });
+      const newPrice = approved.clientPriceFils + 100;
+
+      const file = await sheet(
+        ["Client code", "Product code", "Client price"],
+        [[approved.client.code, approved.product.code, (newPrice / 100).toFixed(2)]],
+      );
+      const { runId } = await preview("approvedProducts", file);
+      await request(http).post(`/imports/runs/${runId}/confirm`).expect(200);
+
+      const { body } = await request(http)
+        .get(`/clients/${approved.clientId}/products/history?productId=${approved.productId}`)
+        .expect(200);
+
+      expect(body.rows[0]).toMatchObject({
+        change: "priced",
+        productCode: approved.product.code,
+        by: ACTING.name,
+        importRunId: runId,
+      });
+      expect(body.rows[0].detail).toEqual([
+        { field: "price", from: approved.clientPriceFils, to: newPrice },
+      ]);
+    });
+
     it("needs attention for a client code that does not exist", async () => {
       const file = await sheet(
         ["Client code", "Product code", "Client price"],
@@ -368,6 +426,101 @@ describe("imports", () => {
         from: "Placed",
         to: "Acknowledged",
       });
+    });
+  });
+
+  /**
+   * The permission a kind of import needs does not change between previewing
+   * it and acting on it. These routes once carried only the staff guard, so
+   * anyone signed in could apply or read a run somebody else had previewed.
+   *
+   * A second app acts as a Sales member: a real account, downgraded. Sales
+   * holds manageClients and managePricing but not manageProducts, and is not
+   * an Administrator, which decision D3 requires for addresses.
+   */
+  describe("who may act on a run", () => {
+    let sales: App;
+    let salesApp: INestApplication<App>;
+
+    beforeAll(async () => {
+      const admin = await prisma.staff.findUniqueOrThrow({
+        where: { email: ACTING.email },
+        select: { id: true, name: true },
+      });
+      const context: StaffContext = {
+        staffId: admin.id,
+        name: admin.name,
+        role: "Sales",
+        permissions: ["manageClients", "managePricing", "viewOrders", "updateOrderStatus"],
+        sessionId: null,
+        device: "Test harness",
+        ip: "",
+      };
+
+      ({ app: salesApp, http: sales } = await startApp({ as: context }));
+    });
+
+    afterAll(async () => {
+      await salesApp.close();
+    });
+
+    async function previewedProductsRun(): Promise<string> {
+      const header = [
+        "Code", "Name", "Division", "Category", "Packing", "Unit",
+        "Base price", "MOQ", "Status",
+      ];
+      const file = await sheet(header, [
+        ["ZZIMP001", "TEST IMPORT PRODUCT", "Acme Gourmet", "Testing", "1 x 1kg", "kg", "10.00", "", "active"],
+      ]);
+      return (await preview("products", file)).runId;
+    }
+
+    it("refuses to apply a run whose kind the person may not import", async () => {
+      const runId = await previewedProductsRun();
+
+      const { body } = await request(sales)
+        .post(`/imports/runs/${runId}/confirm`)
+        .expect(403);
+      expect(body.error.code).toBe("forbidden");
+
+      // Nothing happened: still waiting, and still the Administrator's to apply.
+      const run = await prisma.importRun.findUniqueOrThrow({ where: { id: runId } });
+      expect(run.status).toBe("previewed");
+    });
+
+    it("refuses to discard it, and to read its rows", async () => {
+      const runId = await previewedProductsRun();
+
+      await request(sales).post(`/imports/runs/${runId}/discard`).expect(403);
+      await request(sales).get(`/imports/runs/${runId}/rows`).expect(403);
+
+      const run = await prisma.importRun.findUniqueOrThrow({ where: { id: runId } });
+      expect(run.status).toBe("previewed");
+
+      // The Administrator still can, which is the other half of the rule.
+      await request(http).post(`/imports/runs/${runId}/discard`).expect(200);
+    });
+
+    it("holds addresses to the Administrator, whatever switches a person has", async () => {
+      const client = await prisma.client.findFirstOrThrow({ select: { code: true } });
+      const file = await sheet(
+        ["Client code", "Label", "Address code", "Address line", "Area", "Site contact", "Phone"],
+        [[client.code, "ZZ Guard Test", "", "1 Guard Street", "Testville", "", ""]],
+      );
+      const { runId } = await preview("addresses", file);
+
+      // Sales may manage clients and still may not touch their addresses.
+      await request(sales).post(`/imports/runs/${runId}/confirm`).expect(403);
+
+      const run = await prisma.importRun.findUniqueOrThrow({ where: { id: runId } });
+      expect(run.status).toBe("previewed");
+      expect(
+        await prisma.address.count({ where: { label: "ZZ Guard Test" } }),
+      ).toBe(0);
+    });
+
+    it("answers an unknown run with 404, not with a permission error", async () => {
+      await request(sales).post("/imports/runs/no-such-run/confirm").expect(404);
     });
   });
 
