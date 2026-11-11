@@ -72,6 +72,21 @@ const config: ExpoConfig = {
   extra: {
     apiUrl,
     authMode,
+    /**
+     * Which EAS project a build belongs to: @acmefoods/airlock.
+     *
+     * Written by hand because `eas init` cannot edit a dynamic config. This
+     * file is a module rather than JSON, so the command links the project on
+     * the server and then fails with nowhere to put the id, which reads like
+     * the link failed. It did not; only the write did.
+     *
+     * Keep this value. The Android keystore belongs to the project, not to
+     * the app, so building against a different id produces a differently
+     * signed APK and testers cannot upgrade in place over the one they have.
+     */
+    eas: {
+      projectId: "00000000-0000-0000-0000-000000000000",
+    },
   },
 };
 
