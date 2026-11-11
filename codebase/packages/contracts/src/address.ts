@@ -17,3 +17,29 @@ export const addressSchema = z.object({
   phone: z.string().default(""),
 });
 export type Address = z.infer<typeof addressSchema>;
+
+export const addressChangeSchema = z.enum(["created", "updated", "removed"]);
+export type AddressChange = z.infer<typeof addressChangeSchema>;
+
+/**
+ * One entry in an address's history.
+ *
+ * A snapshot, not a diff. Every order points at the exact version it was
+ * delivered to, so each entry has to read on its own rather than by
+ * subtracting it from the one before.
+ *
+ * `changedByName` is frozen at the time rather than joined, so deactivating a
+ * staff member never empties the history they wrote.
+ */
+export const addressVersionSchema = z.object({
+  version: z.number().int().positive(),
+  change: addressChangeSchema,
+  label: z.string(),
+  line: z.string(),
+  area: z.string().default(""),
+  siteContact: z.string().default(""),
+  phone: z.string().default(""),
+  changedAt: z.iso.datetime(),
+  changedByName: z.string(),
+});
+export type AddressVersion = z.infer<typeof addressVersionSchema>;

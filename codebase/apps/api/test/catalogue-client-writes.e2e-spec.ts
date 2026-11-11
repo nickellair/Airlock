@@ -316,6 +316,52 @@ describe("catalogue and client writes", () => {
         "created",
       ]);
     });
+
+    it("reads a branch's history back, newest first", async () => {
+      const address = await prisma.address.findFirstOrThrow({
+        where: { clientId, label: "Test Kitchen" },
+      });
+
+      const { body } = await request(http)
+        .get(`/clients/${clientId}/addresses/${address.id}/history`)
+        .expect(200);
+
+      expect(body.map((entry: { version: number }) => entry.version)).toEqual([
+        4, 3, 2, 1,
+      ]);
+      // Every entry is a whole snapshot rather than a diff, because an order
+      // points at one of these and has to read it on its own.
+      expect(body[0]).toMatchObject({
+        change: "created",
+        label: "Test Kitchen",
+        line: "3 Test Street",
+        changedByName: ACTING.name,
+      });
+      expect(body[3]).toMatchObject({
+        version: 1,
+        change: "created",
+        line: "1 Test Street",
+      });
+    });
+
+    it("refuses a rename onto a label this client already uses", async () => {
+      const address = await prisma.address.findFirstOrThrow({
+        where: { clientId, label: "Test Kitchen" },
+      });
+
+      await request(http)
+        .post(`/clients/${clientId}/addresses`)
+        .send({ label: "Test Annex", line: "4 Test Street" })
+        .expect(201);
+
+      const { body } = await request(http)
+        .patch(`/clients/${clientId}/addresses/${address.id}`)
+        .send({ label: "Test Annex", line: "3 Test Street" })
+        .expect(409);
+
+      expect(body.error.code).toBe("conflict");
+      expect(body.error.message).toContain("Test Annex");
+    });
   });
 
   describe("the approved range", () => {

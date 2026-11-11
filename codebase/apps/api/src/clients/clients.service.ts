@@ -159,6 +159,24 @@ export class ClientsService {
   ): Promise<{ id: string }> {
     await this.requireAddress(clientId, addressId);
 
+    // (clientId, label) is unique and the addresses import matches on it, so a
+    // rename can collide. Without this the collision surfaces as a raw unique
+    // violation; `addAddress` has always answered the same situation with a
+    // sentence, and an edit should not answer it worse than an add.
+    const clash = await this.prisma.address.findUnique({
+      where: { clientId_label: { clientId, label: input.label } },
+      select: { id: true, removedAt: true },
+    });
+
+    if (clash && clash.id !== addressId) {
+      throw new ConflictException({
+        code: "conflict",
+        message: clash.removedAt
+          ? `This client has a removed address called "${input.label}". The label stays reserved so a re-import still finds it, so pick another.`
+          : `This client already has an address called "${input.label}".`,
+      });
+    }
+
     return this.prisma.$transaction(async (tx) => {
       const address = await tx.address.update({
         where: { id: addressId },

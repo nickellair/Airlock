@@ -160,6 +160,20 @@ export class ClientsController {
     return this.service.updateAddress(clientId, addressId, body, staff);
   }
 
+  /** Every version of one address: what changed, who changed it and when. */
+  @Get(":clientId/addresses/:addressId/history")
+  async addressHistory(
+    @ActingStaff() staff: StaffContext,
+    @Param("clientId") clientId: string,
+    @Param("addressId") addressId: string,
+  ) {
+    // Reading history is not the Administrator-only act that changing an
+    // address is. Anyone who may open the client may see what happened to it.
+    requirePermission(staff, "manageClients");
+
+    return this.clients.addressHistory(clientId, addressId);
+  }
+
   /** A soft delete: the branch and all its versions stay. */
   @Delete(":clientId/addresses/:addressId")
   async removeAddress(

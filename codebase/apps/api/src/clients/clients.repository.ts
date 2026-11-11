@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import type {
+  AddressVersion,
   ApprovedProductRow,
   Client,
   ClientAccessRow,
@@ -171,6 +172,35 @@ export class ClientsRepository {
   }
 
   /** Which clients may order a product, and what each pays. */
+  /**
+   * Every version of one address, newest first.
+   *
+   * Scoped by clientId as well as addressId, so a guessed address id from
+   * another client reads back as nothing rather than as somebody else's
+   * history.
+   */
+  async addressHistory(
+    clientId: string,
+    addressId: string,
+  ): Promise<AddressVersion[]> {
+    const rows = await this.prisma.addressVersion.findMany({
+      where: { addressId, address: { clientId } },
+      orderBy: { version: "desc" },
+    });
+
+    return rows.map((row) => ({
+      version: row.version,
+      change: row.change,
+      label: row.label,
+      line: row.line,
+      area: row.area,
+      siteContact: row.siteContact,
+      phone: row.phone,
+      changedAt: row.changedAt.toISOString(),
+      changedByName: row.changedByName,
+    }));
+  }
+
   async listClientAccess(productId: string): Promise<ClientAccessRow[]> {
     const rows = await this.prisma.approvedProduct.findMany({
       where: { productId },
