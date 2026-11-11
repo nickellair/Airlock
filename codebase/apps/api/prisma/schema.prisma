@@ -209,6 +209,16 @@ model Address {
   /// AddressVersion; these columns are the latest, kept here so that
   /// (clientId, label) can be a real unique key for the import.
   label       String
+  /// Acme's own ship-to code for this address, e.g. "GC10002-01".
+  ///
+  /// Nullable, and sparsely filled on purpose: Acme's ship-to export carries a
+  /// Code column that only 18 of 3,437 rows fill in. The rest are known by
+  /// their label alone, which is what the label is for.
+  ///
+  /// Not part of @@unique([clientId, label]). The label is still the key the
+  /// addresses import matches on, and a code that exists for half a percent
+  /// of rows cannot be an identity.
+  code String?
   line        String
   area        String @default("")
   siteContact String @default("")
@@ -248,6 +258,8 @@ model AddressVersion {
   change  AddressChange
 
   label       String
+  /// Frozen with the rest of the snapshot. See Address.code.
+  code        String?
   line        String
   area        String @default("")
   siteContact String @default("")

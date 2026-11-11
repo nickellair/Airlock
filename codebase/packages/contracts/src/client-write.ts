@@ -28,6 +28,8 @@ export type ClientDetailsInput = z.infer<typeof clientDetailsSchema>;
  */
 export const addressInputSchema = z.object({
   label: z.string().trim().min(1, "Label is required"),
+  /** Acme's ship-to code. Blank for most addresses: see addressSchema. */
+  code: z.string().trim().optional(),
   line: z.string().trim().min(1, "Address line is required"),
   area: z.string().trim().default(""),
   siteContact: z.string().trim().default(""),

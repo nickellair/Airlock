@@ -34,6 +34,14 @@ export interface OrderListItem {
    * its own: the table already carries eight. */
   clientCode: string;
   branchLabel: string;
+  /**
+   * Acme's ship-to code for that address, when it has one.
+   *
+   * Optional, and absent on all but a handful: see addressSchema.code. The
+   * order book shows it under the label only where the two differ, so most
+   * rows show one line as they always have.
+   */
+  branchCode?: string;
   placedAt: string;
   itemCount: number;
   /** Subtotal + VAT, so the table shows what the client was quoted. */

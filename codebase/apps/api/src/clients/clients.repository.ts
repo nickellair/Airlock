@@ -163,6 +163,9 @@ export class ClientsRepository {
       addresses: row.addresses.map((address) => ({
         id: address.id,
         label: address.label,
+        // Absent on all but a handful, so it is left off the object rather
+        // than carried as an empty string the UI would have to test for.
+        ...(address.code ? { code: address.code } : {}),
         line: address.line,
         area: address.area,
         siteContact: address.siteContact,
@@ -192,6 +195,7 @@ export class ClientsRepository {
       version: row.version,
       change: row.change,
       label: row.label,
+      ...(row.code ? { code: row.code } : {}),
       line: row.line,
       area: row.area,
       siteContact: row.siteContact,

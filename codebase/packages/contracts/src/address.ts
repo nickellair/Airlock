@@ -11,6 +11,14 @@ export const addressSchema = z.object({
   id: z.string().min(1),
   /** What staff and clients call it, e.g. "Karama". */
   label: z.string().min(1, "Label is required"),
+  /**
+   * Acme's own ship-to code, e.g. "GC10002-01". Absent for most addresses.
+   *
+   * Optional because Acme's export fills it in for a small minority of rows.
+   * Where it is absent the label is the only name the address has, and the
+   * UI must not leave a gap where a code would be.
+   */
+  code: z.string().optional(),
   line: z.string().min(1, "Address line is required"),
   area: z.string().default(""),
   siteContact: z.string().default(""),
@@ -35,6 +43,7 @@ export const addressVersionSchema = z.object({
   version: z.number().int().positive(),
   change: addressChangeSchema,
   label: z.string(),
+  code: z.string().optional(),
   line: z.string(),
   area: z.string().default(""),
   siteContact: z.string().default(""),

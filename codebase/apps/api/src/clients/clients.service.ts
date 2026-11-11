@@ -130,11 +130,11 @@ export class ClientsService {
       const address = existing
         ? await tx.address.update({
             where: { id: existing.id },
-            data: { ...input, removedAt: null },
+            data: { ...input, code: input.code || null, removedAt: null },
             select: { id: true },
           })
         : await tx.address.create({
-            data: { ...input, clientId },
+            data: { ...input, code: input.code || null, clientId },
             select: { id: true },
           });
 
@@ -180,7 +180,9 @@ export class ClientsService {
     return this.prisma.$transaction(async (tx) => {
       const address = await tx.address.update({
         where: { id: addressId },
-        data: input,
+        // A blank code clears the column rather than leaving the old one in
+        // place: the PATCH takes a whole address, not a patch of one.
+        data: { ...input, code: input.code || null },
         select: { id: true },
       });
 
@@ -332,6 +334,9 @@ export class ClientsService {
         version: (latest?.version ?? 0) + 1,
         change,
         label: values.label,
+        // Empty means "this address has no code", which is a value worth
+        // storing as null rather than as "".
+        code: values.code || null,
         line: values.line,
         area: values.area,
         siteContact: values.siteContact,
@@ -364,6 +369,7 @@ export class ClientsService {
       where: { id: addressId, clientId, removedAt: null },
       select: {
         label: true,
+        code: true,
         line: true,
         area: true,
         siteContact: true,
@@ -378,6 +384,10 @@ export class ClientsService {
       });
     }
 
-    return address;
+    // The column is nullable and the contract's field is optional, which are
+    // the same fact told two ways. Destructured rather than spread over,
+    // because spreading keeps `string | null` in the type.
+    const { code, ...rest } = address;
+    return { ...rest, ...(code ? { code } : {}) };
   }
 }

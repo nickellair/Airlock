@@ -121,6 +121,7 @@ export async function seedClients(
 
     for (const address of client.addresses) {
       const addressFields = {
+        code: address.code ?? null,
         line: address.line,
         area: address.area,
         siteContact: address.siteContact,
@@ -129,6 +130,8 @@ export async function seedClients(
       };
 
       const addressRow = await prisma.address.upsert({
+        // Keyed on the label, which this change deliberately leaves alone, so
+        // a re-seed fills the code in on the row that is already there.
         where: { clientId_label: { clientId: row.id, label: address.label } },
         create: { clientId: row.id, label: address.label, ...addressFields },
         update: addressFields,
@@ -149,6 +152,7 @@ export async function seedClients(
             version: 1,
             change: "created",
             label: address.label,
+            code: address.code ?? null,
             line: address.line,
             area: address.area,
             siteContact: address.siteContact,

@@ -4,6 +4,8 @@ import { cleanText } from "../normalise.js";
 interface AddressValues {
   clientCode: string;
   label: string;
+  /** Acme's ship-to code. Blank for most rows. */
+  code: string;
   line: string;
   area: string;
   siteContact: string;
@@ -14,7 +16,7 @@ interface Loaded {
   clientIdByCode: Map<string, string>;
   /** "clientCode::label" to the current values. */
   existing: Map<string, {
-    id: string; label: string; line: string; area: string;
+    id: string; label: string; code: string | null; line: string; area: string;
     siteContact: string; phone: string; removedAt: Date | null;
   }>;
 }
@@ -36,6 +38,10 @@ export const addressesImporter: Importer<AddressValues, Loaded> = {
   columns: {
     clientCode: ["Client code", "Code"],
     label: ["Label", "Branch", "Branch name"],
+    // Not "Code": that is already this sheet's word for the CLIENT code, and
+    // taking it would silently repoint every file Acme has already sent.
+    // Additive aliases only, which is what decision D2 asks for.
+    code: ["Address code", "Ship-to code", "Ship-to"],
     line: ["Address line", "Address", "Line"],
     area: ["Area"],
     siteContact: ["Site contact", "Contact"],
@@ -45,10 +51,20 @@ export const addressesImporter: Importer<AddressValues, Loaded> = {
   required: ["clientCode", "label", "line"],
 
   template: {
-    header: ["Client code", "Label", "Address line", "Area", "Site contact", "Phone"],
+    header: [
+      "Client code",
+      "Label",
+      "Address code",
+      "Address line",
+      "Area",
+      "Site contact",
+      "Phone",
+    ],
+    // The second example leaves the address code blank, because most of Acme's
+    // own ship-to rows do and the template should not imply it is required.
     examples: [
-      ["C-CPK-001", "Karama", "Shop 4, Al Karama", "Karama", "Kitchen manager", "+971 4 111 2222"],
-      ["C-CPK-001", "Al Barsha 2", "Unit 12, Al Barsha 2", "Al Barsha", "Chef", "+971 4 333 4444"],
+      ["C-CPK-001", "Karama", "GC10002-01", "Shop 4, Al Karama", "Karama", "Kitchen manager", "+971 4 111 2222"],
+      ["C-CPK-001", "Al Barsha 2", "", "Unit 12, Al Barsha 2", "Al Barsha", "Chef", "+971 4 333 4444"],
     ],
   },
 
@@ -69,6 +85,7 @@ export const addressesImporter: Importer<AddressValues, Loaded> = {
       values: {
         clientCode,
         label,
+        code: cleanText(values.code),
         line,
         area: cleanText(values.area),
         siteContact: cleanText(values.siteContact),
@@ -86,7 +103,7 @@ export const addressesImporter: Importer<AddressValues, Loaded> = {
         code: true,
         addresses: {
           select: {
-            id: true, label: true, line: true, area: true,
+            id: true, label: true, code: true, line: true, area: true,
             siteContact: true, phone: true, removedAt: true,
           },
         },
@@ -119,6 +136,7 @@ export const addressesImporter: Importer<AddressValues, Loaded> = {
     if (!existing) return { verdict: "new", changes: [] };
 
     const changes = [
+      ...changed("Address code", existing.code ?? "", values.code),
       ...changed("Address line", existing.line, values.line),
       ...changed("Area", existing.area, values.area),
       ...changed("Site contact", existing.siteContact, values.siteContact),
@@ -152,6 +170,7 @@ export const addressesImporter: Importer<AddressValues, Loaded> = {
 
       const fields = {
         label: values.label,
+        code: values.code || null,
         line: values.line,
         area: values.area,
         siteContact: values.siteContact,

@@ -60,7 +60,7 @@ export class OrdersRepository {
         take: pagination.take,
         include: {
           client: { select: { id: true, name: true, code: true } },
-          addressVersion: { select: { label: true } },
+          addressVersion: { select: { label: true, code: true } },
           _count: { select: { lines: true } },
         },
       }),
@@ -75,6 +75,9 @@ export class OrdersRepository {
       clientCode: row.client.code,
       // What the order was actually delivered to, from the frozen snapshot.
       branchLabel: row.addressVersion.label,
+      ...(row.addressVersion.code
+        ? { branchCode: row.addressVersion.code }
+        : {}),
       placedAt: row.placedAt.toISOString(),
       itemCount: row._count.lines,
       // Stored at placement by orderTotals(); a test asserts they agree.
@@ -118,6 +121,7 @@ export class OrdersRepository {
       address: {
         id: row.addressVersion.addressId,
         label: row.addressVersion.label,
+        ...(row.addressVersion.code ? { code: row.addressVersion.code } : {}),
         line: row.addressVersion.line,
         area: row.addressVersion.area,
         siteContact: row.addressVersion.siteContact,

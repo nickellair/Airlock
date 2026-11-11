@@ -158,6 +158,9 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
       return addresses.map((address) => [
         address.client.code,
         address.label,
+        // The header comes from the importer's template, so this list has to
+        // move with it. A round-trip test fails the build when it does not.
+        address.code ?? "",
         address.line,
         address.area,
         address.siteContact,
