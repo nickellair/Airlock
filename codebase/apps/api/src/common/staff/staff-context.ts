@@ -67,6 +67,26 @@ export function requirePermission(
 }
 
 /**
+ * Throws 403 unless the acting staff member holds at least one of them.
+ *
+ * The catalogue list is read by two different jobs: managing products, and
+ * pricing a client's range from the picker that adds to it. Sales holds
+ * `managePricing` and not `manageProducts`, so insisting on the latter would
+ * leave them able to price a product they cannot find.
+ */
+export function requireAnyPermission(
+  staff: StaffContext,
+  permissions: readonly Permission[],
+): void {
+  if (permissions.some((permission) => can(staff, permission))) return;
+
+  throw new ForbiddenException({
+    code: "forbidden",
+    message: `This account needs one of these permissions: ${permissions.join(", ")}.`,
+  });
+}
+
+/**
  * Throws 403 unless the acting staff member holds the role.
  *
  * A role is not a permission switch, and a handful of things in the spec are
