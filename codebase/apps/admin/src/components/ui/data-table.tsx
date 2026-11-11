@@ -115,11 +115,20 @@ export function DataTable<T>({
                       // The control sits beside the cell rather than inside
                       // it, because the cell may be the one wrapped in the
                       // row's link and a button cannot live inside an anchor.
-                      <span className="inline-flex max-w-full items-center gap-1.5">
+                      //
+                      // Top-aligned, not centred. Several cells stack two
+                      // facts, a name over a code, and centring put the icon
+                      // in the gap between them, beside neither. It belongs
+                      // against the first line, which is the one it copies
+                      // from. The pixel lifts the icon's optical centre onto
+                      // that line: the button is a little taller than a line
+                      // of text, because a comfortable target has to be.
+                      <span className="inline-flex max-w-full items-start gap-1.5">
                         <span className="min-w-0">{content}</span>
                         <CopyButton
                           value={copyText}
                           label={column.copyLabel ?? column.header}
+                          className="-mt-px"
                         />
                       </span>
                     ) : (
