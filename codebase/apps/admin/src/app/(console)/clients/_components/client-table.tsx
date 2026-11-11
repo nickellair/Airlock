@@ -12,6 +12,8 @@ const COLUMNS: Column<ClientSummary>[] = [
     key: "code",
     header: "Code",
     className: "pr-2.5",
+    copyLabel: "client code",
+    copyText: (client) => client.code,
     cell: (client) => <span className="text-muted">{client.code}</span>,
   },
   {

@@ -13,6 +13,10 @@ const COLUMNS: Column<ProductRow>[] = [
   {
     key: "product",
     header: "Product",
+    // The cell shows a photo, a name and a code; only the code is copyable,
+    // which is what the label has to say out loud.
+    copyLabel: "product code",
+    copyText: (product) => product.code,
     cell: (product) => (
       <span className="flex items-center gap-3">
         <Thumb src={product.imageUrl} name={product.name} size={36} />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
+import { CopyButton } from "./copy-button";
 import { EmptyState } from "./empty-state";
 import { Table, Tbody, Td, Th, Thead, Tr } from "./table";
 
@@ -11,6 +12,22 @@ export interface Column<T> {
   srOnlyHeader?: boolean;
   className?: string;
   cell: (row: T) => React.ReactNode;
+  /**
+   * The plain text a copy control in this cell puts on the clipboard. Return
+   * an empty string to render no control, which is what an order with no SO
+   * number yet does.
+   *
+   * A separate accessor rather than something read back out of `cell`,
+   * because `cell` returns a ReactNode and several cells render two facts at
+   * once: the orders table shows a client's name over their code, and only
+   * the code is worth copying.
+   */
+  copyText?: (row: T) => string;
+  /**
+   * Names the value in "Copy ...". Defaults to the header, which is right for
+   * "Reference" and wrong for a "Client" column that copies a code.
+   */
+  copyLabel?: string;
 }
 
 /**
@@ -71,16 +88,12 @@ export function DataTable<T>({
         {rows.map((row) => {
           const href = rowHref?.(row);
           return (
-            <Tr key={getRowKey(row)} className={href ? "group" : undefined}>
-              {columns.map((column, index) => (
-                <Td
-                  key={column.key}
-                  align={column.align}
-                  className={column.className}
-                >
-                  {/* The stretched link's text is the accessible name of the
-                      whole row — see linkColumn. */}
-                  {href && index === linkIndex ? (
+            <Tr key={getRowKey(row)} className="group">
+              {columns.map((column, index) => {
+                // The stretched link's text is the accessible name of the
+                // whole row. See linkColumn.
+                const content =
+                  href && index === linkIndex ? (
                     <Link
                       href={href}
                       className="after:absolute after:inset-0 after:content-['']"
@@ -89,9 +102,32 @@ export function DataTable<T>({
                     </Link>
                   ) : (
                     column.cell(row)
-                  )}
-                </Td>
-              ))}
+                  );
+                const copyText = column.copyText?.(row);
+
+                return (
+                  <Td
+                    key={column.key}
+                    align={column.align}
+                    className={column.className}
+                  >
+                    {copyText ? (
+                      // The control sits beside the cell rather than inside
+                      // it, because the cell may be the one wrapped in the
+                      // row's link and a button cannot live inside an anchor.
+                      <span className="inline-flex max-w-full items-center gap-1.5">
+                        <span className="min-w-0">{content}</span>
+                        <CopyButton
+                          value={copyText}
+                          label={column.copyLabel ?? column.header}
+                        />
+                      </span>
+                    ) : (
+                      content
+                    )}
+                  </Td>
+                );
+              })}
             </Tr>
           );
         })}

@@ -17,6 +17,7 @@ const COLUMNS: Column<OrderListItem>[] = [
   {
     key: "reference",
     header: "Reference",
+    copyText: (order) => order.reference,
     cell: (order) => (
       <span className="font-semibold text-ink">{order.reference}</span>
     ),
@@ -24,6 +25,9 @@ const COLUMNS: Column<OrderListItem>[] = [
   {
     key: "client",
     header: "Client",
+    // The code, not the name: a name is read, a code is pasted into the ERP.
+    copyLabel: "client code",
+    copyText: (order) => order.clientCode,
     // Name over code, rather than a code column of its own. This table already
     // carries eight columns, and a ninth buys nothing: the code is how staff
     // find the client in Acme's ERP, not something they scan the list by. The
@@ -58,6 +62,10 @@ const COLUMNS: Column<OrderListItem>[] = [
   {
     key: "so",
     header: "SO",
+    copyLabel: "SO number",
+    // Empty until Acme acknowledges, and an empty string renders no control.
+    // The cell shows a placeholder dash then, which is not worth copying.
+    copyText: (order) => order.soNumber ?? "",
     cell: (order) => (
       <span className="text-muted">{order.soNumber ?? "—"}</span>
     ),
