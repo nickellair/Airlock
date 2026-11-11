@@ -1,4 +1,5 @@
 import "server-only";
+import { headers } from "next/headers";
 import { sessionToken } from "@/lib/auth/token";
 import type { ErrorCode, ErrorIssue } from "./api-error";
 
@@ -33,6 +34,50 @@ export async function authorization(): Promise<Record<string, string>> {
   return token ? { authorization: `Bearer ${token}` } : {};
 }
 
+/**
+ * How many proxies stand between the browser and this server.
+ *
+ * Container Apps ingress is one, and it appends the true client address to
+ * `x-forwarded-for` on the way in. Zero means "forward no address at all":
+ * without a trusted hop there is no entry in that header the browser did not
+ * write itself, and a blank is better than a lie on every history row.
+ */
+const TRUST_PROXY_HOPS = Math.max(
+  0,
+  Math.trunc(Number(process.env.TRUST_PROXY_HOPS ?? "1")) || 0,
+);
+
+/**
+ * The person's own browser and address, forwarded.
+ *
+ * This app calls the API from its server, so without these every staff
+ * request reaches the API looking like the Next container: one user agent
+ * and one address for the whole company, which is what sign-in history had
+ * been recording, and what every history row would have recorded too.
+ *
+ * The address is counted from the right of the chain. The entries at the
+ * left are whatever the browser chose to send, and the one the ingress
+ * appended is the only one the person being recorded did not control. It is
+ * forwarded alone, so the API's first-entry read lands on it.
+ */
+async function forwarded(): Promise<Record<string, string>> {
+  const incoming = await headers();
+  const userAgent = incoming.get("user-agent");
+  const chain = (incoming.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  const ip =
+    TRUST_PROXY_HOPS > 0 && chain.length >= TRUST_PROXY_HOPS
+      ? chain[chain.length - TRUST_PROXY_HOPS]
+      : undefined;
+
+  return {
+    ...(userAgent ? { "user-agent": userAgent } : {}),
+    ...(ip ? { "x-forwarded-for": ip } : {}),
+  };
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -64,6 +109,7 @@ async function call<T>(path: string, options: Options = {}): Promise<T> {
     cache: "no-store",
     headers: {
       ...(await authorization()),
+      ...(await forwarded()),
       ...(options.body === undefined
         ? {}
         : { "content-type": "application/json" }),
