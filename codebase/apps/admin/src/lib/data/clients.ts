@@ -1,4 +1,9 @@
-import type { Address, AddressVersion, Client } from "@app/contracts";
+import type {
+  Address,
+  AddressVersion,
+  ApprovedProductEvent,
+  Client,
+} from "@app/contracts";
 import { api, maybe } from "@/lib/api/client";
 import type { ApprovedQuery, ClientQuery } from "./queries";
 import type {
@@ -36,6 +41,14 @@ export async function getAddressHistory(
   addressId: string,
 ): Promise<AddressVersion[]> {
   return api.get(`/clients/${clientId}/addresses/${addressId}/history`);
+}
+
+/** Every change to a client's range, newest first, a page at a time. */
+export async function getRangeHistory(
+  clientId: string,
+  page: number,
+): Promise<Page<ApprovedProductEvent>> {
+  return api.get(`/clients/${clientId}/products/history`, { page });
 }
 
 /** A client's approved range: the most important table in the admin panel. */

@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { PlusIcon } from "@/components/icons";
+import { ClockIcon, PlusIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
@@ -15,6 +16,7 @@ import {
 import { TransferBar, TransferPanel } from "@/components/domain/transfer";
 import { ApprovedPriceRow } from "../_components/approved-price-row";
 import { AddProductsDialog } from "../_components/add-products-dialog";
+import { RangeHistory } from "../_components/range-history";
 
 /** `?add=` and `?pq=` name one value each; `?id=` may repeat. */
 function one(value: string | string[] | undefined): string | undefined {
@@ -73,6 +75,29 @@ export default async function ClientProductsPage({
   const canEdit = can(session, "managePricing");
   const href = `/clients/${clientId}/products`;
   const addStep = canEdit ? one(search.add) : undefined;
+  const showHistory = one(search.history) === "1";
+  const historyPage = Math.max(1, Number(one(search.hpage)) || 1);
+
+  /**
+   * Every link on this page is built from the whole current state, so
+   * opening the history does not reset the table's search and page, and
+   * paging either list does not close the other.
+   */
+  const hrefWith = (overrides: Record<string, string | undefined>): string => {
+    const params = new URLSearchParams();
+    const merged: Record<string, string | undefined> = {
+      q: query.q || undefined,
+      page: query.page > 1 ? String(query.page) : undefined,
+      history: showHistory ? "1" : undefined,
+      hpage: historyPage > 1 ? String(historyPage) : undefined,
+      ...overrides,
+    };
+    for (const [key, value] of Object.entries(merged)) {
+      if (value) params.set(key, value);
+    }
+    const qs = params.toString();
+    return qs ? `${href}?${qs}` : href;
+  };
   const added = Number(one(search.added));
   const askedFor = Number(one(search.of));
 
@@ -98,6 +123,16 @@ export default async function ClientProductsPage({
             {total} approved {total === 1 ? "product" : "products"}
             {canEdit ? " · prices are fixed for the client" : " · read only"}
           </p>
+          {/* Readable by anyone who may open the client, so it sits outside
+              canEdit: seeing who changed a price is not setting one. */}
+          <ButtonLink
+            href={hrefWith({ history: showHistory ? undefined : "1", hpage: undefined })}
+            variant="ghost"
+            size="sm"
+          >
+            <ClockIcon size={14} />
+            {showHistory ? "Hide history" : "History"}
+          </ButtonLink>
           {canEdit && (
             <ButtonLink href={`${href}?add=select`} variant="primary" size="sm">
               <PlusIcon size={14} />
@@ -149,13 +184,26 @@ export default async function ClientProductsPage({
             pageSize={pageSize}
             total={total}
             hrefForPage={(next) =>
-              `/clients/${clientId}/products?${new URLSearchParams({
-                ...(query.q ? { q: query.q } : {}),
-                ...(next > 1 ? { page: String(next) } : {}),
-              }).toString()}`
+              hrefWith({ page: next > 1 ? String(next) : undefined })
             }
           />
         </div>
+      )}
+
+      {/* Its own boundary: an uncached read outside one stops the route
+          prerendering. */}
+      {showHistory && (
+        <Suspense
+          fallback={<p className="text-xs text-muted">Loading history…</p>}
+        >
+          <RangeHistory
+            clientId={clientId}
+            page={historyPage}
+            hrefForPage={(next) =>
+              hrefWith({ hpage: next > 1 ? String(next) : undefined })
+            }
+          />
+        </Suspense>
       )}
 
       {(addStep === "select" || addStep === "review") && (
