@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { canManageAddresses, requireSession } from "@/lib/auth/session";
 import { getClient } from "@/lib/data";
+import { nameAddress } from "@/lib/domain/address";
 import { TransferBar, TransferPanel } from "@/components/domain/transfer";
 import { removeAddressAction } from "../actions";
 import { AddAddressForm } from "../_components/add-address-form";
@@ -61,7 +62,9 @@ export default async function ClientAddressesPage({
         />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
-          {client.addresses.map((address) => (
+          {client.addresses.map((address) => {
+            const naming = nameAddress(address);
+            return (
             <li
               key={address.id}
               className="rounded-card border border-border bg-card p-4"
@@ -78,8 +81,16 @@ export default async function ClientAddressesPage({
                     <div className="min-w-0">
                       <p className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
                         <MapPinIcon size={14} className="text-icon-muted" />
-                        {address.label}
+                        {naming.heading}
+                        {naming.headingIsCode && (
+                          <span className="text-xs font-normal text-muted">
+                            ship-to code
+                          </span>
+                        )}
                       </p>
+                      {naming.code && (
+                        <p className="text-xs text-muted">Code {naming.code}</p>
+                      )}
                       <p className="mt-1 text-[13px] text-muted">
                         {address.line}
                       </p>
@@ -170,7 +181,8 @@ export default async function ClientAddressesPage({
                 </>
               )}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 

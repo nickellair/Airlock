@@ -45,8 +45,19 @@ export function AddAddressForm({ clientId }: { clientId: string }) {
           error={errors?.label?.at(0)}
           required
         />
-        <TextField label="Area" name="area" placeholder="Karama, Dubai" />
+        <TextField
+          label="Ship-to code"
+          name="code"
+          placeholder="Optional"
+          hint="Acme's own code for this address, if it has one."
+        />
       </div>
+      <TextField
+        label="Area"
+        name="area"
+        className="mt-3"
+        placeholder="Karama, Dubai"
+      />
       <TextField
         label="Address line"
         name="line"

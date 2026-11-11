@@ -1,4 +1,5 @@
 import { orderTotals } from "@app/contracts";
+import { nameAddress } from "@/lib/domain/address";
 import { StatusPill } from "@/components/domain/orders/status-pill";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { DateText } from "@/components/ui/date-text";
@@ -56,6 +57,7 @@ export async function OrderPanel({
     );
   }
 
+  const address = nameAddress(order.address);
   const totals = orderTotals(order.lines);
   const products = await Promise.all(
     order.lines.map((line) => getProduct(line.productId)),
@@ -111,8 +113,16 @@ export async function OrderPanel({
 
         <Section title="Delivery address">
           <p className="text-[13px] font-semibold text-ink">
-            {order.address.label}
+            {address.heading}
+            {address.headingIsCode && (
+              <span className="ml-1.5 text-xs font-normal text-muted">
+                ship-to code
+              </span>
+            )}
           </p>
+          {address.code && (
+            <p className="text-xs text-muted">Code {address.code}</p>
+          )}
           <p className="mt-0.5 text-[13px] text-muted">{order.address.line}</p>
           {order.address.area && (
             <p className="text-[13px] text-muted">{order.address.area}</p>

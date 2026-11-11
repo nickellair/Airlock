@@ -69,6 +69,8 @@ export async function saveClientAction(
 const addressSchema = z.object({
   clientId: z.string().min(1),
   label: z.string().trim().min(1, "Label is required"),
+  /** Acme's ship-to code. Blank for most addresses, and that is not an error. */
+  code: z.string().trim().default(""),
   line: z.string().trim().min(1, "Address line is required"),
   area: z.string().trim().default(""),
   siteContact: z.string().trim().default(""),
