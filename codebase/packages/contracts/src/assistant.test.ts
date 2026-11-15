@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ASSISTANT_LIMITS,
+  assistantProductSchema,
   assistantTurnRequestSchema,
   assistantTurnSchema,
   type AssistantProduct,
@@ -94,6 +95,55 @@ describe("assistantTurnRequestSchema", () => {
       ],
     });
     expect(parsed.history[1]?.shownProductIds).toEqual(["p1", "p2"]);
+  });
+});
+
+describe("assistantTurnRequestSchema: what the app must be able to send back", () => {
+  it("accepts an assistant reply that was cards and no sentence", () => {
+    // A reply can be product cards alone. The app has to be able to send that
+    // turn back as history, or "add five of the second one" has nothing to
+    // point at.
+    const result = assistantTurnRequestSchema.safeParse({
+      message: "add five of the second one",
+      history: [{ role: "assistant", text: "", shownProductIds: ["p1", "p2"] }],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("refuses a cart line that carries a price", () => {
+    const result = assistantTurnRequestSchema.safeParse({
+      message: "hello",
+      cart: [{ productId: "p1", quantity: 1, unitPriceFils: 1 }],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("refuses the same product twice in the cart, as placing an order does", () => {
+    const result = assistantTurnRequestSchema.safeParse({
+      message: "hello",
+      cart: [
+        { productId: "p1", quantity: 1 },
+        { productId: "p1", quantity: 2 },
+      ],
+    });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("assistantProductSchema", () => {
+  it("keeps every field the Shop screen's row has", () => {
+    // A field added to ClientProductRow and forgotten here would be stripped
+    // from every product card without a word. This line stops compiling.
+    type Forgotten = Exclude<keyof ClientProductRow, keyof AssistantProduct>;
+    const none: [Forgotten] extends [never] ? true : false = true;
+    expect(none).toBe(true);
+  });
+
+  it("does not fail a turn over a tag it does not recognise", () => {
+    // Tags are free text in the database. The Shop screen shows such a row
+    // without the badge, so a card must too.
+    const parsed = assistantProductSchema.parse({ ...product, tag: "New" });
+    expect(parsed.tag).toBeUndefined();
   });
 });
 

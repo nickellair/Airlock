@@ -4,8 +4,8 @@ import { orderReferenceSchema, soNumberSchema } from "./ids.js";
 import { filsSchema } from "./money.js";
 import { orderStatusSchema } from "./order.js";
 import { orderRevisionSchema } from "./order-revision.js";
-import { placeOrderLineSchema } from "./order-write.js";
 import { divisionSchema, productTagSchema } from "./product.js";
+import type { ClientProductRow } from "./views.js";
 
 /**
  * One exchange with the Acme Assistant: what the app sends, and what it gets.
@@ -36,7 +36,8 @@ export const ASSISTANT_LIMITS = {
  */
 export const assistantHistoryMessageSchema = z.strictObject({
   role: z.enum(["user", "assistant"]),
-  text: z.string().min(1).max(ASSISTANT_LIMITS.historyEntryChars),
+  /** May be empty: a reply can be cards and no sentence. */
+  text: z.string().max(ASSISTANT_LIMITS.historyEntryChars),
   /**
    * The products whose cards this reply showed, in order.
    *
@@ -57,29 +58,50 @@ export type AssistantHistoryMessage = z.infer<
  * What the app sends for one turn.
  *
  * There is no client id: who is asking comes from the session, never from the
- * body, and an unknown field is refused outright. The cart is the one on the
- * phone, sent so the API can say whether the whole cart reaches the minimum
- * order value. It carries no prices, for the reason placing an order carries
- * none.
+ * body, and an unknown field is refused outright, at every level. The cart is
+ * the one on the phone, sent so the API can say whether the whole cart
+ * reaches the minimum order value. It carries no prices, for the reason
+ * placing an order carries none, and no product twice, because placing an
+ * order refuses that and the chat must not call such a cart placeable.
  */
+export const assistantCartLineSchema = z.strictObject({
+  productId: z.string().min(1),
+  quantity: z.number().int().positive(),
+});
+
 export const assistantTurnRequestSchema = z.strictObject({
   message: z.string().trim().min(1).max(ASSISTANT_LIMITS.messageChars),
   history: z
     .array(assistantHistoryMessageSchema)
     .max(ASSISTANT_LIMITS.historyMessages)
     .default([]),
-  cart: z.array(placeOrderLineSchema).max(ASSISTANT_LIMITS.cartLines).default([]),
+  cart: z
+    .array(assistantCartLineSchema)
+    .max(ASSISTANT_LIMITS.cartLines)
+    .refine(
+      (lines) => new Set(lines.map((line) => line.productId)).size === lines.length,
+      "The same product appears more than once.",
+    )
+    .default([]),
 });
 export type AssistantTurnRequest = z.infer<typeof assistantTurnRequestSchema>;
 
 /**
  * A product as the Shop screen receives it (ClientProductRow in views.ts),
  * as a schema so a turn can be checked on the way out.
+ *
+ * It is no stricter than the row the API builds. A product the Shop screen
+ * shows without complaint must not be able to fail a whole turn here, so the
+ * strings are plain strings and a tag outside the known set is dropped, the
+ * way the Shop screen drops its badge.
+ *
+ * `satisfies` ties the two shapes together in one direction and a test ties
+ * them in the other, so a field cannot be added to one and forgotten here.
  */
 export const assistantProductSchema = z.object({
   productId: z.string().min(1),
   code: z.string(),
-  name: z.string().min(1),
+  name: z.string(),
   packing: z.string(),
   unit: z.string(),
   imageUrl: z.string().optional(),
@@ -90,8 +112,8 @@ export const assistantProductSchema = z.object({
   division: divisionSchema,
   category: z.string(),
   brand: z.string(),
-  tag: productTagSchema.optional(),
-});
+  tag: productTagSchema.optional().catch(undefined),
+}) satisfies z.ZodType<ClientProductRow>;
 export type AssistantProduct = z.infer<typeof assistantProductSchema>;
 
 const totalsSchema = z.object({
@@ -134,21 +156,16 @@ export const assistantNoticeCodeSchema = z.enum([
   "moq_raised",
   /** The cart is below the minimum order value. See the proposal. */
   "mov_shortfall",
-  /** Something asked for is not on this client's approved list. */
   "not_on_list",
   /** An item of an earlier order can no longer be ordered. */
   "no_longer_available",
-  /** There are not enough past orders to say what is usual. */
   "no_order_history",
   /** For cut-off times and how to reach Acme, see the Contact screen. */
   "see_contact",
-  /** The assistant only helps with Acme orders and products. */
   "off_topic",
   /** The reply could not be shown as written. The cards still stand. */
   "fallback",
-  /** The daily message limit has been reached. */
   "limit_reached",
-  /** The assistant cannot be reached right now. */
   "unavailable",
 ]);
 export type AssistantNoticeCode = z.infer<typeof assistantNoticeCodeSchema>;

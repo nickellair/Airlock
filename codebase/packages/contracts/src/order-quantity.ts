@@ -18,7 +18,6 @@ export function minimumQuantity(
   return clientMinimum ?? productMinimum ?? 1;
 }
 
-/** The quantity to hold: what was asked for, or the minimum if that is more. */
 export function raiseToMinimum(quantity: number, minimum: number): number {
   return Math.max(quantity, minimum);
 }
