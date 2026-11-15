@@ -39,6 +39,22 @@ param adminImageTag string = 'latest'
 @description('Image tag for the API. The pipeline passes the same build id.')
 param apiImageTag string = 'latest'
 
+// The model deployments behind the Acme Assistant. `name` is both the model
+// and the deployment name, and `capacity` is in thousands of tokens per
+// minute. Empty, which is the default, creates no AI resource at all and
+// leaves the assistant answering "unavailable".
+@description('Model deployments for the Acme Assistant, each { name, version, capacity }. Empty creates none.')
+param assistantModels array = []
+
+@description('Which of assistantModels the API calls. Defaults to the first.')
+param assistantDeployment string = ''
+
+// Key access is switched off on the AI account, and Owner on the subscription
+// carries no data access, so without this nobody but the API can call the
+// model. Leave empty once a model has been chosen.
+@description('Object id of an engineer who runs the assistant evaluation from their own machine.')
+param assistantEvaluatorPrincipalId string = ''
+
 @description('Postgres administrator login. Not an Azure-reserved name.')
 param postgresAdminLogin string = 'airlockadmin'
 
@@ -113,6 +129,15 @@ var databaseName = 'airlock'
  */
 var storageName = 'st${prefix}${take(uniqueString(resourceGroup().id), 6)}'
 var photoContainerName = 'product-photos'
+
+// The AI account's name is also its subdomain, which Entra sign-in requires
+// and which has to be unique across Azure, hence the suffix.
+var assistantEnabled = !empty(assistantModels)
+var aiAccountName = 'ai-airlock-${environmentName}-${take(uniqueString(resourceGroup().id), 6)}'
+var assistantEndpoint = 'https://${aiAccountName}.openai.azure.com/openai/v1/'
+var assistantDeploymentName = empty(assistantDeployment) && assistantEnabled
+  ? assistantModels[0].name
+  : assistantDeployment
 
 var actionGroupName = 'ag-airlock-${environmentName}'
 var apiAlertName = 'alert-airlock-api-errors-${environmentName}'
@@ -335,6 +360,108 @@ resource apiCanWritePhotos 'Microsoft.Authorization/roleAssignments@2022-04-01' 
 }
 
 /**
+ * The model behind the Acme Assistant.
+ *
+ * Created only when assistantModels names at least one model. That is not
+ * caution for its own sake: a model deployment fails outright on a
+ * subscription with no quota for it, and a Free Trial subscription may have
+ * none, so an unconditional resource here would fail every deployment of
+ * this template, the database and the API included.
+ *
+ * `disableLocalAuth: true` is written as a literal on purpose. Microsoft's own
+ * sample binds it to a parameter named allowKeys, which reads the wrong way
+ * round and leaves keys enabled. There is no key here to leak because there
+ * is no key: the API signs in with its managed identity.
+ *
+ * In the same region as everything else. Where a request is *processed* is
+ * decided by the deployment's GlobalStandard SKU, which may be any Azure
+ * region; data at rest stays here.
+ */
+resource aiAccount 'Microsoft.CognitiveServices/accounts@2025-06-01' = if (assistantEnabled) {
+  name: aiAccountName
+  location: location
+  tags: tags
+  kind: 'AIServices'
+  sku: { name: 'S0' }
+  properties: {
+    customSubDomainName: aiAccountName
+    disableLocalAuth: true
+    publicNetworkAccess: 'Enabled'
+  }
+}
+
+/**
+ * One deployment per candidate model, so the evaluation can be run against
+ * each before one is chosen, and choosing is a change to assistantDeployment
+ * and nothing else.
+ *
+ * One at a time: Azure refuses concurrent writes to deployments of one
+ * account. Versions are pinned and never upgraded automatically, because a
+ * model that changes underneath the assistant changes what it says to
+ * clients, and that should be a decision somebody made.
+ */
+@batchSize(1)
+resource aiDeployments 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = [
+  for model in assistantModels: {
+    parent: aiAccount
+    name: model.name
+    sku: { name: 'GlobalStandard', capacity: model.capacity }
+    properties: {
+      model: { format: 'OpenAI', name: model.name, version: model.version }
+      versionUpgradeOption: 'NoAutoUpgrade'
+    }
+  }
+]
+
+// Cognitive Services OpenAI User: calling a deployed model and nothing else.
+// It cannot list keys, create deployments or change the account.
+var openAiUserRoleId = '00000000-0000-0000-0000-000000000000'
+
+/**
+ * The fourth role assignment in this template, and the same reason a human
+ * with Owner deploys it: Contributor cannot create one.
+ */
+resource apiCanCallModel 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (assistantEnabled) {
+  name: guid(resourceGroup().id, aiAccountName, apiIdentity.id, openAiUserRoleId)
+  scope: aiAccount
+  properties: {
+    principalId: apiIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      openAiUserRoleId
+    )
+  }
+}
+
+resource evaluatorCanCallModel 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (assistantEnabled && !empty(assistantEvaluatorPrincipalId)) {
+  name: guid(resourceGroup().id, aiAccountName, assistantEvaluatorPrincipalId, openAiUserRoleId)
+  scope: aiAccount
+  properties: {
+    principalId: assistantEvaluatorPrincipalId
+    principalType: 'User'
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      openAiUserRoleId
+    )
+  }
+}
+
+/**
+ * What the API is told about the model, or nothing.
+ *
+ * Plain values, like MEDIA_BLOB_URL: neither is a secret. With no model
+ * these are absent, and the API answers "unavailable" for the assistant
+ * while everything else works.
+ */
+var assistantEnv = assistantEnabled
+  ? [
+      { name: 'AZURE_AI_ENDPOINT', value: assistantEndpoint }
+      { name: 'AZURE_AI_DEPLOYMENT', value: assistantDeploymentName }
+    ]
+  : []
+
+/**
  * Postgres 18, matching compose.yaml exactly.
  *
  * Public network access, which is a forced choice rather than a preference:
@@ -496,7 +623,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
   }
   // The firewall rule must exist before the first replica tries to connect, or
   // the readiness probe fails for a reason that reads like a bad password.
-  dependsOn: [apiCanPull, allowAzureServices, apiCanWritePhotos]
+  dependsOn: [apiCanPull, allowAzureServices, apiCanWritePhotos, apiCanCallModel, aiDeployments]
   properties: {
     managedEnvironmentId: containerEnvironment.id
     configuration: {
@@ -559,7 +686,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
             cpu: json('0.5')
             memory: '1Gi'
           }
-          env: [
+          env: concat([
             // Must be production. pino-pretty is a devDependency and is absent
             // from the runtime image, so any other value makes logger
             // construction throw before the app can say why.
@@ -620,7 +747,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'DATABASE_URL', secretRef: 'database-url' }
             { name: 'AUTH_SECRET', secretRef: 'auth-secret' }
             { name: 'SMTP_URL', secretRef: 'smtp-url' }
-          ]
+          ], assistantEnv)
           probes: [
             // Liveness checks nothing external on purpose: a dead database
             // must stop traffic, not restart a healthy process.
@@ -808,6 +935,8 @@ output apiUrl string = 'https://${api.properties.configuration.ingress.fqdn}'
 output postgresFqdn string = postgres.properties.fullyQualifiedDomainName
 output postgresDatabase string = databaseName
 output photoStorageAccount string = storage.name
+output assistantEndpoint string = assistantEnabled ? assistantEndpoint : ''
+output assistantDeployment string = assistantDeploymentName
 output photoContainerUrl string = '${storage.properties.primaryEndpoints.blob}${photoContainerName}'
 // The connection string is deliberately not an output: deployment outputs are
 // stored in the deployment history in plain text.

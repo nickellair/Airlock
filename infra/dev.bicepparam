@@ -11,6 +11,29 @@ param apiImageTag = 'latest'
 param alertEmail = 'app@acmefoods.example'
 
 /**
+ * The Acme Assistant's model. Empty until the subscription has model quota.
+ *
+ * A Free Trial subscription may have none, and a deployment with no quota
+ * fails the whole template, so check the quota tier in the portal (Foundry,
+ * Quota) before filling this in. The reasoning is in
+ * infra/decision-log/2026-11-15-assistant-model.md.
+ *
+ * Then list both candidates, run the evaluation against each (see
+ * codebase/apps/api/scripts/assistant-eval.mjs), and set assistantDeployment
+ * to the one that passes. Versions are the ones the portal offers for Global
+ * Standard in UAE North on the day; they are pinned here and never upgraded
+ * automatically.
+ *
+ *   param assistantModels = [
+ *     { name: 'gpt-5.6-luna', version: '<version>', capacity: 50 }
+ *     { name: 'gpt-5-mini', version: '<version>', capacity: 50 }
+ *   ]
+ *   param assistantDeployment = 'gpt-5.6-luna'
+ *   param assistantEvaluatorPrincipalId = '<object id of the engineer>'
+ */
+param assistantModels = []
+
+/**
  * Secrets come from the environment, never from this file.
  *
  * `readEnvironmentVariable` with no default throws at **compile time**, so a
