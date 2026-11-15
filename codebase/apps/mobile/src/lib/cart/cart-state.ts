@@ -1,3 +1,4 @@
+import { minimumQuantity } from "@app/contracts";
 import type { CartLine, ShopProduct } from "@/lib/data";
 
 /**
@@ -23,12 +24,16 @@ export type CartAction =
  * The smallest quantity a line may hold.
  *
  * A product's `moq` is the minimum Acme will supply, shown on the row as
- * "Min 5". Nothing on the server enforces it yet, so this is the only thing
- * standing between a client and an order that gets rejected by a human.
- * Absent `moq`, the floor is one, because a line of zero is a removed line.
+ * "Min 5". Placing an order enforces the same minimum on the server, and both
+ * ask the one shared function, so the cart cannot hold a line that placing
+ * the order would refuse. Absent `moq`, the floor is one, because a line of
+ * zero is a removed line.
+ *
+ * The row's `moq` already has the client's own minimum folded in, which is
+ * why there is nothing to pass for the product's.
  */
 export function minimumFor(product: Pick<ShopProduct, "moq">): number {
-  return product.moq ?? 1;
+  return minimumQuantity(product.moq, undefined);
 }
 
 /** The quantity of one product, or zero when it is not in the cart. */
