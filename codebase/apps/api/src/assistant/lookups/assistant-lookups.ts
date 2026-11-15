@@ -8,6 +8,7 @@ import {
   toOrder,
 } from "../../me/me.repository.js";
 import { toAssistantOrder, type AssistantOrderView } from "./order-view.js";
+import type { PastOrderLine } from "./propose-cart.js";
 
 export const MAX_SEARCH_QUERIES = 6;
 
@@ -198,6 +199,36 @@ export class AssistantLookups {
   }
 
   /**
+   * What recent orders held, newest first, for "the same again".
+   *
+   * Lines Acme withdrew are not included: a reorder repeats what was supplied.
+   */
+  async recentOrderLines(limit: number): Promise<PastOrderLine[][]> {
+    const rows = await this.prisma.order.findMany({
+      orderBy: { placedAt: "desc" },
+      include: ORDER_INCLUDE,
+      take: limit,
+    });
+
+    return rows.map((row) => pastLines(row.lines));
+  }
+
+  /** What one order held, or null when the client has no such order. */
+  async orderLines(reference: string): Promise<PastOrderLine[] | null> {
+    const row = await this.prisma.order.findFirst({
+      where: { reference: normaliseOrderReference(reference) },
+      include: ORDER_INCLUDE,
+    });
+
+    return row ? pastLines(row.lines) : null;
+  }
+
+  /** Who the assistant is talking to, by the name and code Acme knows them by. */
+  async client(): Promise<{ name: string; code: string } | null> {
+    return this.prisma.client.findFirst({ select: { name: true, code: true } });
+  }
+
+  /**
    * What the client record holds about the account, and no more.
    *
    * Delivery cut-off times and Acme's contact details are not stored anywhere
@@ -219,4 +250,14 @@ export class AssistantLookups {
         : {}),
     };
   }
+}
+
+function pastLines(
+  lines: readonly { productId: string | null; name: string; quantity: number }[],
+): PastOrderLine[] {
+  return lines.map((line) => ({
+    productId: line.productId ?? "",
+    name: line.name,
+    quantity: line.quantity,
+  }));
 }
