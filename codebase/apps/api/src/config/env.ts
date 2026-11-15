@@ -90,6 +90,22 @@ export const envSchema = z.object({
    * messages: SMTP_URL=smtp://localhost:1025.
    */
   SMTP_URL: z.string().url().optional(),
+
+  /**
+   * The Azure AI endpoint the Acme Assistant's model is served from, e.g.
+   * `https://<name>.openai.azure.com/openai/v1/`, with the name of the model
+   * deployment to call.
+   *
+   * Reached with the API's managed identity, so there is no key here and
+   * none anywhere else. Unset, the assistant runs on a scripted model in
+   * development and tests, and answers "unavailable" in production.
+   *
+   * Deliberately not one of the settings production refuses to start
+   * without. The assistant being unavailable is a degraded product; an API
+   * that will not boot takes ordering down with it.
+   */
+  AZURE_AI_ENDPOINT: z.string().url().optional(),
+  AZURE_AI_DEPLOYMENT: z.string().min(1).optional(),
   MAIL_FROM: z.string().default("airlock <no-reply@acmefoods.example>"),
 
   /** Used to build the links inside emails. No trailing slash. */
