@@ -8,7 +8,6 @@ import {
   type ClientProductRow,
 } from "@app/contracts";
 
-/** A line of the cart on the phone, as the device reported it. */
 export interface DeviceCartLine {
   productId: string;
   quantity: number;
@@ -41,7 +40,6 @@ export interface PastOrderLine {
   quantity: number;
 }
 
-/** How many recent orders decide what is usual, and how many must agree. */
 const USUAL_WINDOW = 5;
 const USUAL_THRESHOLD = 2;
 
@@ -57,11 +55,16 @@ const USUAL_THRESHOLD = 2;
  * A product id that is not in it was not found on the client's range, whoever
  * supplied it, and is reported as unavailable.
  *
+ * The quantity in a request is chosen by a language model, so a request for
+ * anything but a whole number of at least one is ignored, not acted on.
+ *
  * Three rules hold whatever is asked:
  *  - a quantity below the product's minimum is raised to it, and the proposal
- *    records what was asked for so the client can be told;
+ *    records what was asked for so the client can be told. That includes a
+ *    line the phone already holds below today's minimum, whether or not
+ *    anyone asked about it, because placing the order would refuse it;
  *  - a line is only ever added or raised, never lowered or removed, and a
- *    cart line nobody asked about is not listed at all;
+ *    cart line that needs no change is not listed at all;
  *  - the totals and the minimum order value are for the whole cart, using the
  *    same functions the Cart screen and order placement use.
  */
@@ -73,7 +76,6 @@ export function proposeCart(input: {
   const products = new Map(input.known.map((row) => [row.productId, row]));
   const unavailable: UnavailableItem[] = [];
 
-  // What the phone holds today, for the lines that can still be ordered.
   const held = new Map<string, number>();
   for (const line of input.deviceCart) {
     if (products.has(line.productId)) {
@@ -83,9 +85,11 @@ export function proposeCart(input: {
     }
   }
 
-  // What each requested product should hold before the minimum is applied.
-  const wanted = new Map<string, number>();
+  // Every held line is checked against the minimum, asked about or not.
+  const wanted = new Map(held);
   for (const request of input.requests) {
+    if (!Number.isInteger(request.quantity) || request.quantity < 1) continue;
+
     if (!products.has(request.productId)) {
       if (!unavailable.some((item) => item.productId === request.productId)) {
         unavailable.push({ productId: request.productId });
@@ -93,7 +97,7 @@ export function proposeCart(input: {
       continue;
     }
 
-    const current = wanted.get(request.productId) ?? held.get(request.productId) ?? 0;
+    const current = wanted.get(request.productId) ?? 0;
     wanted.set(
       request.productId,
       request.mode === "add"
@@ -111,7 +115,6 @@ export function proposeCart(input: {
 
     resulting.set(productId, quantity);
 
-    // Nothing to set when the cart already holds this many.
     if (quantity === held.get(productId)) continue;
 
     lines.push({
@@ -138,6 +141,34 @@ export function proposeCart(input: {
 }
 
 /**
+ * A deleted product has no id left, so its frozen name is all that tells two
+ * such lines apart.
+ */
+function lineKey(line: PastOrderLine): string {
+  return line.productId || `name:${line.name}`;
+}
+
+/**
+ * One line per product, with the quantities added together.
+ *
+ * Nothing stops an order holding the same product on two lines. "The same
+ * again" then means the sum of them, not whichever line was larger.
+ */
+function mergeLines(lines: readonly PastOrderLine[]): PastOrderLine[] {
+  const merged = new Map<string, PastOrderLine>();
+
+  for (const line of lines) {
+    const existing = merged.get(lineKey(line));
+    merged.set(
+      lineKey(line),
+      existing ? { ...existing, quantity: existing.quantity + line.quantity } : line,
+    );
+  }
+
+  return [...merged.values()];
+}
+
+/**
  * Turns a past order into requests for today's cart.
  *
  * Only the product and the quantity are taken from the old order. The price
@@ -154,7 +185,7 @@ export function reorderRequests(
   const requests: CartRequest[] = [];
   const unavailable: UnavailableItem[] = [];
 
-  for (const line of lines) {
+  for (const line of mergeLines(lines)) {
     if (line.productId && ids.has(line.productId)) {
       requests.push({
         productId: line.productId,
@@ -190,13 +221,8 @@ export function usualRequests(
   const seen = new Map<string, { line: PastOrderLine; count: number }>();
 
   for (const order of recent) {
-    const inThisOrder = new Set<string>();
-
-    for (const line of order) {
-      const key = line.productId || line.name;
-      if (inThisOrder.has(key)) continue;
-      inThisOrder.add(key);
-
+    for (const line of mergeLines(order)) {
+      const key = lineKey(line);
       const entry = seen.get(key);
       // The first sighting is the newest order, so its quantity is kept.
       if (entry) entry.count += 1;

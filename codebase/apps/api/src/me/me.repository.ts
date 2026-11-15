@@ -49,25 +49,14 @@ export class MeRepository {
       orderBy: { label: "asc" },
     });
 
-    return rows.map((row) => ({
-      id: row.id,
-      label: row.label,
-      line: row.line,
-      area: row.area,
-      siteContact: row.siteContact,
-      phone: row.phone,
-    }));
+    return rows.map(toAddress);
   }
 
   /** The client's orders, newest first. */
   async orders(): Promise<Order[]> {
     const rows = await this.prisma.order.findMany({
       orderBy: { placedAt: "desc" },
-      include: {
-        lines: { where: { withdrawnAt: null }, orderBy: { position: "asc" } },
-        events: { orderBy: { at: "asc" } },
-        addressVersion: true,
-      },
+      include: ORDER_INCLUDE,
     });
 
     return rows.map(toOrder);
@@ -84,11 +73,7 @@ export class MeRepository {
   async order(reference: string): Promise<Order | null> {
     const row = await this.prisma.order.findFirst({
       where: { reference },
-      include: {
-        lines: { where: { withdrawnAt: null }, orderBy: { position: "asc" } },
-        events: { orderBy: { at: "asc" } },
-        addressVersion: true,
-      },
+      include: ORDER_INCLUDE,
     });
 
     return row ? toOrder(row) : null;
@@ -109,9 +94,9 @@ function asTag(tag: string | null): ProductTag | undefined {
 /**
  * One approved line, as the customer app and the assistant are shown it.
  *
- * Exported so the assistant's lookups build the same row the Shop screen
- * receives. Both run on the client-scoped client, so sharing the mapping
- * shares nothing that the scope boundary protects.
+ * The customer app and the assistant's lookups both build their rows here.
+ * Both run on the client-scoped client, so sharing the mapping shares nothing
+ * that the scope boundary protects.
  */
 export function toClientProductRow(row: {
   productId: string;
@@ -163,6 +148,38 @@ export function toClientProductRow(row: {
  * unscoped client for staff. Sharing the query would mean sharing the client
  * it runs on, which is exactly what the scope boundary exists to prevent.
  */
+
+/** One delivery address, as a client is shown it. */
+export function toAddress(row: {
+  id: string;
+  label: string;
+  line: string;
+  area: string;
+  siteContact: string;
+  phone: string;
+}): Address {
+  return {
+    id: row.id,
+    label: row.label,
+    line: row.line,
+    area: row.area,
+    siteContact: row.siteContact,
+    phone: row.phone,
+  };
+}
+
+/**
+ * What an order has to be read with for toOrder to map it.
+ *
+ * One definition, because toOrder depends on exactly this shape: a line Acme
+ * withdrew is left out here, and a copy that forgot to would show a client a
+ * line that is no longer on their order.
+ */
+export const ORDER_INCLUDE = {
+  lines: { where: { withdrawnAt: null }, orderBy: { position: "asc" } },
+  events: { orderBy: { at: "asc" } },
+  addressVersion: true,
+} as const;
 
 export function toOrder(row: {
   reference: string;

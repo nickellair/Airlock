@@ -181,6 +181,54 @@ describe("proposeCart: what it will and will not touch", () => {
   });
 });
 
+describe("proposeCart: quantities it will not act on", () => {
+  // The quantity in a request is chosen by a language model. Anything that is
+  // not a whole number of at least one is not a request to add something.
+  it.each([-3, 0, 2.5, Number.NaN])("ignores a request for %s", (quantity) => {
+    const proposal = proposeCart({
+      deviceCart: [{ productId: "a", quantity: 5 }],
+      known: [product("a", 1_000), product("b", 1_000)],
+      requests: [
+        { productId: "a", quantity, mode: "add" },
+        { productId: "b", quantity, mode: "atLeast" },
+      ],
+    });
+    expect(proposal.lines).toEqual([]);
+    expect(proposal.totals.subtotalFils).toBe(5_000);
+  });
+});
+
+describe("proposeCart: a cart line below today's minimum", () => {
+  it("raises it and says so, because placing the order would refuse it", () => {
+    // The phone holds 2 from before Acme raised the minimum to 6, and the
+    // client asks for something unrelated.
+    const proposal = proposeCart({
+      deviceCart: [{ productId: "a", quantity: 2 }],
+      known: [product("a", 10_000, 6), product("b", 1_000)],
+      requests: [{ productId: "b", quantity: 1, mode: "add" }],
+    });
+    expect(proposal.lines).toContainEqual({
+      product: product("a", 10_000, 6),
+      quantity: 6,
+      raisedFrom: 2,
+    });
+    expect(proposal.totals.subtotalFils).toBe(61_000);
+  });
+});
+
+describe("reorderRequests: a product on two lines of one order", () => {
+  it("asks for the sum, not the larger of the two", () => {
+    const { requests } = reorderRequests(
+      [
+        { productId: "a", name: "Whole Chicken", quantity: 5 },
+        { productId: "a", name: "Whole Chicken", quantity: 3 },
+      ],
+      [product("a", 1_000)],
+    );
+    expect(requests).toEqual([{ productId: "a", quantity: 8, mode: "atLeast" }]);
+  });
+});
+
 describe("reorderRequests", () => {
   const lines = [
     { productId: "a", name: "Whole Chicken", quantity: 5 },
@@ -251,6 +299,16 @@ describe("usualRequests", () => {
       [product("a", 1_000), product("b", 1_000)],
     );
     expect(result?.requests.map((request) => request.productId)).toEqual(["b"]);
+  });
+
+  it("adds up a product that sits on two lines of the newest order", () => {
+    const result = usualRequests(
+      [order(["a", 5], ["a", 3]), order(["a", 1])],
+      [product("a", 1_000)],
+    );
+    expect(result?.requests).toEqual([
+      { productId: "a", quantity: 8, mode: "atLeast" },
+    ]);
   });
 
   it("has nothing to say with fewer than two orders", () => {

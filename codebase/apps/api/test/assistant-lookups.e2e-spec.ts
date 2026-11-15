@@ -76,6 +76,21 @@ describe("product search", () => {
     expect(groups[2]?.products).toEqual([]);
   });
 
+  it("reads a query the way a person writes one, punctuation and all", async () => {
+    const [list, question] = await as(sfbId).searchProducts([
+      "capers, rice",
+      "anything canned?",
+    ]);
+    // Nothing is both capers and rice, so the two are separate asks: but the
+    // comma must not be what stops "capers" matching.
+    expect(list?.products).toEqual([]);
+    expect(question?.products.length).toBeGreaterThan(0);
+    expect(question?.products.every((p) => p.category === "Canned")).toBe(true);
+
+    const [capers] = await as(sfbId).searchProducts(["capers,"]);
+    expect(capers?.products.map((p) => p.code)).toContain("JHP0012");
+  });
+
   it("gives the client's own price", async () => {
     const [group] = await as(sfbId).searchProducts(["PNS0003"]);
     expect(group?.products[0]?.clientPriceFils).toBe(3_300);
@@ -126,6 +141,13 @@ describe("orders", () => {
     expect(found?.order.soNumber).toBe("SO-55702");
     expect(found?.order.totals.subtotalFils).toBeGreaterThan(0);
     expect(found?.revision).toBeUndefined();
+  });
+
+  it("finds an order however its reference was typed", async () => {
+    const lookups = as(sfbId);
+    for (const typed of ["ac-840845", "840845", " Acme 840845 ", "order AC-840845"]) {
+      expect((await lookups.order(typed))?.order.reference).toBe("AC-840845");
+    }
   });
 
   it("answers another client's reference exactly as it answers one that does not exist", async () => {
