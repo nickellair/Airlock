@@ -118,6 +118,14 @@ describe("assistantTurnRequestSchema: what the app must be able to send back", (
     expect(result.success).toBe(false);
   });
 
+  it("refuses a quantity no real order holds", () => {
+    const result = assistantTurnRequestSchema.safeParse({
+      message: "hello",
+      cart: [{ productId: "p1", quantity: ASSISTANT_LIMITS.lineQuantity + 1 }],
+    });
+    expect(result.success).toBe(false);
+  });
+
   it("refuses the same product twice in the cart, as placing an order does", () => {
     const result = assistantTurnRequestSchema.safeParse({
       message: "hello",

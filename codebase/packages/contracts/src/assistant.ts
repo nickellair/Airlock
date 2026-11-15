@@ -25,6 +25,11 @@ export const ASSISTANT_LIMITS = {
   historyEntryChars: 2_000,
   shownProducts: 20,
   cartLines: 100,
+  /**
+   * Far above any real order, and low enough that a whole cart of them
+   * still adds up to a number that can be held exactly.
+   */
+  lineQuantity: 100_000,
 } as const;
 
 /**
@@ -66,7 +71,7 @@ export type AssistantHistoryMessage = z.infer<
  */
 export const assistantCartLineSchema = z.strictObject({
   productId: z.string().min(1),
-  quantity: z.number().int().positive(),
+  quantity: z.number().int().positive().max(ASSISTANT_LIMITS.lineQuantity),
 });
 
 export const assistantTurnRequestSchema = z.strictObject({
