@@ -7,9 +7,9 @@ import {
 } from "./order-rules.js";
 
 /**
- * Decision D4's Minimum Order Value. It lives in a function rather than a
- * database column because two parts of the decision are unresolved — whether
- * it is per client, and whether it is measured before or after VAT.
+ * Decision D4's Minimum Order Value: one amount for every client, measured
+ * before VAT. It lives in a function so the cart, the assistant and order
+ * placement all ask the same question.
  */
 const cart = (fils: number) =>
   orderTotals([{ quantity: 1, unitPriceFils: fils }]);
@@ -25,14 +25,13 @@ describe("meetsMinimumOrderValue", () => {
 
   it("measures the subtotal, not the VAT-inclusive total", () => {
     // AED 290 + 5% VAT is AED 304.50, which is over AED 300. The order must
-    // still be blocked, because the rule is applied before VAT. This is the
-    // assertion to flip if Acme confirms otherwise.
+    // still be blocked, because the rule is applied before VAT.
     const justUnder = cart(29_000);
     expect(justUnder.totalFils).toBeGreaterThan(MOV_FILS);
     expect(meetsMinimumOrderValue(justUnder)).toBe(false);
   });
 
-  it("accepts a per-client minimum, for when D4 resolves", () => {
+  it("accepts a different minimum when a caller passes one", () => {
     expect(meetsMinimumOrderValue(cart(10_000), 5_000)).toBe(true);
     expect(meetsMinimumOrderValue(cart(10_000), 20_000)).toBe(false);
   });

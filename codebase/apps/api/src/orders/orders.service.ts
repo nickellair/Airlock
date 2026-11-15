@@ -8,6 +8,7 @@ import {
 import {
   VAT_RATE,
   meetsMinimumOrderValue,
+  minimumQuantity,
   orderTotals,
   shortfallToMinimumFils,
   statusAfter,
@@ -484,10 +485,9 @@ export class OrdersService {
         });
       }
 
-      // A per-client MOQ wins over the product's, the way the price does.
-      const moq = row.moq ?? row.product.moq;
+      const moq = minimumQuantity(row.moq, row.product.moq);
 
-      if (moq && line.quantity < moq) {
+      if (line.quantity < moq) {
         throw new BadRequestException({
           code: "invalid_request",
           message: `${row.product.name} has a minimum order of ${moq}.`,
