@@ -39,27 +39,7 @@ export class MeRepository {
       include: { product: true },
     });
 
-    return rows.map((row) => ({
-      productId: row.productId,
-      code: row.product.code,
-      name: row.product.name,
-      // The client's override wins when set: Acme's sheets sometimes carry a
-      // different packing, unit or minimum for one client.
-      packing: row.packing ?? row.product.packing,
-      unit: row.unit ?? row.product.unit,
-      imageUrl: row.product.imageUrl ?? undefined,
-      basePriceFils: row.product.basePriceFils,
-      clientPriceFils: row.clientPriceFils,
-      moq: row.moq ?? row.product.moq ?? undefined,
-      isCustomPrice: row.clientPriceFils !== row.product.basePriceFils,
-      division: row.product.division,
-      category: row.product.category,
-      brand: row.product.brand,
-      // Stored as free text rather than an enum column, so this is the one
-      // field that could hold something outside the union. Treated as absent
-      // instead of trusted, because a bad tag would render as a badge.
-      tag: asTag(row.product.tag),
-    }));
+    return rows.map(toClientProductRow);
   }
 
   /** The client's delivery addresses. Removed ones are not offered. */
@@ -127,6 +107,56 @@ function asTag(tag: string | null): ProductTag | undefined {
 }
 
 /**
+ * One approved line, as the customer app and the assistant are shown it.
+ *
+ * Exported so the assistant's lookups build the same row the Shop screen
+ * receives. Both run on the client-scoped client, so sharing the mapping
+ * shares nothing that the scope boundary protects.
+ */
+export function toClientProductRow(row: {
+  productId: string;
+  clientPriceFils: number;
+  packing: string | null;
+  unit: string | null;
+  moq: number | null;
+  product: {
+    code: string;
+    name: string;
+    brand: string;
+    division: string;
+    category: string;
+    packing: string;
+    unit: string;
+    basePriceFils: number;
+    imageUrl: string | null;
+    tag: string | null;
+    moq: number | null;
+  };
+}): ClientProductRow {
+  return {
+    productId: row.productId,
+    code: row.product.code,
+    name: row.product.name,
+    // The client's override wins when set: Acme's sheets sometimes carry a
+    // different packing, unit or minimum for one client.
+    packing: row.packing ?? row.product.packing,
+    unit: row.unit ?? row.product.unit,
+    imageUrl: row.product.imageUrl ?? undefined,
+    basePriceFils: row.product.basePriceFils,
+    clientPriceFils: row.clientPriceFils,
+    moq: row.moq ?? row.product.moq ?? undefined,
+    isCustomPrice: row.clientPriceFils !== row.product.basePriceFils,
+    division: row.product.division,
+    category: row.product.category,
+    brand: row.product.brand,
+    // Stored as free text rather than an enum column, so this is the one
+    // field that could hold something outside the union. Treated as absent
+    // instead of trusted, because a bad tag would render as a badge.
+    tag: asTag(row.product.tag),
+  };
+}
+
+/**
  * The same mapping OrdersRepository.get uses.
  *
  * Kept separate rather than shared because that one reads through the
@@ -134,7 +164,7 @@ function asTag(tag: string | null): ProductTag | undefined {
  * it runs on, which is exactly what the scope boundary exists to prevent.
  */
 
-function toOrder(row: {
+export function toOrder(row: {
   reference: string;
   status: Order["status"];
   clientId: string;
