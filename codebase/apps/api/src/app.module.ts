@@ -15,6 +15,7 @@ import { ImportsModule } from "./imports/imports.module.js";
 import { OrdersModule } from "./orders/orders.module.js";
 import { PhotosModule } from "./photos/photos.module.js";
 import { MeModule } from "./me/me.module.js";
+import { AssistantModule } from "./assistant/assistant.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { SearchModule } from "./search/search.module.js";
 import { StaffAccountsModule } from "./staff/staff.module.js";
@@ -99,6 +100,8 @@ import { pinoHttpOptions } from "./config/logger.js";
     // The customer-facing API. Last because it is the only module that reads
     // through the client-scoped Prisma client rather than PrismaService.
     MeModule,
+    // Customer-facing too, and reads through the same scoped client.
+    AssistantModule,
   ],
   controllers: [AppController],
   providers: [AppService],

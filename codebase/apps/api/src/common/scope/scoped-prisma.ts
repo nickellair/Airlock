@@ -15,11 +15,12 @@ import { ForbiddenScopeError } from "./scope.errors.js";
  *     development rather than a silent leak in production.
  *  2. **`where` is merged, never replaced.** A caller's filter is wrapped in
  *     `AND` with the scope filter, so a caller cannot widen it.
- *  3. **Client scope is read-only.** Nothing a client owns is client-writable
- *     in this phase: Acme sets prices and addresses, and placing an order will
- *     go through a service that takes the client id from the scope rather than
- *     from the request. When the cart arrives, add writes deliberately — do
- *     not loosen this by default.
+ *  3. **Client scope is read-only.** Nothing a client owns is writable
+ *     through this client: Acme sets prices and addresses. The two writes a
+ *     client's request does cause, placing an order and recording an
+ *     assistant turn, each go through a service on the unscoped client that
+ *     takes the client id from the scope and never from the request. Add
+ *     any further write the same deliberate way; do not loosen this.
  *
  * The exhaustiveness test in test/scope.e2e-spec.ts reads the Prisma schema and
  * fails if a model with a client relation is missing from these lists. That
@@ -47,6 +48,16 @@ const CLIENT_OWNED: Record<string, ScopePath> = {
   OrderLine: { via: "relation", relation: "order" },
   OrderEvent: { via: "relation", relation: "order" },
   AddressVersion: { via: "relation", relation: "address" },
+
+  /**
+   * What a client and the Acme Assistant said to each other.
+   *
+   * Classified as theirs, so the rule stays absolute: anything that can
+   * reach a client is scoped. Nothing in client scope reads it. The record is
+   * for review, no route returns it, and it is written by AssistantTurnStore
+   * on the unscoped client, the same way an order is placed.
+   */
+  AssistantTurn: { via: "column" },
 
   /**
    * The auth tables.

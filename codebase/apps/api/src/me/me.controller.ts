@@ -83,10 +83,10 @@ export class MeController {
    * prices every line from the approved range and ignores anything the device
    * might have said about money.
    *
-   * This runs on the unscoped client inside the service, which is the one
+   * This runs on the unscoped client inside the service, which is a
    * sanctioned exception to the customer-side rule, because client scope is
-   * read-only by design and placing an order is the single write a client
-   * may make.
+   * read-only by design. There are two such writes: placing an order here,
+   * and the record the assistant keeps of each turn.
    */
   @Post("orders")
   @HttpCode(HttpStatus.CREATED)

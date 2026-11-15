@@ -5,7 +5,7 @@ import type { App } from "supertest/types.js";
 import type { Permission, Role } from "@app/contracts";
 import { AppModule } from "../src/app.module.js";
 import { ApiExceptionFilter } from "../src/common/errors/api-exception.filter.js";
-import { StaffGuard } from "../src/auth/session.guard.js";
+import { ClientGuard, StaffGuard } from "../src/auth/session.guard.js";
 import type { StaffContext } from "../src/common/staff/staff-context.js";
 import { prisma } from "./prisma-test-client.js";
 import { readFixtures } from "../prisma/seed/fixtures.js";
@@ -51,6 +51,14 @@ export async function startApp(
      * cannot show that anyone is ever told no.
      */
     as?: StaffContext;
+    /**
+     * Sign every customer request in as this client, by id.
+     *
+     * Stubs ClientGuard the way StaffGuard is stubbed above, and sets the
+     * one thing the real guard exists to set: the scope on the request,
+     * which is what CLIENT_PRISMA filters by.
+     */
+    client?: string;
   } = {},
 ): Promise<TestApp> {
   const builder = Test.createTestingModule({ imports: [AppModule] });
@@ -62,6 +70,18 @@ export async function startApp(
         switchToHttp: () => { getRequest: () => { staff?: StaffContext } };
       }) => {
         context.switchToHttp().getRequest().staff = staff;
+        return true;
+      },
+    });
+  }
+
+  if (options.client) {
+    const clientId = options.client;
+    builder.overrideGuard(ClientGuard).useValue({
+      canActivate: (context: {
+        switchToHttp: () => { getRequest: () => { scope?: unknown } };
+      }) => {
+        context.switchToHttp().getRequest().scope = { kind: "client", clientId };
         return true;
       },
     });

@@ -201,6 +201,7 @@ model Client {
   sessions    Session[]
   signIns     SignInEvent[]
   signInCodes SignInCode[]
+  assistantTurns AssistantTurn[]
 
   /// listClients() filters on status and sorts by name; countActiveClients()
   /// is an index-only count.
@@ -728,6 +729,7 @@ model Session {
   orderEvents    OrderEvent[]
   imports        ImportRun[]
   rangeEvents    ApprovedProductEvent[]
+  assistantTurns AssistantTurn[]
 
   @@index([staffId])
   @@index([clientId])
@@ -774,4 +776,64 @@ model SignInEvent {
   @@index([staffId, at(sort: Desc)])
   @@index([clientId, at(sort: Desc)])
   @@index([at(sort: Desc)])
+}
+
+/// How an exchange with the Acme Assistant ended. `pending` is a turn that was
+/// accepted and has not finished: it is written before the model is called.
+enum AssistantTurnStatus {
+  pending
+  ok
+  refused
+  unavailable
+}
+
+/// One exchange with the Acme Assistant, kept so that what it told a client can
+/// be checked afterwards.
+///
+/// Review only. No route returns these to a client, and the client app starts
+/// every conversation empty. Rows older than 90 days are deleted by a sweep
+/// inside the API, which makes this the one table here that is pruned.
+///
+/// One row per turn, with its own clientId, and everything else as Json. The
+/// scoped client can filter a column and cannot follow a relation two hops, so
+/// a conversation table with turns under it could not be classified. Json also
+/// stores what was said and looked up verbatim, the way OrderEvent.detail and
+/// ImportRun.preview do, so the record cannot later disagree with a rebuild.
+model AssistantTurn {
+  id String @id @default(cuid())
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  /// The sign-in the message was sent under. Kept when the session is not.
+  sessionId String?
+  session   Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  at     DateTime            @default(now()) @db.Timestamptz(6)
+  status AssistantTurnStatus @default(pending)
+
+  /// What the client typed, and what their app sent with it: the earlier
+  /// conversation as it remembered it, and the cart on the phone.
+  message String
+  history Json
+  cart    Json
+
+  /// Each lookup the model made, with its arguments and what it was told.
+  toolCalls   Json   @default("[]")
+  /// What the model returned at each step, as it returned it.
+  modelOutput Json   @default("[]")
+  /// Whether the model's sentence was shown, repaired or replaced.
+  verdict     String @default("")
+  /// The reply the client was shown. Null while the turn is pending.
+  turn        Json?
+
+  model         String @default("")
+  promptVersion String @default("")
+  latencyMs     Int?
+
+  /// A client's turns today, which is how the daily limit is counted.
+  @@index([clientId, at(sort: Desc)])
+  /// Finding the turns old enough to delete.
+  @@index([at])
+  @@index([sessionId])
 }
