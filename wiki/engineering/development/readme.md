@@ -111,6 +111,27 @@ automatically. Keep it zod-only — no React, no Node built-ins, or the mobile b
 affects build output. Skip that last step and Turborepo will serve you a cached build with
 the old value.
 
+**Work on the Acme Assistant without Azure.** With `AZURE_AI_ENDPOINT` unset, which is the
+default, the assistant runs on a scripted model: it searches the client's range for whatever
+was typed and shows what it finds. Unit and e2e tests use the same model with replies
+queued by each test, so none of them need an Azure account.
+
+**Evaluate the assistant against the real model.** Not part of `pnpm check`: it costs money
+and needs Azure. With a model deployed, `az login` as someone who has been given access (see
+`infra/decision-log/2026-11-15-assistant-model.md`), then from `codebase/`:
+
+```bash
+AZURE_AI_ENDPOINT=https://<name>.openai.azure.com/openai/v1/ \
+AZURE_AI_DEPLOYMENT=<deployment> \
+DATABASE_URL=... NODE_ENV=test pnpm --filter api assistant:eval
+```
+
+It puts the questions in `apps/api/test/assistant-eval.cases.ts` to the model three times
+each and prints pass rates, how often a sentence had to be repaired or replaced, and
+latency. Run it once per candidate deployment before choosing a model, and again whenever
+the model or the prompt in `apps/api/src/assistant/system-prompt.ts` changes. It needs a
+freshly seeded database.
+
 **Build the mobile app.** `pnpm --filter mobile exec eas build --profile development`.
 Profiles are in `apps/mobile/eas.json`; the staging and production URLs in it are
 placeholders and must be filled in before those profiles are used.
