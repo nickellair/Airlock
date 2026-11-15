@@ -240,8 +240,13 @@ describe("a sentence that states something it must not", () => {
       request("add 2 chicken breast"),
     );
 
+    // The card and the proposal are both there, so there are numbers to check.
+    expect(kinds(turn)).toContain("product");
+    expect(turn.cartProposal?.lines).toHaveLength(1);
+
     // 2 x 172.00, plus what the database says about the product itself.
     const supplied = new Set([2, 17_200, 34_400, 1_720, 36_120, 0]);
+    expect(numbersIn(turn)).toContain(34_400);
     expect(numbersIn(turn).filter((n) => !supplied.has(n))).toEqual([]);
   });
 
@@ -266,7 +271,167 @@ describe("a sentence that states something it must not", () => {
   });
 });
 
+describe("an answer that is not the shape asked for", () => {
+  it("falls back, with no cards, when neither attempt can be read", async () => {
+    const { turn, record } = await run(
+      [
+        call("search_products", { queries: ["chicken breast"] }),
+        final("Chicken Breast costs AED 172.00"),
+        final({ intent: "answer", text: 12 }),
+      ],
+      request("price?"),
+    );
+
+    expect(record.verdict).toBe("fallback");
+    expect(kinds(turn)).toEqual(["notice", "notice"]);
+  });
+
+  it("keeps the first answer's cards when the second attempt is not an answer at all", async () => {
+    const { turn, record } = await run(
+      [
+        call("search_products", { queries: ["chicken breast"] }),
+        answer("It is AED 172.00.", ["product:p-breast"]),
+        call("search_products", { queries: ["chicken"] }),
+      ],
+      request("price?"),
+    );
+
+    expect(record.verdict).toBe("fallback");
+    expect(kinds(turn)).toEqual(["notice", "product", "notice"]);
+  });
+
+  it("shows the cards it can when the model lists too many", async () => {
+    const tooMany = Array.from({ length: 24 }, (_, index) =>
+      index === 0 ? "product:p-breast" : `product:made-up-${index}`,
+    );
+    const { turn, record } = await run(
+      [
+        call("search_products", { queries: ["chicken breast"] }),
+        final({
+          intent: "answer",
+          text: "Here you go.",
+          show: tooMany,
+          chips: ["review_cart", "browse_products", "contact_acme", "delivery_addresses", "last_order_status"],
+        }),
+      ],
+      request("price?"),
+    );
+
+    expect(record.verdict).toBe("ok");
+    expect(kinds(turn)).toEqual(["text", "product", "notice"]);
+    expect(turn.chips).toHaveLength(3);
+  });
+
+  it("drops a sentence that runs on, and keeps the cards", async () => {
+    const long = "Here is what I found for you. ".repeat(40);
+    const { turn, record } = await run(
+      [
+        call("search_products", { queries: ["chicken breast"] }),
+        answer(long, ["product:p-breast"]),
+        answer(long, ["product:p-breast"]),
+      ],
+      request("price?"),
+    );
+
+    expect(record.verdict).toBe("fallback");
+    expect(kinds(turn)).toEqual(["notice", "product", "notice"]);
+  });
+
+  it("refuses when the second attempt decides the question was off topic", async () => {
+    const { turn, record } = await run(
+      [
+        answer("That will be AED 5.00."),
+        final({ intent: "off_topic", text: "", show: [], chips: [] }),
+      ],
+      request("sell me a car"),
+    );
+
+    expect(record.verdict).toBe("off_topic");
+    expect(turn.status).toBe("refused");
+  });
+});
+
 describe("building an order", () => {
+  it("builds on an earlier call when the cart is asked about twice", async () => {
+    const { turn } = await run(
+      [
+        call("search_products", { queries: ["chicken breast", "sunflower oil"] }),
+        call("propose_cart", {
+          items: [{ productId: "p-breast", quantity: 2 }],
+          reorder: null,
+        }),
+        // The description invites this: an empty call to check the cart.
+        call("propose_cart", { items: [], reorder: null }),
+        answer("Those are in your cart to review."),
+      ],
+      request("add 2 chicken breast and check my cart"),
+    );
+
+    expect(turn.cartProposal?.lines).toMatchObject([
+      { product: { productId: "p-breast" }, quantity: 2 },
+    ]);
+    expect(turn.cartProposal?.totals.subtotalFils).toBe(34_400);
+  });
+
+  it("says an unknown order is not found, and nothing about the client's history", async () => {
+    const { turn, record } = await run(
+      [
+        call("propose_cart", {
+          items: [],
+          reorder: { from: "named_order", reference: "AC-999999" },
+        }),
+        answer("I could not find that order."),
+      ],
+      request("reorder AC-999999"),
+    );
+
+    expect(record.toolCalls[0]?.output).toEqual({ orderFound: false });
+    expect(notices(turn)).not.toContain("no_order_history");
+    expect(turn.cartProposal).toBeUndefined();
+  });
+
+  it("does not guess which order when asked to repeat a named one without a reference", async () => {
+    const { record } = await run(
+      [
+        call("propose_cart", { items: [], reorder: { from: "named_order", reference: null } }),
+        answer("Which order do you mean?"),
+      ],
+      request("reorder that order"),
+    );
+
+    expect(record.toolCalls[0]?.output).toHaveProperty("error");
+  });
+
+  it.each([0, -3, 2.5, 1e12])("tells the model a quantity of %s is not usable", async (quantity) => {
+    const { turn, record } = await run(
+      [
+        call("search_products", { queries: ["chicken breast"] }),
+        call("propose_cart", { items: [{ productId: "p-breast", quantity }], reorder: null }),
+        answer("I could not add that."),
+      ],
+      request("add some chicken breast"),
+    );
+
+    expect(record.toolCalls[1]?.output).toHaveProperty("error");
+    expect(turn.status).toBe("ok");
+    expect(turn.cartProposal).toBeUndefined();
+  });
+
+  it("answers normally for a cart at the largest quantity a device may send", async () => {
+    const { turn } = await run(
+      [
+        call("propose_cart", { items: [], reorder: null }),
+        answer("Here is your cart."),
+      ],
+      request("check my cart", {
+        cart: RANGE.map((row) => ({ productId: row.productId, quantity: 100_000 })),
+      }),
+    );
+
+    expect(turn.status).toBe("ok");
+    expect(Number.isSafeInteger(turn.cartProposal?.totals.totalFils)).toBe(true);
+  });
+
   it("proposes four products asked for in one message, within the caps", async () => {
     const { turn, record } = await run(
       [
@@ -363,9 +528,11 @@ describe("building an order", () => {
       }),
     );
 
+    // Named to the model with the reference its card is shown under, so it
+    // can show that card again without spending a lookup on a new search.
     const context = model.requests[0]!.input[1];
     expect(context?.type === "message" && context.text).toContain(
-      "(2) Whole Chicken [productId p-whole]",
+      "(2) Whole Chicken [productId p-whole, ref product:p-whole]",
     );
     expect(turn.cartProposal?.lines[0]).toMatchObject({
       product: { productId: "p-whole" },
@@ -423,11 +590,11 @@ describe("a model that will not cooperate", () => {
     expect(record.verdict).toBe("unavailable");
     expect(turn.status).toBe("unavailable");
     expect(turn.cartProposal).toBeUndefined();
-    expect(notices(turn)).toEqual(["unavailable", "see_contact"]);
+    expect(notices(turn)).toEqual(["unavailable", "see_contact", "conversation_saved"]);
   });
 
-  it("answers unavailable when the model throws", async () => {
-    const { turn } = await run(
+  it("answers unavailable when the model throws, and keeps why", async () => {
+    const { turn, record } = await run(
       (model) =>
         model.script(() => {
           throw new Error("socket hang up");
@@ -436,6 +603,19 @@ describe("a model that will not cooperate", () => {
     );
 
     expect(turn.status).toBe("unavailable");
+    expect(record.failure).toEqual({ kind: "internal", message: "Error: socket hang up" });
+    // An accepted turn is saved whatever it ended as, so the client is told.
+    expect(notices(turn)).toContain("conversation_saved");
+  });
+
+  it("tells a slow model apart from a defect in the record", async () => {
+    const { record } = await run(
+      (model) => model.script(() => new Promise<ModelStep>(() => {})),
+      request("hello"),
+      30,
+    );
+
+    expect(record.failure?.kind).toBe("model");
   });
 
   it("answers an off-topic question with the refusal and nothing else", async () => {
@@ -447,7 +627,10 @@ describe("a model that will not cooperate", () => {
     expect(record.verdict).toBe("off_topic");
     expect(turn).toEqual({
       status: "refused",
-      blocks: [{ kind: "notice", code: "off_topic" }],
+      blocks: [
+        { kind: "notice", code: "off_topic" },
+        { kind: "notice", code: "conversation_saved" },
+      ],
       chips: [],
     });
   });

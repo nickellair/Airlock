@@ -1,28 +1,12 @@
-import {
-  Body,
-  Controller,
-  HttpCode,
-  HttpStatus,
-  Post,
-  UseGuards,
-  createParamDecorator,
-  type ExecutionContext,
-} from "@nestjs/common";
+import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from "@nestjs/common";
 import {
   assistantTurnRequestSchema,
   type AssistantTurn,
   type AssistantTurnRequest,
 } from "@app/contracts";
-import { ClientGuard, CurrentClient } from "../auth/session.guard.js";
+import { ClientGuard, CurrentClient, CurrentSession } from "../auth/session.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { AssistantService } from "./assistant.service.js";
-
-/** The sign-in this request came under, when there is one to record. */
-const SessionIdIfAny = createParamDecorator(
-  (_data: unknown, context: ExecutionContext): string | null =>
-    context.switchToHttp().getRequest<{ sessionId?: string | null }>().sessionId ??
-    null,
-);
 
 /**
  * The Acme Assistant.
@@ -45,7 +29,7 @@ export class AssistantController {
   @HttpCode(HttpStatus.OK)
   async turn(
     @CurrentClient() clientId: string,
-    @SessionIdIfAny() sessionId: string | null,
+    @CurrentSession() sessionId: string,
     @Body(zodPipe(assistantTurnRequestSchema)) body: AssistantTurnRequest,
   ): Promise<AssistantTurn> {
     return this.assistant.turn(clientId, sessionId, body);

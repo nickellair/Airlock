@@ -1,9 +1,10 @@
 import { z } from "zod";
-import type {
-  AssistantBlock,
-  AssistantCartProposal,
-  AssistantNoticeCode,
-  ClientProductRow,
+import {
+  ASSISTANT_LIMITS,
+  type AssistantBlock,
+  type AssistantCartProposal,
+  type AssistantNoticeCode,
+  type ClientProductRow,
 } from "@app/contracts";
 import type { AssistantLookups } from "./lookups/assistant-lookups.js";
 import { MAX_SEARCH_QUERIES } from "./lookups/assistant-lookups.js";
@@ -16,6 +17,7 @@ import {
   type UnavailableItem,
 } from "./lookups/propose-cart.js";
 import type { ModelToolCall, ModelToolDefinition } from "./model/assistant-model.js";
+import { productRef } from "./product-ref.js";
 
 /** The lookups a turn needs, so a test can stand in for the database. */
 export type TurnLookups = Pick<
@@ -89,7 +91,7 @@ export const TOOL_DEFINITIONS: ModelToolDefinition[] = [
   {
     name: "propose_cart",
     description:
-      "Prepare items for the client's cart. `items` adds quantities of products by the productId a search returned or that is already in the cart. `reorder` repeats a past order: from \"last_order\", from \"named_order\" with its reference, or \"usual\" for what the client orders regularly. Pass an empty items array and a null reorder to check the cart as it stands. The client reviews the cart and places the order themselves; this never places one.",
+      "Prepare items for the client's cart. `items` adds quantities of products by the productId a search returned, or that the context lists. Each quantity is added on top of what the cart already holds, so to reach a total, pass the difference. `reorder` repeats a past order: from \"last_order\", from \"named_order\" with its reference, or \"usual\" for what the client orders regularly. Pass an empty items array and a null reorder to check the cart as it stands. The client reviews the cart and places the order themselves; this never places one.",
     parameters: {
       type: "object",
       additionalProperties: false,
@@ -134,13 +136,24 @@ const orderArguments = z.object({ reference: z.string().min(1).max(100) });
 
 const proposeArguments = z.object({
   items: z
-    .array(z.object({ productId: z.string().min(1), quantity: z.number() }))
+    .array(
+      z.object({
+        productId: z.string().min(1),
+        // Checked here so the model is told a quantity was unusable. Left to
+        // the proposal, a bad one would be dropped without a word.
+        quantity: z.number().int().min(1).max(ASSISTANT_LIMITS.lineQuantity),
+      }),
+    )
     .max(50),
   reorder: z
     .object({
       from: z.enum(["last_order", "named_order", "usual"]),
       reference: z.string().max(100).nullable(),
     })
+    .refine(
+      (reorder) => reorder.from !== "named_order" || Boolean(reorder.reference?.trim()),
+      { message: "needs the order's reference when from is named_order", path: ["reference"] },
+    )
     .nullable(),
 });
 
@@ -164,6 +177,18 @@ export class TurnTools {
   proposal: AssistantCartProposal | undefined;
 
   private readonly known = new Map<string, ClientProductRow>();
+
+  /**
+   * Everything asked of the cart so far this turn.
+   *
+   * A proposal is always worked out from all of it, because the model may
+   * call propose_cart more than once: to add some items and then repeat an
+   * order, or to add and then check the result. Each call builds on the
+   * last. Starting again from the cart on the phone would quietly throw
+   * away what an earlier call put in.
+   */
+  private readonly requests: CartRequest[] = [];
+  private readonly dropped: UnavailableItem[] = [];
 
   constructor(
     private readonly lookups: TurnLookups,
@@ -309,33 +334,44 @@ export class TurnTools {
   }
 
   private async proposeCart(input: z.infer<typeof proposeArguments>) {
-    const requests: CartRequest[] = input.items.map((item) => ({
-      productId: item.productId,
-      quantity: item.quantity,
-      mode: "add",
-    }));
-    const dropped: UnavailableItem[] = [];
-    let noHistory = false;
+    this.requests.push(
+      ...input.items.map(
+        (item): CartRequest => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          mode: "add",
+        }),
+      ),
+    );
 
-    if (input.reorder) {
-      const repeated = await this.reorder(input.reorder);
+    const repeated = input.reorder ? await this.reorder(input.reorder) : null;
 
-      if (repeated) {
-        requests.push(...repeated.requests);
-        dropped.push(...repeated.unavailable);
-      } else {
-        noHistory = true;
-        this.notices.add("no_order_history");
+    // Told to the model the way get_order tells it, and nothing is said to
+    // the client about their history: they have one, just not this order.
+    // With nothing else asked of the cart there is no proposal to make.
+    const orderNotFound = repeated?.outcome === "order_not_found";
+    if (orderNotFound && this.requests.length === 0) return { orderFound: false };
+
+    if (repeated?.outcome === "no_history") this.notices.add("no_order_history");
+
+    if (repeated?.outcome === "found") {
+      this.requests.push(...repeated.requests);
+
+      for (const item of repeated.unavailable) {
+        const seen = this.dropped.some(
+          (other) => other.productId === item.productId && other.name === item.name,
+        );
+        if (!seen) this.dropped.push(item);
       }
     }
 
     const proposal = proposeCart({
       deviceCart: this.deviceCart,
       known: [...this.known.values()],
-      requests,
+      requests: this.requests,
     });
 
-    proposal.unavailable.push(...dropped);
+    proposal.unavailable.push(...this.dropped);
     this.proposal = proposal;
 
     return {
@@ -348,29 +384,50 @@ export class TurnTools {
         (item) => item.name ?? item.productId ?? "an item",
       ),
       reachesMinimumOrderValue: proposal.meetsMinimum,
-      ...(noHistory ? { noOrderHistory: true } : {}),
+      ...(repeated?.outcome === "no_history" ? { noOrderHistory: true } : {}),
+      ...(orderNotFound ? { orderFound: false } : {}),
     };
   }
 
-  /** Null when there is no order, or too little history, to repeat. */
-  private async reorder(reorder: { from: string; reference: string | null }) {
+  /**
+   * What to ask of the cart to repeat a past order.
+   *
+   * Two ways of having nothing to repeat, kept apart because they are told
+   * to the client differently: a client with too few orders has no history
+   * to speak of, and a client who named an order that is not theirs simply
+   * has no such order.
+   */
+  private async reorder(reorder: {
+    from: "last_order" | "named_order" | "usual";
+    reference: string | null;
+  }): Promise<
+    | { outcome: "found"; requests: CartRequest[]; unavailable: UnavailableItem[] }
+    | { outcome: "no_history" }
+    | { outcome: "order_not_found" }
+  > {
     if (reorder.from === "usual") {
       const recent = await this.lookups.recentOrderLines(USUAL_WINDOW);
       const ids = recent.flat().map((line) => line.productId);
-      return usualRequests(recent, await this.resolve(ids));
+      const usual = usualRequests(recent, await this.resolve(ids));
+
+      return usual ? { outcome: "found", ...usual } : { outcome: "no_history" };
     }
 
     const lines =
-      reorder.from === "named_order" && reorder.reference
-        ? await this.lookups.orderLines(reorder.reference)
+      reorder.from === "named_order"
+        ? await this.lookups.orderLines(reorder.reference ?? "")
         : ((await this.lookups.recentOrderLines(1))[0] ?? null);
 
-    if (!lines) return null;
+    if (!lines) {
+      return {
+        outcome: reorder.from === "named_order" ? "order_not_found" : "no_history",
+      };
+    }
 
-    return reorderRequests(
-      lines,
-      await this.resolve(lines.map((line) => line.productId)),
-    );
+    return {
+      outcome: "found",
+      ...reorderRequests(lines, await this.resolve(lines.map((line) => line.productId))),
+    };
   }
 
   /** Today's rows for these ids, for the ones this client can still order. */
@@ -381,10 +438,6 @@ export class TurnTools {
     this.remember(rows);
     return rows;
   }
-}
-
-export function productRef(productId: string): string {
-  return `product:${productId}`;
 }
 
 function invalid(error: z.ZodError): { error: string } {

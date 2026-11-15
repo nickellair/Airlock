@@ -29,11 +29,20 @@ describe("proseProblem", () => {
     ["I can offer a discount on that.", "money_word"],
     ["Your reference starts with AC- as usual.", "reference"],
     ["Your order has been delivered.", "status_word"],
+    ["Your order has been placed.", "status_word"],
+    ["That order was cancelled.", "status_word"],
+    ["It is free for you today.", "money_word"],
+    ["I have added a couple of those.", "number_word"],
+    ["Cela fait trois cents dirhams. Это триста.", "not_english"],
     ["It was dispatched this morning.", "status_word"],
     ["Here is your invoice number.", "retired_word"],
     ["The picklist is ready.", "retired_word"],
   ])("rejects %j as %s", (text, problem) => {
     expect(proseProblem(text)).toBe(problem);
+  });
+
+  it("rejects a sentence too long to be one", () => {
+    expect(proseProblem("Here you are. ".repeat(60))).toBe("too_long");
   });
 
   it("rejects a digit in any script", () => {

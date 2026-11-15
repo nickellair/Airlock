@@ -27,10 +27,12 @@ import {
 } from "./turn-tools.js";
 
 /**
- * At most this many model calls in a turn, the last of them with lookups
- * switched off so it has to be an answer. The model asks for one lookup at a
- * time, so this is also three lookups, which is why one product search
- * carries several queries.
+ * How many model calls a turn may spend getting to an answer, the last of
+ * them with lookups switched off so it has to be one. The model asks for one
+ * lookup at a time, so this is also three lookups, which is why one product
+ * search carries several queries.
+ *
+ * A rejected sentence earns one more call on top of these, to say it again.
  */
 export const MAX_MODEL_CALLS = 4;
 
@@ -63,6 +65,15 @@ export interface TurnRecord {
   promptVersion: string;
   modelCalls: number;
   latencyMs: number;
+  /**
+   * Why the turn ended `unavailable`, when it did.
+   *
+   * `model` is the model being unreachable or too slow, which is expected
+   * now and then. `internal` is anything else, and is a defect to look at:
+   * the client is told the same thing either way, so without this a bug
+   * here would look exactly like an outage.
+   */
+  failure?: { kind: "model" | "internal"; message: string };
 }
 
 export interface TurnOutcome {
@@ -93,9 +104,14 @@ export async function runTurn(
   const modelOutput: unknown[] = [];
   let modelCalls = 0;
 
-  const finish = (turn: AssistantTurn, verdict: TurnVerdict): TurnOutcome => ({
+  const finish = (
+    turn: AssistantTurn,
+    verdict: TurnVerdict,
+    failure?: TurnRecord["failure"],
+  ): TurnOutcome => ({
     turn,
     record: {
+      ...(failure ? { failure } : {}),
       toolCalls: tools.calls,
       modelOutput,
       verdict,
@@ -149,7 +165,7 @@ export async function runTurn(
       const allowTools = call < MAX_MODEL_CALLS;
       const step = await ask(input, allowTools);
 
-      if (step.kind === "refused") return finish(offTopicTurn(), "refused");
+      if (step.kind === "refused") return finish(offTopicTurn(firstTurn), "refused");
 
       if (step.kind === "tool_call") {
         // Asked for a lookup when only an answer was acceptable.
@@ -166,7 +182,7 @@ export async function runTurn(
       const answer = finalAnswerSchema.safeParse(step.answer);
 
       if (answer.success && answer.data.intent === "off_topic") {
-        return finish(offTopicTurn(), "off_topic");
+        return finish(offTopicTurn(firstTurn), "off_topic");
       }
 
       if (answer.success && proseProblem(answer.data.text) === null) {
@@ -181,6 +197,10 @@ export async function runTurn(
       const retry = await ask(input, false);
       const repaired =
         retry.kind === "final" ? finalAnswerSchema.safeParse(retry.answer) : null;
+
+      if (repaired?.success && repaired.data.intent === "off_topic") {
+        return finish(offTopicTurn(firstTurn), "off_topic");
+      }
 
       if (repaired?.success && proseProblem(repaired.data.text) === null) {
         return finish(assemble(repaired.data, repaired.data.text), "repaired");
@@ -197,11 +217,15 @@ export async function runTurn(
     }
 
     return finish(assemble({ show: [], chips: [] }, null), "capped");
-  } catch {
+  } catch (error) {
     // Unreachable, too slow, or failed in a way nobody planned for. The
     // client is told the same thing in each case, and no half-built cart
-    // proposal goes with it.
-    return finish(unavailableTurn(), "unavailable");
+    // proposal goes with it. Which of them it was is kept for whoever reads
+    // the record: the error's kind and message, never what the client typed.
+    return finish(unavailableTurn(firstTurn), "unavailable", {
+      kind: error instanceof ModelUnavailableError ? "model" : "internal",
+      message: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+    });
   }
 }
 

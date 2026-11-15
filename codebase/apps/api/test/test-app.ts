@@ -52,13 +52,14 @@ export async function startApp(
      */
     as?: StaffContext;
     /**
-     * Sign every customer request in as this client, by id.
+     * Sign every customer request in as this client.
      *
-     * Stubs ClientGuard the way StaffGuard is stubbed above, and sets the
-     * one thing the real guard exists to set: the scope on the request,
-     * which is what CLIENT_PRISMA filters by.
+     * Stubs ClientGuard the way StaffGuard is stubbed above, and sets what
+     * the real guard sets: the scope on the request, which is what
+     * CLIENT_PRISMA filters by, and the session the request came under.
+     * The session has to be a real row, because history rows reference it.
      */
-    client?: string;
+    client?: { clientId: string; sessionId: string };
   } = {},
 ): Promise<TestApp> {
   const builder = Test.createTestingModule({ imports: [AppModule] });
@@ -76,12 +77,16 @@ export async function startApp(
   }
 
   if (options.client) {
-    const clientId = options.client;
+    const { clientId, sessionId } = options.client;
     builder.overrideGuard(ClientGuard).useValue({
       canActivate: (context: {
-        switchToHttp: () => { getRequest: () => { scope?: unknown } };
+        switchToHttp: () => {
+          getRequest: () => { scope?: unknown; sessionId?: string };
+        };
       }) => {
-        context.switchToHttp().getRequest().scope = { kind: "client", clientId };
+        const request = context.switchToHttp().getRequest();
+        request.scope = { kind: "client", clientId };
+        request.sessionId = sessionId;
         return true;
       },
     });

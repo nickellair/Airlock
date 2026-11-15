@@ -3,7 +3,7 @@ import type { AssistantTurn, AssistantTurnRequest } from "@app/contracts";
 import { AssistantTurnStore } from "./assistant-turn.store.js";
 import { AssistantLookups } from "./lookups/assistant-lookups.js";
 import { AssistantModel } from "./model/assistant-model.js";
-import { limitedTurn } from "./turn-assembly.js";
+import { limitedTurn, unavailableTurn } from "./turn-assembly.js";
 import { runTurn } from "./turn-runner.js";
 
 /**
@@ -25,10 +25,20 @@ export class AssistantService {
 
   async turn(
     clientId: string,
-    sessionId: string | null,
+    sessionId: string,
     request: AssistantTurnRequest,
   ): Promise<AssistantTurn> {
-    const id = await this.store.reserve(clientId, sessionId, request);
+    let id: string | null;
+
+    try {
+      id = await this.store.reserve(clientId, sessionId, request);
+    } catch (error) {
+      // Nothing was recorded, so nothing is run: an unrecorded turn would be
+      // an uncounted one. The client is told the assistant is unavailable,
+      // which is what it is.
+      this.logger.error({ msg: "assistant turn could not be recorded", err: error });
+      return unavailableTurn(request.history.length === 0);
+    }
 
     if (!id) {
       this.logger.log({ msg: "assistant turn", status: "limited" });
@@ -40,7 +50,17 @@ export class AssistantService {
       request,
     );
 
-    await this.store.complete(id, turn, record);
+    try {
+      await this.store.complete(id, turn, record);
+    } catch (error) {
+      // The reply exists and is true, so the client still gets it. The row
+      // stays pending, which counts toward the day's limit as it should.
+      this.logger.error({ msg: "assistant turn record could not be completed", err: error });
+    }
+
+    if (record.failure?.kind === "internal") {
+      this.logger.error({ msg: "assistant turn failed", failure: record.failure.message });
+    }
 
     // What happened and how long it took, never what was said. The words are
     // in the turn's own record, which is kept for 90 days and not in a log.
@@ -52,6 +72,7 @@ export class AssistantService {
       modelCalls: record.modelCalls,
       lookups: record.toolCalls.length,
       latencyMs: record.latencyMs,
+      ...(record.failure ? { failure: record.failure.kind } : {}),
     });
 
     return turn;

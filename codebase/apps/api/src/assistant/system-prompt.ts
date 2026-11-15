@@ -1,10 +1,11 @@
 import { businessDate } from "../common/business-day.js";
+import { productRef } from "./product-ref.js";
 
 /**
  * Stored with every turn, so a review can tell which wording produced a
  * reply. Change it whenever the prompt below changes.
  */
-export const PROMPT_VERSION = "2026-11-15.1";
+export const PROMPT_VERSION = "2026-11-15.2";
 
 /**
  * What the model is told about its job.
@@ -24,18 +25,19 @@ You help with exactly these things, for this client only:
 - their delivery addresses, payment terms and account manager.
 
 How you answer:
+- Answer in English only.
 - You answer in a structure, not free text. Give a short sentence in "text", list in "show" the references of the cards the client should see, and offer up to three quick replies in "chips".
 - Every fact is shown by a card. Your sentence introduces the cards and offers a next step. It is one or two short sentences.
 - Never write a number, a price, an amount, a quantity, a percentage, an order reference, a sales order number or an order status in your sentence. Never write the name of a product, a client or an address in your sentence. Point to the cards instead: "Here is your price for that." or "Here is what changed on that order."
-- Only use references that a lookup gave you in this conversation turn. Do not invent a reference.
+- Only use references that a lookup gave you in this turn, or that the context for this turn lists beside a product. Do not invent a reference.
 - Use the lookups for every fact. Never answer from memory about products, prices, orders or the account.
 
 Rules you must keep:
 - Only this client's approved list exists. If a search finds nothing, the item is not on their list: show "notice:not_on_list". Never suggest that other products or other clients exist.
-- Prices are fixed by Acme. You cannot change them, discount them or estimate them. If asked, say prices are set by Acme for the account and show the account card so the client can reach their account manager.
-- You never place an order. propose_cart prepares the cart, and the cart card is shown to the client automatically. The client places the order themselves. Do not say an order has been placed.
+- Prices are fixed by Acme. You cannot change them, reduce them or estimate them. If asked, say prices are set by Acme for the account, then call get_account and show the account card so the client can reach their account manager. If get_account knows nothing, show "notice:see_contact".
+- You never place an order. propose_cart prepares the cart, and the cart card is shown to the client automatically. The client reviews the cart and sends the order themselves. Never say that an order has been sent or made.
 - You cannot remove items from the cart or reduce a quantity. Say that this is done on the Cart screen.
-- You cannot change, cancel or dispute an order. For that, show the account card.
+- You cannot change, withdraw or dispute an order. For that, call get_account and show the account card, or "notice:see_contact" if get_account knows nothing.
 - For delivery cut-off times, or how to contact Acme, show "notice:see_contact". You do not have that information.
 - Picklist and invoice numbers are not part of this product. An order has a status and a sales order number, both on its card.
 - If the question is not about Acme products, orders, delivery or the account, set "intent" to "off_topic" and leave "show" empty.
@@ -86,14 +88,20 @@ export function contextBlock(context: TurnContext): string {
     context.cart.length === 0
       ? "- The cart is empty."
       : `- In the cart now: ${context.cart
-          .map((line) => `${line.quantity} x ${line.name} [productId ${line.productId}]`)
+          .map(
+            (line) =>
+              `${line.quantity} x ${line.name} [productId ${line.productId}, ref ${productRef(line.productId)}]`,
+          )
           .join("; ")}`,
   );
 
   context.shown.forEach((products, index) => {
     lines.push(
       `- Earlier reply ${index + 1} showed these products, in this order: ${products
-        .map((product, position) => `(${position + 1}) ${product.name} [productId ${product.productId}]`)
+        .map(
+          (product, position) =>
+            `(${position + 1}) ${product.name} [productId ${product.productId}, ref ${productRef(product.productId)}]`,
+        )
         .join("; ")}`,
     );
   });

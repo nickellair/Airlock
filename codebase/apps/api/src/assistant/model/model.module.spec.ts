@@ -60,6 +60,22 @@ describe("choosing the assistant's model", () => {
   });
 });
 
+describe("a configured endpoint, before the Azure adapter exists", () => {
+  // Scripted replies about real orders must not be reachable by setting the
+  // endpoint and waiting for the adapter. Until it lands, configured means
+  // unavailable, wherever it is running.
+  it.each(["development", "test", "production"] as const)(
+    "answers unavailable in %s",
+    async (NODE_ENV) => {
+      const model = await modelWith({
+        NODE_ENV,
+        AZURE_AI_ENDPOINT: "https://example.openai.azure.com/openai/v1/",
+      });
+      expect(model).toBeInstanceOf(UnavailableModel);
+    },
+  );
+});
+
 describe("the scripted model", () => {
   it("replays what a test queued, in order", async () => {
     const model = new ScriptedModel();

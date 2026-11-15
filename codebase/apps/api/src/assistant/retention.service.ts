@@ -5,10 +5,9 @@ import {
   type OnApplicationShutdown,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { DAY_MS } from "../common/business-day.js";
 import type { Env } from "../config/env.js";
 import { AssistantTurnStore } from "./assistant-turn.store.js";
-
-const DAY_MS = 86_400_000;
 
 /**
  * Deletes assistant turns once they are older than the retention period.

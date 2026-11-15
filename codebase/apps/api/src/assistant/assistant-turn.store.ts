@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import type { AssistantTurn, AssistantTurnRequest } from "@app/contracts";
-import { startOfBusinessDay } from "../common/business-day.js";
+import { DAY_MS, startOfBusinessDay } from "../common/business-day.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import type { TurnRecord } from "./turn-runner.js";
@@ -11,14 +11,22 @@ export const DAILY_TURN_LIMIT = 100;
 /** How long a turn is kept before the retention sweep deletes it. */
 export const RETENTION_DAYS = 90;
 
-const DAY_MS = 86_400_000;
-
 /**
  * A turn that reached the model counts toward the day's limit. One that
  * ended `unavailable` does not: an outage on Acme's side should not spend a
  * client's messages on their retries.
  */
 const COUNTED = ["pending", "ok", "refused"] as const;
+
+/**
+ * The most turns of any kind one client may have recorded in a day.
+ *
+ * Turns that end `unavailable` are free, and free cannot mean unlimited: each
+ * one still writes a row and may still have called the model. Three times the
+ * daily limit leaves plenty of room to retry through an outage and stops a
+ * client, or a stolen session, from filling the table.
+ */
+export const DAILY_ROW_CEILING = DAILY_TURN_LIMIT * 3;
 
 const json = (value: unknown) => value as Prisma.InputJsonValue;
 
@@ -51,7 +59,7 @@ export class AssistantTurnStore {
    */
   async reserve(
     clientId: string,
-    sessionId: string | null,
+    sessionId: string,
     request: AssistantTurnRequest,
     now: Date = new Date(),
   ): Promise<string | null> {
@@ -67,15 +75,16 @@ export class AssistantTurnStore {
       select: { id: true },
     });
 
-    const today = await this.prisma.assistantTurn.count({
-      where: {
-        clientId,
-        at: { gte: startOfBusinessDay(now) },
-        status: { in: [...COUNTED] },
-      },
-    });
+    const sinceMidnight = { clientId, at: { gte: startOfBusinessDay(now) } };
 
-    if (today > DAILY_TURN_LIMIT) {
+    const [counted, recorded] = await Promise.all([
+      this.prisma.assistantTurn.count({
+        where: { ...sinceMidnight, status: { in: [...COUNTED] } },
+      }),
+      this.prisma.assistantTurn.count({ where: sinceMidnight }),
+    ]);
+
+    if (counted > DAILY_TURN_LIMIT || recorded > DAILY_ROW_CEILING) {
       await this.prisma.assistantTurn.delete({ where: { id: row.id } });
       return null;
     }
@@ -93,7 +102,9 @@ export class AssistantTurnStore {
         turn: json(turn),
         toolCalls: json(record.toolCalls),
         modelOutput: json(record.modelOutput),
-        verdict: record.verdict,
+        verdict: record.failure
+          ? `${record.verdict}: ${record.failure.message}`.slice(0, 500)
+          : record.verdict,
         model: record.model,
         promptVersion: record.promptVersion,
         latencyMs: record.latencyMs,

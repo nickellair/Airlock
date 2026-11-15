@@ -13,7 +13,7 @@
  */
 export const ACME_TIME_ZONE = "Asia/Dubai";
 
-const DAY_MS = 86_400_000;
+export const DAY_MS = 86_400_000;
 
 // en-CA formats as YYYY-MM-DD, which sorts and compares as a plain string.
 const DATE_IN_DUBAI = new Intl.DateTimeFormat("en-CA", {

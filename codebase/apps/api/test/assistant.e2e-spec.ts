@@ -3,7 +3,11 @@ import request from "supertest";
 import type { App } from "supertest/types.js";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { AssistantTurn } from "@app/contracts";
-import { AssistantTurnStore, DAILY_TURN_LIMIT } from "../src/assistant/assistant-turn.store.js";
+import {
+  AssistantTurnStore,
+  DAILY_ROW_CEILING,
+  DAILY_TURN_LIMIT,
+} from "../src/assistant/assistant-turn.store.js";
 import { AssistantModel, type ModelStep } from "../src/assistant/model/assistant-model.js";
 import { ScriptedModel } from "../src/assistant/model/scripted-model.js";
 import { AssistantRetentionService } from "../src/assistant/retention.service.js";
@@ -27,12 +31,25 @@ let http: App;
 let model: ScriptedModel;
 let sfbId = "";
 let cpkId = "";
+let sessionId = "";
 
 beforeAll(async () => {
   sfbId = (await prisma.client.findUniqueOrThrow({ where: { code: "C-SFB-001" } })).id;
   cpkId = (await prisma.client.findUniqueOrThrow({ where: { code: "C-CPK-001" } })).id;
 
-  ({ app, http } = await startApp({ client: sfbId }));
+  // A real session row, because each recorded turn references the sign-in it
+  // came under. The token is never used: the guard is stubbed.
+  sessionId = (
+    await prisma.session.create({
+      data: {
+        tokenHash: `assistant-e2e-${Date.now()}`,
+        clientId: sfbId,
+        expiresAt: new Date(Date.now() + 3_600_000),
+      },
+    })
+  ).id;
+
+  ({ app, http } = await startApp({ client: { clientId: sfbId, sessionId } }));
   model = app.get(AssistantModel);
 });
 
@@ -43,6 +60,7 @@ afterEach(async () => {
 
 afterAll(async () => {
   await app.close();
+  await prisma.session.deleteMany({ where: { id: sessionId } });
   await prisma.$disconnect();
 });
 
@@ -253,12 +271,45 @@ describe("the record of a turn", () => {
       message: "price of capers?",
       verdict: "repaired",
       model: "scripted",
+      clientId: sfbId,
+      sessionId,
     });
     expect(row?.toolCalls).toMatchObject([{ name: "search_products" }]);
     expect(row?.turn).toEqual(response.body);
     expect(row?.modelOutput).toHaveLength(3);
     expect(row?.promptVersion).not.toBe("");
     expect(row?.latencyMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it("still answers when the record of the reply cannot be written", async () => {
+    const store = app.get(AssistantTurnStore);
+    const complete = store.complete.bind(store);
+    store.complete = () => Promise.reject(new Error("connection reset"));
+
+    try {
+      model.script([answer("Hello.")]);
+      const response = await send({ message: "hi" }).expect(200);
+      expect((response.body as AssistantTurn).status).toBe("ok");
+    } finally {
+      store.complete = complete;
+    }
+
+    // The turn was accepted, so it stays on the books and counts.
+    expect(await stored()).toMatchObject([{ status: "pending" }]);
+  });
+
+  it("answers unavailable, without calling the model, when the turn cannot be recorded at all", async () => {
+    const store = app.get(AssistantTurnStore);
+    const reserve = store.reserve.bind(store);
+    store.reserve = () => Promise.reject(new Error("connection refused"));
+
+    try {
+      const response = await send({ message: "hi" }).expect(200);
+      expect((response.body as AssistantTurn).status).toBe("unavailable");
+      expect(model.requests).toHaveLength(0);
+    } finally {
+      store.reserve = reserve;
+    }
   });
 
   it("is not returned by any customer route", async () => {
@@ -322,6 +373,26 @@ describe("the daily limit", () => {
     expect(await stored()).toHaveLength(DAILY_TURN_LIMIT);
   });
 
+  it("accepts the last message the limit allows", async () => {
+    await fill(DAILY_TURN_LIMIT - 1);
+    model.script([answer("Hello.")]);
+
+    const response = await send({ message: "the hundredth" }).expect(200);
+
+    expect((response.body as AssistantTurn).status).toBe("ok");
+    expect(model.requests).toHaveLength(1);
+    expect(await stored()).toHaveLength(DAILY_TURN_LIMIT);
+  });
+
+  it("counts a refused reply, because the model was asked", async () => {
+    await fill(DAILY_TURN_LIMIT - 1);
+    model.script([{ kind: "refused" }]);
+    await send({ message: "what's the weather?" }).expect(200);
+
+    const response = await send({ message: "and tomorrow?" }).expect(200);
+    expect((response.body as AssistantTurn).status).toBe("limited");
+  });
+
   it("lets through at most one of two messages sent together at the edge", async () => {
     await fill(DAILY_TURN_LIMIT - 1);
     model.script(() => answer("Hello."));
@@ -360,7 +431,22 @@ describe("the daily limit", () => {
 
     const rows = await stored();
     expect(rows).toHaveLength(DAILY_TURN_LIMIT + 1);
-    expect(rows.at(-1)).toMatchObject({ status: "unavailable", verdict: "unavailable" });
+    expect(rows.at(-1)).toMatchObject({ status: "unavailable" });
+    // Why it failed is on the record, so a bug cannot pass for an outage.
+    expect(rows.at(-1)?.verdict).toBe("unavailable: Error: no route to host");
+  });
+
+  it("stops recording once even free turns reach their ceiling", async () => {
+    await fill(DAILY_ROW_CEILING, "unavailable");
+    model.script(() => {
+      throw new Error("no route to host");
+    });
+
+    const response = await send({ message: "hello?" }).expect(200);
+
+    expect((response.body as AssistantTurn).status).toBe("limited");
+    expect(model.requests).toHaveLength(0);
+    expect(await stored()).toHaveLength(DAILY_ROW_CEILING);
   });
 
   it("counts each client on their own", async () => {

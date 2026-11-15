@@ -73,16 +73,27 @@ export function assembleTurn(input: {
   });
 }
 
+/**
+ * A turn that was accepted is kept, whatever it ended as, so the first reply
+ * of a conversation says so even when it is a refusal or an apology.
+ */
+const savedNotice = (firstTurn: boolean): AssistantBlock[] =>
+  firstTurn ? [notice("conversation_saved")] : [];
+
 /** The reply to a question that is not about Acme orders or products. */
-export function offTopicTurn(): AssistantTurn {
-  return { status: "refused", blocks: [notice("off_topic")], chips: [] };
+export function offTopicTurn(firstTurn = false): AssistantTurn {
+  return {
+    status: "refused",
+    blocks: [notice("off_topic"), ...savedNotice(firstTurn)],
+    chips: [],
+  };
 }
 
 /** The reply when the model cannot be reached or did not answer in time. */
-export function unavailableTurn(): AssistantTurn {
+export function unavailableTurn(firstTurn = false): AssistantTurn {
   return {
     status: "unavailable",
-    blocks: [notice("unavailable"), notice("see_contact")],
+    blocks: [notice("unavailable"), notice("see_contact"), ...savedNotice(firstTurn)],
     chips: ["contact_acme"],
   };
 }
