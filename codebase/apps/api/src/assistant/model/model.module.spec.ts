@@ -8,6 +8,7 @@ import {
   ModelUnavailableError,
   type ModelRequest,
 } from "./assistant-model.js";
+import { AzureModel } from "./azure-model.js";
 import { AssistantModelModule } from "./model.module.js";
 import { ScriptedModel } from "./scripted-model.js";
 import { UnavailableModel } from "./unavailable-model.js";
@@ -60,20 +61,30 @@ describe("choosing the assistant's model", () => {
   });
 });
 
-describe("a configured endpoint, before the Azure adapter exists", () => {
-  // Scripted replies about real orders must not be reachable by setting the
-  // endpoint and waiting for the adapter. Until it lands, configured means
-  // unavailable, wherever it is running.
-  it.each(["development", "test", "production"] as const)(
-    "answers unavailable in %s",
-    async (NODE_ENV) => {
+describe("a configured Azure deployment", () => {
+  const ENDPOINT = "https://example.openai.azure.com/openai/v1/";
+
+  it("selects the Azure model, wherever it is running", async () => {
+    for (const NODE_ENV of ["development", "production"] as const) {
       const model = await modelWith({
         NODE_ENV,
-        AZURE_AI_ENDPOINT: "https://example.openai.azure.com/openai/v1/",
+        AZURE_AI_ENDPOINT: ENDPOINT,
+        AZURE_AI_DEPLOYMENT: "assistant",
       });
-      expect(model).toBeInstanceOf(UnavailableModel);
-    },
-  );
+      expect(model).toBeInstanceOf(AzureModel);
+      expect(model.name).toBe("azure:assistant");
+    }
+  });
+
+  // Half a configuration is a mistake, and a mistake must not be answered
+  // with scripted replies about real orders.
+  it.each([
+    { AZURE_AI_ENDPOINT: ENDPOINT },
+    { AZURE_AI_DEPLOYMENT: "assistant" },
+  ])("answers unavailable when only part of it is set: %o", async (partial) => {
+    const model = await modelWith({ NODE_ENV: "development", ...partial });
+    expect(model).toBeInstanceOf(UnavailableModel);
+  });
 });
 
 describe("the scripted model", () => {
