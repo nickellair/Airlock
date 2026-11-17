@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { rangeEventDetailSchema } from "@app/contracts";
+import { rangeEventDetailSchema, statedMinimum } from "@app/contracts";
 import type {
   AddressVersion,
   ApprovedProductEvent,
@@ -123,7 +123,7 @@ export class ClientsRepository {
       imageUrl: row.product.imageUrl ?? undefined,
       basePriceFils: row.product.basePriceFils,
       clientPriceFils: row.clientPriceFils,
-      moq: row.moq ?? row.product.moq ?? undefined,
+      moq: statedMinimum(row.moq, row.product.moq),
       isCustomPrice: row.clientPriceFils !== row.product.basePriceFils,
     }));
 

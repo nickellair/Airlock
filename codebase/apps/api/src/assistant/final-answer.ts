@@ -1,3 +1,4 @@
+import { ASSISTANT_LIMITS } from "@app/contracts";
 import { z } from "zod";
 
 /**
@@ -11,8 +12,11 @@ import { z } from "zod";
 export const MAX_CARDS = 16;
 export const MAX_CHIPS = 3;
 
-/** A sentence longer than this is not a sentence introducing some cards. */
-export const MAX_TEXT_CHARS = 600;
+/**
+ * A sentence longer than this is not a sentence introducing some cards. The
+ * figure is the contract's, because the app sends replies back as history.
+ */
+export const MAX_TEXT_CHARS = ASSISTANT_LIMITS.replyTextChars;
 
 export const finalAnswerSchema = z.object({
   /** `off_topic` is the model saying the question is not about Acme orders. */

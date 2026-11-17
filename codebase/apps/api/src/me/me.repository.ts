@@ -1,4 +1,5 @@
 import { Inject, Injectable, Scope as InjectionScope } from "@nestjs/common";
+import { statedMinimum } from "@app/contracts";
 import type {
   Address,
   ClientProductRow,
@@ -129,7 +130,7 @@ export function toClientProductRow(row: {
     imageUrl: row.product.imageUrl ?? undefined,
     basePriceFils: row.product.basePriceFils,
     clientPriceFils: row.clientPriceFils,
-    moq: row.moq ?? row.product.moq ?? undefined,
+    moq: statedMinimum(row.moq, row.product.moq),
     isCustomPrice: row.clientPriceFils !== row.product.basePriceFils,
     division: row.product.division,
     category: row.product.category,
