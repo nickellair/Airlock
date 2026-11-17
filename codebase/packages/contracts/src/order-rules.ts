@@ -22,17 +22,11 @@ export const MOV_FILS = 30_000;
  * Measured on the subtotal, i.e. **before** VAT. This is the single line to
  * change if Acme confirms otherwise — swap `subtotalFils` for `totalFils`.
  */
-export function meetsMinimumOrderValue(
-  totals: OrderTotals,
-  minimumFils: number = MOV_FILS,
-): boolean {
-  return totals.subtotalFils >= minimumFils;
+export function meetsMinimumOrderValue(totals: OrderTotals): boolean {
+  return totals.subtotalFils >= MOV_FILS;
 }
 
 /** How much more is needed, in fils. Zero once the minimum is met. */
-export function shortfallToMinimumFils(
-  totals: OrderTotals,
-  minimumFils: number = MOV_FILS,
-): number {
-  return Math.max(0, minimumFils - totals.subtotalFils);
+export function shortfallToMinimumFils(totals: OrderTotals): number {
+  return Math.max(0, MOV_FILS - totals.subtotalFils);
 }

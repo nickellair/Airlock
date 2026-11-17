@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   ASSISTANT_LIMITS,
-  assistantProductSchema,
+  assistantCartProposalSchema,
   assistantTurnRequestSchema,
   assistantTurnSchema,
-  type AssistantProduct,
 } from "./assistant.js";
-import type { ClientProductRow } from "./views.js";
+import { clientProductRowSchema, type ClientProductRow } from "./views.js";
 
-const product: AssistantProduct = {
+const product: ClientProductRow = {
   productId: "p1",
   code: "PC-BRB",
   name: "Chicken Breast Skinless Boneless",
@@ -138,19 +137,23 @@ describe("assistantTurnRequestSchema: what the app must be able to send back", (
   });
 });
 
-describe("assistantProductSchema", () => {
-  it("keeps every field the Shop screen's row has", () => {
-    // A field added to ClientProductRow and forgotten here would be stripped
-    // from every product card without a word. This line stops compiling.
-    type Forgotten = Exclude<keyof ClientProductRow, keyof AssistantProduct>;
-    const none: [Forgotten] extends [never] ? true : false = true;
-    expect(none).toBe(true);
+describe("clientProductRowSchema", () => {
+  it("keeps every field of a row, so a card and a Shop row are the same thing", () => {
+    // The type is read off this schema, so a field cannot be on one and not
+    // the other. What is left to check is that parsing loses nothing.
+    const full: ClientProductRow = {
+      ...product,
+      imageUrl: "https://example.test/p1.jpg",
+      moq: 6,
+      tag: "Best seller",
+    };
+    expect(clientProductRowSchema.parse(full)).toEqual(full);
   });
 
   it("does not fail a turn over a tag it does not recognise", () => {
     // Tags are free text in the database. The Shop screen shows such a row
     // without the badge, so a card must too.
-    const parsed = assistantProductSchema.parse({ ...product, tag: "New" });
+    const parsed = clientProductRowSchema.parse({ ...product, tag: "Not a tag" });
     expect(parsed.tag).toBeUndefined();
   });
 });
@@ -193,11 +196,68 @@ describe("assistantTurnSchema", () => {
     ).toBe(false);
   });
 
-  it("describes a product exactly as the Shop screen receives it", () => {
-    // The cart holds whole product rows, so a proposal has to hand the app
-    // the same shape or it cannot become a cart line without a second fetch.
-    const asRow: ClientProductRow = product;
-    const back: AssistantProduct = asRow;
-    expect(back).toBe(product);
+  const proposal = {
+    lines: [{ product, quantity: 6, raisedFrom: 2 }],
+    unavailable: [],
+    totals: { subtotalFils: 23_600, vatFils: 1_180, totalFils: 24_780 },
+    meetsMinimum: false,
+    shortfallFils: 6_400,
+  };
+
+  it("refuses a shortfall notice with no cart proposal behind it", () => {
+    // The app reads the amount from the proposal. Without one it has a
+    // sentence and no number to put in it.
+    const result = assistantTurnSchema.safeParse({
+      status: "ok",
+      blocks: [{ kind: "notice", code: "mov_shortfall" }],
+      chips: [],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("refuses a raised-minimum notice when no line was raised", () => {
+    const result = assistantTurnSchema.safeParse({
+      status: "ok",
+      blocks: [{ kind: "notice", code: "moq_raised" }],
+      cartProposal: { ...proposal, lines: [{ product, quantity: 6 }] },
+      chips: [],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("refuses a sentence too long to be sent back as history", () => {
+    const result = assistantTurnSchema.safeParse({
+      status: "ok",
+      blocks: [
+        { kind: "text", text: "a".repeat(ASSISTANT_LIMITS.replyTextChars + 1) },
+      ],
+      chips: [],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("refuses sentences that together exceed a history entry", () => {
+    const sentence = { kind: "text", text: "a".repeat(ASSISTANT_LIMITS.replyTextChars) };
+    const count =
+      Math.floor(ASSISTANT_LIMITS.historyEntryChars / ASSISTANT_LIMITS.replyTextChars) + 1;
+    const result = assistantTurnSchema.safeParse({
+      status: "ok",
+      blocks: Array.from({ length: count }, () => sentence),
+      chips: [],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("refuses a proposal whose button and shortfall would disagree", () => {
+    for (const wrong of [
+      { meetsMinimum: true },
+      { shortfallFils: 0 },
+      { shortfallFils: 1 },
+    ]) {
+      expect(
+        assistantCartProposalSchema.safeParse({ ...proposal, ...wrong }).success,
+      ).toBe(false);
+    }
+    expect(assistantCartProposalSchema.safeParse(proposal).success).toBe(true);
   });
 });

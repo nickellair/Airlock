@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { minimumQuantity, raiseToMinimum } from "./order-quantity.js";
+import {
+  minimumQuantity,
+  raiseToMinimum,
+  statedMinimum,
+} from "./order-quantity.js";
 
 /**
  * The minimum quantity is asked for in three places: when an order is placed,
@@ -20,6 +24,17 @@ describe("minimumQuantity", () => {
   it("is one when neither is set", () => {
     expect(minimumQuantity(undefined, undefined)).toBe(1);
     expect(minimumQuantity(null, null)).toBe(1);
+  });
+});
+
+describe("statedMinimum", () => {
+  it("picks the same minimum as minimumQuantity whenever one is set", () => {
+    expect(statedMinimum(12, 6)).toBe(12);
+    expect(statedMinimum(null, 6)).toBe(6);
+  });
+
+  it("is absent, not one, when Acme has set none, so no row shows a minimum", () => {
+    expect(statedMinimum(null, null)).toBeUndefined();
   });
 });
 

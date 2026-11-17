@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { addressSchema } from "./address.js";
 import { orderReferenceSchema, soNumberSchema } from "./ids.js";
-import { filsSchema } from "./money.js";
+import { filsSchema, orderTotalsSchema } from "./money.js";
 import { orderStatusSchema } from "./order.js";
 import { orderRevisionSchema } from "./order-revision.js";
-import { divisionSchema, productTagSchema } from "./product.js";
-import type { ClientProductRow } from "./views.js";
+import { meetsMinimumOrderValue, shortfallToMinimumFils } from "./order-rules.js";
+import { clientProductRowSchema } from "./views.js";
 
 /**
  * One exchange with the Acme Assistant: what the app sends, and what it gets.
@@ -23,6 +23,11 @@ export const ASSISTANT_LIMITS = {
   messageChars: 1_000,
   historyMessages: 8,
   historyEntryChars: 2_000,
+  /**
+   * The assistant's sentence in one reply. Well under historyEntryChars, so
+   * a reply the API sent can always be sent back as history.
+   */
+  replyTextChars: 600,
   shownProducts: 20,
   cartLines: 100,
   /**
@@ -91,42 +96,6 @@ export const assistantTurnRequestSchema = z.strictObject({
 });
 export type AssistantTurnRequest = z.infer<typeof assistantTurnRequestSchema>;
 
-/**
- * A product as the Shop screen receives it (ClientProductRow in views.ts),
- * as a schema so a turn can be checked on the way out.
- *
- * It is no stricter than the row the API builds. A product the Shop screen
- * shows without complaint must not be able to fail a whole turn here, so the
- * strings are plain strings and a tag outside the known set is dropped, the
- * way the Shop screen drops its badge.
- *
- * `satisfies` ties the two shapes together in one direction and a test ties
- * them in the other, so a field cannot be added to one and forgotten here.
- */
-export const assistantProductSchema = z.object({
-  productId: z.string().min(1),
-  code: z.string(),
-  name: z.string(),
-  packing: z.string(),
-  unit: z.string(),
-  imageUrl: z.string().optional(),
-  basePriceFils: filsSchema,
-  clientPriceFils: filsSchema,
-  moq: z.number().int().positive().optional(),
-  isCustomPrice: z.boolean(),
-  division: divisionSchema,
-  category: z.string(),
-  brand: z.string(),
-  tag: productTagSchema.optional().catch(undefined),
-}) satisfies z.ZodType<ClientProductRow>;
-export type AssistantProduct = z.infer<typeof assistantProductSchema>;
-
-const totalsSchema = z.object({
-  subtotalFils: filsSchema,
-  vatFils: filsSchema,
-  totalFils: filsSchema,
-});
-
 /** An order, reduced to what the Orders screen already shows a client. */
 export const assistantOrderSchema = z.object({
   reference: orderReferenceSchema,
@@ -143,7 +112,7 @@ export const assistantOrderSchema = z.object({
       unitPriceFils: filsSchema,
     }),
   ),
-  totals: totalsSchema,
+  totals: orderTotalsSchema,
 });
 export type AssistantOrder = z.infer<typeof assistantOrderSchema>;
 
@@ -177,8 +146,11 @@ export type AssistantNoticeCode = z.infer<typeof assistantNoticeCodeSchema>;
 
 export const assistantBlockSchema = z.discriminatedUnion("kind", [
   /** A sentence from the assistant. It never contains a figure. */
-  z.object({ kind: z.literal("text"), text: z.string().min(1) }),
-  z.object({ kind: z.literal("product"), product: assistantProductSchema }),
+  z.object({
+    kind: z.literal("text"),
+    text: z.string().min(1).max(ASSISTANT_LIMITS.replyTextChars),
+  }),
+  z.object({ kind: z.literal("product"), product: clientProductRowSchema }),
   z.object({ kind: z.literal("order"), order: assistantOrderSchema }),
   /** What Acme changed on an order while acknowledging it. */
   z.object({
@@ -211,7 +183,7 @@ export type AssistantBlock = z.infer<typeof assistantBlockSchema>;
 export const assistantCartProposalSchema = z.object({
   lines: z.array(
     z.object({
-      product: assistantProductSchema,
+      product: clientProductRowSchema,
       /** The quantity the line should hold afterwards, not an amount to add. */
       quantity: z.number().int().positive(),
       /** What was asked for, when it was below the product's minimum. */
@@ -226,9 +198,29 @@ export const assistantCartProposalSchema = z.object({
     }),
   ),
   /** For the whole cart once the lines are applied, not for the lines alone. */
-  totals: totalsSchema,
+  totals: orderTotalsSchema,
+  /**
+   * Both follow from the totals and are carried so the app does not work
+   * them out a second time. They are checked against the totals below, so
+   * the Place order button and the shortfall notice cannot disagree.
+   */
   meetsMinimum: z.boolean(),
   shortfallFils: filsSchema,
+}).superRefine((proposal, ctx) => {
+  if (proposal.meetsMinimum !== meetsMinimumOrderValue(proposal.totals)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["meetsMinimum"],
+      message: "meetsMinimum does not follow from the totals.",
+    });
+  }
+  if (proposal.shortfallFils !== shortfallToMinimumFils(proposal.totals)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["shortfallFils"],
+      message: "shortfallFils does not follow from the totals.",
+    });
+  }
 });
 export type AssistantCartProposal = z.infer<typeof assistantCartProposalSchema>;
 
@@ -258,10 +250,54 @@ export const assistantTurnStatusSchema = z.enum([
 ]);
 export type AssistantTurnStatus = z.infer<typeof assistantTurnStatusSchema>;
 
-export const assistantTurnSchema = z.object({
-  status: assistantTurnStatusSchema,
-  blocks: z.array(assistantBlockSchema),
-  cartProposal: assistantCartProposalSchema.optional(),
-  chips: z.array(assistantChipSchema),
-});
+/**
+ * The checks across a whole turn.
+ *
+ * Two notices read their amounts from the cart proposal, so a turn that
+ * carries one without the proposal behind it would leave the app with a
+ * sentence and no number to put in it. And the sentences together must fit
+ * in a history entry, or the app could not send its own conversation back.
+ */
+export const assistantTurnSchema = z
+  .object({
+    status: assistantTurnStatusSchema,
+    blocks: z.array(assistantBlockSchema),
+    cartProposal: assistantCartProposalSchema.optional(),
+    chips: z.array(assistantChipSchema),
+  })
+  .superRefine((turn, ctx) => {
+    const has = (code: AssistantNoticeCode) =>
+      turn.blocks.some((block) => block.kind === "notice" && block.code === code);
+    const proposal = turn.cartProposal;
+
+    if (has("mov_shortfall") && !(proposal && proposal.shortfallFils > 0)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["cartProposal"],
+        message: "mov_shortfall needs a cart proposal that is below the minimum.",
+      });
+    }
+    if (
+      has("moq_raised") &&
+      !proposal?.lines.some((line) => line.raisedFrom !== undefined)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["cartProposal"],
+        message: "moq_raised needs a cart proposal with a raised line.",
+      });
+    }
+
+    const sentenceChars = turn.blocks.reduce(
+      (sum, block) => sum + (block.kind === "text" ? block.text.length : 0),
+      0,
+    );
+    if (sentenceChars > ASSISTANT_LIMITS.historyEntryChars) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["blocks"],
+        message: "The sentences of one turn must fit in a history entry.",
+      });
+    }
+  });
 export type AssistantTurn = z.infer<typeof assistantTurnSchema>;

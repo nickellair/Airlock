@@ -30,11 +30,6 @@ describe("meetsMinimumOrderValue", () => {
     expect(justUnder.totalFils).toBeGreaterThan(MOV_FILS);
     expect(meetsMinimumOrderValue(justUnder)).toBe(false);
   });
-
-  it("accepts a different minimum when a caller passes one", () => {
-    expect(meetsMinimumOrderValue(cart(10_000), 5_000)).toBe(true);
-    expect(meetsMinimumOrderValue(cart(10_000), 20_000)).toBe(false);
-  });
 });
 
 describe("shortfallToMinimumFils", () => {

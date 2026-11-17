@@ -16,11 +16,16 @@ export const filsSchema = z
 /** VAT is 5% in the UAE. The order total is always "estimated" — Acme invoices. */
 export const VAT_RATE = 0.05;
 
-export interface OrderTotals {
-  subtotalFils: number;
-  vatFils: number;
-  totalFils: number;
-}
+/**
+ * The schema is the source and the type is read off it, so the totals a
+ * reply is checked against and the totals the code adds up are one shape.
+ */
+export const orderTotalsSchema = z.object({
+  subtotalFils: filsSchema,
+  vatFils: filsSchema,
+  totalFils: filsSchema,
+});
+export type OrderTotals = z.infer<typeof orderTotalsSchema>;
 
 /**
  * The one place order money is added up, so the admin panel, the customer app
