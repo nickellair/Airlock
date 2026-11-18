@@ -7,20 +7,22 @@ import type { OrderTotals } from "./money.js";
  * order until the cart reaches it", with the cart showing "Add AED 45 more to
  * place your order".
  *
- * Two parts of D4 are still unresolved, so neither is baked into the database:
- *   - one amount for everyone, or per client? A per-client override later is a
- *     nullable column on Client with no backfill; nothing here changes.
- *   - measured before or after VAT? That is the one word marked below.
+ * Both open parts of D4 were settled on 13 Nov 2026 (see
+ * wiki/decision-log/2026-11-13-assistant-scope.md):
+ *   - one amount for every client. There is no per-client override.
+ *   - measured before VAT, on the subtotal.
+ *
+ * The Acme Assistant builds orders under these same functions, so that the chat
+ * and the Cart screen can never disagree about whether an order may be placed.
  */
 
-/** AED 300, the figure Acme gave as an example. Fils, like all money. */
+/** AED 300, the same for every client. Fils, like all money. */
 export const MOV_FILS = 30_000;
 
 /**
  * Whether a cart has reached the minimum order value.
  *
- * Measured on the subtotal, i.e. **before** VAT. This is the single line to
- * change if Acme confirms otherwise — swap `subtotalFils` for `totalFils`.
+ * Measured on the subtotal, i.e. **before** VAT. Settled, not provisional.
  */
 export function meetsMinimumOrderValue(totals: OrderTotals): boolean {
   return totals.subtotalFils >= MOV_FILS;
