@@ -26,8 +26,12 @@ export interface Column<T> {
   /**
    * Names the value in "Copy ...". Defaults to the header, which is right for
    * "Reference" and wrong for a "Client" column that copies a code.
+   *
+   * A function where the rows differ in what they copy: an address copies
+   * its code when it has one and its label when it does not, and the control
+   * has to say which.
    */
-  copyLabel?: string;
+  copyLabel?: string | ((row: T) => string);
 }
 
 /**
@@ -104,6 +108,10 @@ export function DataTable<T>({
                     column.cell(row)
                   );
                 const copyText = column.copyText?.(row);
+                const copyLabel =
+                  typeof column.copyLabel === "function"
+                    ? column.copyLabel(row)
+                    : (column.copyLabel ?? column.header);
 
                 return (
                   <Td
@@ -127,7 +135,7 @@ export function DataTable<T>({
                         <span className="min-w-0">{content}</span>
                         <CopyButton
                           value={copyText}
-                          label={column.copyLabel ?? column.header}
+                          label={copyLabel}
                           className="-mt-px"
                         />
                       </span>

@@ -8,6 +8,12 @@ import { listOrders, type OrderListItem, type OrderQuery } from "@/lib/data";
 import { nameAddress } from "@/lib/domain/address";
 import { ordersHref } from "./order-urls";
 
+const addressOf = (order: OrderListItem) =>
+  nameAddress({
+    label: order.branchLabel,
+    ...(order.addressCode ? { code: order.addressCode } : {}),
+  });
+
 /**
  * The order book.
  *
@@ -43,20 +49,26 @@ const COLUMNS: Column<OrderListItem>[] = [
   {
     key: "branch",
     header: "Address",
-    // Both, where Acme has both. The code sits under the label the same way a
-    // client's does under their name, and on the rows where the label IS the
-    // code, which is most of the ones that have one, nothing is repeated.
+    // The same two lines as the client beside it: the name a person reads,
+    // and under it the code Acme's ERP knows the address by. An address
+    // with no code stays one line, because a gap where a code would be
+    // says something is missing when nothing is. Where the label IS
+    // the code it is shown once and marked, as the order panel marks it.
+    //
+    // The code is what gets copied, for the reason the client's is. An
+    // address without one copies its label, the only name it has, so every
+    // row has something to paste.
+    copyLabel: (order) => (addressOf(order).copies === "code" ? "address code" : "address"),
+    copyText: (order) => addressOf(order).copyText,
     cell: (order) => {
-      const address = nameAddress({
-        label: order.branchLabel,
-        ...(order.addressCode ? { code: order.addressCode } : {}),
-      });
+      const address = addressOf(order);
 
       return (
         <>
-          <span className="block leading-snug text-muted">
-            {address.heading}
-          </span>
+          <span className="block leading-snug text-ink">{address.heading}</span>
+          {address.headingIsCode && (
+            <span className="block text-xs text-muted">ship-to code</span>
+          )}
           {address.code && (
             <span className="block text-xs text-muted">{address.code}</span>
           )}
