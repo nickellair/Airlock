@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "./button";
@@ -47,8 +47,32 @@ function Shell({
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    ref.current?.showModal();
+  /**
+   * Opened on show and CLOSED on hide, and the second half is not optional.
+   *
+   * Under `cacheComponents` a route that is navigated away from is not
+   * unmounted. Next hides it with `display: none` and keeps it in the
+   * document, running effect cleanups as it goes. A modal dialog that is
+   * hidden that way is still modal: the browser goes on treating everything
+   * outside it as inert, so the page the user has arrived on takes no click
+   * and no key until they reload. That was the freeze: any navigation that
+   * left an overlay open behind it, which is every action that redirects
+   * from inside one, the Back button, and a link in a drawer.
+   *
+   * A layout effect, as the Next guide on preserving UI state asks, so the
+   * dialog is closed before the next page paints. When the route is shown
+   * again the effect runs again and reopens it, which is right: the URL
+   * still says the overlay is open.
+   */
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+
+    if (!dialog.open) dialog.showModal();
+
+    return () => {
+      if (dialog.open) dialog.close();
+    };
   }, []);
 
   function close() {
