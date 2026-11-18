@@ -64,9 +64,9 @@ meetings.
     cart reaches it. The cart shows progress, e.g. "Add AED 45 more to place your order".
   - **MOQ stays**, counted in **units** (e.g. minimum 6 or 12 units, depending on how the
     case is packed).
-- **Status:** ❓ Needs clarification:
-  - Is the MOV one amount for all clients, or set per client?
-  - Is it measured before or after VAT?
+- **Status:** ✅ Agreed. Closed on 13 Nov 2026 by
+  [the assistant scope entry](2026-11-13-assistant-scope.md): one amount for all clients,
+  measured before VAT.
 - **Wiki to update:** product/02-core-concepts, 03-customer-app (Cart), 04-admin-panel (client settings)
 
 ### D5 · SO number is system-generated
@@ -112,9 +112,10 @@ meetings.
   NUMBER AND DETAILS WILL BE MENTIONED"
 - **Decision:** The assistant entry point opens a **WhatsApp chat with Acme**, available during
   working hours. Acme will send the number and details.
-- **Status:** ❓ Needs clarification: does this **replace** the AI assistant completely, or
-  sit **next to** it (e.g. "Chat with Acme on WhatsApp" when the AI can't help)? Outside
-  working hours, what should the button show?
+- **Status:** ❌ Not doing. Closed on 13 Nov 2026 by
+  [the assistant scope entry](2026-11-13-assistant-scope.md): the AI assistant is built and
+  takes the place of the WhatsApp chat. It is always available, not limited to working
+  hours.
 - **Wiki to update:** product/01-overview, 03-customer-app, 05-ai-assistant
 
 ### D10 · Hosting on Microsoft Azure only
@@ -131,12 +132,12 @@ meetings.
 Bring these to the first review meeting:
 
 1. **D1:** Do Pantry-brand products move under Acme Gourmet?
-2. **D4:** One MOV for everyone, or per client? Before or after VAT?
+2. ~~**D4:** One MOV for everyone, or per client? Before or after VAT?~~ Answered 13 Nov: one for everyone, before VAT.
 3. **D5:** Is the SO number created by airlock or by Acme's ERP?
 4. **D7:** Is "Acknowledged" still a step?
 5. **D8:** Do clients see Placed / Delivered on their orders?
-6. **D9:** Does WhatsApp replace the AI assistant, or work alongside it? What happens outside working hours?
-7. **D9:** WhatsApp number and working hours.
+6. ~~**D9:** Does WhatsApp replace the AI assistant, or work alongside it? What happens outside working hours?~~ Answered 13 Nov: the AI assistant replaces it and is always available.
+7. ~~**D9:** WhatsApp number and working hours.~~ No longer needed for the assistant.
 8. **D3:** Who is Acme's nominated admin?
 9. **D2:** ERP CSV format (with ERP Lead).
 

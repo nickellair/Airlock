@@ -62,3 +62,6 @@ outside the wiki.
 | 26 Oct 2026 | [Address, not branch, is the product's term](2026-10-26-address-not-branch.md) |
 | 26 Oct 2026 | [A product's photo can be changed from its own panel](2026-10-26-product-photo-upload.md) |
 | 27 Oct 2026 | [The customer app moves to Expo SDK 58](2026-10-27-expo-sdk-58.md) |
+| 8 Nov 2026 | [Acme can reduce an order while acknowledging it](2026-11-08-order-revision.md) |
+| 11 Nov 2026 | [Auditing: what is recorded and what is not](2026-11-11-audit-layer.md) |
+| 13 Nov 2026 | [The Acme Assistant is an AI assistant, and its scope is settled](2026-11-13-assistant-scope.md) |
