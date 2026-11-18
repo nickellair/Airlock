@@ -221,13 +221,13 @@ model Address {
   label       String
   /// Acme's own ship-to code for this address, e.g. "GC10002-01".
   ///
-  /// Nullable, and sparsely filled on purpose: Acme's ship-to export carries a
-  /// Code column that only 18 of 3,437 rows fill in. The rest are known by
-  /// their label alone, which is what the label is for.
+  /// Nullable. Every row of Acme's ship-to export has a Code, which is 3,397 of
+  /// 3,437 seeded addresses, but the pilot clients' addresses have none and
+  /// neither does one staff add by hand. Those are known by their label alone.
   ///
   /// Not part of @@unique([clientId, label]). The label is still the key the
-  /// addresses import matches on, and a code that exists for half a percent
-  /// of rows cannot be an identity.
+  /// addresses import matches on, and a code that some rows lack cannot be
+  /// an identity.
   code String?
   line        String
   area        String @default("")

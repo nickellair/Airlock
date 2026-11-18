@@ -168,7 +168,7 @@ export class ClientsRepository {
       addresses: row.addresses.map((address) => ({
         id: address.id,
         label: address.label,
-        // Absent on all but a handful, so it is left off the object rather
+        // Absent where Acme has given none, so it is left off the object rather
         // than carried as an empty string the UI would have to test for.
         ...(address.code ? { code: address.code } : {}),
         line: address.line,
