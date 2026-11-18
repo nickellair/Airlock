@@ -12,9 +12,10 @@ export const addressSchema = z.object({
   /** What staff and clients call it, e.g. "Karama". */
   label: z.string().min(1, "Label is required"),
   /**
-   * Acme's own ship-to code, e.g. "GC10002-01". Absent for most addresses.
+   * Acme's own ship-to code, e.g. "GC10002-01".
    *
-   * Optional because Acme's export fills it in for a small minority of rows.
+   * Optional because not every address has one: every row of Acme's ship-to
+   * export does, but an address added by hand may not.
    * Where it is absent the label is the only name the address has, and the
    * UI must not leave a gap where a code would be.
    */

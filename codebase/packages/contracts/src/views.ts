@@ -37,9 +37,9 @@ export interface OrderListItem {
   /**
    * Acme's ship-to code for that address, when it has one.
    *
-   * Optional, and absent on all but a handful: see addressSchema.code. The
-   * order book shows it under the label only where the two differ, so most
-   * rows show one line as they always have.
+   * Optional: see addressSchema.code. The order book shows it under the
+   * label only where the two differ. Where the label is itself the code,
+   * which is most of Acme's addresses, it is shown once and marked as a code.
    */
   addressCode?: string;
   placedAt: string;
