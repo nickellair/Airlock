@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { OrderStatus } from "@app/contracts";
+import { EditIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { FormStatus } from "@/components/ui/form-status";
@@ -111,50 +112,69 @@ export function NextStepForm({
         />
       )}
 
-      {canRevise && (
-        <div className="space-y-2">
-          {revising ? (
-            <>
-              <p className="text-xs text-muted">
-                Enter what Acme can supply. Set an item to zero to withdraw it
-                from the order. Quantities can only go down.
+      {canRevise &&
+        (revising ? (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[13px] font-semibold text-ink">
+                Quantities Acme will supply
               </p>
-
-              <ReviseLines
-                lines={lines}
-                staged={staged}
-                onSet={setStagedQuantity}
-              />
-
+              {/*
+                Says what pressing it costs. With nothing changed it only
+                closes the editor; with something staged it throws that away.
+              */}
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
+                className="-mr-2"
                 onClick={() => {
                   setRevising(false);
                   setStaged(new Map());
                 }}
               >
-                Cancel changes
+                {changes.length > 0 ? "Discard changes" : "Close"}
               </Button>
-            </>
-          ) : (
-            /*
-              Deliberately quiet. The overwhelmingly common case is an order
-              Acme can fill, and only one button on this panel should carry
-              weight: the gold one that acknowledges.
-            */
+            </div>
+
+            <p className="text-xs text-muted">
+              Type a lower number to supply less of an item, or 0 to take it
+              off the order. Quantities can only go down.
+            </p>
+
+            <ReviseLines
+              lines={lines}
+              staged={staged}
+              onSet={setStagedQuantity}
+            />
+          </div>
+        ) : (
+          /*
+            Named for what it does. It used to read "Some items are
+            unavailable", a statement about the warehouse in the dress of a
+            link, and staff looking for where to change a quantity walked
+            past it.
+
+            An outlined button, so it is plainly a control, and still second
+            to the gold one that acknowledges: most orders are filled as
+            placed, and only one button on this panel should carry weight.
+            The line under it says when to reach for it.
+          */
+          <div className="space-y-1.5">
             <Button
               type="button"
-              variant="ghost"
-              size="sm"
+              variant="secondary"
+              className="w-full"
               onClick={() => setRevising(true)}
             >
-              Some items are unavailable
+              <EditIcon size={15} />
+              Change quantities
             </Button>
-          )}
-        </div>
-      )}
+            <p className="text-center text-xs text-muted">
+              For items Acme cannot supply in full.
+            </p>
+          </div>
+        ))}
 
       {/*
         Serialised rather than one field per line, because the action takes it
@@ -171,7 +191,11 @@ export function NextStepForm({
       )}
 
       <SubmitButton
-        label={changes.length > 0 ? `${step.label} with changes` : step.label}
+        label={
+          changes.length > 0
+            ? `Acknowledge with ${changes.length} ${changes.length === 1 ? "change" : "changes"}`
+            : step.label
+        }
       />
       <FormStatus state={state} />
     </form>
