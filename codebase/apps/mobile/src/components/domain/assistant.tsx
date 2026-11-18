@@ -7,16 +7,16 @@ import { colors, gradients, radii, space } from "@/theme";
 /**
  * The Acme Assistant entry points.
  *
- * BOTH ARE INERT THIS PHASE, DELIBERATELY. The chat screen is deferred:
- * decision D9 may replace the whole thing with a WhatsApp deep link during
- * working hours, and that is still unresolved, so building the conversation
- * now risks discarding it.
+ * BOTH ARE INERT UNTIL THE CHAT SCREEN EXISTS. Decision D9 is closed (see
+ * wiki/decision-log/2026-11-13-assistant-scope.md): this is an AI assistant,
+ * always available, and it does not hand off to WhatsApp. What is missing is
+ * the conversation itself, not the decision.
  *
  * They are not, however, dead. An affordance that does not even dip under a
  * finger reads as broken, and the look-and-feel checklist requires that every
  * button responds to a tap. So both keep full press feedback and say one
  * honest line about where they went. That line is the single thing to delete
- * when D9 resolves.
+ * when the chat screen lands.
  */
 const COMING_SOON = "The Acme Assistant is coming soon.";
 
