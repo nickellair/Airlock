@@ -132,6 +132,12 @@ latency. Run it once per candidate deployment before choosing a model, and again
 the model or the prompt in `apps/api/src/assistant/system-prompt.ts` changes. It needs a
 freshly seeded database.
 
+It compares models. It does not prove that one client cannot see another's data, or that
+no sentence states a figure: code holds both rules whatever the model does, and the
+database suites (`assistant.e2e-spec.ts`, `assistant-lookups.e2e-spec.ts`) prove them
+without Azure. A run where the model was unavailable is left out of the scores, and the
+evaluation fails as inconclusive if more than one run in ten is.
+
 **Build the mobile app.** `pnpm --filter mobile exec eas build --profile development`.
 Profiles are in `apps/mobile/eas.json`; the staging and production URLs in it are
 placeholders and must be filled in before those profiles are used.
