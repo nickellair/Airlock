@@ -62,6 +62,13 @@ export type ProseProblem =
 const NUMBER_WORDS =
   /\b(zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|dozen|couple|half|quarter|twice|double|triple)s?\b/i;
 
+/**
+ * A fraction said as an amount: "a third off", "two thirds of it". The bare
+ * ordinals stay allowed, because "the third one" points at a card.
+ */
+const FRACTIONS =
+  /\b(a|one|two|three|four)\s+(third|fourth|fifth|sixth|eighth|tenth)s?\b|\b(third|fourth|fifth|sixth|eighth|tenth)s?\s+(off|less|more)\b/i;
+
 const MONEY_WORDS =
   /\b(aed|dhs?|dirhams?|fils|percent|discounts?|discounted|free|cheaper|cheapest)\b|%/i;
 
@@ -103,7 +110,7 @@ export function proseProblem(text: string): ProseProblem | null {
   if (text.length > MAX_TEXT_CHARS) return "too_long";
   if (/\p{N}/u.test(text)) return "digit";
   if (NON_LATIN_LETTER.test(text)) return "not_english";
-  if (NUMBER_WORDS.test(text)) return "number_word";
+  if (NUMBER_WORDS.test(text) || FRACTIONS.test(text)) return "number_word";
   if (MONEY_WORDS.test(text)) return "money_word";
   if (REFERENCES.test(text)) return "reference";
   if (STATUS_WORDS.test(text)) return "status_word";

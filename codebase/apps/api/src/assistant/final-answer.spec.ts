@@ -33,6 +33,8 @@ describe("proseProblem", () => {
     ["That order was cancelled.", "status_word"],
     ["It is free for you today.", "money_word"],
     ["I have added a couple of those.", "number_word"],
+    ["That comes to a third off.", "number_word"],
+    ["About two thirds of it is there.", "number_word"],
     ["Cela fait trois cents dirhams. Это триста.", "not_english"],
     ["It was dispatched this morning.", "status_word"],
     ["Here is your invoice number.", "retired_word"],
