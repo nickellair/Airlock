@@ -52,7 +52,7 @@ param assistantDeployment string = ''
 // Key access is switched off on the AI account, and Owner on the subscription
 // carries no data access, so without this nobody but the API can call the
 // model. Leave empty once a model has been chosen.
-@description('Object id of an engineer who runs the assistant evaluation from their own machine.')
+@description('Object id of an engineer (a user, not a group or service principal) who runs the assistant evaluation from their own machine. Emptying it later does not remove the role assignment; see the decision log.')
 param assistantEvaluatorPrincipalId string = ''
 
 @description('Postgres administrator login. Not an Azure-reserved name.')

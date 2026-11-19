@@ -95,9 +95,46 @@ from this environment.
   data access. Without this, the only thing that can call the model is the
   deployed API, and the evaluation is run from a developer's machine through
   `az login`.
-- **Status:** ⏳ Temporary. Clear it once a model has been chosen.
+- **It must be a person.** The assignment is written with
+  `principalType: 'User'`, so the object id of a group or a service principal
+  fails the deployment.
+- **Clearing the parameter does not take the access away.** Deployments are
+  incremental: a resource that is no longer in the template is left where it
+  is. Emptying `assistantEvaluatorPrincipalId` only stops the template
+  managing the assignment. Removing it is a separate, explicit step, run by
+  an Owner:
+  `az role assignment delete --assignee <object id> --role "Cognitive Services OpenAI User" --scope <AI account resource id>`,
+  then check the account's Access control page shows only the API's identity.
+- **The same holds for the assistant as a whole.** Emptying `assistantModels`
+  leaves the AI account, its deployments and the API's role in place. Turning
+  the assistant off for good means deleting those by hand.
+- **Status:** ⏳ Temporary. Remove the assignment once a model has been chosen.
+
+### D7 · What a failed call looks like, and who is told
+- **Decision:** the API sorts a failed call to the model into two kinds.
+  - **Briefly unavailable:** a timeout, a lost connection, a 408, 409, 429 or
+    any 5xx. The client is told the assistant is unavailable, the turn does
+    not count against their day, and the API logs a warning.
+  - **A fault to fix:** any other 4xx, such as a 401, a 403, or a 404 for a
+    deployment name that does not exist, and a managed identity that cannot
+    get a token. The client is told the same thing, and the API logs an
+    **error**, which the existing alert on error-level logs picks up.
+- **Why:** before this, every failure was recorded as "unavailable" and logged
+  as information, so a wrong deployment name or a missing role would have
+  failed every turn without anyone being told.
+- **Expect one after a first deployment.** A role assignment can take a few
+  minutes to take effect after it is created. `dependsOn` orders creation, not
+  that. A 401 or 403 in the first minutes raises the alert and then stops.
+- **What is logged:** the SDK's error class, the status, Azure's error code
+  and its request id. Never the error's message, which can quote the request.
+- **Status:** ✅ Agreed
 
 ## Open questions
+- Whether `Cognitive Services OpenAI User` covers the Responses API on this
+  account kind. Not looked up. The read-only check is
+  `az role definition list --name "Cognitive Services OpenAI User" --query "[0].permissions[0].dataActions"`.
+  The role ids in the template were also written from memory and should be
+  confirmed against that output.
 - Which quota tier this subscription is in, and whether converting it to
   Pay-As-You-Go changes that. Check before naming a model.
 - Whether the Container Apps ingress allows a request to run for the 20
@@ -111,4 +148,5 @@ from this environment.
 - [ ] Fill in `assistantModels` in `dev.bicepparam` and deploy as Owner
 - [ ] Confirm the first call from the API container succeeds (D2, D5)
 - [ ] Run the evaluation against both models and set `assistantDeployment` (D4)
-- [ ] Clear `assistantEvaluatorPrincipalId` (D6)
+- [ ] Clear `assistantEvaluatorPrincipalId` and delete the evaluator's role
+      assignment by hand (D6)
