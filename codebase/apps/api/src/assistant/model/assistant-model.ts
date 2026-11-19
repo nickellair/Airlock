@@ -63,6 +63,22 @@ export class ModelUnavailableError extends Error {
   }
 }
 
+/**
+ * The model answered, and what it said means it will keep failing until a
+ * person fixes something: the deployment name is wrong, the identity has no
+ * permission or no token, or the request itself was rejected.
+ *
+ * Deliberately not a ModelUnavailableError. Waiting does not cure any of
+ * these, so the turn records it as an internal failure, which is logged as an
+ * error and raises the alert. The client is told the same thing either way.
+ */
+export class ModelFaultError extends Error {
+  constructor(reason: string) {
+    super(reason);
+    this.name = "ModelFaultError";
+  }
+}
+
 export abstract class AssistantModel {
   /** Recorded with each stored turn, so a review knows what answered. */
   abstract readonly name: string;

@@ -1,11 +1,21 @@
-import { APIError } from "openai";
+import {
+  APIConnectionError,
+  APIConnectionTimeoutError,
+  APIError,
+  APIUserAbortError,
+  OpenAIError,
+} from "openai";
 import type {
   Response,
   ResponseCreateParamsNonStreaming,
 } from "openai/resources/responses/responses";
 import { describe, expect, it } from "vitest";
 import { TOOL_DEFINITIONS } from "../turn-tools.js";
-import { ModelUnavailableError, type ModelRequest } from "./assistant-model.js";
+import {
+  ModelFaultError,
+  ModelUnavailableError,
+  type ModelRequest,
+} from "./assistant-model.js";
 import { AzureModel, type ResponsesClient } from "./azure-model.js";
 
 /**
@@ -64,7 +74,6 @@ describe("what is sent", () => {
       tool_choice: "auto",
       include: ["reasoning.encrypted_content"],
     });
-    expect(sent[0]?.signal).toBe(signal);
   });
 
   it("sends every lookup as a strict function", async () => {
@@ -212,19 +221,101 @@ describe("when Azure will not or cannot answer", () => {
     await expect(model.respond(request())).rejects.toBeInstanceOf(ModelUnavailableError);
   });
 
-  it("says which status came back, and nothing of what the client typed", async () => {
+  it("says which status and request came back, and nothing of what the client typed", async () => {
     const { model } = adapter(
-      apiError(500, "server_error", 'Failed on input "price of chicken breast?"'),
+      APIError.generate(
+        500,
+        { error: { code: "server_error", message: 'Failed on input "price of chicken breast?"' } },
+        'Failed on input "price of chicken breast?"',
+        new Headers({ "x-request-id": "req_123" }),
+      ),
     );
 
     const error = await model.respond(request()).catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ModelUnavailableError);
-    expect((error as Error).message).toBe("Azure answered 500 (server_error)");
+    expect((error as Error).message).toBe(
+      "Azure answered 500 (InternalServerError, server_error, request req_123)",
+    );
   });
 
-  it("reports a failure to connect as unavailable", async () => {
-    const { model } = adapter(new TypeError("fetch failed"));
-    await expect(model.respond(request())).rejects.toThrow("Azure could not be reached (TypeError)");
+  it.each([
+    [401, "AuthenticationError"],
+    [403, "PermissionDeniedError"],
+    [404, "NotFoundError"],
+    [400, "BadRequestError"],
+  ])("reports a %i as a fault to fix, not as a model that is briefly away", async (status, kind) => {
+    const { model } = adapter(
+      APIError.generate(status, { error: { code: "nope", message: "no" } }, "no", new Headers()),
+    );
+
+    const error = await model.respond(request()).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ModelFaultError);
+    expect(error).not.toBeInstanceOf(ModelUnavailableError);
+    expect((error as Error).message).toContain(`Azure answered ${status} (${kind}, nope`);
+  });
+
+  it("tells a timeout, a lost connection and an abort apart", async () => {
+    const message = async (thrown: Error) =>
+      ((await adapter(thrown).model.respond(request()).catch((caught: unknown) => caught)) as Error);
+
+    const timeout = await message(new APIConnectionTimeoutError());
+    const connection = await message(new APIConnectionError({ message: "socket hang up" }));
+    const aborted = await message(new APIUserAbortError());
+
+    for (const error of [timeout, connection, aborted]) {
+      expect(error).toBeInstanceOf(ModelUnavailableError);
+    }
+    expect(timeout.message).toBe("Azure could not be reached (APIConnectionTimeoutError)");
+    expect(connection.message).toBe("Azure could not be reached (APIConnectionError)");
+    expect(aborted.message).toBe("Azure did not answer in time (APIUserAbortError)");
+  });
+
+  it("reports a token that could not be had as a fault, naming what failed", async () => {
+    class CredentialUnavailableError extends Error {}
+    const { model } = adapter(
+      new OpenAIError("token", { cause: new CredentialUnavailableError("no identity") }),
+    );
+
+    const error = await model.respond(request()).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ModelFaultError);
+    expect((error as Error).message).toBe(
+      "The call to Azure could not be made (OpenAIError, caused by CredentialUnavailableError)",
+    );
+  });
+
+  it("does not read a failed or cut-off response as an answer", async () => {
+    const failed = adapter(
+      response({ status: "failed", error: { code: "server_error", message: "x" } as Response["error"] }),
+    );
+    const cutOff = adapter(
+      response({
+        status: "incomplete",
+        incomplete_details: { reason: "max_output_tokens" },
+      }),
+    );
+
+    await expect(failed.model.respond(request())).rejects.toThrow(
+      "Azure returned a response that is failed (server_error)",
+    );
+    await expect(cutOff.model.respond(request())).rejects.toThrow(
+      "Azure returned a response that is incomplete (max_output_tokens)",
+    );
+    await expect(cutOff.model.respond(request())).rejects.toBeInstanceOf(ModelUnavailableError);
+  });
+
+  it("gives each step its own time limit on top of the turn's", async () => {
+    const turn = new AbortController();
+    const { model, sent } = adapter(response({}));
+    await model.respond(request({ signal: turn.signal }));
+
+    const sentSignal = sent[0]?.signal;
+    expect(sentSignal).not.toBe(turn.signal);
+    expect(sentSignal?.aborted).toBe(false);
+
+    turn.abort();
+    expect(sentSignal?.aborted).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 import { DefaultAzureCredential, getBearerTokenProvider } from "@azure/identity";
-import OpenAI, { APIError } from "openai";
+import OpenAI, { APIConnectionError, APIError, APIUserAbortError } from "openai";
 import type {
   Response,
   ResponseCreateParamsNonStreaming,
@@ -7,6 +7,7 @@ import type {
 } from "openai/resources/responses/responses";
 import {
   AssistantModel,
+  ModelFaultError,
   ModelUnavailableError,
   type ModelInputItem,
   type ModelRequest,
@@ -17,10 +18,25 @@ import {
 const TOKEN_SCOPE = "https://ai.azure.com/.default";
 
 /**
- * Per call. The turn has its own deadline across all of its calls, passed in
- * as a signal; this stops a single call from using up the whole of it.
+ * For one step of a turn, retries included. The turn has its own deadline
+ * across all of its steps, passed in as a signal; this stops a single step
+ * from using up the whole of it.
+ *
+ * It is enforced with a signal of the adapter's own, not the SDK's `timeout`
+ * alone. The SDK's applies to each attempt and it retries an attempt that
+ * timed out, so on its own it would let one hung call run three times over.
  */
 const CALL_TIMEOUT_MS = 15_000;
+
+/** A single attempt. Short enough that a retry still fits in the step. */
+const ATTEMPT_TIMEOUT_MS = 8_000;
+
+/**
+ * Statuses that waiting can cure: a timeout, a conflict, a rate limit, or a
+ * fault on Azure's side. Every other 4xx is a fault on ours.
+ */
+const isTransient = (status: number) =>
+  status === 408 || status === 409 || status === 429 || status >= 500;
 
 /** The one part of the SDK this adapter uses, so a test can stand in for it. */
 export interface ResponsesClient {
@@ -69,7 +85,7 @@ export class AzureModel extends AssistantModel {
         // the wait Azure asks for. That is the only retry anywhere: the turn
         // loop does not retry on top of it.
         maxRetries: 2,
-        timeout: CALL_TIMEOUT_MS,
+        timeout: ATTEMPT_TIMEOUT_MS,
       });
   }
 
@@ -106,18 +122,12 @@ export class AzureModel extends AssistantModel {
               }
             : {}),
         },
-        { signal: request.signal },
+        { signal: AbortSignal.any([request.signal, AbortSignal.timeout(CALL_TIMEOUT_MS)]) },
       );
     } catch (error) {
       if (isContentFilter(error)) return { kind: "refused" };
 
-      // Status and code only. An API error's message can quote the request,
-      // and the request holds what a client typed.
-      throw new ModelUnavailableError(
-        error instanceof APIError
-          ? `Azure answered ${error.status ?? "no status"} (${String(error.code ?? error.name)})`
-          : `Azure could not be reached (${error instanceof Error ? error.name : "unknown error"})`,
-      );
+      throw failureOf(error);
     }
 
     if (
@@ -125,6 +135,14 @@ export class AzureModel extends AssistantModel {
       response.incomplete_details?.reason === "content_filter"
     ) {
       return { kind: "refused" };
+    }
+
+    // Anything else that is not a finished response is not an answer. Read as
+    // one, a failed or cut-off response would come out as an empty sentence,
+    // cost a repair call and count against the client's day.
+    if (response.status && response.status !== "completed") {
+      const why = response.error?.code ?? response.incomplete_details?.reason ?? "no reason given";
+      throw new ModelUnavailableError(`Azure returned a response that is ${response.status} (${why})`);
     }
 
     const replay: unknown[] = response.output;
@@ -173,6 +191,45 @@ function parseJson(text: string): unknown {
   } catch {
     return text;
   }
+}
+
+/**
+ * What went wrong, as the kind of error the turn should record.
+ *
+ * The label carries the SDK's class name, the status, Azure's error code and
+ * its request id, and never the message: an API error's message can quote the
+ * request, and the request holds what a client typed. The class name is read
+ * from the constructor because every SDK error reports its `name` as "Error".
+ */
+function failureOf(error: unknown): Error {
+  const kind = error instanceof Error ? error.constructor.name : "unknown error";
+
+  // The turn's deadline or this step's own, or the network. All pass.
+  if (error instanceof APIUserAbortError) {
+    return new ModelUnavailableError(`Azure did not answer in time (${kind})`);
+  }
+  if (error instanceof APIConnectionError) {
+    return new ModelUnavailableError(`Azure could not be reached (${kind})`);
+  }
+
+  if (error instanceof APIError && typeof error.status === "number") {
+    const label =
+      `Azure answered ${error.status} (${kind}, ${String(error.code ?? "no code")}, ` +
+      `request ${error.requestID ?? "unknown"})`;
+
+    return isTransient(error.status)
+      ? new ModelUnavailableError(label)
+      : new ModelFaultError(label);
+  }
+
+  // Not an answer from Azure at all. In practice this is the managed
+  // identity failing to get a token, which the SDK passes on as it found it,
+  // so the cause's own name is the useful part.
+  const cause = error instanceof Error && error.cause instanceof Error ? error.cause : undefined;
+
+  return new ModelFaultError(
+    `The call to Azure could not be made (${kind}${cause ? `, caused by ${cause.constructor.name}` : ""})`,
+  );
 }
 
 /** Azure refuses a filtered prompt with a 400 whose code says so. */

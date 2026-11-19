@@ -58,8 +58,15 @@ export class AssistantService {
       this.logger.error({ msg: "assistant turn record could not be completed", err: error });
     }
 
+    // An internal failure is one waiting will not cure, a wrong deployment
+    // or a missing permission among them, so it is an error and raises the
+    // alert. A model that is briefly unavailable is a warning: worth seeing in
+    // the log with its status and request id, not worth waking anyone for.
+    // Neither message holds anything a client typed.
     if (record.failure?.kind === "internal") {
       this.logger.error({ msg: "assistant turn failed", failure: record.failure.message });
+    } else if (record.failure) {
+      this.logger.warn({ msg: "assistant model unavailable", failure: record.failure.message });
     }
 
     // What happened and how long it took, never what was said. The words are
