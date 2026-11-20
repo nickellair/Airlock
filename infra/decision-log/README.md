@@ -38,3 +38,4 @@ nobody agreed to it, and it cannot be renegotiated with the client.
 | 26 Oct 2026 | [Reseeding the deployed database stops happening over the internet](2026-10-26-seeding-the-deployed-database.md) |
 | 2 Nov 2026 | [The API goes on the public internet so the customer app can reach it](2026-11-02-api-public-ingress.md) |
 | 15 Nov 2026 | [A model for the Acme Assistant, on Azure, that the template can leave out](2026-11-15-assistant-model.md) |
+| 20 Nov 2026 | [The subscription can deploy gpt-5-mini and nothing else, so the assistant starts on it](2026-11-20-assistant-model-quota.md) |

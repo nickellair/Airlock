@@ -61,7 +61,7 @@ from this environment.
 ### D4 · Two candidate models, deployed side by side, chosen by evaluation
 - **Decision:** `assistantModels` is a list. The first candidate is
   `gpt-5.6-luna` and the fallback is `gpt-5-mini`. Both are deployed, the
-  evaluation in `codebase/apps/api/scripts/assistant-eval.mjs` is run against
+  evaluation (`pnpm --filter api assistant:eval`) is run against
   each, and `assistantDeployment` names the one the API calls.
 - **Why two:** nothing published ranks them on calling tools reliably, which
   is the one thing this assistant needs from a model. `gpt-5.6-luna` is
@@ -73,7 +73,9 @@ from this environment.
   model that changes underneath the assistant changes what it says to
   clients. That should be a decision somebody made, after running the
   evaluation again.
-- **Status:** ✅ Agreed as the method. Which model is not decided until the evaluation has been run
+- **Status:** ✅ Agreed as the method. Which model is not decided until the evaluation has been run.
+  Narrowed on 20 Nov: only `gpt-5-mini` can be deployed for now. See
+  [the quota entry](2026-11-20-assistant-model-quota.md).
 
 ### D5 · Global Standard deployments, in UAE North
 - **Decision:** the account sits in `uaenorth` with everything else, and each

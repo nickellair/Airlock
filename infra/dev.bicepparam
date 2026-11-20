@@ -11,27 +11,35 @@ param apiImageTag = 'latest'
 param alertEmail = 'app@acmefoods.example'
 
 /**
- * The Acme Assistant's model. Empty until the subscription has model quota.
+ * The Acme Assistant's model.
  *
- * A Free Trial subscription may have none, and a deployment with no quota
- * fails the whole template, so check the quota tier in the portal (Foundry,
- * Quota) before filling this in. The reasoning is in
- * infra/decision-log/2026-11-15-assistant-model.md.
+ * One model, because one is all this subscription can deploy. The quota check
+ * of 20 Nov 2026 found 500 (thousand tokens a minute) of Global Standard quota
+ * for gpt-5-mini in UAE North and none for gpt-5.6-luna, which is what a Free
+ * Trial is given. See infra/decision-log/2026-11-20-assistant-model-quota.md.
  *
- * Then list both candidates, run the evaluation against each (see
- * codebase/apps/api/scripts/assistant-eval.mjs), and set assistantDeployment
- * to the one that passes. Versions are the ones the portal offers for Global
- * Standard in UAE North on the day; they are pinned here and never upgraded
- * automatically.
+ * The version is the one `az cognitiveservices model list --location uaenorth`
+ * offered on that day. It is pinned and never upgraded automatically.
  *
- *   param assistantModels = [
- *     { name: 'gpt-5.6-luna', version: '<version>', capacity: 50 }
- *     { name: 'gpt-5-mini', version: '<version>', capacity: 50 }
- *   ]
- *   param assistantDeployment = 'gpt-5.6-luna'
+ * Capacity is in thousands of tokens a minute. 50 is a tenth of the quota and
+ * a guess: what a turn costs has not been measured. Raise it after the
+ * evaluation if the report shows the model being rate limited.
+ *
+ * Once the subscription is Pay-As-You-Go, add gpt-5.6-luna beside it, run the
+ * evaluation (`pnpm --filter api assistant:eval`) against each, and name the
+ * winner in assistantDeployment.
+ *
+ * To run the evaluation from a developer's machine, set the engineer's object
+ * id (`az ad signed-in-user show --query id -o tsv`) for the duration:
+ *
  *   param assistantEvaluatorPrincipalId = '<object id of the engineer>'
+ *
+ * Emptying it afterwards does not remove the access. See D6 of
+ * infra/decision-log/2026-11-15-assistant-model.md for the command that does.
  */
-param assistantModels = []
+param assistantModels = [
+  { name: 'gpt-5-mini', version: '2025-08-07', capacity: 50 }
+]
 
 /**
  * Secrets come from the environment, never from this file.
