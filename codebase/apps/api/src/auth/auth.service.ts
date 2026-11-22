@@ -1,3 +1,4 @@
+import type { Tx } from "../prisma/tx.js";
 import {
   BadRequestException,
   ConflictException,
@@ -405,10 +406,7 @@ export class AuthService {
 
   /** Signing out revokes this session only, never the person's others. */
   async signOut(sessionId: string): Promise<void> {
-    await this.prisma.session.updateMany({
-      where: { id: sessionId, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
+    await revoke(this.prisma, { id: sessionId });
   }
 
   private idleDeadline(kind: Subject["kind"]): Date {
@@ -425,11 +423,22 @@ export class AuthService {
    * desk cannot change it. Every change sends the security email the spec
    * asks for, and it is sent after the write: an email about a change that
    * then failed is worse than no email.
+   *
+   * A change revokes every other session the person holds, in the same
+   * transaction. Changing a password is what someone does when they think
+   * it is known, and a change that leaves the other sessions signed in has
+   * not locked anybody out. The session making the change stays, so the
+   * person is not thrown out of the page they are standing on.
+   *
+   * Setting one for the first time revokes nothing. There was no credential
+   * to leak, so signing out the tablet they left open at the counter would
+   * be a cost with no reason behind it.
    */
   async setPassword(
     staffId: string,
     password: string,
     current: string | undefined,
+    sessionId: string,
   ): Promise<void> {
     const staff = await this.prisma.staff.findUniqueOrThrow({
       where: { id: staffId },
@@ -453,10 +462,18 @@ export class AuthService {
       }
     }
 
-    await this.prisma.staff.update({
-      where: { id: staffId },
-      data: { passwordHash: await hashPassword(password), passwordSetAt: new Date() },
-      select: { id: true },
+    const passwordHash = await hashPassword(password);
+    const changing = staff.passwordHash !== null;
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.staff.update({
+        where: { id: staffId },
+        data: { passwordHash, passwordSetAt: new Date() },
+        select: { id: true },
+      });
+      if (changing) {
+        await revokeSessionsOf(tx, staffId, { kind: "others", sessionId });
+      }
     });
 
     await this.mail.send(passwordChangedEmail(staff.email, staff.name));
@@ -468,8 +485,17 @@ export class AuthService {
    * Done by its owner from My account, or by an Administrator from the Users
    * panel — the spec allows both, and both are the recovery path for a
    * forgotten password, since there is deliberately no reset flow.
+   *
+   * Sessions are revoked as they are for a change. From My account the owner
+   * keeps the session they are using; when an Administrator removes it,
+   * every one of the person's sessions ends, so a password removed because
+   * it leaked cannot leave its user signed in.
    */
-  async removePassword(staffId: string, byName: string): Promise<void> {
+  async removePassword(
+    staffId: string,
+    byName: string,
+    scope: RevokeScope,
+  ): Promise<void> {
     const staff = await this.prisma.staff.findUniqueOrThrow({
       where: { id: staffId },
       select: { name: true, email: true, passwordHash: true },
@@ -482,10 +508,13 @@ export class AuthService {
       });
     }
 
-    await this.prisma.staff.update({
-      where: { id: staffId },
-      data: { passwordHash: null, passwordSetAt: null },
-      select: { id: true },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.staff.update({
+        where: { id: staffId },
+        data: { passwordHash: null, passwordSetAt: null },
+        select: { id: true },
+      });
+      await revokeSessionsOf(tx, staffId, scope);
     });
 
     await this.mail.send(
@@ -631,3 +660,46 @@ export interface Subject {
 }
 
 export { SAYS as AUTH_MESSAGES };
+
+/**
+ * Which of a person's sessions a credential change ends.
+ *
+ * Two named cases rather than one id that may be null. "Keep the session I
+ * am standing on" and "keep none" are opposite intents, and encoding both in
+ * one nullable value lets a missing id turn the first into the second
+ * without anything failing.
+ */
+export type RevokeScope =
+  | { kind: "others"; sessionId: string }
+  | { kind: "everywhere" };
+
+function revokeSessionsOf(
+  db: Tx,
+  staffId: string,
+  scope: RevokeScope,
+): Promise<void> {
+  return revoke(
+    db,
+    scope.kind === "others"
+      ? { staffId, id: { not: scope.sessionId } }
+      : { staffId },
+  );
+}
+
+/**
+ * Revoke sessions, the one way this API does it.
+ *
+ * `revokedAt` rather than a delete, for the reason Session gives: "signed out
+ * at" stays answerable. The `revokedAt: null` filter keeps an earlier
+ * sign-out's time rather than overwriting it. `resolve()` already refuses a
+ * revoked session, so the next request on any of them answers 401.
+ */
+async function revoke(
+  db: Tx | PrismaService,
+  where: { id?: string | { not: string }; staffId?: string },
+): Promise<void> {
+  await db.session.updateMany({
+    where: { ...where, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+}

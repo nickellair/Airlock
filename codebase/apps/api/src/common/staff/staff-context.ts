@@ -127,22 +127,27 @@ export function requireAnyPermission(
 }
 
 /**
- * Throws 403 unless the acting staff member holds the role.
+ * Throws 403 unless the acting staff member holds one of the roles.
  *
  * A role is not a permission switch, and a handful of things in the spec are
- * tied to the role rather than to a switch — removing somebody's password,
- * for one. `doing` goes into the message so it says what was refused rather
- * than only that something was.
+ * tied to the role rather than to a switch, removing somebody's password for
+ * one. It takes the set from @app/contracts rather than a literal, so the
+ * admin deciding whether to offer an action and the API deciding whether to
+ * allow it read the same rule. `doing` goes into the message so it says what
+ * was refused rather than only that something was.
  */
-export function requireRole(
+export function requireRoleIn(
   staff: StaffContext,
-  role: Role,
+  roles: ReadonlySet<Role>,
   doing: string,
 ): void {
-  if (staff.role !== role) {
+  if (!roles.has(staff.role)) {
+    const named = [...roles]
+      .map((role) => `${/^[AEIOU]/.test(role) ? "an" : "a"} ${role}`)
+      .join(" or ");
     throw new ForbiddenException({
       code: "forbidden",
-      message: `Only a${role === "Administrator" ? "n" : ""} ${role} can ${doing}.`,
+      message: `Only ${named} can ${doing}.`,
     });
   }
 }

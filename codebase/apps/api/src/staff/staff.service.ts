@@ -13,6 +13,7 @@ import type { Env } from "../config/env.js";
 import { MailSender } from "../mail/mail-sender.js";
 import { invitationEmail } from "../mail/templates.js";
 import { AuthService } from "../auth/auth.service.js";
+import type { StaffContext } from "../common/staff/staff-context.js";
 
 /**
  * Staff account writes.
@@ -107,9 +108,23 @@ export class StaffService {
    * person then signs in with a code)." That is also the only recovery path
    * for a forgotten one, since there is deliberately no reset flow.
    */
-  async removePassword(staffId: string, byName: string): Promise<{ id: string }> {
+  async removePassword(
+    staffId: string,
+    acting: StaffContext,
+  ): Promise<{ id: string }> {
+    // Your own goes through My account, which keeps the session you are
+    // using. Through here it would sign you out mid-click, and it is not
+    // the act this route exists for: an Administrator acting on somebody
+    // else. Refused the way deactivating yourself is.
+    if (staffId === acting.staffId) {
+      throw new ConflictException({
+        code: "conflict",
+        message: "Remove your own password from My account.",
+      });
+    }
+
     await this.require(staffId);
-    await this.auth.removePassword(staffId, byName);
+    await this.auth.removePassword(staffId, acting.name, { kind: "everywhere" });
 
     return { id: staffId };
   }
@@ -157,9 +172,9 @@ export class StaffService {
   async setStatus(
     staffId: string,
     status: StaffStatus,
-    actingStaffId: string,
+    acting: StaffContext,
   ): Promise<{ id: string; status: StaffStatus }> {
-    if (status === "inactive" && staffId === actingStaffId) {
+    if (status === "inactive" && staffId === acting.staffId) {
       throw new ConflictException({
         code: "conflict",
         message: "You cannot deactivate your own account.",

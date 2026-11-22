@@ -12,6 +12,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import {
+  MAY_MANAGE_PASSWORDS,
   newStaffSchema,
   staffInputSchema,
   staffStatusInputSchema,
@@ -22,7 +23,7 @@ import {
 import {
   ActingStaff,
   requirePermission,
-  requireRole,
+  requireRoleIn,
 } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 import { StaffGuard } from "../auth/session.guard.js";
@@ -116,7 +117,7 @@ export class StaffController {
   ) {
     requirePermission(staff, "manageUsers");
 
-    return this.service.setStatus(staffId, body.status, staff.staffId);
+    return this.service.setStatus(staffId, body.status, staff);
   }
 
   /** "Resend invitation", from the Users panel. */
@@ -143,9 +144,13 @@ export class StaffController {
     @ActingStaff() staff: StaffContext,
     @Param("staffId") staffId: string,
   ) {
-    requireRole(staff, "Administrator", "remove a password");
+    // Both, like every other route here needs the switch: the Users screen
+    // is gated on it, so an Administrator without it could hold this
+    // authority with no screen that exposes it.
+    requirePermission(staff, "manageUsers");
+    requireRoleIn(staff, MAY_MANAGE_PASSWORDS, "remove a password");
 
-    return this.service.removePassword(staffId, staff.name);
+    return this.service.removePassword(staffId, staff);
   }
 
   /**

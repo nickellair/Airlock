@@ -140,14 +140,22 @@ export class AuthController {
     @ActingStaff() staff: StaffContext,
     @Body(zodPipe(setPasswordSchema)) body: SetPasswordInput,
   ) {
-    await this.auth.setPassword(staff.staffId, body.password, body.current);
+    await this.auth.setPassword(
+      staff.staffId,
+      body.password,
+      body.current,
+      sessionOf(staff),
+    );
   }
 
   @Delete("me/password")
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(StaffGuard)
   async removePassword(@ActingStaff() staff: StaffContext) {
-    await this.auth.removePassword(staff.staffId, staff.name);
+    await this.auth.removePassword(staff.staffId, staff.name, {
+      kind: "others",
+      sessionId: sessionOf(staff),
+    });
   }
 
   /** Light, Semi-dark or Dark, remembered per person. */
@@ -167,4 +175,18 @@ function contextOf(request: Request): SignInContext {
     userAgent: request.headers["user-agent"] ?? "",
     ip: callerIp(request.headers, request.ip),
   };
+}
+
+/**
+ * The session a My-account request is acting from.
+ *
+ * StaffGuard always sets one; only a stubbed guard in a test leaves it null.
+ * Refusing loudly there is the point: a missing id must never be read as
+ * "keep no session", which would sign the person out of the page they are on.
+ */
+function sessionOf(staff: StaffContext): string {
+  if (!staff.sessionId) {
+    throw new Error("My account acts from a session, and this request has none.");
+  }
+  return staff.sessionId;
 }

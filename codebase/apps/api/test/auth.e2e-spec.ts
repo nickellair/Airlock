@@ -1,7 +1,15 @@
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { App } from "supertest/types.js";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import { CODE_MAX_ATTEMPTS } from "@app/contracts";
 import { MailSender, type MailMessage } from "../src/mail/mail-sender.js";
 import { prisma } from "./prisma-test-client.js";
@@ -537,6 +545,218 @@ describe("authentication", () => {
           where: { email: STAFF, method: "password", succeeded: false },
         }),
       ).toBe(before + 1);
+    });
+  });
+
+  // --- a password change ends the other sessions -------------------------
+
+  /**
+   * Changing a password is what somebody does when they think it is known.
+   * A change that leaves their other sessions signed in has not locked
+   * anybody out, so every change and removal revokes them. The session that
+   * made the change stays; when an Administrator removes a colleague's
+   * password, none of the colleague's do.
+   */
+  describe("a password change ends the other sessions", () => {
+    const PASSWORD = "a long enough password";
+
+    // Owned here rather than inherited. The seed gives the administrator a
+    // password, and setPassword asks for the current one when there is one,
+    // so whether these cases pass must not depend on an earlier case in the
+    // file having removed it. afterAll puts the seeded columns back.
+    beforeEach(async () => {
+      await prisma.staff.update({
+        where: { email: STAFF },
+        data: { passwordHash: null, passwordSetAt: null },
+      });
+    });
+
+    /** A second sign-in for the same person, past the resend window. */
+    async function secondSession(email: string): Promise<string> {
+      await prisma.signInCode.deleteMany({});
+      return signIn(email);
+    }
+
+    const alive = (token: string) =>
+      request(http).get("/auth/me").set("authorization", `Bearer ${token}`);
+
+    it("leaves my other sessions alone when I set one for the first time", async () => {
+      const here = await signIn();
+      const elsewhere = await secondSession(STAFF);
+
+      await request(http)
+        .put("/auth/me/password")
+        .set("authorization", `Bearer ${here}`)
+        .send({ password: PASSWORD })
+        .expect(204);
+
+      // There was no credential to leak, so nothing is signed out.
+      await alive(here).expect(200);
+      await alive(elsewhere).expect(200);
+    });
+
+    it("revokes my other sessions when I change it, and keeps this one", async () => {
+      const here = await signIn();
+      await request(http)
+        .put("/auth/me/password")
+        .set("authorization", `Bearer ${here}`)
+        .send({ password: PASSWORD })
+        .expect(204);
+      const elsewhere = await secondSession(STAFF);
+
+      await request(http)
+        .put("/auth/me/password")
+        .set("authorization", `Bearer ${here}`)
+        .send({ current: PASSWORD, password: "another long password" })
+        .expect(204);
+
+      await alive(here).expect(200);
+      await alive(elsewhere).expect(401);
+    });
+
+    it("revokes my other sessions when I remove it, and keeps this one", async () => {
+      const here = await signIn();
+      await request(http)
+        .put("/auth/me/password")
+        .set("authorization", `Bearer ${here}`)
+        .send({ password: PASSWORD })
+        .expect(204);
+      const elsewhere = await secondSession(STAFF);
+
+      await request(http)
+        .delete("/auth/me/password")
+        .set("authorization", `Bearer ${here}`)
+        .expect(204);
+
+      await alive(here).expect(200);
+      await alive(elsewhere).expect(401);
+    });
+
+    describe("an Administrator removing a colleague's", () => {
+      async function withPassword() {
+        const other = await colleague();
+        await prisma.signInCode.deleteMany({});
+        const token = await signIn(other.email);
+        await request(http)
+          .put("/auth/me/password")
+          .set("authorization", `Bearer ${token}`)
+          .send({ password: PASSWORD })
+          .expect(204);
+        return { other, token };
+      }
+
+      async function forget(staffId: string) {
+        await prisma.session.deleteMany({ where: { staffId } });
+        await prisma.signInEvent.deleteMany({ where: { staffId } });
+        await prisma.signInCode.deleteMany({ where: { staffId } });
+        await prisma.staff.delete({ where: { id: staffId } });
+      }
+
+      it("removes it, signs them out everywhere, and says who did it", async () => {
+        const { other, token } = await withPassword();
+        await prisma.signInCode.deleteMany({});
+        const admin = await signIn();
+        sent.length = 0;
+
+        try {
+          await request(http)
+            .delete(`/staff/${other.id}/password`)
+            .set("authorization", `Bearer ${admin}`)
+            .expect(200);
+
+          const row = await prisma.staff.findUniqueOrThrow({ where: { id: other.id } });
+          expect(row.passwordHash).toBeNull();
+          expect(row.passwordSetAt).toBeNull();
+
+          await alive(token).expect(401);
+          // The Administrator doing it is not signed out by it.
+          await alive(admin).expect(200);
+
+          const email = sent.at(-1)!;
+          expect(email.to).toBe(other.email);
+          expect(email.text).toContain(ACTING.name);
+        } finally {
+          await forget(other.id);
+        }
+      });
+
+      it("refuses the Administrator's own, which belongs to My account", async () => {
+        const admin = await signIn();
+        await request(http)
+          .put("/auth/me/password")
+          .set("authorization", `Bearer ${admin}`)
+          .send({ password: PASSWORD })
+          .expect(204);
+        const me = await prisma.staff.findUniqueOrThrow({ where: { email: STAFF } });
+
+        const { body } = await request(http)
+          .delete(`/staff/${me.id}/password`)
+          .set("authorization", `Bearer ${admin}`)
+          .expect(409);
+
+        expect(body.error.message).toContain("My account");
+        const after = await prisma.staff.findUniqueOrThrow({ where: { id: me.id } });
+        expect(after.passwordHash).not.toBeNull();
+      });
+
+      it("refuses anybody who is not an Administrator", async () => {
+        const { other, token } = await withPassword();
+        const me = await prisma.staff.findUniqueOrThrow({ where: { email: STAFF } });
+
+        try {
+          await request(http)
+            .delete(`/staff/${me.id}/password`)
+            .set("authorization", `Bearer ${token}`)
+            .expect(403);
+        } finally {
+          await forget(other.id);
+        }
+      });
+
+      /**
+       * The route needs the switch as well as the role, like every other
+       * route on the Users screen. An Administrator whose manageUsers was
+       * turned off would otherwise hold this authority with no screen that
+       * exposes it.
+       */
+      it("refuses an Administrator without the manage users switch", async () => {
+        const target = await withPassword();
+        const admin = await prisma.staff.create({
+          data: {
+            name: "Switchless Administrator",
+            email: `switchless-${Date.now()}@example.invalid`,
+            role: "Administrator",
+            permissions: [],
+            status: "active",
+          },
+        });
+        await prisma.signInCode.deleteMany({});
+        const token = await signIn(admin.email);
+
+        try {
+          await request(http)
+            .delete(`/staff/${target.other.id}/password`)
+            .set("authorization", `Bearer ${token}`)
+            .expect(403);
+        } finally {
+          await forget(target.other.id);
+          await forget(admin.id);
+        }
+      });
+
+      it("answers 409 for an account with no password to remove", async () => {
+        const other = await colleague();
+        const admin = await signIn();
+
+        try {
+          await request(http)
+            .delete(`/staff/${other.id}/password`)
+            .set("authorization", `Bearer ${admin}`)
+            .expect(409);
+        } finally {
+          await forget(other.id);
+        }
+      });
     });
   });
 
