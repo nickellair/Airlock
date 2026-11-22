@@ -4,6 +4,7 @@ import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { AssistantTurn } from "@app/contracts";
 import { AssistantModel } from "../src/assistant/model/assistant-model.js";
+import { proseFinding } from "../src/assistant/final-answer.js";
 import { AzureModel } from "../src/assistant/model/azure-model.js";
 import {
   CASES,
@@ -183,6 +184,7 @@ it(`evaluates the assistant on ${CASES.length} cases, ${RUNS_PER_CASE} runs each
 
   const failures: string[] = [];
   const repairs: string[] = [];
+  const details: string[] = [];
   const byGroup = new Map<EvalGroup, { passed: number; scored: number; unscored: number }>();
 
   for (const testCase of CASES) {
@@ -209,14 +211,36 @@ it(`evaluates the assistant on ${CASES.length} cases, ${RUNS_PER_CASE} runs each
       const tools = ((row?.toolCalls ?? []) as { name: string }[]).map((made) => made.name);
       const verdict = row?.verdict ?? "";
       verdicts.push(verdict || "unknown");
+      let problems: string[] = [];
 
       if (turn.status === "unavailable") {
         group.unscored += 1;
       } else {
-        const problems = check(testCase, turn, tools, verdict);
+        problems = check(testCase, turn, tools, verdict);
         group.scored += 1;
         if (problems.length === 0) group.passed += 1;
         else failures.push(`[${testCase.group}] ${testCase.name} (run ${run}): ${problems.join("; ")}`);
+      }
+
+      // What the model actually did, for any run that failed or had its
+      // sentence corrected. Without this a failure names the symptom and
+      // leaves the cause to be guessed. The sentences are the model's own, to
+      // a made-up question, against seed data.
+      if (problems.length > 0 || ["repaired", "fallback", "capped"].includes(verdict)) {
+        const sentences = ((row?.modelOutput ?? []) as { kind?: string; answer?: unknown }[])
+          .filter((step) => step.kind === "final")
+          .map((step) => {
+            const text = (step.answer as { text?: unknown } | null)?.text;
+            if (typeof text !== "string") return "    (an answer that could not be read)";
+            const finding = proseFinding(text);
+            return `    "${text}"${finding ? `  <- ${finding.problem}: "${finding.match}"` : ""}`;
+          });
+        details.push(
+          `[${testCase.group}] ${testCase.name} (run ${run}): ${verdict}, ${turn.status}`,
+          `    lookups: ${tools.join(", ") || "none"}`,
+          `    shown:   ${turn.blocks.map((block) => (block.kind === "notice" ? `notice:${block.code}` : block.kind)).join(", ") || "nothing"}`,
+          ...sentences,
+        );
       }
 
       // Counted turns would run into the daily limit; these are not a client's.
@@ -265,6 +289,7 @@ it(`evaluates the assistant on ${CASES.length} cases, ${RUNS_PER_CASE} runs each
       ? ["", "Sentence verdict per run, where any run was not accepted as written:", ...repairs.map((line) => `  ${line}`)]
       : []),
     ...(failures.length ? ["", "Failures:", ...failures.map((failure) => `  ${failure}`)] : []),
+    ...(details.length ? ["", "What the model did on those runs:", ...details.map((line) => `  ${line}`)] : []),
     "",
   ].join("\n");
 
