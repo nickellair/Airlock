@@ -84,7 +84,11 @@ export function PasswordSection({ hasPassword }: { hasPassword: boolean }) {
             type="password"
             name="password"
             autoComplete="new-password"
-            hint="At least 10 characters. Length is what helps; a symbol is not required."
+            // Only a change ends the other sessions. Setting a first password
+            // leaks nothing, so the API leaves them alone, and so does this.
+            hint={`At least 10 characters. Length is what helps; a symbol is not required.${
+              hasPassword ? " Saving signs you out everywhere else." : ""
+            }`}
             required
             error={errors?.password?.[0]}
           />

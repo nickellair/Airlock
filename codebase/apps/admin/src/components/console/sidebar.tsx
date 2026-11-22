@@ -44,7 +44,14 @@ export interface SidebarCounts {
   products: number;
 }
 
-export function Sidebar({ counts }: { counts: SidebarCounts }) {
+export function Sidebar({
+  counts,
+  showUsers,
+}: {
+  counts: SidebarCounts;
+  /** The Users screen is manageUsers only; offering it to others is a 403. */
+  showUsers: boolean;
+}) {
   const pathname = usePathname();
 
   const groups: NavGroup[] = [
@@ -68,10 +75,14 @@ export function Sidebar({ counts }: { counts: SidebarCounts }) {
         { href: "/products", label: "Products", icon: BoxIcon, count: counts.products },
       ],
     },
-    {
-      heading: "Administration",
-      items: [{ href: "/users", label: "Users", icon: ShieldIcon }],
-    },
+    ...(showUsers
+      ? [
+          {
+            heading: "Administration",
+            items: [{ href: "/users", label: "Users", icon: ShieldIcon }],
+          },
+        ]
+      : []),
   ];
 
   function isActive(href: string) {

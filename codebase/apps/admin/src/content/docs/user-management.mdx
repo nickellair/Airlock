@@ -42,6 +42,10 @@ turned on or off for that person, whatever their role.
 | Update Order Status | Acknowledge, dispatch and deliver orders |
 | Manage Users | Add staff, change their roles and permissions, deactivate them |
 
+Users itself is behind the last of these: it appears in the sidebar only for
+someone with Manage Users switched on. Everyone else looks after their own
+account from **My account**.
+
 These are what each role starts with:
 
 | | Administrator | Sales | Operations |
@@ -82,8 +86,15 @@ Once you have one, the sign-in screen offers it as an alternative. The emailed
 code still works, always. Forgotten your password? Sign in with a code and
 change it.
 
-An Administrator can **remove** somebody's password from their page in Users.
-Removing it does not lock them out. They go back to signing in with a code.
+Changing or removing your password signs you out on every other device. The
+one you are using stays signed in.
+
+An Administrator with Manage Users can **remove** somebody's password from their
+page in Users.
+Removing it does not lock them out, but it does sign them out everywhere, so a
+password that may have leaked stops working at once. They go back to signing
+in with a code. Your own password is managed from **My account**, not from
+your page in Users.
 
 ## Invitations and turning people off
 

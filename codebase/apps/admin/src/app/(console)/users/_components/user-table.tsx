@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { DateText } from "@/components/ui/date-text";
-import { listStaff, type StaffRow } from "@/lib/data";
+import type { StaffRow } from "@/lib/data";
 import { RoleBadge } from "./role-badge";
 
 const COLUMNS: Column<StaffRow>[] = [
@@ -55,9 +55,11 @@ const COLUMNS: Column<StaffRow>[] = [
   },
 ];
 
-export async function UserTable() {
-  const staff = await listStaff();
-
+/**
+ * Given its rows rather than reading them: the page reads the list beside
+ * the session check so that neither waits on the other.
+ */
+export function UserTable({ staff }: { staff: StaffRow[] }) {
   return (
     <Card>
       <DataTable

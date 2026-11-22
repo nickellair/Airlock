@@ -22,13 +22,18 @@ export function SignInPanel({
   invitedAt,
   lastSignInAt,
   mayRemovePassword,
+  isSelf,
+  notice,
 }: {
   staffId: string;
   hasPassword: boolean;
   invitedAt?: string;
   lastSignInAt?: string;
-  /** Administrator only; the API enforces it too. */
+  /** Administrator only, never on yourself; the API enforces both. */
   mayRemovePassword: boolean;
+  isSelf: boolean;
+  /** Why the last removal did nothing, when it did nothing. */
+  notice?: string;
 }) {
   const [state, resend, pending] = useActionState(resendInvitationAction, IDLE);
 
@@ -42,6 +47,12 @@ export function SignInPanel({
           </Badge>
         </span>
 
+        {isSelf && (
+          <ButtonLink href="/account" variant="ghost" size="sm">
+            Manage in My account
+          </ButtonLink>
+        )}
+
         {hasPassword && mayRemovePassword && (
           <ButtonLink
             href={`/users?user=${staffId}&confirm=remove-password`}
@@ -53,6 +64,12 @@ export function SignInPanel({
           </ButtonLink>
         )}
       </div>
+
+      {notice && (
+        <p role="status" className="text-xs text-muted">
+          {notice}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-muted">

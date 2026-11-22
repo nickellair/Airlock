@@ -92,7 +92,19 @@ const GAP = 16;
 /** How far the spotlight is cut outside the control it lights. */
 const PAD = 6;
 
-export function Walkthrough() {
+export function Walkthrough({
+  showUsers,
+}: {
+  /** Whether the sidebar offers Users, which the last stop points at. */
+  showUsers: boolean;
+}) {
+  /**
+   * The Users stop goes with the Users link. The sidebar offers that only to
+   * someone with the Manage Users switch, and a stop pointing at a screen
+   * that would answer "You do not have access" is worse than no stop.
+   */
+  const steps = showUsers ? STEPS : STEPS.filter((stop) => stop.target !== "/users");
+
   /**
    * Whether this browser has seen the tour, read the way React wants an
    * external store read: the server snapshot says "seen", so nothing renders
@@ -112,6 +124,7 @@ export function Walkthrough() {
   const card = useRef<HTMLDivElement>(null);
 
   const open = (unseen && !dismissed) || replaying;
+  const current = steps[step]!;
 
   useLayoutEffect(() => {
     function replay() {
@@ -133,7 +146,7 @@ export function Walkthrough() {
 
     function place() {
       const target = document.querySelector<HTMLElement>(
-        `[data-tour="${STEPS[step]!.target}"]`,
+        `[data-tour="${current.target}"]`,
       );
       const spot = hole.current;
       const callout = card.current;
@@ -168,7 +181,7 @@ export function Walkthrough() {
     place();
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
-  }, [open, step]);
+  }, [open, current]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -188,8 +201,7 @@ export function Walkthrough() {
 
   if (!open) return null;
 
-  const current = STEPS[step]!;
-  const last = step === STEPS.length - 1;
+  const last = step === steps.length - 1;
 
   return (
     <>
@@ -224,7 +236,7 @@ export function Walkthrough() {
         className="fixed z-50 w-[min(22rem,calc(100vw-2rem))] rounded-card border border-border bg-card p-5 text-ink shadow-lg"
       >
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-          Step {step + 1} of {STEPS.length}
+          Step {step + 1} of {steps.length}
         </p>
 
         <h2
@@ -237,7 +249,7 @@ export function Walkthrough() {
 
         <div className="mt-5 flex items-center justify-between gap-3">
           <span className="flex gap-1.5" aria-hidden="true">
-            {STEPS.map((entry, index) => (
+            {steps.map((entry, index) => (
               <span
                 key={entry.target}
                 className={cn(

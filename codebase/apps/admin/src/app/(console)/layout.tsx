@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { ConsoleSidebar } from "./_components/console-sidebar";
 import { ConsoleTopBar } from "./_components/console-top-bar";
-import { Walkthrough } from "@/components/console/walkthrough";
+import { ConsoleWalkthrough } from "./_components/console-walkthrough";
 
 /**
  * The console shell: sidebar, header, scrolling content.
@@ -29,8 +29,11 @@ export default function ConsoleLayout({ children }: LayoutProps<"/">) {
       </div>
 
       {/* Console-wide, so it introduces the panel whichever page you land on
-          after signing in. It draws nothing until it has read localStorage. */}
-      <Walkthrough />
+          after signing in. It draws nothing until it has read localStorage,
+          and its stops depend on the session, hence the boundary. */}
+      <Suspense fallback={null}>
+        <ConsoleWalkthrough />
+      </Suspense>
     </div>
   );
 }

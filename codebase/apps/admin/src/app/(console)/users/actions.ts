@@ -164,18 +164,33 @@ export async function resendInvitationAction(
 /**
  * An Administrator removes somebody's password.
  *
- * A redirect-style action for the confirm dialog, which posts a plain form.
- * The role check is the API's — this one is not a permission switch, and
- * checking it here as well would be a second place to get it wrong.
+ * A redirect-style action for the confirm dialog, which posts a plain form,
+ * so the outcome travels in the URL: when nothing was removed, the panel is
+ * reopened with a notice saying why, above a password row that now shows
+ * what is true. Every such case is a page that was already out of date when
+ * the button was pressed.
+ *
+ * Whose password it is, this decides itself, because the API answers 409 for
+ * "your own" and for "there is none" alike. The role check stays the API's.
  */
 export async function removeStaffPasswordAction(
   formData: FormData,
 ): Promise<void> {
-  await requireSession();
-
+  const session = await requireManageUsers();
   const staffId = String(formData.get("staffId") ?? "");
-  await removeStaffPassword(staffId);
+
+  let notice: string | undefined;
+  if (!session) {
+    notice = "not-allowed";
+  } else if (staffId === session.id) {
+    notice = "own-password";
+  } else {
+    const result = await removeStaffPassword(staffId);
+    if (!result.ok) notice = result.reason;
+  }
 
   revalidatePath("/users");
-  redirect(`/users?user=${staffId}`);
+  redirect(
+    notice ? `/users?user=${staffId}&notice=${notice}` : `/users?user=${staffId}`,
+  );
 }

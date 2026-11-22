@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { Permission, SessionUser, SignInRecord, Staff } from "@app/contracts";
 import { ApiError, api } from "@/lib/api/client";
@@ -11,10 +12,17 @@ import { sessionToken } from "./token";
  * has no opinion about credentials — it reads `/auth/me` and hands back a
  * `Staff`. That was the shape the development stand-in returned too, which
  * is why nothing above this changed when authentication became real.
+ *
+ * Memoised for the request with React's `cache`. The sidebar, the top bar
+ * and most pages each ask who is signed in, and each used to be its own
+ * round trip to `/auth/me`, with the API bumping the session's last-seen
+ * time on every one of them. Now the first caller in a render starts the
+ * read and the rest share it. Nothing is kept between requests: `cache`
+ * lives for one render, so a revoked session is still noticed on the next.
  */
 export type Session = Staff;
 
-export async function getSession(): Promise<Session | null> {
+export const getSession = cache(async (): Promise<Session | null> => {
   if (!(await sessionToken())) return null;
 
   try {
@@ -31,7 +39,7 @@ export async function getSession(): Promise<Session | null> {
     if (error instanceof ApiError && error.status === 401) return null;
     throw error;
   }
-}
+});
 
 /**
  * For pages that cannot render without a signed-in staff member.

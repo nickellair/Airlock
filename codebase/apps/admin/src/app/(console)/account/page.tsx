@@ -63,7 +63,7 @@ async function RemovalConfirm({
   return (
     <ConfirmDialog
       title="Remove your password?"
-      body="You will sign in with a 6-digit code instead, and we will email you about the change. You can set a new password at any time."
+      body="You will sign in with a 6-digit code instead, and we will email you about the change. Any other device you are signed in on is signed out. You can set a new password at any time."
       confirmLabel="Remove password"
       returnHref="/account"
       action={removePasswordAndReturn}

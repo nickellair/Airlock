@@ -156,6 +156,28 @@ export async function maybe<T>(work: Promise<T>): Promise<T | null> {
 }
 
 /**
+ * For a read that runs beside the session check rather than after it, so a
+ * gated screen costs no extra round trip. The API refuses the read to anyone
+ * the gate is about to turn away, and that refusal is the gate's answer, not
+ * a failure: the screen shows its own sentence and never looks at the null.
+ *
+ * 401 is swallowed as well as 403. A missing session rejects every read at
+ * once, and `requireSession` must be the one that decides what happens next,
+ * by redirecting, rather than whichever read happened to land first. A 500
+ * still throws.
+ */
+export async function unlessRefused<T>(work: Promise<T>): Promise<T | null> {
+  try {
+    return await work;
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
  * A multipart upload: spreadsheets and photos.
  *
  * Separate from `call` because the content-type must be left alone — fetch

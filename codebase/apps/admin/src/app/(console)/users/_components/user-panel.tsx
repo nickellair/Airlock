@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { MAY_MANAGE_PASSWORDS } from "@app/contracts";
 import { ButtonLink } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/overlay";
 import { getStaff, listStaffSignIns } from "@/lib/data/staff";
@@ -18,12 +19,28 @@ import { UserForm } from "./user-form";
  * read on this panel that grows without bound, and the form above it should
  * not wait on it.
  */
+/**
+ * Why a removal posted from this panel did nothing, carried back in the URL
+ * by `removeStaffPasswordAction`: the confirm dialog posts a plain form and
+ * has nowhere else to answer. Anything it does not name is ignored.
+ */
+const PASSWORD_NOTICE: Record<string, (name: string) => string> = {
+  "own-password": () => "Your own password is managed from My account.",
+  "no-password": (name) =>
+    `${name} has no password to remove. They already sign in with a code.`,
+  "not-allowed": () =>
+    "Only an Administrator with Manage Users can remove a password.",
+};
+
 export async function UserPanel({
   staffId,
   session,
+  notice,
 }: {
   staffId: string;
   session: Session;
+  /** A `PASSWORD_NOTICE` key from the URL, when a removal did nothing. */
+  notice?: string;
 }) {
   const member = await getStaff(staffId);
 
@@ -92,7 +109,11 @@ export async function UserPanel({
           hasPassword={member.hasPassword}
           invitedAt={member.invitedAt}
           lastSignInAt={member.lastSignInAt}
-          mayRemovePassword={session.role === "Administrator"}
+          // Never your own from here: My account removes it and keeps the
+          // session you are using, and the API refuses it on this route.
+          mayRemovePassword={MAY_MANAGE_PASSWORDS.has(session.role) && !isSelf}
+          isSelf={isSelf}
+          notice={notice ? PASSWORD_NOTICE[notice]?.(member.name) : undefined}
         />
 
         <Suspense fallback={<div className="h-24" />}>

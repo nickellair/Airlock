@@ -3,8 +3,10 @@ import { PlusIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Toolbar } from "@/components/ui/toolbar";
-import { requireSession } from "@/lib/auth/session";
-import { getStaff } from "@/lib/data/staff";
+import { EmptyState } from "@/components/ui/empty-state";
+import { unlessRefused } from "@/lib/api/client";
+import { can, requireSession, type Session } from "@/lib/auth/session";
+import { getStaff, listStaff } from "@/lib/data/staff";
 import { ExportMenu } from "@/components/domain/transfer/export-menu";
 import { TableSkeleton } from "../_components/section-skeleton";
 import { removeStaffPasswordAction, setStaffStatusAction } from "./actions";
@@ -19,6 +21,44 @@ import { UserTable } from "./_components/user-table";
  * history across everybody. The per-person history is on the user panel.
  */
 export default function UsersPage({ searchParams }: PageProps<"/users">) {
+  return (
+    // Its own boundary: the switch check reads the session, and an uncached
+    // read above one stops the route prerendering.
+    <Suspense fallback={<TableSkeleton title="" rows={3} />}>
+      <Gated searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+/**
+ * The screen is Manage Users only. The sidebar no longer offers it to anyone
+ * else, but a typed or bookmarked URL still arrives here, and the API's 403
+ * would otherwise surface as the error page rather than a sentence.
+ *
+ * The list is read beside the session rather than after it, as it was before
+ * the gate existed, so the gate costs no round trip. The API refuses the list
+ * to exactly the people the gate turns away, so a refused list and a missing
+ * switch are one answer, given once.
+ */
+async function Gated({
+  searchParams,
+}: {
+  searchParams: PageProps<"/users">["searchParams"];
+}) {
+  const [session, staff] = await Promise.all([
+    requireSession(),
+    unlessRefused(listStaff()),
+  ]);
+
+  if (!can(session, "manageUsers") || staff === null) {
+    return (
+      <EmptyState
+        title="You do not have access to Users."
+        hint="Managing staff accounts needs the Manage Users switch. Ask an Administrator if you need it."
+      />
+    );
+  }
+
   return (
     <div>
       <Toolbar className="justify-end">
@@ -37,12 +77,10 @@ export default function UsersPage({ searchParams }: PageProps<"/users">) {
         </div>
       </Toolbar>
 
-      <Suspense fallback={<TableSkeleton title="" rows={3} />}>
-        <UserTable />
-      </Suspense>
+      <UserTable staff={staff} />
 
       <Suspense fallback={null}>
-        <Overlays searchParams={searchParams} />
+        <Overlays searchParams={searchParams} session={session} />
       </Suspense>
     </div>
   );
@@ -50,17 +88,18 @@ export default function UsersPage({ searchParams }: PageProps<"/users">) {
 
 async function Overlays({
   searchParams,
+  session,
 }: {
   searchParams: PageProps<"/users">["searchParams"];
+  session: Session;
 }) {
   const params = await searchParams;
   const user = typeof params.user === "string" ? params.user : undefined;
   const confirm = typeof params.confirm === "string" ? params.confirm : undefined;
+  const notice = typeof params.notice === "string" ? params.notice : undefined;
 
   if (user === "new") return <AddUserDialog />;
   if (!user) return null;
-
-  const session = await requireSession();
 
   if (confirm === "deactivate" || confirm === "activate") {
     const member = await getStaff(user);
@@ -92,22 +131,27 @@ async function Overlays({
    * The spec's "If set, an Administrator can Remove password (the person
    * then signs in with a code)." Confirmed because it changes how somebody
    * gets into their account, and they are not the one doing it.
+   *
+   * Only a colleague's, and only one that is set. A page left open or a
+   * bookmark can still ask for anything else, and that lands on the panel,
+   * where the password row shows what is true now.
    */
   if (confirm === "remove-password") {
     const member = await getStaff(user);
-    if (!member || !member.hasPassword) return null;
 
-    return (
-      <ConfirmDialog
-        title="Remove this password?"
-        body={`${member.name} will sign in with an emailed code instead, and we will email them about the change. They can set a new password themselves in My account.`}
-        confirmLabel="Remove password"
-        returnHref={`/users?user=${user}`}
-        action={removeStaffPasswordAction}
-        hidden={{ staffId: user }}
-      />
-    );
+    if (member?.hasPassword && member.id !== session.id) {
+      return (
+        <ConfirmDialog
+          title="Remove this password?"
+          body={`${member.name} is signed out everywhere and will sign in with an emailed code instead. We will email them about the change, and they can set a new password themselves in My account.`}
+          confirmLabel="Remove password"
+          returnHref={`/users?user=${user}`}
+          action={removeStaffPasswordAction}
+          hidden={{ staffId: user }}
+        />
+      );
+    }
   }
 
-  return <UserPanel staffId={user} session={session} />;
+  return <UserPanel staffId={user} session={session} notice={notice} />;
 }
