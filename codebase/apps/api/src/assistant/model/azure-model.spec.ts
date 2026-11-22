@@ -68,6 +68,7 @@ describe("what is sent", () => {
     await model.respond(request());
 
     expect(sent[0]?.body).toMatchObject({
+      reasoning: { effort: "low" },
       model: "assistant",
       store: false,
       parallel_tool_calls: false,

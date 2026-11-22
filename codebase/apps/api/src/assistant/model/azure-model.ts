@@ -28,6 +28,18 @@ const TOKEN_SCOPE = "https://ai.azure.com/.default";
  */
 const CALL_TIMEOUT_MS = 15_000;
 
+/**
+ * How hard the model thinks before each step.
+ *
+ * The first evaluation ran at the default and a turn that fills the cart,
+ * three steps, took 9 to 20 seconds against a 20 second limit: one such turn
+ * in three ran out of time. Each step here is a small decision, which lookup
+ * or which cards, and does not need long thought. "low" and not "minimal",
+ * because choosing the right lookup is the one thing that must not get worse.
+ * Change it only with an evaluation run either side.
+ */
+const REASONING_EFFORT = "low";
+
 /** A single attempt. Short enough that a retry still fits in the step. */
 const ATTEMPT_TIMEOUT_MS = 8_000;
 
@@ -108,6 +120,7 @@ export class AzureModel extends AssistantModel {
           tool_choice: request.allowTools ? "auto" : "none",
           parallel_tool_calls: false,
           store: false,
+          reasoning: { effort: REASONING_EFFORT },
           include: ["reasoning.encrypted_content"],
           ...(request.answerSchema
             ? {
