@@ -44,6 +44,9 @@ from this environment.
 - **A trap worth recording:** Microsoft's sample writes
   `disableLocalAuth: allowKeys`, which reads the wrong way round and leaves
   keys enabled. The template uses the literal `true`.
+- **Verified on 22 Nov**, see [the quota entry](2026-11-20-assistant-model-quota.md):
+  this role works for the Responses API. What follows is kept as the record
+  of what was unknown at the time.
 - **Not verified:** three Microsoft pages name three different roles for
   this. This one is the narrowest whose definition covers the Responses API.
   If the first call from the container is refused with a 401 that names the

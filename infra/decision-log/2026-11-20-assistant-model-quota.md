@@ -49,6 +49,33 @@ strict function schemas, and whether those models support it was not checked.
   right lookups reliably enough to put in front of clients.
 - **Status:** ⏳ Deferred
 
+## First calls, 21 and 22 Nov
+
+Three calls were made, each proving more than the last.
+
+| Call | Made as | Result |
+|---|---|---|
+| A plain request to the Responses API | The engineer, through `az login` | HTTP 200 |
+| The adapter's own request, twice, replaying the model's first output | The engineer | A lookup asked for, then a final answer in the expected structure. 3.1 s and 4.2 s |
+| A real turn, `POST /me/assistant/turns` on the deployed API, signed in as a pilot client | The API's managed identity | `ok`, with the product card from the database |
+
+What this settles from [the 15 Nov entry](2026-11-15-assistant-model.md):
+- `Cognitive Services OpenAI User` covers the Responses API, for a user and
+  for the managed identity. The fallback role is not needed.
+- The token scope `https://ai.azure.com/.default` is accepted.
+- `gpt-5-mini` is offered for Global Standard on an account in UAE North.
+- Azure accepts strict function schemas, the structured answer format, and
+  the replay of earlier output with `store: false`.
+
+What it raised:
+- **Latency.** Two calls took about seven seconds. A turn with three lookups
+  is four calls against a 20 second limit. `gpt-5-mini` is a reasoning model
+  and the adapter leaves its reasoning effort at the default. Decide from the
+  evaluation's latency figures whether to lower it.
+- **The first real reply showed an account card nobody asked for.** The
+  prompt's rule on fixed prices began "If asked", which the model read as
+  covering any price question. Reworded on 22 Nov (prompt `2026-11-22.1`).
+
 ## Open questions
 - Whether quota for `gpt-5.6-luna` appears on conversion, or has to be
   requested. Check with the same command after converting:
@@ -57,7 +84,8 @@ strict function schemas, and whether those models support it was not checked.
   role's cover of the Responses API, the role ids, and the ingress timeout.
 
 ## Next steps
-- [ ] Deploy the infrastructure as Owner, with `gpt-5-mini` in the parameters
-- [ ] Confirm the first call from the API container succeeds
+- [x] Deploy the infrastructure as Owner, with `gpt-5-mini` in the parameters
+      (21 Nov, deployment `assistant-model-20261121`)
+- [x] Confirm the first call from the API container succeeds (22 Nov, see below)
 - [ ] Run the evaluation against `gpt-5-mini`
 - [ ] After Pay-As-You-Go: add `gpt-5.6-luna`, evaluate both, choose
