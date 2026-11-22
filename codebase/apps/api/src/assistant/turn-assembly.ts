@@ -41,7 +41,7 @@ export function assembleTurn(input: {
   const blocks: AssistantBlock[] = [];
 
   if (text === null) blocks.push(notice("fallback"));
-  else if (text.trim()) blocks.push({ kind: "text", text: text.trim() });
+  else if (tidySentence(text)) blocks.push({ kind: "text", text: tidySentence(text) });
 
   for (const ref of new Set(answer.show)) {
     const block = tools.blocks.get(ref);
@@ -71,6 +71,21 @@ export function assembleTurn(input: {
     ...(proposal ? { cartProposal: proposal } : {}),
     chips: answer.chips.filter((chip) => assistantChipSchema.safeParse(chip).success),
   });
+}
+
+/**
+ * The model's sentence as the app may show it.
+ *
+ * The product's copy never uses an em dash, and the model's sentence is shown
+ * as copy, so one the model writes becomes a comma. It changes punctuation
+ * only: the sentence has already passed the check for figures, and nothing
+ * here can add a word.
+ */
+export function tidySentence(text: string): string {
+  return text
+    .replace(/\s*\u2014\s*/g, ", ")
+    .replace(/,\s*,/g, ",")
+    .trim();
 }
 
 /**

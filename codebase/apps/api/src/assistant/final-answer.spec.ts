@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { proseProblem } from "./final-answer.js";
+import { proseProblem,
+  proseFinding,
+} from "./final-answer.js";
+import { REPAIR_PROMPT, repairPrompt } from "./system-prompt.js";
 
 /**
  * The check on the assistant's own sentences.
@@ -49,5 +52,34 @@ describe("proseProblem", () => {
 
   it("rejects a digit in any script", () => {
     expect(proseProblem("That is ٩٩ per carton.")).toBe("digit");
+  });
+});
+
+describe("proseFinding", () => {
+  it("names the words that caused the problem, so a repair can be asked for precisely", () => {
+    expect(proseFinding("I cannot offer a discount on that.")).toEqual({
+      problem: "money_word",
+      match: "discount",
+    });
+    expect(proseFinding("There is no invoice for it.")).toEqual({
+      problem: "retired_word",
+      match: "invoice",
+    });
+  });
+
+  it("finds nothing in a sentence that may be shown", () => {
+    expect(proseFinding("Here is your price for that.")).toBeNull();
+  });
+});
+
+describe("repairPrompt", () => {
+  it("quotes the offending words back to the model", () => {
+    const prompt = repairPrompt({ problem: "money_word", match: "discount" });
+    expect(prompt).toContain('"discount"');
+    expect(prompt).toContain("money");
+  });
+
+  it("falls back to the general request when the answer could not be read", () => {
+    expect(repairPrompt(null)).toBe(REPAIR_PROMPT);
   });
 });

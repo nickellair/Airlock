@@ -4,6 +4,7 @@ import {
   finalAnswerSchema,
   proseProblem,
   type FinalAnswer,
+  proseFinding,
 } from "./final-answer.js";
 import {
   ModelUnavailableError,
@@ -14,7 +15,7 @@ import {
 } from "./model/assistant-model.js";
 import {
   PROMPT_VERSION,
-  REPAIR_PROMPT,
+  repairPrompt,
   SYSTEM_PROMPT,
   contextBlock,
 } from "./system-prompt.js";
@@ -192,7 +193,11 @@ export async function runTurn(
       // One chance to say it again without the figure, outside the four.
       input.push(
         ...step.replay.map((item): ModelInputItem => ({ type: "provider", item })),
-        { type: "message", role: "system", text: REPAIR_PROMPT },
+        {
+          type: "message",
+          role: "system",
+          text: repairPrompt(answer.success ? proseFinding(answer.data.text) : null),
+        },
       );
       const retry = await ask(input, false);
       const repaired =

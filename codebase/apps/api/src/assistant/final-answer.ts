@@ -107,13 +107,35 @@ const RETIRED_WORDS = /\b(invoices?|picklists?)\b/i;
  * card. A sentence that trips this is replaced, and the cards still stand.
  */
 export function proseProblem(text: string): ProseProblem | null {
-  if (text.length > MAX_TEXT_CHARS) return "too_long";
-  if (/\p{N}/u.test(text)) return "digit";
-  if (NON_LATIN_LETTER.test(text)) return "not_english";
-  if (NUMBER_WORDS.test(text) || FRACTIONS.test(text)) return "number_word";
-  if (MONEY_WORDS.test(text)) return "money_word";
-  if (REFERENCES.test(text)) return "reference";
-  if (STATUS_WORDS.test(text)) return "status_word";
-  if (RETIRED_WORDS.test(text)) return "retired_word";
+  return proseFinding(text)?.problem ?? null;
+}
+
+/** The checks, in the order they are applied. The first to match is reported. */
+const CHECKS: [ProseProblem, RegExp][] = [
+  ["digit", /\p{N}+/u],
+  ["not_english", NON_LATIN_LETTER],
+  ["number_word", NUMBER_WORDS],
+  ["number_word", FRACTIONS],
+  ["money_word", MONEY_WORDS],
+  ["reference", REFERENCES],
+  ["status_word", STATUS_WORDS],
+  ["retired_word", RETIRED_WORDS],
+];
+
+/**
+ * The problem, and the piece of the sentence that caused it.
+ *
+ * The piece is what makes a second attempt worth asking for. Told only that
+ * "a figure or a detail" was wrong, a model that wrote "I can't offer a
+ * discount" has no way to know which word to drop, and writes it again.
+ */
+export function proseFinding(text: string): { problem: ProseProblem; match: string } | null {
+  if (text.length > MAX_TEXT_CHARS) return { problem: "too_long", match: "" };
+
+  for (const [problem, pattern] of CHECKS) {
+    const found = pattern.exec(text);
+    if (found) return { problem, match: found[0] };
+  }
+
   return null;
 }
