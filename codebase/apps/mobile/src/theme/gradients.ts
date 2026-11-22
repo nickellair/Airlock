@@ -45,6 +45,13 @@ export const gradients = {
     colors: ["#c8a24a", "#b08a35"] as const,
     ...ANGLE_135,
   },
+  /** The Acme Assistant: linear-gradient(165deg,#0b3d2e 0%,#0a3527 55%,#072318 100%) */
+  assistant: {
+    colors: ["#0b3d2e", "#0a3527", "#072318"] as const,
+    locations: [0, 0.55, 1] as const,
+    start: { x: 0.37, y: 0.02 },
+    end: { x: 0.63, y: 0.98 },
+  },
   /** Secondary emphasis: the assistant card, the profile card. */
   greenCta: {
     colors: ["#0b3d2e", "#0f4f3b"] as const,

@@ -6,6 +6,7 @@ import { useFonts } from "expo-font";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CartProvider } from "@/lib/cart/cart-context";
+import { AssistantProvider } from "@/lib/assistant/assistant-context";
 import { ApiError } from "@/lib/api/failure";
 import { FONT_MAP } from "@/lib/fonts";
 import { colors } from "@/theme";
@@ -61,57 +62,67 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
-        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-          {/* Every header is green and both full-screen treatments are dark, so
-          the status bar is light everywhere and no screen overrides it.
-          Note StatusBarProps has no backgroundColor/translucent (RN 0.88
-          removed them from StatusBar outright).
-          The android bar is configured by the expo-status-bar config plugin. */}
-          <StatusBar style="light" />
-          <ToastHost>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: colors.cream },
-              }}
-            >
-              <Stack.Screen name="index" options={{ animation: "fade" }} />
-
-              {/* Pushed, not presented as a modal: the design slides it in from
-              the right and gives it its own full-bleed green header, which a
-              modal's inset card would gutter at the top. */}
-              <Stack.Screen
-                name="address"
-                options={{ animation: "slide_from_right" }}
-              />
-
-              {/* A full-screen takeover with no way to swipe back out: an order
-              that has been placed cannot be un-placed by a gesture. */}
-              <Stack.Screen
-                name="order-placed"
-                options={{
-                  presentation: "fullScreenModal",
-                  animation: "fade",
-                  gestureEnabled: false,
+        <AssistantProvider>
+          <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+            {/* Every header is green and both full-screen treatments are dark, so
+            the status bar is light everywhere and no screen overrides it.
+            Note StatusBarProps has no backgroundColor/translucent (RN 0.88
+            removed them from StatusBar outright).
+            The android bar is configured by the expo-status-bar config plugin. */}
+            <StatusBar style="light" />
+            <ToastHost>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: colors.cream },
                 }}
-              />
+              >
+                <Stack.Screen name="index" options={{ animation: "fade" }} />
 
-              {/* The same treatment, for the same reason. Acme reducing an order
-              changes what the client is paying, so it gets the one interruption
-              this app allows rather than a notice they can scroll past. It is
-              shown once per change per device; the order itself keeps the
-              detail permanently. */}
-              <Stack.Screen
-                name="revision-notice"
-                options={{
-                  presentation: "fullScreenModal",
-                  animation: "fade",
-                  gestureEnabled: false,
-                }}
-              />
-            </Stack>
-          </ToastHost>
-        </SafeAreaProvider>
+                {/* Pushed, not presented as a modal: the design slides it in from
+                the right and gives it its own full-bleed green header, which a
+                modal's inset card would gutter at the top. */}
+                <Stack.Screen
+                  name="address"
+                  options={{ animation: "slide_from_right" }}
+                />
+
+                {/* A full-screen takeover with no way to swipe back out: an order
+                that has been placed cannot be un-placed by a gesture. */}
+                <Stack.Screen
+                  name="order-placed"
+                  options={{
+                    presentation: "fullScreenModal",
+                    animation: "fade",
+                    gestureEnabled: false,
+                  }}
+                />
+
+                {/* The same treatment, for the same reason. Acme reducing an order
+                changes what the client is paying, so it gets the one interruption
+                this app allows rather than a notice they can scroll past. It is
+                shown once per change per device; the order itself keeps the
+                detail permanently. */}
+                <Stack.Screen
+                  name="revision-notice"
+                  options={{
+                    presentation: "fullScreenModal",
+                    animation: "fade",
+                    gestureEnabled: false,
+                  }}
+                />
+                {/* The Acme Assistant. A takeover over the tabs, but one the client
+                can swipe or press back out of: closing it loses nothing, because
+                the conversation lives in AssistantProvider and anything it added
+                is already in the cart. */}
+                <Stack.Screen
+                  name="assistant"
+                  options={{ presentation: "fullScreenModal", animation: "fade" }}
+                />
+              </Stack>
+            </ToastHost>
+          </SafeAreaProvider>
+        </AssistantProvider>
       </CartProvider>
     </QueryClientProvider>
   );

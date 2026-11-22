@@ -1,7 +1,12 @@
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from "react";
 import { DEMO_CART, type CartLine, type ShopProduct } from "@/lib/data";
 import { usesApi } from "@/lib/config";
-import { cartReducer, itemCountOf, quantityOf } from "./cart-state";
+import {
+  cartReducer,
+  itemCountOf,
+  quantityOf,
+  type ProposedLine,
+} from "./cart-state";
 
 /**
  * The cart, bound to React.
@@ -31,6 +36,8 @@ interface CartValue {
   decrease: (productId: string) => void;
   remove: (productId: string) => void;
   clear: () => void;
+  /** Takes in an Acme Assistant proposal. Only ever adds or raises. */
+  applyProposal: (lines: readonly ProposedLine[]) => void;
 }
 
 const CartContext = createContext<CartValue | null>(null);
@@ -58,6 +65,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       decrease: (productId: string) => dispatch({ type: "decrease", productId }),
       remove: (productId: string) => dispatch({ type: "remove", productId }),
       clear: () => dispatch({ type: "clear" }),
+      applyProposal: (proposed: readonly ProposedLine[]) =>
+        dispatch({ type: "merge", lines: proposed }),
     }),
     [],
   );

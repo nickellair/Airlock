@@ -49,6 +49,18 @@ export const SCREEN_STATES: ScreenGroup[] = [
     ],
   },
   {
+    title: "Acme Assistant",
+    states: [
+      { href: "/assistant", label: "Live", note: "Answers from the stand-in under the demo" },
+      { href: "/assistant?state=transcript", label: "A conversation", note: "Price, cart, order, account, off topic" },
+      { href: "/assistant?state=typing", label: "Waiting for a reply" },
+      { href: "/assistant?state=failed-offline", label: "Not sent · offline" },
+      { href: "/assistant?state=failed-timeout", label: "No answer came back" },
+      { href: "/assistant?state=limited", label: "Daily limit reached" },
+      { href: "/assistant?state=unavailable", label: "Assistant unavailable" },
+    ],
+  },
+  {
     title: "Cart",
     states: [
       { href: "/cart", label: "Ready", note: "AED 1,843.80 · 12 items" },

@@ -1,6 +1,7 @@
 import {
   orderTotals,
   statusStep,
+  type AssistantOrder,
   type Order,
   type OrderRevision,
   type OrderTotals,
@@ -82,6 +83,27 @@ export function orderCard(order: Order): OrderCardVM {
     preview: order.lines
       .slice(0, 3)
       .map((l) => ({ quantity: l.quantity, name: l.name })),
+  };
+}
+
+/**
+ * An order the Acme Assistant showed, as the order card draws it.
+ *
+ * The assistant's order carries no history, so it never shows the "items
+ * short" flag; a revision comes as its own card under it instead.
+ */
+export function assistantOrderCard(order: AssistantOrder): OrderCardVM {
+  return {
+    revised: false,
+    shortItems: 0,
+    reference: order.reference,
+    status: order.status,
+    placedAt: order.placedAt,
+    addressLabel: order.addressLabel,
+    itemCount: order.lines.reduce((n, l) => n + l.quantity, 0),
+    estimatedTotalFils: order.totals.totalFils,
+    preview: order.lines.slice(0, 3).map((l) => ({ quantity: l.quantity, name: l.name })),
+    ...(order.soNumber ? { soNumber: order.soNumber } : {}),
   };
 }
 

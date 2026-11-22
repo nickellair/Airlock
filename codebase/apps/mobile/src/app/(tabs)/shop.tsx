@@ -333,8 +333,8 @@ export default function Shop() {
 /**
  * The zero-results state.
  *
- * The spec's copy points at the Acme Assistant, which is inert this phase — so
- * it is kept, and a working escape route is added beside it. A zero-results
+ * The spec's copy points at the Acme Assistant, which the ✨ in the header
+ * opens, and a working escape route sits beside it. A zero-results
  * screen with no way forward is the one state most often left as a dead end,
  * and browsing is the alternative actually available here.
  */

@@ -1,6 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Address, Order, PlaceOrderInput } from "@app/contracts";
+import {
+  assistantTurnSchema,
+  type Address,
+  type AssistantTurn,
+  type AssistantTurnRequest,
+  type Order,
+  type PlaceOrderInput,
+} from "@app/contracts";
 import { apiRequest } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/failure";
 import { readSessionClient } from "@/lib/auth/session";
 import { usesApi } from "@/lib/config";
 import {
@@ -11,6 +19,7 @@ import {
   getOrders,
   type ShopProduct,
 } from "@/lib/data";
+import { fakeAssistantTurn } from "@/lib/data/assistant-fake";
 
 /**
  * Every read and write the screens do, as hooks.
@@ -152,4 +161,57 @@ export function usePlaceOrder() {
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orders"] }),
   });
+}
+
+/**
+ * How long the app waits for the Acme Assistant before giving up.
+ *
+ * The server gives a turn twenty seconds and answers "unavailable" itself
+ * when that runs out, so this is a margin over that for the network, not a
+ * second deadline on the model. Reaching it means the answer was lost on the
+ * way back, which is why the app says "No answer came back" and not "Not
+ * sent": the message may well have arrived.
+ */
+export const ASSISTANT_TIMEOUT_MS = 25_000;
+
+const MALFORMED = "That reply couldn't be shown. Try again.";
+
+/**
+ * One message to the Acme Assistant.
+ *
+ * Every reply is checked against the contract before a screen sees it. A
+ * reply that does not parse is refused whole: its cards carry prices and
+ * quantities, and a card the app cannot read is one it must not show.
+ *
+ * `signal` lets the caller abandon a reply, as signing out does.
+ */
+export async function askAssistant(
+  request: AssistantTurnRequest,
+  signal?: AbortSignal,
+): Promise<AssistantTurn> {
+  if (!usesApi) return fakeAssistantTurn(request);
+
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, ASSISTANT_TIMEOUT_MS);
+  signal?.addEventListener("abort", abort);
+
+  try {
+    const raw = await apiRequest<unknown>("/me/assistant/turns", {
+      method: "POST",
+      body: request,
+      signal: controller.signal,
+    });
+    const parsed = assistantTurnSchema.safeParse(raw);
+
+    if (!parsed.success) throw new ApiError(MALFORMED, "malformed");
+    return parsed.data;
+  } catch (error) {
+    // A body that is not JSON at all fails inside apiRequest's parse.
+    if (error instanceof SyntaxError) throw new ApiError(MALFORMED, "malformed");
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  }
 }

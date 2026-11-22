@@ -68,4 +68,10 @@ export interface OrderCardVM {
   revised: boolean;
   /** How many items Acme could not supply in full. Zero when none. */
   shortItems: number;
+  /**
+   * Acme's sales order number, once entered. Only the Acme Assistant's order card
+   * sets it, because "what is the SO number" is a question it answers; the
+   * Orders list leaves it to the order's own screen.
+   */
+  soNumber?: string;
 }

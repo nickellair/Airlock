@@ -56,6 +56,8 @@ export const colors = {
   /** The sign-in footer: the dimmest step that still clears WCAG AA (4.60:1
    * on `green`). Anything darker fails, which is why this is not dimmer. */
   onGreenFooter: "#8aa598",
+  /** The Acme Assistant's own sentences, on the dark chat. From the prototype. */
+  onGreenText: "#dce8e2",
 
   /** The gold gradient's end stop. Note this is NOT goldDk. */
   goldGradientEnd: "#b08a35",
@@ -94,6 +96,8 @@ export const colors = {
     panelOnDark: "rgba(255,255,255,0.08)",
     /** The count badge sitting on a category tile. */
     greenBadge: "rgba(11,61,46,0.90)",
+    /** The client's own messages in the Acme Assistant chat. */
+    goldBubble: "rgba(200,162,74,0.20)",
   },
 } as const;
 

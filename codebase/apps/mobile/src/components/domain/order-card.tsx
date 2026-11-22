@@ -67,6 +67,12 @@ export function OrderCard({ order, totalLines, onPress }: Props) {
           </View>
         ) : null}
 
+        {order.soNumber ? (
+          <Text variant="metaStrong" color={colors.ink}>
+            SO number {order.soNumber}
+          </Text>
+        ) : null}
+
         <Divider variant="dashed" />
 
         <View style={styles.lines}>

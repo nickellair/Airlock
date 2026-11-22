@@ -19,3 +19,4 @@ export { TextField } from "./text-field";
 export { SearchField } from "./search-field";
 export { CodeInput } from "./code-input";
 export { ToastHost, useToast } from "./toast";
+export { TypingDots } from "./typing-dots";

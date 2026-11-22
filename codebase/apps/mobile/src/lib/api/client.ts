@@ -19,10 +19,16 @@ interface Options {
    * endpoints, which are what a caller uses to obtain one.
    */
   authenticated?: boolean;
+  /**
+   * Aborts the request. Aborting is how a caller puts a time limit on a call
+   * that can be slow, which the Acme Assistant's can: an aborted request fails
+   * as `timeout`, not `offline`, because the network may have been fine.
+   */
+  signal?: AbortSignal;
 }
 
 export async function apiRequest<T>(path: string, options: Options = {}): Promise<T> {
-  const { method = "GET", body, authenticated = true } = options;
+  const { method = "GET", body, authenticated = true, signal } = options;
   const token = authenticated ? await readToken() : null;
 
   let response: Response;
@@ -35,8 +41,12 @@ export async function apiRequest<T>(path: string, options: Options = {}): Promis
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     });
   } catch {
+    if (signal?.aborted) {
+      throw new ApiError("No answer came back. Try again.", "timeout");
+    }
     // fetch rejects only when the request never got an answer, so this is a
     // reachability problem rather than anything the person did.
     throw new ApiError("Can't reach Acme right now. Check your connection.", "offline");

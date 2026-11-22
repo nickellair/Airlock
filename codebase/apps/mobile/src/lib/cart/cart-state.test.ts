@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { cartReducer, itemCountOf, minimumFor, quantityOf } from "./cart-state";
+import {
+  cartReducer,
+  itemCountOf,
+  mergeProposal,
+  minimumFor,
+  quantityOf,
+} from "./cart-state";
 import type { CartLine, ShopProduct } from "@/lib/data";
 
 function product(productId: string, moq?: number): ShopProduct {
@@ -170,5 +176,80 @@ describe("helpers", () => {
   it("falls back to one when a product has no MOQ", () => {
     expect(minimumFor(PLAIN)).toBe(1);
     expect(minimumFor(MIN_FIVE)).toBe(5);
+  });
+});
+
+describe("taking in an Acme Assistant proposal", () => {
+  const OTHER = product("other");
+
+  it("raises a line that is lower than proposed", () => {
+    const next = mergeProposal([lineOf(PLAIN, 2)], [{ product: PLAIN, quantity: 5 }]);
+    expect(next).toEqual([lineOf(PLAIN, 5)]);
+  });
+
+  it("never lowers a line that is higher than proposed", () => {
+    const next = mergeProposal([lineOf(PLAIN, 9)], [{ product: PLAIN, quantity: 5 }]);
+    expect(next[0]?.quantity).toBe(9);
+  });
+
+  it("refreshes the product row even when the quantity stays", () => {
+    const repriced = { ...PLAIN, clientPriceFils: 2_000 };
+    const next = mergeProposal([lineOf(PLAIN, 9)], [{ product: repriced, quantity: 5 }]);
+    expect(next[0]?.product.clientPriceFils).toBe(2_000);
+  });
+
+  it("leaves a line the proposal does not mention exactly as it was", () => {
+    const untouched = lineOf(OTHER, 3);
+    const next = mergeProposal([untouched], [{ product: PLAIN, quantity: 1 }]);
+    expect(next[0]).toBe(untouched);
+  });
+
+  it("appends a new line at no less than its minimum", () => {
+    const next = mergeProposal([], [{ product: MIN_FIVE, quantity: 2 }]);
+    expect(next).toEqual([lineOf(MIN_FIVE, 5)]);
+  });
+
+  it("never removes a line, and an empty proposal changes nothing", () => {
+    const lines = [lineOf(PLAIN, 1), lineOf(OTHER, 2)];
+    expect(mergeProposal(lines, [])).toBe(lines);
+    expect(mergeProposal(lines, [{ product: PLAIN, quantity: 1 }])).toHaveLength(2);
+  });
+
+  it("changes nothing the second time the same proposal is taken in", () => {
+    const proposal = [{ product: PLAIN, quantity: 4 }, { product: MIN_FIVE, quantity: 1 }];
+    const once = mergeProposal([lineOf(OTHER, 1)], proposal);
+    expect(mergeProposal(once, proposal)).toBe(once);
+  });
+
+  it("keeps the object of a line that ends as it was", () => {
+    const kept = lineOf(PLAIN, 9);
+    const next = mergeProposal([kept], [
+      { product: PLAIN, quantity: 5 },
+      { product: OTHER, quantity: 1 },
+    ]);
+    expect(next[0]).toBe(kept);
+    expect(next).toHaveLength(2);
+  });
+
+  it("takes the larger quantity when a product is proposed twice", () => {
+    const next = mergeProposal([], [
+      { product: PLAIN, quantity: 4 },
+      { product: PLAIN, quantity: 2 },
+    ]);
+    expect(next).toEqual([lineOf(PLAIN, 4)]);
+  });
+
+  it("is the reducer's merge action", () => {
+    const next = cartReducer([lineOf(PLAIN, 1)], {
+      type: "merge",
+      lines: [{ product: PLAIN, quantity: 3 }],
+    });
+    expect(next[0]?.quantity).toBe(3);
+  });
+
+  it("does not modify the cart it was given", () => {
+    const lines = [lineOf(PLAIN, 1)];
+    mergeProposal(lines, [{ product: PLAIN, quantity: 3 }]);
+    expect(lines[0]?.quantity).toBe(1);
   });
 });

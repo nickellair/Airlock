@@ -31,9 +31,15 @@ import { formatAed } from "@/lib/format";
 export function OrderRevisionNotice({
   revision,
   reference,
+  onContact = () => router.push("/account/contact"),
 }: {
   revision: OrderRevision;
   reference: string;
+  /**
+   * Where Contact Acme goes. Pushed by default; the Acme Assistant replaces its
+   * own modal instead, or Contact would open underneath it.
+   */
+  onContact?: () => void;
 }) {
   return (
     <View style={styles.notice}>
@@ -120,7 +126,7 @@ export function OrderRevisionNotice({
         style={styles.contact}
         accessibilityRole="button"
         accessibilityLabel={`Contact Acme about order ${reference}`}
-        onPress={() => router.push("/account/contact")}
+        onPress={onContact}
       >
         <MessageIcon size={14} color={colors.green} />
         <Text variant="button" color={colors.green}>

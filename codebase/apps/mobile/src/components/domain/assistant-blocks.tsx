@@ -1,0 +1,263 @@
+import { StyleSheet, View } from "react-native";
+import type { AssistantBlock, AssistantNoticeCode, AssistantTurn } from "@app/contracts";
+import { Card, PressableScale, Text } from "@/components/ui";
+import { AddressCard } from "./address-card";
+import { AssistantSays } from "./assistant-bubble";
+import { AssistantCartCard } from "./assistant-cart-card";
+import { AssistantProductCard } from "./assistant-product-card";
+import { OrderCard } from "./order-card";
+import { OrderRevisionNotice } from "./order-revision-notice";
+import { colors, hitSlopFor, radii, space } from "@/theme";
+import { assistantOrderCard } from "@/lib/data";
+import {
+  ACCOUNT_CARD,
+  ADDRESSES_CARD,
+  CONTACT_LINK,
+  TRY_AGAIN,
+  moqLines,
+  noticeText,
+} from "@/lib/assistant/copy";
+
+/** Where a card's link goes. The screen leaves its modal to get there. */
+export type Leave = (href: "/cart" | "/shop" | "/account/contact" | `/orders/${string}`) => void;
+
+interface Props {
+  turn: AssistantTurn;
+  /** The newest reply with a cart proposal, whose card gets the button. */
+  liveCart: boolean;
+  /** Offered on an "unavailable" reply, to send the same message again. */
+  onResend?: () => void;
+  leave: Leave;
+}
+
+/** Drawn inside the cart card when there is a proposal, so not on their own. */
+const ON_THE_CART: ReadonlySet<AssistantNoticeCode> = new Set([
+  "moq_raised",
+  "mov_shortfall",
+  "no_longer_available",
+]);
+
+/**
+ * One reply from the Acme Assistant: its sentence, then its cards.
+ *
+ * The order is the server's. A notice's words are the app's (see copy.ts);
+ * the server only says which notice applies. Notices about the cart are drawn
+ * on the cart card when there is one, beside the figures they are about.
+ */
+export function AssistantReply({ turn, liveCart, onResend, leave }: Props) {
+  const proposal = turn.cartProposal;
+
+  // One link to Contact Acme per reply, under the last notice that asks for it.
+  // The daily limit comes with "see contact" as well, and two identical links
+  // stacked one above the other read as a mistake.
+  const contactAt = turn.blocks.findLastIndex(
+    (block) => block.kind === "notice" && noticeText(block.code, turn)?.contact === true,
+  );
+
+  return (
+    <View style={styles.reply}>
+      {turn.blocks.map((block, index) =>
+        proposal && block.kind === "notice" && ON_THE_CART.has(block.code) ? null : (
+          <Block
+            key={`${block.kind}-${index}`}
+            block={block}
+            turn={turn}
+            contactLink={index === contactAt}
+            onResend={onResend}
+            leave={leave}
+          />
+        ),
+      )}
+
+      {proposal ? (
+        <AssistantCartCard
+          proposal={proposal}
+          raised={moqLines(proposal)}
+          onReview={liveCart ? () => leave("/cart") : undefined}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+function Block({
+  block,
+  turn,
+  contactLink,
+  onResend,
+  leave,
+}: {
+  block: AssistantBlock;
+  turn: AssistantTurn;
+  contactLink: boolean;
+  onResend?: () => void;
+  leave: Leave;
+}) {
+  switch (block.kind) {
+    case "text":
+      return <AssistantSays text={block.text} />;
+
+    case "product":
+      return <AssistantProductCard product={block.product} />;
+
+    case "order":
+      return (
+        <OrderCard
+          order={assistantOrderCard(block.order)}
+          totalLines={block.order.lines.length}
+          onPress={() => leave(`/orders/${block.order.reference}`)}
+        />
+      );
+
+    case "revision":
+      return (
+        <Card style={styles.panel}>
+          <OrderRevisionNotice
+            revision={block.revision}
+            reference={block.reference}
+            onContact={() => leave("/account/contact")}
+          />
+        </Card>
+      );
+
+    case "addresses":
+      return (
+        <View style={styles.stack}>
+          <Text variant="eyebrow" color={colors.goldSoft}>
+            {ADDRESSES_CARD.title}
+          </Text>
+          {block.addresses.map((address) => (
+            <AddressCard key={address.id} address={address} />
+          ))}
+        </View>
+      );
+
+    case "account":
+      return (
+        <Card style={styles.panel}>
+          <Text variant="eyebrow" color={colors.muted}>
+            {ACCOUNT_CARD.title}
+          </Text>
+          {block.accountManagerName || block.paymentTerms ? (
+            <>
+              {block.accountManagerName ? (
+                <Row label={ACCOUNT_CARD.manager} value={block.accountManagerName} />
+              ) : null}
+              {block.paymentTerms ? (
+                <Row label={ACCOUNT_CARD.terms} value={block.paymentTerms} />
+              ) : null}
+            </>
+          ) : (
+            <Text variant="body" color={colors.muted}>
+              {ACCOUNT_CARD.empty}
+            </Text>
+          )}
+        </Card>
+      );
+
+    case "notice":
+      return (
+        <Notice
+          code={block.code}
+          turn={turn}
+          contactLink={contactLink}
+          onResend={onResend}
+          leave={leave}
+        />
+      );
+  }
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.row}>
+      <Text variant="micro" color={colors.muted}>
+        {label}
+      </Text>
+      <Text variant="bodyStrong" color={colors.ink}>
+        {value}
+      </Text>
+    </View>
+  );
+}
+
+function Notice({
+  code,
+  turn,
+  contactLink,
+  onResend,
+  leave,
+}: {
+  code: AssistantNoticeCode;
+  turn: AssistantTurn;
+  /** Whether this notice carries the reply's one Contact Acme link. */
+  contactLink: boolean;
+  onResend?: () => void;
+  leave: Leave;
+}) {
+  const notice = noticeText(code, turn);
+  if (!notice) return null;
+  const contact = notice.contact === true && contactLink;
+
+  if (notice.quiet) {
+    return (
+      <Text variant="micro" color={colors.onGreenFaint} style={styles.quiet}>
+        {notice.text}
+      </Text>
+    );
+  }
+
+  return (
+    <View style={styles.notice}>
+      <Text variant="body" color={colors.onGreenBody}>
+        {notice.text}
+      </Text>
+      {contact || (notice.retry && onResend) ? (
+        <View style={styles.links}>
+          {notice.retry && onResend ? (
+            <Link label={TRY_AGAIN} onPress={onResend} />
+          ) : null}
+          {contact ? (
+            <Link label={CONTACT_LINK} onPress={() => leave("/account/contact")} />
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function Link({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={hitSlopFor(18)}
+    >
+      <Text variant="metaStrong" color={colors.gold}>
+        {label}
+      </Text>
+    </PressableScale>
+  );
+}
+
+const styles = StyleSheet.create({
+  reply: { gap: space.sm, alignSelf: "stretch" },
+  stack: { gap: space.sm },
+  panel: { padding: space.md, gap: space.sm },
+  row: { gap: 1 },
+  notice: {
+    alignSelf: "flex-start",
+    maxWidth: "88%",
+    gap: space.sm,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: radii.card,
+    borderBottomLeftRadius: radii.badge,
+    borderWidth: 1,
+    borderColor: colors.alpha.hairlineOnGreen,
+    backgroundColor: colors.alpha.panelOnDark,
+  },
+  links: { flexDirection: "row", gap: space.lg },
+  quiet: { textAlign: "center", paddingHorizontal: space.lg },
+});
