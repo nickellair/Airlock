@@ -49,7 +49,7 @@ are filled by airlock from the client's own records.
   that states a figure is thrown away before the client sees it, and the cards still stand.
 - The cards are: a **product** (name, packing, the client's price), an **order** (status,
   SO number, lines, total), a **change** Acme made to an order, the client's **addresses**,
-  their **account** details, and the **cart** card with its Place order button.
+  their **account** details, and the **cart** card, which leads to the Cart screen.
 - Short fixed notices cover the rest, such as "The minimum for this item is 6 units, so
   I've added 6" and "Add AED 64.00 more to place your order". airlock writes those from
   the cart, with the right amounts.
@@ -72,13 +72,16 @@ or in a notice.
 > **Client:** Add 5 cartons of whole chicken to my Karama order
 > **Assistant:** Those are in your cart to review.
 > *Cart card: **5 × Whole Chicken** (10 x 1kg / carton) at AED 118.00 · subtotal
-> **AED 590.00** before VAT · [ Place order ]*
+> **AED 590.00** before VAT · [ Review and place order ]*
 > *[ Review cart ]*
 
-The confirmation is shown as a **mini cart card** inside the chat: items and estimated
-total, with a big **Place order** button. The client chooses the address and places the
-order themselves. Nothing is sent until they tap it, and the assistant never says an order
-has been placed.
+The items go into the cart as the reply appears, and the tab badge updates at once. The
+chat shows a **mini cart card**: what was added, the subtotal before VAT and any shortfall.
+Its button, **Review and place order**, closes the chat onto the Cart screen, where the
+client chooses the address and places the order, exactly as for an order built by hand.
+The chat itself never places an order, and the assistant never says one has been placed.
+(Decided 22 Nov 2026, see the
+[chat screen entry](../decision-log/2026-11-22-assistant-chat-screen.md).)
 
 ## How it builds an order
 
@@ -89,21 +92,21 @@ never get a different answer from the chat than from the Cart screen.
 2. It applies the **minimum quantity (MOQ)**, counted in units. If the client asks for less,
    it **rounds up and says so**: "The minimum for this item is 6 units, so I've added 6."
    It does not stop to ask first.
-3. It asks which **address** the order is for, unless the client has only one or already
-   said.
-4. It shows the mini cart card: items, address and subtotal.
-5. If the subtotal is below the **Minimum Order Value** (AED 300 for every client, measured
+3. It puts the items in the cart and shows the mini cart card: items and subtotal. The
+   **address** is chosen on the Cart screen.
+4. If the subtotal is below the **Minimum Order Value** (AED 300 for every client, measured
    before VAT), it **states the shortfall**: "Add AED 45 more to place your order." The
-   **Place order** button stays disabled until the cart reaches it. The assistant still adds
-   the items, and it does not choose products to close the gap on its own.
-6. The client taps **Place order**.
+   Cart screen's **Place order** button stays disabled until the cart reaches it. The
+   assistant still adds the items, and it does not choose products to close the gap on its
+   own.
+5. The client taps **Review and place order**, then **Place order** on the Cart screen.
 
 **Below the minimum order value**
 
 > **Client:** Add 2 cartons of whole chicken
 > **Assistant:** Those are in your cart. It needs a little more before you can place it.
 > *Cart card: **2 × Whole Chicken** at AED 118.00 · subtotal **AED 236.00** before VAT ·
-> [ Place order ] disabled*
+> [ Review and place order ]*
 > *Notice: Add **AED 64.00 more** to place your order.*
 > *[ Browse my products ] [ Review cart ]*
 

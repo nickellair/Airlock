@@ -145,4 +145,5 @@ everything decided since its product page was written.
 - [x] Settle the assistant's backend architecture and record it under `infra/decision-log/`
       (see `infra/decision-log/2026-11-15-assistant-model.md`)
 - [ ] Update product/02-core-concepts and 03-customer-app (Cart) for the closed MOV questions
-- [ ] Build the chat screen and remove the "coming soon" line from the two entry points
+- [x] Build the chat screen and remove the "coming soon" line from the two entry points
+      (22 Nov, see [the chat screen entry](2026-11-22-assistant-chat-screen.md))
