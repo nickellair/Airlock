@@ -12,7 +12,9 @@ export type StaffResult =
         | "email-taken"
         | "cannot-deactivate-self"
         | "not-allowed"
-        | "no-password";
+        | "no-password"
+        | "own-password"
+        | "invalid-password";
     };
 
 export async function addStaff(input: {
@@ -77,13 +79,30 @@ export async function resendInvitation(staffId: string): Promise<StaffResult> {
 /**
  * Remove somebody's password, leaving the code as their way in.
  *
- * Administrator only, enforced by the API. It is also the only recovery path
- * for a forgotten password, since the spec gives us no reset flow.
+ * Administrator only, enforced by the API. Resetting it, below, is the other
+ * way an Administrator helps somebody who has forgotten theirs.
  */
 export async function removeStaffPassword(staffId: string): Promise<StaffResult> {
   return asResult(
     api.delete<{ id: string }>(`/staff/${staffId}/password`),
     { 404: "not-found", 403: "not-allowed", 409: "no-password" },
+    staffId,
+  );
+}
+
+/**
+ * Reset somebody's password to one an Administrator typed twice.
+ *
+ * Administrator only, enforced by the API, which also checks the two match.
+ * A 409 here can only mean the account is your own.
+ */
+export async function resetStaffPassword(
+  staffId: string,
+  input: { password: string; confirm: string },
+): Promise<StaffResult> {
+  return asResult(
+    api.put<{ id: string }>(`/staff/${staffId}/password`, input),
+    { 400: "invalid-password", 404: "not-found", 403: "not-allowed", 409: "own-password" },
     staffId,
   );
 }

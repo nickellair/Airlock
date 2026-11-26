@@ -3,12 +3,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { permissionSchema, roleSchema } from "@app/contracts";
+import { permissionSchema, resetPasswordSchema, roleSchema } from "@app/contracts";
 import { requireSession } from "@/lib/auth/session";
 import {
   addStaff,
   removeStaffPassword,
   resendInvitation,
+  resetStaffPassword,
   setStaffStatus,
   updateStaff,
 } from "@/lib/data/staff.mutations";
@@ -193,4 +194,51 @@ export async function removeStaffPasswordAction(
   redirect(
     notice ? `/users?user=${staffId}&notice=${notice}` : `/users?user=${staffId}`,
   );
+}
+
+const RESET_REFUSED = {
+  "own-password": "Change your own password from My account.",
+  "not-allowed": "Only an Administrator with Manage Users can reset a password.",
+  "not-found": "That user no longer exists.",
+  "invalid-password": "Check the highlighted fields.",
+} as const;
+
+function resetRefusal(reason: string): string {
+  return reason in RESET_REFUSED
+    ? RESET_REFUSED[reason as keyof typeof RESET_REFUSED]
+    : "That did not work. Try again.";
+}
+
+/**
+ * An Administrator resets somebody's password to one they typed twice.
+ *
+ * A form in a dialog rather than a confirm, so it answers through
+ * `useActionState` and errors land under the field they belong to. On
+ * success the panel reopens with a notice, as removal does.
+ */
+export async function resetStaffPasswordAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const session = await requireManageUsers();
+  if (!session) return actionError(RESET_REFUSED["not-allowed"]);
+
+  const staffId = String(formData.get("staffId") ?? "");
+  if (staffId === session.id) return actionError(RESET_REFUSED["own-password"]);
+
+  const parsed = resetPasswordSchema.safeParse({
+    password: formData.get("password"),
+    confirm: formData.get("confirm"),
+  });
+  if (!parsed.success) {
+    return actionError("Check the highlighted fields.", fieldErrors(parsed.error));
+  }
+
+  const result = await resetStaffPassword(staffId, parsed.data);
+  if (!result.ok) {
+    return actionError(resetRefusal(result.reason));
+  }
+
+  revalidatePath("/users");
+  redirect(`/users?user=${staffId}&notice=password-reset`);
 }

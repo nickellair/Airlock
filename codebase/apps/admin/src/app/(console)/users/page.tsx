@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { MAY_MANAGE_PASSWORDS } from "@app/contracts";
 import { PlusIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -11,6 +12,7 @@ import { ExportMenu } from "@/components/domain/transfer/export-menu";
 import { TableSkeleton } from "../_components/section-skeleton";
 import { removeStaffPasswordAction, setStaffStatusAction } from "./actions";
 import { AddUserDialog } from "./_components/add-user-dialog";
+import { ResetPasswordDialog } from "./_components/reset-password-dialog";
 import { UserPanel } from "./_components/user-panel";
 import { UserTable } from "./_components/user-table";
 
@@ -150,6 +152,20 @@ async function Overlays({
           hidden={{ staffId: user }}
         />
       );
+    }
+  }
+
+  /**
+   * Acme's reset: an Administrator types the new password twice (decision log,
+   * 26 Nov 2026). Offered whether or not one is set, never on your own, and
+   * only to an Administrator. The API enforces all three; this only decides
+   * whether a stale link opens the dialog or lands on the panel.
+   */
+  if (confirm === "reset-password" && MAY_MANAGE_PASSWORDS.has(session.role)) {
+    const member = await getStaff(user);
+
+    if (member && member.id !== session.id) {
+      return <ResetPasswordDialog staffId={member.id} name={member.name} />;
     }
   }
 

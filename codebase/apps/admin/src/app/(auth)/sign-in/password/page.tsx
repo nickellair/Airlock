@@ -9,9 +9,9 @@ export const metadata = { title: "Sign in with a password — airlock Admin" };
  * The optional password branch.
  *
  * A password is admin-panel only and only works for staff who set one in My
- * account; everyone else is told so and sent back to the code. There is
- * deliberately no "forgot password" flow — the code *is* the recovery path,
- * which is also why a password can be removed but never reset.
+ * account or had one reset by an Administrator; everyone else is told so and
+ * sent back to the code. There is deliberately no "forgot password" flow
+ * here: the code *is* the recovery path.
  */
 export default function PasswordSignInPage({
   searchParams,

@@ -12,9 +12,9 @@ import { setPasswordAction } from "../actions";
 /**
  * The optional password (spec §8): set, change or remove.
  *
- * "Optional" is the important word. A code is the normal way in and the only
- * recovery path, so there is no reset flow here and nothing is lost by
- * removing one — which is why Remove is offered plainly rather than hidden
+ * "Optional" is the important word. A code is the normal way in and the
+ * recovery path, so there is no "forgot password" flow here and nothing is
+ * lost by removing one, which is why Remove is offered plainly rather than hidden
  * behind a warning. The spec asks for a security email on every change, and
  * the API sends it.
  */

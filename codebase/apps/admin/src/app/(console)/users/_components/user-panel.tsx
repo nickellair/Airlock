@@ -12,17 +12,18 @@ import { UserForm } from "./user-form";
  * One staff account.
  *
  * A password is shown but never set here: it is optional, admin-panel only,
- * and chosen by its owner in My account. An Administrator can remove one,
- * which is the recovery path the spec gives instead of a reset flow.
+ * and normally chosen by its owner in My account. An Administrator can
+ * remove one, or reset it to one they type twice (decision log, 26 Nov 2026).
  *
  * The sign-in history is behind its own Suspense boundary: it is the one
  * read on this panel that grows without bound, and the form above it should
  * not wait on it.
  */
 /**
- * Why a removal posted from this panel did nothing, carried back in the URL
- * by `removeStaffPasswordAction`: the confirm dialog posts a plain form and
- * has nowhere else to answer. Anything it does not name is ignored.
+ * What a password removal or reset posted from this panel did, carried back
+ * in the URL by `removeStaffPasswordAction` (why it did nothing) and
+ * `resetStaffPasswordAction` (that it worked): both end in a redirect and
+ * have nowhere else to answer. Anything it does not name is ignored.
  */
 const PASSWORD_NOTICE: Record<string, (name: string) => string> = {
   "own-password": () => "Your own password is managed from My account.",
@@ -30,6 +31,8 @@ const PASSWORD_NOTICE: Record<string, (name: string) => string> = {
     `${name} has no password to remove. They already sign in with a code.`,
   "not-allowed": () =>
     "Only an Administrator with Manage Users can remove a password.",
+  "password-reset": (name) =>
+    `Password reset. ${name} has been signed out everywhere and emailed about it.`,
 };
 
 export async function UserPanel({
@@ -109,9 +112,9 @@ export async function UserPanel({
           hasPassword={member.hasPassword}
           invitedAt={member.invitedAt}
           lastSignInAt={member.lastSignInAt}
-          // Never your own from here: My account removes it and keeps the
-          // session you are using, and the API refuses it on this route.
-          mayRemovePassword={MAY_MANAGE_PASSWORDS.has(session.role) && !isSelf}
+          // Never your own from here: My account changes or removes it and
+          // keeps the session you are using, and the API refuses it here.
+          mayManagePassword={MAY_MANAGE_PASSWORDS.has(session.role) && !isSelf}
           isSelf={isSelf}
           notice={notice ? PASSWORD_NOTICE[notice]?.(member.name) : undefined}
         />

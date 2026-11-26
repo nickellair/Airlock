@@ -12,16 +12,17 @@ import { resendInvitationAction } from "../actions";
  * How one staff member gets in: the spec's Password, Resend invitation and
  * Sign-in history block.
  *
- * Nothing here sets a password. Only its owner can do that, from My account
- * — an Administrator can remove one, which is the recovery path, but giving
- * somebody a password they did not choose would mean Acme knowing it.
+ * An Administrator can remove a colleague's password, leaving the code as
+ * their way in, or reset it to one they type twice. Acme asked for the reset
+ * knowing it means Acme knows that password until its owner changes it
+ * (decision log, 26 Nov 2026). Your own is managed from My account.
  */
 export function SignInPanel({
   staffId,
   hasPassword,
   invitedAt,
   lastSignInAt,
-  mayRemovePassword,
+  mayManagePassword,
   isSelf,
   notice,
 }: {
@@ -29,10 +30,10 @@ export function SignInPanel({
   hasPassword: boolean;
   invitedAt?: string;
   lastSignInAt?: string;
-  /** Administrator only, never on yourself; the API enforces both. */
-  mayRemovePassword: boolean;
+  /** Remove and Reset: Administrator only, never on yourself; the API enforces both. */
+  mayManagePassword: boolean;
   isSelf: boolean;
-  /** Why the last removal did nothing, when it did nothing. */
+  /** What the last removal or reset did, when the panel has something to say. */
   notice?: string;
 }) {
   const [state, resend, pending] = useActionState(resendInvitationAction, IDLE);
@@ -53,15 +54,27 @@ export function SignInPanel({
           </ButtonLink>
         )}
 
-        {hasPassword && mayRemovePassword && (
-          <ButtonLink
-            href={`/users?user=${staffId}&confirm=remove-password`}
-            variant="ghost"
-            size="sm"
-            scroll={false}
-          >
-            Remove password
-          </ButtonLink>
+        {mayManagePassword && (
+          <div className="flex items-center gap-1">
+            {hasPassword && (
+              <ButtonLink
+                href={`/users?user=${staffId}&confirm=remove-password`}
+                variant="ghost"
+                size="sm"
+                scroll={false}
+              >
+                Remove password
+              </ButtonLink>
+            )}
+            <ButtonLink
+              href={`/users?user=${staffId}&confirm=reset-password`}
+              variant="ghost"
+              size="sm"
+              scroll={false}
+            >
+              Reset password
+            </ButtonLink>
+          </div>
         )}
       </div>
 
