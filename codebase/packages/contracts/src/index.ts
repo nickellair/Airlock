@@ -33,3 +33,4 @@ export * from "./import.js";
 export * from "./export.js";
 export * from "./photo.js";
 export * from "./assistant.js";
+export * from "./notification.js";
