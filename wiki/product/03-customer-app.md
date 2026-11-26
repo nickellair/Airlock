@@ -149,8 +149,10 @@ Tap a card to open the **order detail**:
 
 **Empty:** "📦 No orders yet. Your orders will appear here."
 
-> When Acme updates an order, the change must show up straight away. A push notification
-> ("AC-841205 has been dispatched") is a nice touch; confirm with Acme.
+> When Acme updates an order, the change must show up straight away, and the client gets a
+> push notification on their phone for each stage ("AC-841205 has been dispatched").
+> Confirmed by Acme on 26 Nov 2026: see
+> [the decision](../decision-log/2026-11-26-order-push-notifications.md).
 
 ---
 

@@ -82,6 +82,9 @@ new rather than aligned with an existing page.
 - **Consequence to accept:** a client who does not open the app is not told. The permanent
   notice on the order is what makes that recoverable.
 - **Status:** ✅ Agreed
+- **Superseded in part, 26 Nov 2026:** Acme has since confirmed push. The "no push" half no
+  longer holds; see [the push notifications entry](2026-11-26-order-push-notifications.md).
+  The in-app notices and "no email" stand.
 
 ### D7 · Nothing records that the client saw it
 - **Decision:** the client makes no write. Whether they have read a change is kept on their
