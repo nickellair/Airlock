@@ -9,14 +9,17 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   UseGuards,
 } from "@nestjs/common";
 import {
   MAY_MANAGE_PASSWORDS,
   newStaffSchema,
+  resetPasswordSchema,
   staffInputSchema,
   staffStatusInputSchema,
   type NewStaffInput,
+  type ResetPasswordInput,
   type StaffInput,
   type StaffStatusInput,
 } from "@app/contracts";
@@ -151,6 +154,24 @@ export class StaffController {
     requireRoleIn(staff, MAY_MANAGE_PASSWORDS, "remove a password");
 
     return this.service.removePassword(staffId, staff);
+  }
+
+  /**
+   * Reset somebody's password to one the Administrator typed twice.
+   *
+   * The same two checks as removal, and for the same reasons: it is the
+   * Administrator role, and the Users screen it lives on needs the switch.
+   */
+  @Put(":staffId/password")
+  async resetPassword(
+    @ActingStaff() staff: StaffContext,
+    @Param("staffId") staffId: string,
+    @Body(zodPipe(resetPasswordSchema)) body: ResetPasswordInput,
+  ) {
+    requirePermission(staff, "manageUsers");
+    requireRoleIn(staff, MAY_MANAGE_PASSWORDS, "reset a password");
+
+    return this.service.resetPassword(staffId, body.password, staff);
   }
 
   /**

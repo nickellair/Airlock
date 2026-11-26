@@ -26,6 +26,7 @@ import { MailSender } from "../mail/mail-sender.js";
 import {
   passwordChangedEmail,
   passwordRemovedEmail,
+  passwordResetEmail,
   signInCodeEmail,
 } from "../mail/templates.js";
 import { describeDevice } from "./device.js";
@@ -484,7 +485,7 @@ export class AuthService {
    *
    * Done by its owner from My account, or by an Administrator from the Users
    * panel — the spec allows both, and both are the recovery path for a
-   * forgotten password, since there is deliberately no reset flow.
+   * forgotten password. An Administrator can also reset one (`resetPassword`).
    *
    * Sessions are revoked as they are for a change. From My account the owner
    * keeps the session they are using; when an Administrator removes it,
@@ -520,6 +521,39 @@ export class AuthService {
     await this.mail.send(
       passwordRemovedEmail(staff.email, staff.name, byName),
     );
+  }
+
+  /**
+   * An Administrator resets somebody's password to one they typed.
+   *
+   * Works whether or not the person had one: "reset" here means "this is
+   * now the password", not "replace the old one". Every one of the person's
+   * sessions ends, as it does when an Administrator removes one, so a reset
+   * done because a password leaked leaves nobody signed in with it. The
+   * person is not asked to change it at their next sign-in; Acme chose not to.
+   */
+  async resetPassword(
+    staffId: string,
+    password: string,
+    byName: string,
+  ): Promise<void> {
+    const staff = await this.prisma.staff.findUniqueOrThrow({
+      where: { id: staffId },
+      select: { name: true, email: true },
+    });
+
+    const passwordHash = await hashPassword(password);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.staff.update({
+        where: { id: staffId },
+        data: { passwordHash, passwordSetAt: new Date() },
+        select: { id: true },
+      });
+      await revokeSessionsOf(tx, staffId, { kind: "everywhere" });
+    });
+
+    await this.mail.send(passwordResetEmail(staff.email, staff.name, byName));
   }
 
   async setTheme(staffId: string, theme: Theme): Promise<void> {
@@ -693,20 +727,20 @@ function revokeSessionsOf(
  * at" stays answerable. The `revokedAt: null` filter keeps an earlier
  * sign-out's time rather than overwriting it. `resolve()` already refuses a
  * revoked session, so the next request on any of them answers 401.
+ *
+ * A client's phone stops receiving order notifications here too. Its device
+ * row is deleted rather than kept, because a token outliving its sign-in is
+ * how a shared phone would go on receiving the last client's orders.
  */
 async function revoke(
   db: Tx | PrismaService,
   where: { id?: string | { not: string }; staffId?: string },
 ): Promise<void> {
+  await db.clientDevice.deleteMany({
+    where: { session: { ...where, revokedAt: null } },
+  });
   await db.session.updateMany({
     where: { ...where, revokedAt: null },
     data: { revokedAt: new Date() },
   });
 }
- *
- * A client's phone stops receiving order notifications here too. Its device
- * row is deleted rather than kept, because a token outliving its sign-in is
- * how a shared phone would go on receiving the last client's orders.
-  await db.clientDevice.deleteMany({
-    where: { session: { ...where, revokedAt: null } },
-  });

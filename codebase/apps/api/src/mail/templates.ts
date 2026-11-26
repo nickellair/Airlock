@@ -85,6 +85,36 @@ export function passwordChangedEmail(to: string, name: string): MailMessage {
 }
 
 /**
+ * Sent when an Administrator resets somebody's password to one they typed.
+ *
+ * Names who did it, as the removal email does. The person was not there, and
+ * an account whose password changed without them is the one that most needs
+ * to say so.
+ */
+export function passwordResetEmail(
+  to: string,
+  name: string,
+  byName: string,
+): MailMessage {
+  return {
+    to,
+    kind: "password-reset",
+    subject: "The password on your airlock account was reset",
+    text: [
+      `Hello ${name},`,
+      "",
+      `${byName} reset the password on your airlock account, and you have`,
+      "been signed out everywhere. Ask them for the new password, or sign in",
+      "with an emailed 6-digit code instead.",
+      "",
+      "You can change the password to one of your own in My account.",
+      "",
+      "Acme Foods",
+    ].join("\n"),
+  };
+}
+
+/**
  * Sent when a password is removed, by its owner or by an Administrator.
  *
  * The spec only names the "changed" email, but removal is the same category

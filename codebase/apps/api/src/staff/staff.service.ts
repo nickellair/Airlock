@@ -105,8 +105,8 @@ export class StaffService {
    * An Administrator removes somebody's password.
    *
    * The spec's wording: "If set, an Administrator can Remove password (the
-   * person then signs in with a code)." That is also the only recovery path
-   * for a forgotten one, since there is deliberately no reset flow.
+   * person then signs in with a code)." With a reset, below, it is how an
+   * Administrator helps somebody who has forgotten theirs.
    */
   async removePassword(
     staffId: string,
@@ -125,6 +125,31 @@ export class StaffService {
 
     await this.require(staffId);
     await this.auth.removePassword(staffId, acting.name, { kind: "everywhere" });
+
+    return { id: staffId };
+  }
+
+  /**
+   * An Administrator resets somebody's password to one they typed twice.
+   *
+   * Acme asked for this (decision log, 26 Nov 2026). Refused on your own for
+   * the reason removal is: My account changes yours and keeps the session
+   * you are using, where this would sign you out mid-click.
+   */
+  async resetPassword(
+    staffId: string,
+    password: string,
+    acting: StaffContext,
+  ): Promise<{ id: string }> {
+    if (staffId === acting.staffId) {
+      throw new ConflictException({
+        code: "conflict",
+        message: "Change your own password from My account.",
+      });
+    }
+
+    await this.require(staffId);
+    await this.auth.resetPassword(staffId, password, acting.name);
 
     return { id: staffId };
   }

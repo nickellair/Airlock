@@ -632,26 +632,26 @@ describe("authentication", () => {
       await alive(elsewhere).expect(401);
     });
 
+    async function withPassword() {
+      const other = await colleague();
+      await prisma.signInCode.deleteMany({});
+      const token = await signIn(other.email);
+      await request(http)
+        .put("/auth/me/password")
+        .set("authorization", `Bearer ${token}`)
+        .send({ password: PASSWORD })
+        .expect(204);
+      return { other, token };
+    }
+
+    async function forget(staffId: string) {
+      await prisma.session.deleteMany({ where: { staffId } });
+      await prisma.signInEvent.deleteMany({ where: { staffId } });
+      await prisma.signInCode.deleteMany({ where: { staffId } });
+      await prisma.staff.delete({ where: { id: staffId } });
+    }
+
     describe("an Administrator removing a colleague's", () => {
-      async function withPassword() {
-        const other = await colleague();
-        await prisma.signInCode.deleteMany({});
-        const token = await signIn(other.email);
-        await request(http)
-          .put("/auth/me/password")
-          .set("authorization", `Bearer ${token}`)
-          .send({ password: PASSWORD })
-          .expect(204);
-        return { other, token };
-      }
-
-      async function forget(staffId: string) {
-        await prisma.session.deleteMany({ where: { staffId } });
-        await prisma.signInEvent.deleteMany({ where: { staffId } });
-        await prisma.signInCode.deleteMany({ where: { staffId } });
-        await prisma.staff.delete({ where: { id: staffId } });
-      }
-
       it("removes it, signs them out everywhere, and says who did it", async () => {
         const { other, token } = await withPassword();
         await prisma.signInCode.deleteMany({});
@@ -755,6 +755,137 @@ describe("authentication", () => {
             .expect(409);
         } finally {
           await forget(other.id);
+        }
+      });
+    });
+
+    /**
+     * Acme asked for this (decision log, 26 Nov 2026): an Administrator types a
+     * new password twice. Same gates as removal, and every one of the
+     * person's sessions ends, as it does there.
+     */
+    describe("an Administrator resetting a colleague's", () => {
+      const NEW = "the one the admin typed";
+
+      function reset(token: string, staffId: string, body: object) {
+        return request(http)
+          .put(`/staff/${staffId}/password`)
+          .set("authorization", `Bearer ${token}`)
+          .send(body);
+      }
+
+      it("resets it, signs them out everywhere, and says who did it", async () => {
+        const { other, token } = await withPassword();
+        await prisma.signInCode.deleteMany({});
+        const admin = await signIn();
+        sent.length = 0;
+
+        try {
+          await reset(admin, other.id, { password: NEW, confirm: NEW }).expect(200);
+
+          await alive(token).expect(401);
+          await alive(admin).expect(200);
+
+          const email = sent.at(-1)!;
+          expect(email.to).toBe(other.email);
+          expect(email.kind).toBe("password-reset");
+          expect(email.text).toContain(ACTING.name);
+
+          // The old one no longer works and the new one does.
+          await request(http)
+            .post("/auth/password")
+            .send({ email: other.email, password: PASSWORD })
+            .expect(401);
+          const { body } = await request(http)
+            .post("/auth/password")
+            .send({ email: other.email, password: NEW })
+            .expect(200);
+          expect(body.user.staff.hasPassword).toBe(true);
+        } finally {
+          await forget(other.id);
+        }
+      });
+
+      it("gives a password to somebody who had none", async () => {
+        const other = await colleague();
+        const admin = await signIn();
+
+        try {
+          await reset(admin, other.id, { password: NEW, confirm: NEW }).expect(200);
+
+          const row = await prisma.staff.findUniqueOrThrow({ where: { id: other.id } });
+          expect(row.passwordHash).not.toBeNull();
+          expect(row.passwordSetAt).not.toBeNull();
+        } finally {
+          await forget(other.id);
+        }
+      });
+
+      it("refuses two passwords that do not match, or one too short", async () => {
+        const other = await colleague();
+        const admin = await signIn();
+
+        try {
+          const { body } = await reset(admin, other.id, {
+            password: NEW,
+            confirm: `${NEW}!`,
+          }).expect(400);
+          expect(JSON.stringify(body)).toContain("do not match");
+
+          await reset(admin, other.id, { password: "short", confirm: "short" }).expect(
+            400,
+          );
+
+          const row = await prisma.staff.findUniqueOrThrow({ where: { id: other.id } });
+          expect(row.passwordHash).toBeNull();
+        } finally {
+          await forget(other.id);
+        }
+      });
+
+      it("refuses the Administrator's own, which belongs to My account", async () => {
+        const admin = await signIn();
+        const me = await prisma.staff.findUniqueOrThrow({ where: { email: STAFF } });
+
+        const { body } = await reset(admin, me.id, {
+          password: NEW,
+          confirm: NEW,
+        }).expect(409);
+
+        expect(body.error.message).toContain("My account");
+        await alive(admin).expect(200);
+      });
+
+      it("refuses anybody who is not an Administrator", async () => {
+        const { other, token } = await withPassword();
+        const me = await prisma.staff.findUniqueOrThrow({ where: { email: STAFF } });
+
+        try {
+          await reset(token, me.id, { password: NEW, confirm: NEW }).expect(403);
+        } finally {
+          await forget(other.id);
+        }
+      });
+
+      it("refuses an Administrator without the manage users switch", async () => {
+        const target = await colleague();
+        const admin = await prisma.staff.create({
+          data: {
+            name: "Switchless Administrator",
+            email: `switchless-${Date.now()}@example.invalid`,
+            role: "Administrator",
+            permissions: [],
+            status: "active",
+          },
+        });
+        await prisma.signInCode.deleteMany({});
+        const token = await signIn(admin.email);
+
+        try {
+          await reset(token, target.id, { password: NEW, confirm: NEW }).expect(403);
+        } finally {
+          await forget(target.id);
+          await forget(admin.id);
         }
       });
     });

@@ -21,7 +21,8 @@ export type MailKind =
   | "sign-in-code"
   | "invitation"
   | "password-changed"
-  | "password-removed";
+  | "password-removed"
+  | "password-reset";
 
 export interface MailMessage {
   to: string;
