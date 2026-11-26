@@ -12,6 +12,23 @@ const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3001";
 // src/lib/config.ts for why the safe default is the offline one.
 const authMode = process.env.EXPO_PUBLIC_AUTH_MODE ?? "dev";
 
+/**
+ * Firebase's config for Android push. Not committed: EAS supplies it as a
+ * file environment variable, GOOGLE_SERVICES_JSON, which arrives as a path.
+ * For a local build, point the same variable at a copy on disk. Without it
+ * the app builds and runs, and Android simply cannot obtain a push token.
+ */
+const googleServicesFile = process.env.GOOGLE_SERVICES_JSON;
+
+/**
+ * Which of Apple's push environments an iOS build talks to. Only a
+ * development build, signed for development, uses the sandbox; the UAT build
+ * is signed ad hoc and production builds for the App Store, and both use the
+ * production service.
+ */
+const apnsMode =
+  process.env.EAS_BUILD_PROFILE === "development" ? "development" : "production";
+
 const config: ExpoConfig = {
   name: "airlock",
   slug: "airlock",
@@ -48,6 +65,16 @@ const config: ExpoConfig = {
     "expo-font",
     "expo-image",
     "expo-secure-store",
+    // Order push notifications on both platforms: the iOS push entitlement
+    // and the Android notification colour. See src/lib/notifications.ts.
+    [
+      "expo-notifications",
+      {
+        color: "#0B3D2E",
+        defaultChannel: "orders",
+        mode: apnsMode,
+      },
+    ],
   ],
   ios: {
     supportsTablet: false,
@@ -65,6 +92,7 @@ const config: ExpoConfig = {
       monochromeImage: "./assets/android-icon-monochrome.png",
     },
     predictiveBackGestureEnabled: false,
+    ...(googleServicesFile ? { googleServicesFile } : {}),
   },
   web: {
     favicon: "./assets/favicon.png",

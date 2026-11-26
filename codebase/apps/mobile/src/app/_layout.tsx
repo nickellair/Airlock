@@ -1,10 +1,11 @@
 import { useEffect } from "react";
+import { AppState } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { CartProvider } from "@/lib/cart/cart-context";
 import { AssistantProvider } from "@/lib/assistant/assistant-context";
 import { ApiError } from "@/lib/api/failure";
@@ -44,6 +45,22 @@ const queryClient = new QueryClient({
       staleTime: 30_000,
     },
   },
+});
+
+/**
+ * Coming back to the app counts as focus.
+ *
+ * React Query's refetch-on-focus listens for a browser window's focus, which
+ * React Native does not have, so until this it never fired and a client
+ * returning to the app saw whatever was cached. AppState is the native
+ * equivalent. With it, every stale query refetches when the app returns to
+ * the foreground, and the order queries refetch every time; see queries.ts.
+ */
+focusManager.setEventListener((setFocused) => {
+  const subscription = AppState.addEventListener("change", (state) =>
+    setFocused(state === "active"),
+  );
+  return () => subscription.remove();
 });
 
 export default function RootLayout() {

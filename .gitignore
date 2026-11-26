@@ -50,3 +50,7 @@ codebase/apps/api/media/
 # stay on the operator's disk and never in the repo. Keep them: the Free
 # Trial's expiry now takes a real database with it.
 infra/backups/
+
+# Firebase config for Android push. EAS supplies it as the GOOGLE_SERVICES_JSON
+# file variable; a local copy for a local build stays out of git.
+google-services.json

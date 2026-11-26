@@ -3,6 +3,7 @@ import { TabList, TabSlot, TabTrigger, Tabs } from "expo-router/ui";
 import { AcmeTabBar } from "@/components/nav/tab-bar";
 import { OrderBar } from "@/components/nav/order-bar";
 import { useCart } from "@/lib/cart/cart-context";
+import { useOrderNotifications } from "@/lib/notifications";
 import { useRevisionAlert } from "@/lib/use-revision-alert";
 import { colors } from "@/theme";
 
@@ -36,6 +37,10 @@ export default function TabsLayout() {
   // Here rather than at the splash, so the takeover's "View the order" has a
   // mounted tab tree to navigate into. See use-revision-alert.ts.
   useRevisionAlert();
+
+  // Push registration, tap-to-open and refetch-on-arrival. Here for the same
+  // reason: a tapped notification needs mounted tabs to open the order in.
+  useOrderNotifications();
 
   return (
     <Tabs>

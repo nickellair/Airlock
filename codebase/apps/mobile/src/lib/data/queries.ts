@@ -93,8 +93,10 @@ export function useAddresses() {
  * The default 30 second staleTime means a client who opens the app, looks at
  * their orders and comes back to the tab can be shown a cached order that Acme
  * has since changed, with no indication of it. Nothing in this app polls and
- * nothing is pushed, so revisiting the screen is the only moment there is to
- * catch up, and it has to actually ask.
+ * the push that announces a change (lib/notifications.ts) can be refused or
+ * missed, so revisiting the screen, or returning to the app, has to actually
+ * ask. `refetchOnWindowFocus: "always"` covers the return; the root layout
+ * wires focus to AppState so it fires at all.
  *
  * Products and addresses keep the default. Acme changing a price does not alter
  * an order already placed, so staleness there costs a client nothing.
@@ -110,7 +112,7 @@ export function useOrders() {
     queryKey: ["orders"],
     queryFn: () => apiRequest<Order[]>("/me/orders"),
     ...(usesApi
-      ? { refetchOnMount: "always" as const }
+      ? { refetchOnMount: "always" as const, refetchOnWindowFocus: "always" as const }
       : { initialData: getOrders(), staleTime: FIXTURE_STALE_TIME }),
   });
 }
@@ -125,7 +127,7 @@ export function useOrder(reference: string) {
     // A reference with no fixture is the designed "not found" state, so there
     // is deliberately no initialData for it and the screen renders empty.
     ...(usesApi
-      ? { refetchOnMount: "always" as const }
+      ? { refetchOnMount: "always" as const, refetchOnWindowFocus: "always" as const }
       : fixture
         ? { initialData: fixture, staleTime: FIXTURE_STALE_TIME }
         : {}),

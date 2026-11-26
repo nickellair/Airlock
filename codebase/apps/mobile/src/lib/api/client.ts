@@ -12,7 +12,7 @@ import { ApiError, FALLBACK_MESSAGE, apiErrorFromBody } from "./failure";
  * keep sending a credential that no longer exists.
  */
 interface Options {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown;
   /**
    * Send the stored session token. True everywhere except the two sign-in
