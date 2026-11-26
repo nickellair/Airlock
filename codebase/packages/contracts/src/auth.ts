@@ -6,8 +6,9 @@ import { roleSchema, staffSchema } from "./staff.js";
  *
  * The product's rule, from both specs: **email plus a 6-digit code**, with a
  * password as an optional extra for staff only. There is no sign-up and no
- * "forgot password" — a code is the recovery path, which is why a password
- * can be removed but never reset.
+ * self-service "forgot password": a code is the recovery path. An
+ * Administrator may also remove a colleague's password, or reset it to one
+ * they type in (decision log, 26 Nov 2026).
  *
  * Nothing here is specific to a mail provider. A code is sent through a port
  * (see MailSender in the API), so the choice between a log line, Mailpit and
@@ -70,6 +71,24 @@ export const setPasswordSchema = z.object({
   password: passwordSchema,
 });
 export type SetPasswordInput = z.infer<typeof setPasswordSchema>;
+
+/**
+ * An Administrator resetting a colleague's password from the Users panel.
+ *
+ * Typed twice, as Acme asked, and the two must match. The API checks the match
+ * too, so a caller that skips the form cannot set a password nobody saw twice.
+ * No current password: the person it belongs to is not the one typing.
+ */
+export const resetPasswordSchema = z
+  .object({
+    password: passwordSchema,
+    confirm: z.string(),
+  })
+  .refine((input) => input.password === input.confirm, {
+    path: ["confirm"],
+    message: "Those two passwords do not match.",
+  });
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 /** How somebody got in, which the sign-in history shows. */
 export const signInMethodSchema = z.enum(["code", "password"]);
@@ -173,6 +192,6 @@ export const CODE_RESEND_SECONDS = 30;
 export const STAFF_IDLE_HOURS = 12;
 export const CLIENT_IDLE_DAYS = 90;
 
-/** Roles that may remove somebody else's password. See spec §7. */
+/** Roles that may remove or reset somebody else's password. See spec §7. */
 export const MAY_MANAGE_PASSWORDS: ReadonlySet<z.infer<typeof roleSchema>> =
   new Set(["Administrator"]);
