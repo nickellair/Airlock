@@ -202,6 +202,8 @@ model Client {
   signIns     SignInEvent[]
   signInCodes SignInCode[]
   assistantTurns AssistantTurn[]
+  devices       ClientDevice[]
+  notifications OrderNotification[]
 
   /// listClients() filters on status and sorts by name; countActiveClients()
   /// is an index-only count.
@@ -596,6 +598,9 @@ model OrderEvent {
   /// instead of needing a two-hop path the scoped client does not support.
   detail Json?
 
+  /// The push this step sends the client, written in the same transaction.
+  notification OrderNotification?
+
   @@index([orderId, at])
   @@index([byStaffId])
   @@index([sessionId])
@@ -730,6 +735,8 @@ model Session {
   imports        ImportRun[]
   rangeEvents    ApprovedProductEvent[]
   assistantTurns AssistantTurn[]
+  /// The phone this sign-in receives notifications on, if it registered one.
+  device         ClientDevice?
 
   @@index([staffId])
   @@index([clientId])
@@ -836,4 +843,91 @@ model AssistantTurn {
   /// Finding the turns old enough to delete.
   @@index([at])
   @@index([sessionId])
+}
+
+enum PushPlatform {
+  android
+  ios
+}
+
+/// A phone that receives a client's order notifications.
+///
+/// One per session, because a token is only as trustworthy as the sign-in
+/// that registered it: signing out, or the session expiring or being revoked,
+/// is what stops a shared phone receiving the last client's orders. The token
+/// is unique too, so a phone that signs in to a second account moves to it
+/// rather than receiving both.
+model ClientDevice {
+  id String @id @default(cuid())
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  sessionId String  @unique
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  /// `ExponentPushToken[...]`. One format for Android and iOS.
+  token    String       @unique
+  platform PushPlatform
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([clientId])
+}
+
+enum OrderNotificationKind {
+  placed
+  acknowledged
+  revised
+  dispatched
+  delivered
+}
+
+enum NotificationStatus {
+  pending
+  sent
+  failed
+}
+
+/// The queue of order notifications, and the record that each was sent.
+///
+/// Written in the same transaction as the OrderEvent it announces, so a step
+/// that happened always has its notification and one that rolled back never
+/// does. Unique on the event, so a step can only ever be announced once,
+/// however many replicas work the queue. Worked by NotificationDispatcher.
+model OrderNotification {
+  id String @id @default(cuid())
+
+  orderEventId String     @unique
+  orderEvent   OrderEvent @relation(fields: [orderEventId], references: [id], onDelete: Cascade)
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  kind      OrderNotificationKind
+  /// Frozen, so the text can be built without a join.
+  reference String
+
+  status        NotificationStatus @default(pending)
+  attempts      Int                @default(0)
+  nextAttemptAt DateTime           @default(now()) @db.Timestamptz(6)
+  /// A replica's claim on the row. Expires, so a replica that dies mid-send
+  /// does not hold the row forever.
+  claimedUntil  DateTime?          @db.Timestamptz(6)
+
+  sentAt      DateTime? @db.Timestamptz(6)
+  /// How many phones it went to. Zero when nobody was signed in.
+  deviceCount Int       @default(0)
+  /// Expo's ticket for each phone, for checking delivery later:
+  /// [{ token, ticketId }].
+  tickets           Json?
+  receiptsCheckedAt DateTime? @db.Timestamptz(6)
+  lastError         String    @default("")
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  /// What the dispatcher reads every tick.
+  @@index([status, nextAttemptAt])
+  @@index([clientId])
 }

@@ -703,3 +703,10 @@ async function revoke(
     data: { revokedAt: new Date() },
   });
 }
+ *
+ * A client's phone stops receiving order notifications here too. Its device
+ * row is deleted rather than kept, because a token outliving its sign-in is
+ * how a shared phone would go on receiving the last client's orders.
+  await db.clientDevice.deleteMany({
+    where: { session: { ...where, revokedAt: null } },
+  });

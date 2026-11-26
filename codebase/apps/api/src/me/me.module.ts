@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ScopeModule } from "../common/scope/scope.module.js";
+import { NotificationsModule } from "../notifications/notifications.module.js";
 import { OrdersModule } from "../orders/orders.module.js";
 import { MeController } from "./me.controller.js";
 import { MeRepository } from "./me.repository.js";
@@ -9,14 +10,15 @@ import { MeRepository } from "./me.repository.js";
  *
  * ScopeModule is what makes this safe: it provides CLIENT_PRISMA, and
  * MeRepository can inject nothing else to reach the database. OrdersModule is
- * imported only for OrdersService.place, the one write a client may make.
+ * imported only for OrdersService.place, and NotificationsModule only for
+ * DevicesService: the two writes a client's request may make here.
  *
  * Note what is absent. PrismaService is not provided here, so a customer
  * handler cannot reach the unscoped client by accident; doing so would mean
  * adding an import to this file, which is a visible diff in review.
  */
 @Module({
-  imports: [ScopeModule, OrdersModule],
+  imports: [ScopeModule, OrdersModule, NotificationsModule],
   controllers: [MeController],
   providers: [MeRepository],
 })

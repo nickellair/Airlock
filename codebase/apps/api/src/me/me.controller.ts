@@ -1,17 +1,29 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
   NotFoundException,
   Param,
   Post,
+  Put,
   UseGuards,
 } from "@nestjs/common";
-import { placeOrderSchema, type PlaceOrderInput } from "@app/contracts";
-import { ClientGuard, CurrentClient } from "../auth/session.guard.js";
+import {
+  placeOrderSchema,
+  registerDeviceSchema,
+  type PlaceOrderInput,
+  type RegisterDeviceInput,
+} from "@app/contracts";
+import {
+  ClientGuard,
+  CurrentClient,
+  CurrentSession,
+} from "../auth/session.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
+import { DevicesService } from "../notifications/devices.service.js";
 import { OrdersService } from "../orders/orders.service.js";
 import { MeRepository } from "./me.repository.js";
 
@@ -35,6 +47,7 @@ export class MeController {
   constructor(
     private readonly repository: MeRepository,
     private readonly orders: OrdersService,
+    private readonly devices: DevicesService,
   ) {}
 
   /** The client's approved range, priced for them. */
@@ -85,8 +98,9 @@ export class MeController {
    *
    * This runs on the unscoped client inside the service, which is a
    * sanctioned exception to the customer-side rule, because client scope is
-   * read-only by design. There are two such writes: placing an order here,
-   * and the record the assistant keeps of each turn.
+   * read-only by design. There are three such writes: placing an order
+   * here, registering a phone for notifications below, and the record the
+   * assistant keeps of each turn.
    */
   @Post("orders")
   @HttpCode(HttpStatus.CREATED)
@@ -95,5 +109,29 @@ export class MeController {
     @Body(zodPipe(placeOrderSchema)) body: PlaceOrderInput,
   ) {
     return this.orders.place(clientId, body);
+  }
+
+  /**
+   * This phone, for order notifications.
+   *
+   * Tied to the session the request came under, so signing out of this phone
+   * is what stops it receiving them. Sent after sign-in and again whenever
+   * the token changes; sending the same token twice changes nothing.
+   */
+  @Put("devices")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async registerDevice(
+    @CurrentClient() clientId: string,
+    @CurrentSession() sessionId: string,
+    @Body(zodPipe(registerDeviceSchema)) body: RegisterDeviceInput,
+  ): Promise<void> {
+    await this.devices.register(clientId, sessionId, body);
+  }
+
+  /** This phone, no longer. For when the client turns notifications off. */
+  @Delete("devices")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async unregisterDevice(@CurrentSession() sessionId: string): Promise<void> {
+    await this.devices.unregister(sessionId);
   }
 }

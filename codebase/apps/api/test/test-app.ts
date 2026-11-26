@@ -6,6 +6,7 @@ import type { Permission, Role } from "@app/contracts";
 import { AppModule } from "../src/app.module.js";
 import { ApiExceptionFilter } from "../src/common/errors/api-exception.filter.js";
 import { ClientGuard, StaffGuard } from "../src/auth/session.guard.js";
+import { PushSender } from "../src/notifications/push-sender.js";
 import type { StaffContext } from "../src/common/staff/staff-context.js";
 import { prisma } from "./prisma-test-client.js";
 import { readFixtures } from "../prisma/seed/fixtures.js";
@@ -60,6 +61,12 @@ export async function startApp(
      * The session has to be a real row, because history rows reference it.
      */
     client?: { clientId: string; sessionId: string };
+    /**
+     * Send order notifications through this instead of the log adapter, so
+     * a suite can see what would have reached a phone and decide what the
+     * push service answers.
+     */
+    push?: PushSender;
   } = {},
 ): Promise<TestApp> {
   const builder = Test.createTestingModule({ imports: [AppModule] });
@@ -90,6 +97,10 @@ export async function startApp(
         return true;
       },
     });
+  }
+
+  if (options.push) {
+    builder.overrideProvider(PushSender).useValue(options.push);
   }
 
   const moduleRef = await builder.compile();

@@ -2,6 +2,7 @@ import { actor } from "../../common/staff/staff-context.js";
 import { soNumberSchema, statusAfter, statusLabel } from "@app/contracts";
 import { changed, type Importer, type RowVerdict } from "../importer.js";
 import { cleanText } from "../normalise.js";
+import { queueNotification } from "../../notifications/queue.js";
 
 interface OrderValues {
   reference: string;
@@ -138,7 +139,7 @@ export const ordersImporter: Importer<OrderValues, Loaded> = {
       await prisma.$transaction(async (tx) => {
         const order = await tx.order.findUnique({
           where: { reference: values.reference },
-          select: { id: true, status: true },
+          select: { id: true, clientId: true, status: true },
         });
         if (!order) return;
 
@@ -157,6 +158,15 @@ export const ordersImporter: Importer<OrderValues, Loaded> = {
           data: {
             orderId: order.id,
             ...actor(staff),
+            // An import that acknowledges an order tells the client exactly
+            // as the button does. Filling in an SO number alone does not.
+            ...(next
+              ? queueNotification({
+                  clientId: order.clientId,
+                  reference: values.reference,
+                  kind: "acknowledged",
+                })
+              : {}),
             // Was left to the default, which is `status`, so an import that
             // only filled the SO number read as a status change in history.
             kind: next ? "status" : "soNumber",

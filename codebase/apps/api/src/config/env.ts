@@ -108,6 +108,23 @@ export const envSchema = z.object({
   AZURE_AI_DEPLOYMENT: z.string().min(1).optional(),
   MAIL_FROM: z.string().default("airlock <no-reply@acmefoods.example>"),
 
+  /**
+   * Where order push notifications go.
+   *
+   * `expo` sends them through Expo's push service, which delivers to Firebase
+   * for Android and to Apple for iOS. `log` prints them instead. Unset, a
+   * production process sends and anything else logs, so a laptop never pushes
+   * to a real phone by accident and a deployment needs no new setting.
+   */
+  PUSH_SENDER: z.enum(["expo", "log"]).optional(),
+
+  /**
+   * Expo's access token, when the EAS project has "enhanced security for push
+   * notifications" switched on. Optional: without that setting Expo accepts a
+   * send from anyone who holds a token, which is how most projects run.
+   */
+  EXPO_ACCESS_TOKEN: z.string().min(1).optional(),
+
   /** Used to build the links inside emails. No trailing slash. */
   ADMIN_URL: z.string().url().default("http://localhost:3000"),
 });

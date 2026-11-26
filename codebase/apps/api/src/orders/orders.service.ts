@@ -9,6 +9,7 @@ import {
   VAT_RATE,
   meetsMinimumOrderValue,
   minimumQuantity,
+  notificationForStatus,
   orderTotals,
   shortfallToMinimumFils,
   statusAfter,
@@ -19,6 +20,7 @@ import {
 } from "@app/contracts";
 import { uniqueConstraintFields } from "../common/errors/prisma-error.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { queueNotification } from "../notifications/queue.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 
 /** Everything an order line freezes, resolved before anything is written. */
@@ -212,6 +214,7 @@ export class OrdersService {
       where: { reference },
       select: {
         id: true,
+        clientId: true,
         status: true,
         subtotalFils: true,
         totalFils: true,
@@ -301,10 +304,17 @@ export class OrdersService {
         }
       }
 
+      // The notification this step sends rides on its history entry, in this
+      // transaction: if the move rolls back, so does the push.
+      const notifies = notificationForStatus(next, plan !== null);
+
       await tx.orderEvent.create({
         data: {
           orderId: order.id,
           ...actor(staff),
+          ...(notifies
+            ? queueNotification({ clientId: order.clientId, reference, kind: notifies })
+            : {}),
           ...(plan
             ? {
                 kind: "revised" as const,
@@ -549,7 +559,19 @@ export class OrdersService {
               // The client has no Staff row, so byStaffId stays null and the
               // name is frozen: "Placed by Copper Pot Kitchen".
               create: [
-                { kind: "placed", byName: order.clientName, action: "Placed" },
+                {
+                  kind: "placed",
+                  byName: order.clientName,
+                  action: "Placed",
+                  // "We have your order", to every phone on the account,
+                  // the one that placed it included: a kitchen's other
+                  // phones learn of it, and this one gets the reference.
+                  ...queueNotification({
+                    clientId: order.clientId,
+                    reference,
+                    kind: "placed",
+                  }),
+                },
               ],
             },
           },

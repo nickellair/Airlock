@@ -60,6 +60,19 @@ const CLIENT_OWNED: Record<string, ScopePath> = {
   AssistantTurn: { via: "column" },
 
   /**
+   * Order push notifications: the phones a client has signed in on, and the
+   * queue of what each order step sends them.
+   *
+   * Classified as theirs like every table with a client on it. Nothing in
+   * client scope reads either. A phone registering itself is a client-caused
+   * write, the third sanctioned one, and goes through DevicesService on the
+   * unscoped client with the client and session taken from the request's
+   * scope, never from the body.
+   */
+  ClientDevice: { via: "column" },
+  OrderNotification: { via: "column" },
+
+  /**
    * The auth tables.
    *
    * Classified rather than exempted, because the rule the exhaustiveness
