@@ -67,3 +67,4 @@ outside the wiki.
 | 13 Nov 2026 | [The Acme Assistant is an AI assistant, and its scope is settled](2026-11-13-assistant-scope.md) |
 | 22 Nov 2026 | [The Acme Assistant chat screen: how it handles the cart and the conversation](2026-11-22-assistant-chat-screen.md) |
 | 26 Nov 2026 | [Acme confirms push notifications](2026-11-26-order-push-notifications.md) |
+| 26 Nov 2026 | [An Administrator can reset a staff member's password](2026-11-26-admin-password-reset.md) |

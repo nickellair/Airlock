@@ -192,7 +192,9 @@ There are **no passwords in the Customer App**. In the Admin Panel a password is
 
 > This replaces the password-based sign-in described in the proposal (§2.1, §2.5, §3.1, §3.6).
 > Where the proposal mentions temporary passwords, forced password changes or password
-> resets, follow this page instead.
+> resets, follow this page instead. An Administrator *can* reset a password; see
+> [the decision](../decision-log/2026-11-26-admin-password-reset.md). There are still no
+> temporary passwords and no forced changes.
 
 ### The code
 
@@ -217,6 +219,8 @@ There are **no passwords in the Customer App**. In the Admin Panel a password is
 - Forgot your password? Just sign in with a code, then change or remove it in My account.
 - An Administrator can **remove** a staff member's password. That person then signs in with
   a code.
+- An Administrator can **reset** a staff member's password by typing a new one twice. That
+  person is signed out everywhere and emailed. They are not made to change it.
 
 ### Accounts at a glance
 
@@ -238,3 +242,4 @@ All emails come from Acme's own email address and carry Acme's logo, colours and
 | Welcome / invitation | A staff or client account is created (can be re-sent) |
 | Sign-in code | Someone asks for a code to sign in |
 | Password set or changed | A staff member sets, changes or removes their optional password (a security notice) |
+| Password reset | An Administrator resets a staff member's password (names who did it) |

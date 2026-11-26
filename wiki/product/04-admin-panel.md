@@ -30,7 +30,8 @@ password → **Sign in**.
 
 - This only works for staff who have set a password in My account. Others see: "You haven't
   set a password yet. Sign in with a code."
-- Forgot your password? Sign in with a code instead. There is no "forgot password" flow.
+- Forgot your password? Sign in with a code instead, or ask an Administrator to reset it.
+  There is no self-service "forgot password" flow.
 
 Rules:
 
@@ -207,7 +208,9 @@ email"). No password is needed.
   Orders · Update Order Status · Manage Users
 - **Active** toggle (deactivated users can't sign in)
 - **Password:** shows "Set" or "Not set". If set, an Administrator can **Remove password**
-  (the person then signs in with a code).
+  (the person then signs in with a code). An Administrator can also **Reset password**:
+  "New password" and "Confirm password", typed in a dialog. The person is signed out
+  everywhere and emailed. Not offered on your own account.
 - **Resend invitation**
 - **Sign-in history:** date and time · method (code / password) · device / browser ·
   approximate location · IP · **Export**
