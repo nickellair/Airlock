@@ -19,6 +19,7 @@ export * from "./staff.js";
 export * from "./auth.js";
 export * from "./order.js";
 export * from "./order-status.js";
+export * from "./erp.js";
 export * from "./order-revision.js";
 export * from "./order-rules.js";
 export * from "./order-quantity.js";
