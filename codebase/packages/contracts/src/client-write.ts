@@ -4,12 +4,14 @@ import { clientCodeSchema } from "./ids.js";
 import { clientStatusSchema } from "./client.js";
 
 /**
- * What staff send to create or change a client, its branches and its prices.
+ * What staff send to create or change a client, its branches, its prices and
+ * its credit limit.
  *
- * Three different permissions guard these in the API, which is why they are
- * three different shapes rather than one big client object: contact details
- * are `manageClients`, branches are Administrator-only under decision D3, and
- * prices are `managePricing`.
+ * Four different gates guard these in the API, which is why they are four
+ * different shapes rather than one big client object: contact details are
+ * `manageClients`, branches are Administrator-only under decision D3, prices
+ * are `managePricing`, and the credit limit is Administrator-only under the
+ * 27 Nov 2026 entry (D7).
  */
 export const clientDetailsSchema = z.object({
   code: clientCodeSchema,
@@ -47,6 +49,12 @@ export const clientStatusInputSchema = z.object({
   status: clientStatusSchema,
 });
 export type ClientStatusInput = z.infer<typeof clientStatusInputSchema>;
+
+/** The credit limit, or null to clear it. Administrator only. */
+export const creditLimitInputSchema = z.object({
+  creditLimitFils: filsSchema.nullable(),
+});
+export type CreditLimitInput = z.infer<typeof creditLimitInputSchema>;
 
 /** The per-client price, fixed by Acme. A client never sees this route. */
 export const approvedPriceSchema = z.object({

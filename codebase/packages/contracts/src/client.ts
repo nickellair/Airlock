@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { addressSchema } from "./address.js";
 import { clientCodeSchema } from "./ids.js";
+import { filsSchema } from "./money.js";
 
 /**
  * A client is a business, never an individual: a hotel, restaurant or caterer.
@@ -21,6 +22,14 @@ export const clientSchema = z.object({
   phone: z.string().default(""),
   /** Free text, e.g. "30 days from invoice". */
   paymentTerms: z.string().default(""),
+  /**
+   * The client's credit limit in fils, or null when Acme has not set one
+   * (decision log, 27 Nov 2026 D7). Set by an Administrator only, shown to
+   * the client in their app, and never enforced here: airlock holds no
+   * balance to enforce it against. Defaulted so fixtures written before the
+   * field existed still parse.
+   */
+  creditLimitFils: filsSchema.nullable().default(null),
   /** The Acme staff member who looks after this client. */
   accountManagerId: z.string().optional(),
   /** An inactive client cannot sign in. */

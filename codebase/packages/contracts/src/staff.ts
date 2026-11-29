@@ -68,6 +68,15 @@ export const DEFAULT_PERMISSIONS: Record<Role, Permission[]> = {
   Operations: ["viewOrders", "updateOrderStatus"],
 };
 
+/**
+ * Who may set, change or clear a client's credit limit: the role, not a
+ * switch, because Acme said "Administrator only" (decision log, 27 Nov 2026
+ * D7). Shared so the admin deciding whether to offer the form and the API
+ * deciding whether to accept it read the same rule, as MAY_MANAGE_PASSWORDS
+ * in auth.ts does.
+ */
+export const MAY_SET_CREDIT_LIMITS: ReadonlySet<Role> = new Set<Role>(["Administrator"]);
+
 export const staffStatusSchema = z.enum(["active", "inactive"]);
 export type StaffStatus = z.infer<typeof staffStatusSchema>;
 

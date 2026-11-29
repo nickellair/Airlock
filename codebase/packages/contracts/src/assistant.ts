@@ -162,11 +162,13 @@ export const assistantBlockSchema = z.discriminatedUnion("kind", [
     kind: z.literal("addresses"),
     addresses: z.array(addressSchema),
   }),
-  /** Only what the client record holds. Either may be absent. */
+  /** Only what the client record holds. Any of these may be absent. */
   z.object({
     kind: z.literal("account"),
     paymentTerms: z.string().optional(),
     accountManagerName: z.string().optional(),
+    /** The credit limit in fils, when Acme has set one (27 Nov 2026 D7). */
+    creditLimitFils: filsSchema.optional(),
   }),
   z.object({ kind: z.literal("notice"), code: assistantNoticeCodeSchema }),
 ]);
