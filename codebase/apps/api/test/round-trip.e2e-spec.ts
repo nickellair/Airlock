@@ -109,6 +109,7 @@ describe("clients round-trip", () => {
         email: row.email,
         phone: row.phone,
         paymentTerms: row.paymentTerms,
+        creditLimitFils: row.creditLimitFils,
         accountManagerId: fixture.accountManagerId,
         status: row.status,
         addresses: fixture.addresses,

@@ -259,6 +259,20 @@ export class OrdersService {
     }
 
     /**
+     * Planned before the transaction opens, because every input to it is
+     * immutable under the compare-and-swap below: this service is the only
+     * writer of an order, and the one concurrent change that could invalidate
+     * the plan is another advance, which the swap already rejects.
+     *
+     * Planned before the reference numbers are checked, too: a revision sent
+     * for an order that is past Placed is refused for that reason, which is
+     * the more useful thing to say than that a number is missing.
+     */
+    const plan = input.revision
+      ? planRevision(order, input.revision)
+      : null;
+
+    /**
      * Each step names the reference numbers it needs (REFERENCE_NUMBERS), and
      * only those are written: a number the step did not ask for is ignored
      * even if sent, so a stale form cannot overwrite one typed at an earlier
@@ -273,16 +287,6 @@ export class OrdersService {
       });
     }
     const typed = pickReferenceNumbers(input, step.next.asks);
-
-    /**
-     * Planned before the transaction opens, because every input to it is
-     * immutable under the compare-and-swap below: this service is the only
-     * writer of an order, and the one concurrent change that could invalidate
-     * the plan is another advance, which the swap already rejects.
-     */
-    const plan = input.revision
-      ? planRevision(order, input.revision)
-      : null;
 
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({

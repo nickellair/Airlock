@@ -95,7 +95,8 @@ describe("exports", () => {
 
       expect(rows.length).toBeGreaterThan(1);
       expect(rows.length).toBeLessThan(7);
-      for (const row of rows.slice(1)) expect(row[4]).toBe("delivered");
+      // Status sits after the four reference numbers, Client and Branch.
+      for (const row of rows.slice(1)) expect(row[6]).toBe("delivered");
     });
 
     it("ignores an unreadable record status on the catalogue", async () => {
@@ -141,7 +142,8 @@ describe("exports", () => {
     const lines = await prisma.orderLine.count();
 
     expect(rows).toHaveLength(lines + 1);
-    expect(String(rows[1]![4])).toMatch(/^\d{1,2} \w{3} \d{4}$/);
+    // Placed sits after the four reference numbers, Client and Status.
+    expect(String(rows[1]![6])).toMatch(/^\d{1,2} \w{3} \d{4}$/);
   });
 
   it("exports CSV when asked", async () => {
