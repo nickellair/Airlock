@@ -33,6 +33,23 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
 };
 
 /**
+ * What a role is for, in one line, shown wherever a role is chosen or read.
+ *
+ * Acme asked (decision log, 27 Nov 2026 D8) because Sales and Operations looked
+ * the same in the admin panel. Each line describes the role's starting
+ * switches below, not what a particular person can do after an Administrator
+ * changes theirs: changing the role never resets the switches.
+ */
+export const ROLE_DESCRIPTIONS: Record<Role, string> = {
+  Administrator:
+    "Everything, including staff accounts, delivery addresses and client credit limits.",
+  Sales:
+    "Looks after clients: their details, their approved products and the prices they pay. Can also work orders.",
+  Operations:
+    "Works orders from Placed to Delivered. Nothing else unless a switch is turned on.",
+};
+
+/**
  * What each role can do before anyone touches the individual switches.
  *
  * Shared because both the admin panel and the API create staff accounts and
