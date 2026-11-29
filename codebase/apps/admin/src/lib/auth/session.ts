@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { MAY_SET_CREDIT_LIMITS } from "@app/contracts";
 import type { Permission, SessionUser, SignInRecord, Staff } from "@app/contracts";
 import { ApiError, api } from "@/lib/api/client";
 import { sessionToken } from "./token";
@@ -75,4 +76,13 @@ export function can(session: Session, permission: Permission): boolean {
  */
 export function canManageAddresses(session: Session): boolean {
   return session.role === "Administrator";
+}
+
+/**
+ * Decision log, 27 Nov 2026 D7: a client's credit limit is set by an
+ * Administrator only. The API refuses anyone else; this decides whether the
+ * form is offered or the value shown read-only.
+ */
+export function canSetCreditLimits(session: Session): boolean {
+  return MAY_SET_CREDIT_LIMITS.has(session.role);
 }

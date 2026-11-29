@@ -47,6 +47,18 @@ export async function updateClient(
   );
 }
 
+/** Set or clear the credit limit. Administrator only; the API checks too. */
+export async function setClientCreditLimit(
+  clientId: string,
+  creditLimitFils: number | null,
+): Promise<ClientResult> {
+  return asResult(
+    api.patch<{ id: string }>(`/clients/${clientId}/credit-limit`, { creditLimitFils }),
+    { 404: "not-found" },
+    clientId,
+  );
+}
+
 export async function setClientStatus(
   clientId: string,
   status: "active" | "inactive",

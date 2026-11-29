@@ -4,7 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { clientCodeSchema } from "@app/contracts";
-import { can, canManageAddresses, requireSession } from "@/lib/auth/session";
+import {
+  can,
+  canManageAddresses,
+  canSetCreditLimits,
+  requireSession,
+} from "@/lib/auth/session";
 import { parseAedToFils } from "@/lib/format";
 import {
   addAddress,
@@ -13,6 +18,7 @@ import {
   updateAddress,
   removeApprovedProduct,
   setApprovedPrice,
+  setClientCreditLimit,
   updateClient,
 } from "@/lib/data/clients.mutations";
 import { actionError, actionSuccess, type ActionState } from "@/lib/forms";
@@ -64,6 +70,45 @@ export async function saveClientAction(
 
   revalidatePath(`/clients/${clientId}`);
   return actionSuccess("Saved");
+}
+
+/**
+ * Set or clear a client's credit limit. Administrator only (decision log,
+ * 27 Nov 2026 D7), checked here as well as hidden in the UI, and again by
+ * the API. "Clear" arrives as its own button, so an empty box is a mistake
+ * to point out rather than a quiet way to remove the limit.
+ */
+export async function setCreditLimitAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const session = await requireSession();
+  if (!canSetCreditLimits(session)) {
+    return actionError("Only an Administrator can set a credit limit.");
+  }
+
+  const clientId = String(formData.get("clientId") ?? "");
+  if (!clientId) return actionError("That client no longer exists.");
+
+  let creditLimitFils: number | null;
+
+  if (formData.get("intent") === "clear") {
+    creditLimitFils = null;
+  } else {
+    const parsed = parseAedToFils(String(formData.get("creditLimit") ?? ""));
+    if (parsed === null) {
+      return actionError("Check the highlighted fields.", {
+        creditLimit: ["Enter an amount in AED, e.g. 25000"],
+      });
+    }
+    creditLimitFils = parsed;
+  }
+
+  const result = await setClientCreditLimit(clientId, creditLimitFils);
+  if (!result.ok) return actionError("That client no longer exists.");
+
+  revalidatePath(`/clients/${clientId}`);
+  return actionSuccess(creditLimitFils === null ? "Credit limit cleared" : "Saved");
 }
 
 const addressSchema = z.object({
