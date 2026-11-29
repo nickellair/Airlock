@@ -40,7 +40,13 @@ describe("order writes", () => {
   ): Promise<T> {
     const before = await prisma.order.findUniqueOrThrow({
       where: { reference },
-      select: { id: true, status: true, soNumber: true },
+      select: {
+        id: true,
+        status: true,
+        soNumber: true,
+        shipmentNumber: true,
+        invoiceNumber: true,
+      },
     });
     const eventIds = (
       await prisma.orderEvent.findMany({
@@ -57,7 +63,12 @@ describe("order writes", () => {
       });
       await prisma.order.update({
         where: { id: before.id },
-        data: { status: before.status, soNumber: before.soNumber },
+        data: {
+          status: before.status,
+          soNumber: before.soNumber,
+          shipmentNumber: before.shipmentNumber,
+          invoiceNumber: before.invoiceNumber,
+        },
       });
     }
   }
@@ -119,6 +130,66 @@ describe("order writes", () => {
       expect(body.error.issues?.[0]?.path).toBe("soNumber");
     });
 
+    it("asks for a shipment number to dispatch and an invoice number to deliver", async () => {
+      const reference = await referenceWithStatus("acknowledged");
+
+      await restoring(reference, async () => {
+        const refused = await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({})
+          .expect(400);
+        expect(refused.body.error.message).toContain("Shipment number");
+
+        // A number the step did not ask for is ignored, not written.
+        const dispatched = await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({ shipmentNumber: "99001", invoiceNumber: "99002" })
+          .expect(200);
+        expect(dispatched.body).toMatchObject({ status: "dispatched", shipmentNumber: "99001" });
+
+        const mid = await request(http).get(`/orders/${reference}`).expect(200);
+        expect(mid.body.shipmentNumber).toBe("99001");
+        expect(mid.body.invoiceNumber).toBeUndefined();
+
+        const stuck = await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({})
+          .expect(400);
+        expect(stuck.body.error.message).toContain("Invoice number");
+
+        await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({ invoiceNumber: "99002" })
+          .expect(200);
+
+        const after = await request(http).get(`/orders/${reference}`).expect(200);
+        expect(after.body.status).toBe("delivered");
+        expect(after.body.invoiceNumber).toBe("99002");
+        expect(after.body.history.slice(-2).map((event: { action: string }) => event.action)).toEqual([
+          "Dispatched",
+          "Delivered",
+        ]);
+      });
+    });
+
+    it("refuses a shipment number another order already holds", async () => {
+      const reference = await referenceWithStatus("acknowledged");
+      const holder = await prisma.order.findFirstOrThrow({
+        where: { shipmentNumber: { not: null } },
+        select: { shipmentNumber: true },
+      });
+
+      const { body } = await request(http)
+        .post(`/orders/${reference}/advance`)
+        .send({ shipmentNumber: holder.shipmentNumber })
+        .expect(409);
+
+      expect(body.error.message).toContain("Shipment number");
+
+      const after = await prisma.order.findUniqueOrThrow({ where: { reference } });
+      expect(after.status).toBe("acknowledged");
+    });
+
     it("refuses to move a delivered order any further", async () => {
       const reference = await referenceWithStatus("delivered");
 
@@ -165,22 +236,55 @@ describe("order writes", () => {
     });
   });
 
-  describe("POST /orders/:reference/so-number", () => {
-    it("corrects the number on an order that is already delivered", async () => {
+  describe("POST /orders/:reference/reference-numbers", () => {
+    it("corrects numbers on an order that is already delivered, one history entry each", async () => {
       const reference = await referenceWithStatus("delivered");
 
       await restoring(reference, async () => {
-        await request(http)
-          .post(`/orders/${reference}/so-number`)
-          .send({ soNumber: "SO-99004" })
+        const { body: result } = await request(http)
+          .post(`/orders/${reference}/reference-numbers`)
+          .send({ soNumber: "SO-99004", invoiceNumber: "99004" })
           .expect(200);
+        expect(result).toMatchObject({ soNumber: "SO-99004", invoiceNumber: "99004" });
 
         const { body } = await request(http).get(`/orders/${reference}`).expect(200);
 
         expect(body.soNumber).toBe("SO-99004");
+        expect(body.invoiceNumber).toBe("99004");
         expect(body.status).toBe("delivered");
-        expect(body.history.at(-1).action).toContain("SO-99004");
+        expect(body.history.slice(-2)).toMatchObject([
+          { kind: "soNumber", action: "SO number set to SO-99004" },
+          { kind: "invoiceNumber", action: "Invoice number set to 99004" },
+        ]);
       });
+    });
+
+    it("writes nothing when the numbers already match", async () => {
+      const reference = await referenceWithStatus("delivered");
+      const order = await prisma.order.findUniqueOrThrow({
+        where: { reference },
+        select: { id: true, soNumber: true },
+      });
+      const before = await prisma.orderEvent.count({ where: { orderId: order.id } });
+
+      await request(http)
+        .post(`/orders/${reference}/reference-numbers`)
+        .send({ soNumber: order.soNumber })
+        .expect(200);
+
+      expect(await prisma.orderEvent.count({ where: { orderId: order.id } })).toBe(before);
+    });
+
+    it("refuses an empty correction and a malformed number", async () => {
+      const reference = await referenceWithStatus("delivered");
+
+      await request(http).post(`/orders/${reference}/reference-numbers`).send({}).expect(400);
+
+      const { body } = await request(http)
+        .post(`/orders/${reference}/reference-numbers`)
+        .send({ shipmentNumber: "SH-1" })
+        .expect(400);
+      expect(body.error.issues?.[0]?.path).toBe("shipmentNumber");
     });
   });
 

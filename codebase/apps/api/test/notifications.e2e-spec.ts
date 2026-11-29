@@ -125,7 +125,14 @@ describe("order notifications", () => {
   async function onPlacedOrder<T>(work: (reference: string) => Promise<T>): Promise<T> {
     const order = await prisma.order.findFirstOrThrow({
       where: { clientId, status: "placed" },
-      select: { id: true, reference: true, status: true, soNumber: true },
+      select: {
+        id: true,
+        reference: true,
+        status: true,
+        soNumber: true,
+        shipmentNumber: true,
+        invoiceNumber: true,
+      },
     });
     const before = (
       await prisma.orderEvent.findMany({ where: { orderId: order.id }, select: { id: true } })
@@ -139,7 +146,12 @@ describe("order notifications", () => {
       });
       await prisma.order.update({
         where: { id: order.id },
-        data: { status: order.status, soNumber: order.soNumber },
+        data: {
+          status: order.status,
+          soNumber: order.soNumber,
+          shipmentNumber: order.shipmentNumber,
+          invoiceNumber: order.invoiceNumber,
+        },
       });
     }
   }

@@ -13,10 +13,10 @@ import {
 import {
   advanceOrderSchema,
   orderQuerySchema,
-  setSoNumberSchema,
+  setReferenceNumbersSchema,
   type AdvanceOrderInput,
   type OrderQuery,
-  type SetSoNumberInput,
+  type SetReferenceNumbersInput,
 } from "@app/contracts";
 import { ActingStaff, requirePermission } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
@@ -114,16 +114,19 @@ export class OrdersController {
     return this.service.advance(reference, staff, body);
   }
 
-  /** Correcting an SO number, which the spec allows at any time. */
-  @Post(":reference/so-number")
+  /**
+   * Correcting reference numbers, which Acme allows at any time (27 Nov 2026
+   * D3). Any subset of the three; it never moves the order.
+   */
+  @Post(":reference/reference-numbers")
   @HttpCode(HttpStatus.OK)
-  async setSoNumber(
+  async setReferenceNumbers(
     @ActingStaff() staff: StaffContext,
     @Param("reference") reference: string,
-    @Body(zodPipe(setSoNumberSchema)) body: SetSoNumberInput,
+    @Body(zodPipe(setReferenceNumbersSchema)) body: SetReferenceNumbersInput,
   ) {
     requirePermission(staff, "updateOrderStatus");
 
-    return this.service.setSoNumber(reference, staff, body.soNumber);
+    return this.service.setReferenceNumbers(reference, staff, body);
   }
 }

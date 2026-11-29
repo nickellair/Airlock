@@ -50,6 +50,8 @@ enum OrderEventKind {
   placed
   status
   soNumber
+  shipmentNumber
+  invoiceNumber
   revised
 }
 
@@ -488,6 +490,12 @@ model Order {
   /// D5) cannot collide with a hand-typed value; nullable and mutable because
   /// reference numbers "can be corrected at any time".
   soNumber String? @unique
+  /// Typed by Acme when dispatching and delivering (decision log, 27 Nov 2026).
+  /// Digits only, unique, correctable, and Acme-internal: the customer API never
+  /// selects them. Nullable because orders that reached these statuses before
+  /// the columns existed have none, and because an order is Placed first.
+  shipmentNumber String? @unique
+  invoiceNumber  String? @unique
 
   placedAt  DateTime @default(now()) @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @db.Timestamptz(6)

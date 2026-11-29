@@ -96,7 +96,11 @@ const STATUS_WORDS =
  */
 const NON_LATIN_LETTER = /[^\P{L}\p{Script=Latin}]/u;
 
-/** Picklist and invoice numbers were removed from the product entirely. */
+/**
+ * Picklists were removed from the product. Invoice numbers exist again since
+ * 27 Nov 2026 but are Acme-internal and never shown to a client, so a reply
+ * that starts talking about invoices is still a reply to replace.
+ */
 const RETIRED_WORDS = /\b(invoices?|picklists?)\b/i;
 
 /**

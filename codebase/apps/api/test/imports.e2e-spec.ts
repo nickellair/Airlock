@@ -427,6 +427,48 @@ describe("imports", () => {
         to: "Acknowledged",
       });
     });
+
+    it("fills a shipment number on an acknowledged order without moving it", async () => {
+      const order = await prisma.order.findFirstOrThrow({
+        where: { status: "acknowledged" },
+        select: { reference: true, soNumber: true },
+      });
+
+      const file = await sheet(
+        ["Order reference", "SO number", "Shipment number"],
+        [[order.reference, order.soNumber!, "91003"]],
+      );
+
+      const result = await preview("orders", file);
+
+      expect(result.rows[0]!.verdict).toBe("updated");
+      expect(result.rows[0]!.changes).toEqual([
+        { field: "Shipment number", from: "", to: "91003" },
+      ]);
+    });
+
+    it("needs attention for a shipment number another order holds", async () => {
+      const [acknowledged, holder] = await Promise.all([
+        prisma.order.findFirstOrThrow({
+          where: { status: "acknowledged" },
+          select: { reference: true, soNumber: true },
+        }),
+        prisma.order.findFirstOrThrow({
+          where: { shipmentNumber: { not: null } },
+          select: { shipmentNumber: true },
+        }),
+      ]);
+
+      const file = await sheet(
+        ["Order reference", "SO number", "Shipment number"],
+        [[acknowledged.reference, acknowledged.soNumber!, holder.shipmentNumber!]],
+      );
+
+      const result = await preview("orders", file);
+
+      expect(result.rows[0]!.verdict).toBe("needsAttention");
+      expect(result.rows[0]!.reason).toContain("Shipment number already used");
+    });
   });
 
   /**

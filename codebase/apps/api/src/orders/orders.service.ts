@@ -6,6 +6,8 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import {
+  REFERENCE_NUMBERS,
+  REFERENCE_NUMBER_KEYS,
   VAT_RATE,
   meetsMinimumOrderValue,
   minimumQuantity,
@@ -14,9 +16,13 @@ import {
   shortfallToMinimumFils,
   statusAfter,
   statusStep,
+  type AdvanceOrderInput,
   type OrderRevision,
   type PlaceOrderInput,
+  type ReferenceNumberKey,
+  type ReferenceNumbers,
   type ReviseOrderInput,
+  type SetReferenceNumbersInput,
 } from "@app/contracts";
 import { uniqueConstraintFields } from "../common/errors/prisma-error.js";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -208,8 +214,8 @@ export class OrdersService {
   async advance(
     reference: string,
     staff: StaffContext,
-    input: { soNumber?: string; revision?: ReviseOrderInput },
-  ): Promise<{ status: string; soNumber?: string }> {
+    input: AdvanceOrderInput,
+  ): Promise<{ status: string } & ReferenceNumbers> {
     const order = await this.prisma.order.findUnique({
       where: { reference },
       select: {
@@ -252,12 +258,21 @@ export class OrdersService {
       });
     }
 
-    if (step.next.asks.includes("soNumber") && !input.soNumber) {
+    /**
+     * Each step names the reference numbers it needs (REFERENCE_NUMBERS), and
+     * only those are written: a number the step did not ask for is ignored
+     * even if sent, so a stale form cannot overwrite one typed at an earlier
+     * step. Corrections go through setReferenceNumbers.
+     */
+    const missing = step.next.asks.filter((key) => !input[key]);
+    if (missing.length > 0) {
+      const labels = missing.map((key) => REFERENCE_NUMBERS[key].label).join(" and ");
       throw new BadRequestException({
         code: "invalid_request",
-        message: "An SO number is required to acknowledge an order.",
+        message: `${labels} is required before this order can be ${statusStep(next).label.toLowerCase()}.`,
       });
     }
+    const typed = pickReferenceNumbers(input, step.next.asks);
 
     /**
      * Planned before the transaction opens, because every input to it is
@@ -276,12 +291,12 @@ export class OrdersService {
         where: { id: order.id, status: order.status },
         data: {
           status: next,
-          ...(input.soNumber ? { soNumber: input.soNumber } : {}),
+          ...typed,
           // Written in the same statement as the status, and not optional:
           // Order_totals_consistent rejects any row where the three disagree.
           ...(plan ? plan.totals : {}),
         },
-      });
+      }).catch(rethrowReferenceNumberCollision);
 
       if (count === 0) {
         throw new ConflictException({
@@ -325,24 +340,27 @@ export class OrdersService {
         },
       });
 
-      return { status: next, soNumber: input.soNumber };
+      return { status: next, ...typed };
     });
   }
 
   /**
-   * Correct an SO number at any time, which the spec explicitly allows.
+   * Correct reference numbers at any time, which Acme allows (27 Nov 2026 D3).
    *
    * Separate from `advance` because it is not a transition: it does not move
    * the order and it is valid on an order that has already been delivered.
+   * One history entry per number that actually changed, each with its own
+   * kind, so the timeline can say which number moved rather than "something
+   * was corrected".
    */
-  async setSoNumber(
+  async setReferenceNumbers(
     reference: string,
     staff: StaffContext,
-    soNumber: string,
-  ): Promise<{ soNumber: string }> {
+    input: SetReferenceNumbersInput,
+  ): Promise<ReferenceNumbers> {
     const order = await this.prisma.order.findUnique({
       where: { reference },
-      select: { id: true },
+      select: { id: true, soNumber: true, shipmentNumber: true, invoiceNumber: true },
     });
 
     if (!order) {
@@ -352,23 +370,36 @@ export class OrdersService {
       });
     }
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.order.update({
-        where: { id: order.id },
-        data: { soNumber },
-      });
+    const changed = REFERENCE_NUMBER_KEYS.filter(
+      (key) => input[key] !== undefined && input[key] !== order[key],
+    );
+    const after: ReferenceNumbers = Object.fromEntries(
+      REFERENCE_NUMBER_KEYS.map((key) => [key, input[key] ?? order[key] ?? undefined]),
+    );
 
-      await tx.orderEvent.create({
-        data: {
-          orderId: order.id,
-          ...actor(staff),
-          kind: "soNumber",
-          action: `SO number set to ${soNumber}`,
-        },
-      });
+    if (changed.length === 0) return after;
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.order
+        .update({
+          where: { id: order.id },
+          data: pickReferenceNumbers(input, changed),
+        })
+        .catch(rethrowReferenceNumberCollision);
+
+      for (const key of changed) {
+        await tx.orderEvent.create({
+          data: {
+            orderId: order.id,
+            ...actor(staff),
+            kind: key,
+            action: `${REFERENCE_NUMBERS[key].label} set to ${input[key]}`,
+          },
+        });
+      }
     });
 
-    return { soNumber };
+    return after;
   }
 
   /**
@@ -604,4 +635,32 @@ export class OrdersService {
 
 function isReferenceCollision(error: unknown): boolean {
   return uniqueConstraintFields(error)?.includes("reference") ?? false;
+}
+
+/** Just the named keys, and only those that were given. */
+function pickReferenceNumbers(
+  input: ReferenceNumbers,
+  keys: readonly ReferenceNumberKey[],
+): Partial<Record<ReferenceNumberKey, string>> {
+  return Object.fromEntries(
+    keys.filter((key) => input[key]).map((key) => [key, input[key]]),
+  );
+}
+
+/**
+ * Each of Acme's three numbers is unique across orders. Typing one another
+ * order already holds is a mistake worth naming, not a 500.
+ */
+function rethrowReferenceNumberCollision(error: unknown): never {
+  const fields = uniqueConstraintFields(error);
+  const key = REFERENCE_NUMBER_KEYS.find((candidate) => fields?.includes(candidate));
+
+  if (key) {
+    throw new ConflictException({
+      code: "conflict",
+      message: `That ${REFERENCE_NUMBERS[key].label} is already on another order.`,
+    });
+  }
+
+  throw error;
 }

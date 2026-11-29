@@ -27,8 +27,8 @@ export interface OrderListParams extends ListParams {
  * Replaces the admin's mock `lib/data/orders.ts`. Newest first, which is what
  * the spec asks for and what the mock did.
  *
- * Searchable by order reference, SO number or client name — not by invoice
- * number, because decision D6 removed invoices from the product.
+ * Searchable by order reference, any of Acme's three reference numbers, or
+ * client name.
  */
 @Injectable()
 export class OrdersRepository {
@@ -46,6 +46,8 @@ export class OrdersRepository {
             OR: [
               { reference: search },
               { soNumber: search },
+              { shipmentNumber: search },
+              { invoiceNumber: search },
               { client: { name: search } },
             ],
           }
@@ -83,6 +85,8 @@ export class OrdersRepository {
       // Stored at placement by orderTotals(); a test asserts they agree.
       estimatedTotalFils: row.totalFils,
       soNumber: row.soNumber ?? undefined,
+      shipmentNumber: row.shipmentNumber ?? undefined,
+      invoiceNumber: row.invoiceNumber ?? undefined,
     }));
 
     return pageOf(items, total, pagination);
@@ -141,6 +145,8 @@ export class OrdersRepository {
       })),
       placedAt: row.placedAt.toISOString(),
       soNumber: row.soNumber ?? undefined,
+      shipmentNumber: row.shipmentNumber ?? undefined,
+      invoiceNumber: row.invoiceNumber ?? undefined,
       history: toHistory(row.events),
     };
   }

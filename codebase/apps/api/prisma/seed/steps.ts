@@ -243,6 +243,8 @@ export async function seedOrders(
         vatFils: totals.vatFils,
         totalFils: totals.totalFils,
         soNumber: order.soNumber ?? null,
+        shipmentNumber: order.shipmentNumber ?? null,
+        invoiceNumber: order.invoiceNumber ?? null,
         placedAt: new Date(order.placedAt),
         lines: {
           create: order.lines.map((line, index) => {

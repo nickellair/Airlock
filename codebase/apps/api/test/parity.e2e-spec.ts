@@ -305,14 +305,22 @@ describe("listOrders", () => {
     );
   });
 
-  it("searches by reference, SO number and client name", async () => {
+  it("searches by reference, any of Acme's three numbers, and client name", async () => {
     expect((await orders.list({ q: "AC-841205" })).total).toBe(1);
     expect((await orders.list({ q: "SO-55890" })).total).toBe(1);
     expect((await orders.list({ q: "barbecue" })).total).toBe(
       fixtures.orders.filter((order) => order.clientId === "C-CPK-001").length,
     );
-    // Decision D6: invoices are gone, so there is nothing to find.
-    expect((await orders.list({ q: "INV-2026" })).total).toBe(0);
+
+    // 27 Nov 2026: shipment and invoice numbers are searchable too.
+    const delivered = fixtures.orders.find((order) => order.invoiceNumber);
+    expect(delivered?.invoiceNumber).toBeTruthy();
+    expect((await orders.list({ q: delivered!.invoiceNumber! })).rows[0]?.reference).toBe(
+      delivered!.reference,
+    );
+    expect((await orders.list({ q: delivered!.shipmentNumber! })).rows[0]?.reference).toBe(
+      delivered!.reference,
+    );
   });
 
   it("counts by status, totalling every order", async () => {

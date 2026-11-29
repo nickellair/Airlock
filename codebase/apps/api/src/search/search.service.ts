@@ -34,7 +34,14 @@ export class SearchService {
         select: { id: true, name: true, code: true },
       }),
       this.prisma.order.findMany({
-        where: { OR: [{ reference: search }, { soNumber: search }] },
+        where: {
+          OR: [
+            { reference: search },
+            { soNumber: search },
+            { shipmentNumber: search },
+            { invoiceNumber: search },
+          ],
+        },
         orderBy: { placedAt: "desc" },
         take: SEARCH_LIMIT_PER_GROUP,
         select: {
