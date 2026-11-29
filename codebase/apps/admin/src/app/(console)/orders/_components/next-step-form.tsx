@@ -46,11 +46,19 @@ export function NextStepForm({
   status,
   canUpdate,
   lines,
+  returnHref,
 }: {
   reference: string;
   status: OrderStatus;
   canUpdate: boolean;
   lines: readonly RevisableLine[];
+  /**
+   * Where to go once the step is saved. The order panel leaves it unset and
+   * stays open showing the new status; the next-step dialog sets it to the
+   * book, because a dialog that stays open after its one job is done is a
+   * dialog the user now has to close.
+   */
+  returnHref?: string;
 }) {
   const [state, formAction] = useActionState(advanceOrderStatusAction, IDLE);
   const [revising, setRevising] = useState(false);
@@ -100,6 +108,7 @@ export function NextStepForm({
   return (
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="reference" value={reference} />
+      {returnHref && <input type="hidden" name="returnTo" value={returnHref} />}
 
       {step.asks.map((key) => {
         const field = REFERENCE_NUMBERS[key];

@@ -11,7 +11,17 @@ import type { OrderQuery } from "@/lib/data";
  */
 export function ordersHref(
   query: OrderQuery,
-  overrides: { page?: number; order?: string } = {},
+  overrides: {
+    page?: number;
+    /** The order whose panel is open. */
+    order?: string;
+    /**
+     * The order whose next-step dialog is open, from the book's Next step
+     * column. Separate from `order` because it opens a dialog, not the
+     * drawer, and closing it returns to the book rather than to a panel.
+     */
+    step?: string;
+  } = {},
 ): string {
   const params = new URLSearchParams();
 
@@ -22,6 +32,7 @@ export function ordersHref(
   if (page > 1) params.set("page", String(page));
 
   if (overrides.order) params.set("order", overrides.order);
+  if (overrides.step) params.set("step", overrides.step);
 
   const search = params.toString();
   return search ? `/orders?${search}` : "/orders";

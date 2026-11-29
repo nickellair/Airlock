@@ -6,6 +6,7 @@ import {
   statusSetBy,
 } from "@app/contracts";
 import { nameAddress } from "@/lib/domain/address";
+import { revisableLines } from "@/lib/domain/revisable-lines";
 import { StatusPill } from "@/components/domain/orders/status-pill";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { DateText } from "@/components/ui/date-text";
@@ -106,17 +107,7 @@ export async function OrderPanel({
             reference={order.reference}
             status={order.status}
             canUpdate={canUpdate}
-            lines={order.lines.map((line, index) => ({
-              // `position` is what a revision names a line by. It is optional
-              // in the contract only so orders written before the field
-              // existed still parse; the index is the same number for those,
-              // because position is assigned by index at placement.
-              position: line.position ?? index,
-              name: line.name,
-              unit: line.unit,
-              quantity: line.quantity,
-              unitPriceFils: line.unitPriceFils,
-            }))}
+            lines={revisableLines(order)}
           />
         </Section>
 

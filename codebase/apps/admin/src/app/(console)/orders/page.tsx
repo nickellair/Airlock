@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { SearchInput } from "@/components/ui/search-input";
 import { Toolbar } from "@/components/ui/toolbar";
-import { requireSession } from "@/lib/auth/session";
+import { can, requireSession } from "@/lib/auth/session";
 import { countOrdersByStatus, orderQuerySchema, parseQuery } from "@/lib/data";
 import { TransferBar, TransferPanel } from "@/components/domain/transfer";
 import { TableSkeleton } from "../_components/section-skeleton";
+import { NextStepDialog } from "./_components/next-step-dialog";
 import { OrderBook } from "./_components/order-book";
 import { OrderFilters } from "./_components/order-filters";
 import { OrderPanel } from "./_components/order-panel";
@@ -66,8 +67,9 @@ async function Filters({ searchParams }: { searchParams: Params }) {
 
 async function Book({ searchParams }: { searchParams: Params }) {
   const query = parseQuery(orderQuerySchema, await searchParams);
+  const session = await requireSession();
 
-  return <OrderBook query={query} />;
+  return <OrderBook query={query} canUpdate={can(session, "updateOrderStatus")} />;
 }
 
 /**
@@ -88,17 +90,28 @@ async function ImportWindow({ searchParams }: { searchParams: Params }) {
   return <TransferPanel param={params.import} returnHref={ordersHref(query)} />;
 }
 
-/** Renders the slide-in panel only when ?order=… names one. */
+/**
+ * Renders the slide-in panel only when ?order=… names one, or the next-step
+ * dialog when ?step=… does. One or the other, never both stacked: the two
+ * are different ways of looking at one order, and the book's links only ever
+ * set one of them.
+ */
 async function Panel({ searchParams }: { searchParams: Params }) {
   const params = await searchParams;
-  const reference = params.order;
+  const step = typeof params.step === "string" && params.step !== "" ? params.step : null;
+  const reference =
+    typeof params.order === "string" && params.order !== "" ? params.order : null;
 
-  if (typeof reference !== "string" || reference === "") return null;
+  if (!step && !reference) return null;
 
   const query = parseQuery(orderQuerySchema, params);
   const session = await requireSession();
 
+  if (step) {
+    return <NextStepDialog reference={step} query={query} session={session} />;
+  }
+
   return (
-    <OrderPanel reference={reference} query={query} session={session} />
+    <OrderPanel reference={reference!} query={query} session={session} />
   );
 }

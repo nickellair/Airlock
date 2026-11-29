@@ -18,13 +18,9 @@ import { cn } from "@/lib/utils/cn";
  * control instead of a message after the fact. The server enforces it again
  * regardless: this is convenience, not validation.
  */
-export interface RevisableLine {
-  position: number;
-  name: string;
-  unit: string;
-  quantity: number;
-  unitPriceFils: number;
-}
+import type { RevisableLine } from "@/lib/domain/revisable-lines";
+
+export type { RevisableLine };
 
 export function ReviseLines({
   lines,

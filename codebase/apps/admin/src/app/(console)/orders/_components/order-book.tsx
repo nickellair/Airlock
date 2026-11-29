@@ -1,4 +1,6 @@
+import { nextStep } from "@app/contracts";
 import { StatusPill } from "@/components/domain/orders/status-pill";
+import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { DateText } from "@/components/ui/date-text";
@@ -17,8 +19,11 @@ const addressOf = (order: OrderListItem) =>
 /**
  * The order book.
  *
- * No Picklist or Invoice columns: decision D6 removed both from the product.
- * The spec's §3 table still lists them, and the decision log is newer.
+ * No Picklist column: decision D6 removed picklists from the product. The
+ * shipment and invoice numbers Acme types (27 Nov 2026) are not columns either:
+ * the table already carries eight and a ninth went to the Next step column
+ * below, which is the one Acme asked for. Both numbers are searchable from the
+ * box above and sit in the order panel.
  */
 const COLUMNS: Column<OrderListItem>[] = [
   {
@@ -118,14 +123,61 @@ const COLUMNS: Column<OrderListItem>[] = [
   },
 ];
 
-export async function OrderBook({ query }: { query: OrderQuery }) {
+/**
+ * The Next step column Acme asked for (decision log, 27 Nov 2026 D5), beside
+ * the status it follows from: a Placed row offers Acknowledge order, an
+ * Acknowledged row Mark as dispatched, a Dispatched row Mark as delivered,
+ * and a Delivered row nothing. It opens a dialog for that one step rather
+ * than moving the order on the spot, because every step now asks for a
+ * number, and a one-click "delivered" that skipped the invoice number would
+ * be refused by the API anyway.
+ *
+ * Quiet by design: an outlined button in the row's own type size, so fifty
+ * rows do not become fifty calls to action. The status pill beside it is
+ * what carries the colour. Only shown to staff who may update a status; the
+ * column disappears for anyone else rather than offering a button that fails.
+ */
+function nextStepColumn(query: OrderQuery): Column<OrderListItem> {
+  return {
+    key: "next",
+    header: "Next step",
+    align: "right",
+    cell: (order) => {
+      const step = nextStep(order.status);
+      if (!step) return null;
+
+      return (
+        <ButtonLink
+          href={ordersHref(query, { step: order.reference })}
+          variant="secondary"
+          size="sm"
+          // Above the row's stretched link, as the copy control is.
+          className="relative z-10 whitespace-nowrap"
+          aria-label={`${step.label}: ${order.reference}`}
+        >
+          {step.label}
+        </ButtonLink>
+      );
+    },
+  };
+}
+
+export async function OrderBook({
+  query,
+  canUpdate,
+}: {
+  query: OrderQuery;
+  /** Whether the viewer holds Update Order Status, which gates the column. */
+  canUpdate: boolean;
+}) {
   const { rows, total, page, pageSize } = await listOrders(query);
+  const columns = canUpdate ? [...COLUMNS, nextStepColumn(query)] : COLUMNS;
 
   return (
     <Card>
       <DataTable
         caption="Orders, newest first"
-        columns={COLUMNS}
+        columns={columns}
         rows={rows}
         getRowKey={(order) => order.reference}
         rowHref={(order) => ordersHref(query, { order: order.reference })}

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import {
   REFERENCE_NUMBERS,
   REFERENCE_NUMBER_KEYS,
@@ -124,6 +125,14 @@ export async function advanceOrderStatusAction(
   // it, all need to reflect the new status.
   revalidatePath("/orders");
   revalidatePath("/", "layout");
+
+  // The next-step dialog asks to be closed on success by naming where to go.
+  // Only a path inside the order book is honoured, so a form cannot send a
+  // browser anywhere else.
+  const returnTo = formData.get("returnTo");
+  if (typeof returnTo === "string" && /^\/orders(\?|$)/.test(returnTo)) {
+    redirect(returnTo);
+  }
 
   return actionSuccess("Saved");
 }
