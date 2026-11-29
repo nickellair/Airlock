@@ -414,6 +414,11 @@ body {
   scale: 1;
 }
 
+/* A dialog that holds a table rather than a form: Copy for ERP. */
+.acme-dialog.acme-dialog-wide {
+  width: 880px;
+}
+
 @starting-style {
   .acme-dialog[open] {
     scale: 0.98;

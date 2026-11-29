@@ -8,6 +8,8 @@ import {
 import { nameAddress } from "@/lib/domain/address";
 import { revisableLines } from "@/lib/domain/revisable-lines";
 import { StatusPill } from "@/components/domain/orders/status-pill";
+import { CopyIcon } from "@/components/icons";
+import { ButtonLink } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { DateText } from "@/components/ui/date-text";
 import { Money } from "@/components/ui/money";
@@ -31,14 +33,28 @@ import { ReferenceNumberRow } from "./reference-number-row";
  */
 function Section({
   title,
+  action,
   children,
 }: {
   title: string;
+  /**
+   * One small control on the header's right, for something that acts on the
+   * whole section rather than on a line in it. Items uses it for Copy for
+   * ERP. One, because a header is a label; two controls would make it a bar.
+   */
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section className="border-t border-border px-5 py-4 first:border-t-0">
-      <Eyebrow as="h3">{title}</Eyebrow>
+      {action ? (
+        <div className="flex items-center justify-between gap-3">
+          <Eyebrow as="h3">{title}</Eyebrow>
+          {action}
+        </div>
+      ) : (
+        <Eyebrow as="h3">{title}</Eyebrow>
+      )}
       <div className="mt-2.5">{children}</div>
     </section>
   );
@@ -153,7 +169,27 @@ export async function OrderPanel({
           )}
         </Section>
 
-        <Section title={`Items (${order.lines.length})`}>
+        <Section
+          title={`Items (${order.lines.length})`}
+          action={
+            /*
+              Acme retypes these lines into their ERP (decision log, 27 Nov 2026
+              D6). A ghost link rather than a button with weight: the gold
+              button above is the one action on this panel, and this is a
+              convenience beside a list. The -my-1 keeps the header's height
+              what it was without the control.
+            */
+            <ButtonLink
+              href={ordersHref(query, { order: order.reference, copy: true })}
+              variant="ghost"
+              size="sm"
+              className="-my-1 -mr-2"
+            >
+              <CopyIcon size={13} />
+              Copy for ERP
+            </ButtonLink>
+          }
+        >
           <ul className="space-y-3">
             {order.lines.map((line, index) => (
               <li key={line.productId} className="flex items-start gap-3">

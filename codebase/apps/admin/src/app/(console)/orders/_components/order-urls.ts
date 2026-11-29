@@ -21,6 +21,11 @@ export function ordersHref(
      * drawer, and closing it returns to the book rather than to a panel.
      */
     step?: string;
+    /**
+     * With `order`: the Copy for ERP dialog for that order is open instead
+     * of its drawer. Closing it returns to the drawer.
+     */
+    copy?: boolean;
   } = {},
 ): string {
   const params = new URLSearchParams();
@@ -32,6 +37,7 @@ export function ordersHref(
   if (page > 1) params.set("page", String(page));
 
   if (overrides.order) params.set("order", overrides.order);
+  if (overrides.order && overrides.copy) params.set("copy", "1");
   if (overrides.step) params.set("step", overrides.step);
 
   const search = params.toString();

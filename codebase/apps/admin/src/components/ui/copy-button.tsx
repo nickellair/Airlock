@@ -3,6 +3,42 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { cn } from "@/lib/utils/cn";
+import { Button } from "./button";
+
+/**
+ * The clipboard write and the "copied" moment, shared by both buttons below.
+ *
+ * The tick lasts 1.2 s. A row can unmount while it is still showing, e.g.
+ * when a filter changes under it, so the timer is cleared on unmount.
+ */
+function useCopy(value: string) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // Refused on an insecure origin, and deniable outright. Showing a tick
+      // we have not earned would be worse than showing nothing, because the
+      // whole point is to be able to trust that the value is on the clipboard.
+      return;
+    }
+
+    setCopied(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 1200);
+  }
+
+  return { copied, copy };
+}
 
 /**
  * Puts one value on the clipboard, and says so.
@@ -32,32 +68,7 @@ export function CopyButton({
   label: string;
   className?: string;
 }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // A row can unmount while the tick is still showing, e.g. when a filter
-  // changes under it.
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch {
-      // Refused on an insecure origin, and deniable outright. Showing a tick
-      // we have not earned would be worse than showing nothing, because the
-      // whole point is to be able to trust that the value is on the clipboard.
-      return;
-    }
-
-    setCopied(true);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 1200);
-  }
+  const { copied, copy } = useCopy(value);
 
   return (
     <>
@@ -84,6 +95,46 @@ export function CopyButton({
           <CopyIcon size={13} />
         )}
       </button>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? `${label} copied` : ""}
+      </span>
+    </>
+  );
+}
+
+/**
+ * The same copy, as a labelled button for a whole block of text rather than
+ * one cell's value. The label changes to say it worked, because here the
+ * button is the only thing on screen that can, and the live region repeats
+ * it for a screen reader so the change of wording is not the only cue.
+ */
+export function CopyTextButton({
+  value,
+  label,
+  children,
+  className,
+}: {
+  value: string;
+  /** Names the value in "Copy ..." and "... copied", e.g. "order lines". */
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const { copied, copy } = useCopy(value);
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant="primary"
+        size="sm"
+        onClick={() => void copy()}
+        aria-label={`Copy ${label}`}
+        className={cn("min-w-28", className)}
+      >
+        {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+        {copied ? "Copied" : children}
+      </Button>
       <span role="status" aria-live="polite" className="sr-only">
         {copied ? `${label} copied` : ""}
       </span>

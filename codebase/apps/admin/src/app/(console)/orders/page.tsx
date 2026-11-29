@@ -5,6 +5,7 @@ import { can, requireSession } from "@/lib/auth/session";
 import { countOrdersByStatus, orderQuerySchema, parseQuery } from "@/lib/data";
 import { TransferBar, TransferPanel } from "@/components/domain/transfer";
 import { TableSkeleton } from "../_components/section-skeleton";
+import { CopyOrderDialog } from "./_components/copy-order-dialog";
 import { NextStepDialog } from "./_components/next-step-dialog";
 import { OrderBook } from "./_components/order-book";
 import { OrderFilters } from "./_components/order-filters";
@@ -109,6 +110,11 @@ async function Panel({ searchParams }: { searchParams: Params }) {
 
   if (step) {
     return <NextStepDialog reference={step} query={query} session={session} />;
+  }
+
+  // Copy for ERP replaces the drawer for the same order while ?copy=1 is set.
+  if (params.copy === "1") {
+    return <CopyOrderDialog reference={reference!} query={query} />;
   }
 
   return (
