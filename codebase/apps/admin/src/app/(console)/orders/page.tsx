@@ -28,7 +28,7 @@ export default function OrdersPage({ searchParams }: PageProps<"/orders">) {
       <Toolbar>
         <SearchInput
           label="Search orders"
-          placeholder="Reference, SO number or client…"
+          placeholder="Reference, SO, shipment or invoice number, or client…"
         />
         <div className="flex flex-wrap items-center gap-3">
           <Suspense fallback={<div className="h-10" />}>

@@ -25,12 +25,12 @@ describe("order status flow", () => {
     ]);
   });
 
-  it("asks for an SO number only when acknowledging", () => {
+  it("asks for one reference number at each step after Placed", () => {
     expect(nextStep("placed")?.asks).toEqual(["soNumber"]);
-    // Decision D6 removed picklist and invoice numbers, so dispatching asks
-    // for nothing even though the older spec text says otherwise.
-    expect(nextStep("acknowledged")?.asks).toEqual([]);
-    expect(nextStep("dispatched")?.asks).toEqual([]);
+    // 27 Nov 2026: a shipment number to dispatch, an invoice number to
+    // deliver. Picklists stay gone (9 Sep 2026 D6).
+    expect(nextStep("acknowledged")?.asks).toEqual(["shipmentNumber"]);
+    expect(nextStep("dispatched")?.asks).toEqual(["invoiceNumber"]);
   });
 
   it("ends at delivered", () => {

@@ -3,9 +3,10 @@
  * so flipping one is a located edit rather than a hunt through the UI.
  *
  * Decisions already settled are applied directly in the code and are NOT here:
- *   D6 (agreed) picklist and invoice numbers are gone entirely — no fields,
- *       columns or display. Note the spec's §3 still describes them; the
- *       decision log is newer and wins. Do not "fix" them back.
+ *   D6 (agreed, 9 Sep) picklist numbers are gone entirely: no fields, columns
+ *       or display. Invoice numbers went with them and came back on 27 Nov
+ *       2026 as an Acme-internal number typed when delivering, with a shipment
+ *       number typed when dispatching. Neither is shown to clients.
  *   D3 (agreed) only an Administrator may add, edit or remove an address.
  *   D7 (agreed) the order flow keeps all four statuses. Acme asked to collapse
  *       it to Placed and Delivered; it was settled the other way, because

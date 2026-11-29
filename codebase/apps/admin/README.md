@@ -153,11 +153,12 @@ route out of prerendering — a deliberate trade when the time comes.
 
 Settled decisions are applied directly in the code:
 
-- **D6 — picklist and invoice numbers are gone.** No fields, columns, display or
-  search. The spec's §3 still describes them and even says the dispatch step
-  asks for them; the decision log is newer and wins. `lib/domain/order-status.ts`
-  and the order book both carry comments saying so. **Please do not "fix" them
-  back.** A test asserts no fixture contains either word.
+- **D6 (9 Sep) and the 27 Nov 2026 entry: picklist numbers are gone, invoice
+  numbers are back.** Dispatching asks for a shipment number and delivering
+  asks for an invoice number. Both are Acme-internal: shown and correctable in
+  the order panel, searchable, exported, and never sent to the customer app.
+  Which number a step asks for is read from `REFERENCE_NUMBERS` in the
+  contracts, not spelled out in any form.
 - **D3 — only an Administrator may change a delivery address.** Enforced in the
   Server Action, not just hidden in the UI.
 

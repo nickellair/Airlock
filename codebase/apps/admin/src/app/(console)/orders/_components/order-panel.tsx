@@ -1,4 +1,10 @@
-import { orderTotals } from "@app/contracts";
+import {
+  REFERENCE_NUMBER_KEYS,
+  hasReached,
+  nextStep,
+  orderTotals,
+  statusSetBy,
+} from "@app/contracts";
 import { nameAddress } from "@/lib/domain/address";
 import { StatusPill } from "@/components/domain/orders/status-pill";
 import { Eyebrow } from "@/components/ui/eyebrow";
@@ -13,6 +19,7 @@ import { getProduct } from "@/lib/data/products";
 import { VAT_RATE } from "@app/contracts";
 import { NextStepForm } from "./next-step-form";
 import { ordersHref } from "./order-urls";
+import { ReferenceNumberRow } from "./reference-number-row";
 
 /**
  * The order panel, in the six parts the spec lists: header, next step,
@@ -62,6 +69,21 @@ export async function OrderPanel({
   const products = await Promise.all(
     order.lines.map((line) => getProduct(line.productId)),
   );
+  const canUpdate = can(session, "updateOrderStatus");
+
+  /**
+   * Which of Acme's numbers to list: those the order has reached, plus the one
+   * the next step is about to ask for, shown as a dash so staff can see what
+   * comes next. A number two steps away is left out; a Placed order listing
+   * an empty invoice number would be noise.
+   */
+  const upcoming = nextStep(order.status)?.asks ?? [];
+  const referenceRows = REFERENCE_NUMBER_KEYS.flatMap((key) => {
+    const setAt = statusSetBy(key);
+    const reached = setAt !== null && hasReached(order.status, setAt);
+    if (!reached && !order[key] && !upcoming.includes(key)) return [];
+    return [{ key, value: order[key], canEdit: canUpdate && (reached || Boolean(order[key])) }];
+  });
 
   return (
     <Drawer
@@ -83,7 +105,7 @@ export async function OrderPanel({
           <NextStepForm
             reference={order.reference}
             status={order.status}
-            canUpdate={can(session, "updateOrderStatus")}
+            canUpdate={canUpdate}
             lines={order.lines.map((line, index) => ({
               // `position` is what a revision names a line by. It is optional
               // in the contract only so orders written before the field
@@ -104,10 +126,15 @@ export async function OrderPanel({
               <dt className="text-muted">Order</dt>
               <dd className="font-semibold text-ink">{order.reference}</dd>
             </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">SO number</dt>
-              <dd className="text-ink">{order.soNumber ?? "—"}</dd>
-            </div>
+            {referenceRows.map((row) => (
+              <ReferenceNumberRow
+                key={row.key}
+                reference={order.reference}
+                field={row.key}
+                value={row.value}
+                canEdit={row.canEdit}
+              />
+            ))}
           </dl>
         </Section>
 

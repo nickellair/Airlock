@@ -59,15 +59,21 @@ at the top tells you what comes next.
 | From | Button | What it asks for |
 | --- | --- | --- |
 | Placed | Acknowledge order | Acme's SO number |
-| Acknowledged | Mark as dispatched | Nothing |
-| Dispatched | Mark as delivered | Nothing |
+| Acknowledged | Mark as dispatched | Acme's shipment number |
+| Dispatched | Mark as delivered | Acme's invoice number |
 
-The SO number is Acme's own sales order reference. It is the one number you type
-in, and it is searchable afterwards. That matters when somebody calls about
-an order and quotes a number from your system rather than ours.
+Each step types in one of Acme's own references: the sales order number, then
+the shipment number, then the invoice number. All three are searchable
+afterwards, which matters when somebody calls about an order and quotes a
+number from your system rather than ours. Shipment and invoice numbers are
+digits only, and no two orders can carry the same one.
 
-Dispatching and delivering are a single confirmation each. Nothing else is
-asked for.
+Only the SO number is shown to the client in their app. The shipment and
+invoice numbers stay on Acme's side.
+
+If a number was typed wrongly, open the order and press **Edit** beside it
+under **Reference numbers**. A correction can be made at any status, including
+after delivery, and it is recorded in the order's history.
 
 ## When Acme cannot fill an order
 

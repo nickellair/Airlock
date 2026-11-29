@@ -2,13 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import {
+  REFERENCE_NUMBERS,
+  REFERENCE_NUMBER_KEYS,
   orderReferenceSchema,
   reviseOrderSchema,
-  soNumberSchema,
+  statusAfter,
+  statusLabel,
+  type ReferenceNumberKey,
+  type ReferenceNumbers,
   type ReviseOrderInput,
 } from "@app/contracts";
 import { requireSession } from "@/lib/auth/session";
-import { advanceOrder } from "@/lib/data/orders.mutations";
+import { advanceOrder, setOrderReferenceNumbers } from "@/lib/data/orders.mutations";
 import { getOrder } from "@/lib/data/orders";
 import { nextStep } from "@/lib/domain/order-status";
 import { actionError, actionSuccess, type ActionState } from "@/lib/forms";
@@ -16,10 +21,11 @@ import { actionError, actionSuccess, type ActionState } from "@/lib/forms";
 /**
  * Advance an order one step along the status flow.
  *
- * The next status is not accepted from the form — the server reads the order
- * and recomputes it. The form only supplies what the step asks for, which
- * today is an SO number when acknowledging and nothing otherwise (decision D6
- * removed picklist and invoice numbers).
+ * The next status is not accepted from the form: the server reads the order
+ * and recomputes it. The form only supplies the reference numbers the step
+ * asks for, which REFERENCE_NUMBERS describes: the SO number to acknowledge,
+ * a shipment number to dispatch, an invoice number to deliver (decision log,
+ * 27 Nov 2026).
  *
  * Acknowledging may also carry a revision: the reduced quantities Acme can
  * actually supply. It rides on this action rather than having one of its own
@@ -47,23 +53,24 @@ export async function advanceOrderStatusAction(
   }
 
   const step = nextStep(order.status);
-  if (!step) {
+  const next = statusAfter(order.status);
+  if (!step || !next) {
     return actionError("This order is already delivered.");
   }
 
-  let soNumber: string | undefined;
+  const numbers: ReferenceNumbers = {};
 
-  if (step.asks.includes("soNumber")) {
-    const parsed = soNumberSchema.safeParse(
-      String(formData.get("soNumber") ?? "").trim(),
-    );
+  for (const key of step.asks) {
+    const field = REFERENCE_NUMBERS[key];
+    const parsed = field.schema.safeParse(String(formData.get(key) ?? "").trim());
 
     if (!parsed.success) {
-      return actionError("Enter the SO number to acknowledge this order.", {
-        soNumber: [parsed.error.issues.at(0)?.message ?? "Required"],
-      });
+      return actionError(
+        `Enter the ${field.label} before this order can be ${statusLabel(next).toLowerCase()}.`,
+        { [key]: [parsed.error.issues.at(0)?.message ?? "Required"] },
+      );
     }
-    soNumber = parsed.data;
+    numbers[key] = parsed.data;
   }
 
   let revision: ReviseOrderInput | undefined;
@@ -102,11 +109,12 @@ export async function advanceOrderStatusAction(
 
   // Who did it is no longer passed: the API stamps the event with whoever the
   // request is acting as, which is the only version that cannot be forged.
-  const result = await advanceOrder(reference.data, { soNumber, revision });
+  const result = await advanceOrder(reference.data, { ...numbers, revision });
 
   if (!result.ok) {
     // The API's wording when it has one: a refused revision names the item or
-    // the rule, and that is what staff need in order to fix it.
+    // the rule, a duplicate number names which, and that is what staff need in
+    // order to fix it.
     return actionError(
       result.message ?? "That order could not be updated. Reload and try again.",
     );
@@ -116,6 +124,61 @@ export async function advanceOrderStatusAction(
   // it, all need to reflect the new status.
   revalidatePath("/orders");
   revalidatePath("/", "layout");
+
+  return actionSuccess("Saved");
+}
+
+function isReferenceNumberKey(value: unknown): value is ReferenceNumberKey {
+  return (REFERENCE_NUMBER_KEYS as readonly unknown[]).includes(value);
+}
+
+/**
+ * Correct one reference number from the order panel, at any status.
+ *
+ * One field at a time, because that is how the panel offers it: each number
+ * has its own row with its own Edit. The same permission as advancing, and
+ * the API checks it again.
+ */
+export async function setReferenceNumberAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const session = await requireSession();
+
+  if (!session.permissions.includes("updateOrderStatus")) {
+    return actionError("You do not have permission to update order status.");
+  }
+
+  const reference = orderReferenceSchema.safeParse(formData.get("reference"));
+  if (!reference.success) {
+    return actionError("That order reference is not valid.");
+  }
+
+  const key = formData.get("field");
+  if (!isReferenceNumberKey(key)) {
+    return actionError("That is not a reference number this order carries.");
+  }
+
+  const field = REFERENCE_NUMBERS[key];
+  const parsed = field.schema.safeParse(String(formData.get("value") ?? "").trim());
+
+  if (!parsed.success) {
+    return actionError(`Check the ${field.label}.`, {
+      [key]: [parsed.error.issues.at(0)?.message ?? "Required"],
+    });
+  }
+
+  const result = await setOrderReferenceNumbers(reference.data, {
+    [key]: parsed.data,
+  });
+
+  if (!result.ok) {
+    return actionError(
+      result.message ?? "That number could not be saved. Reload and try again.",
+    );
+  }
+
+  revalidatePath("/orders");
 
   return actionSuccess("Saved");
 }

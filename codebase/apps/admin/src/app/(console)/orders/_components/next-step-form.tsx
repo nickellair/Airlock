@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
-import type { OrderStatus } from "@app/contracts";
+import { REFERENCE_NUMBERS, type OrderStatus } from "@app/contracts";
 import { EditIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
@@ -18,10 +18,10 @@ import { ReviseLines, type RevisableLine } from "./revise-lines";
  * The prototype let staff set any status at any time and told the user so
  * ("Freely editable anytime — no transition rules"). Here the flow decides:
  * Placed offers "Acknowledge order" and asks for the SO number, Acknowledged
- * offers "Mark as dispatched", Dispatched offers "Mark as delivered", and
- * Delivered offers nothing.
- *
- * Nothing asks for a picklist or invoice number — decision D6 removed both.
+ * offers "Mark as dispatched" and asks for a shipment number, Dispatched
+ * offers "Mark as delivered" and asks for an invoice number, and Delivered
+ * offers nothing (decision log, 27 Nov 2026). The fields are rendered from
+ * what the step asks for, so a change to the flow is a change in one place.
  *
  * Acknowledging can also carry a revision, when Acme cannot ship the order as
  * placed. It is the same form and the same submit on purpose: two steps would
@@ -101,16 +101,22 @@ export function NextStepForm({
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="reference" value={reference} />
 
-      {step.asks.includes("soNumber") && (
-        <TextField
-          label="SO number"
-          name="soNumber"
-          placeholder="SO-55021"
-          hint="Acme's sales order number for this order."
-          error={fieldErrors?.soNumber?.at(0)}
-          required
-        />
-      )}
+      {step.asks.map((key) => {
+        const field = REFERENCE_NUMBERS[key];
+        return (
+          <TextField
+            key={key}
+            label={field.label}
+            name={key}
+            placeholder={field.placeholder}
+            hint={field.hint}
+            error={fieldErrors?.[key]?.at(0)}
+            inputMode={field.numeric ? "numeric" : undefined}
+            autoComplete="off"
+            required
+          />
+        );
+      })}
 
       {canRevise &&
         (revising ? (
