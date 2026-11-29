@@ -111,7 +111,10 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
     stem: "clients",
     sheetName: "Clients",
     permission: "manageClients",
-    header: clientsImporter.template.header,
+    // The credit limit rides along as a column the import ignores, like the
+    // totals on the order book: it is set by an Administrator in the panel
+    // and must not arrive through a manageClients import (27 Nov 2026 D7).
+    header: [...clientsImporter.template.header, "Credit limit (AED)"],
     async rows(prisma, filters) {
       const search = like(filters.q);
       const clients = await prisma.client.findMany({
@@ -134,6 +137,7 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
         client.paymentTerms,
         client.accountManager?.email ?? "",
         client.status,
+        client.creditLimitFils === null ? "" : aedNumber(client.creditLimitFils),
       ]);
     },
   },

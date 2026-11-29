@@ -161,6 +161,7 @@ export class ClientsRepository {
       email: row.email,
       phone: row.phone,
       paymentTerms: row.paymentTerms,
+      creditLimitFils: row.creditLimitFils,
       ...(row.accountManagerId
         ? { accountManagerId: row.accountManagerId }
         : {}),

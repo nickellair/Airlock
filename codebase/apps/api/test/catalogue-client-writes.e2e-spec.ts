@@ -2,6 +2,7 @@ import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { App } from "supertest/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { StaffContext } from "../src/common/staff/staff-context.js";
 import { prisma } from "./prisma-test-client.js";
 import { ACTING, startApp } from "./test-app.js";
 
@@ -216,6 +217,88 @@ describe("catalogue and client writes", () => {
       await request(http).get(`/products/${spare.body.id}`).expect(200);
       const list = await request(http).get("/products?q=Doomed").expect(200);
       expect(list.body.total).toBe(0);
+    });
+  });
+
+  /**
+   * The credit limit (decision log, 27 Nov 2026 D7): Administrator only, as
+   * a role rather than a switch, so a Sales account holding every switch is
+   * still refused.
+   */
+  describe("the credit limit", () => {
+    let salesApp: INestApplication<App>;
+    let sales: App;
+
+    beforeAll(async () => {
+      const admin = await prisma.staff.findUniqueOrThrow({
+        where: { email: ACTING.email },
+        select: { id: true, name: true },
+      });
+      const context: StaffContext = {
+        staffId: admin.id,
+        name: admin.name,
+        role: "Sales",
+        permissions: [
+          "manageProducts", "manageClients", "managePricing",
+          "viewOrders", "updateOrderStatus", "manageUsers",
+        ],
+        sessionId: null,
+        device: "Test harness",
+        ip: "",
+      };
+
+      ({ app: salesApp, http: sales } = await startApp({ as: context }));
+    });
+
+    afterAll(async () => {
+      await salesApp.close();
+    });
+
+    it("is null until an Administrator sets it, then reads back in fils", async () => {
+      const before = await request(http).get(`/clients/${clientId}`).expect(200);
+      expect(before.body.creditLimitFils).toBeNull();
+
+      await request(http)
+        .patch(`/clients/${clientId}/credit-limit`)
+        .send({ creditLimitFils: 1_500_000 })
+        .expect(200);
+
+      const after = await request(http).get(`/clients/${clientId}`).expect(200);
+      expect(after.body.creditLimitFils).toBe(1_500_000);
+    });
+
+    it("can be cleared", async () => {
+      await request(http)
+        .patch(`/clients/${clientId}/credit-limit`)
+        .send({ creditLimitFils: null })
+        .expect(200);
+
+      const { body } = await request(http).get(`/clients/${clientId}`).expect(200);
+      expect(body.creditLimitFils).toBeNull();
+    });
+
+    it("refuses a negative or fractional amount", async () => {
+      await request(http)
+        .patch(`/clients/${clientId}/credit-limit`)
+        .send({ creditLimitFils: -1 })
+        .expect(400);
+      await request(http)
+        .patch(`/clients/${clientId}/credit-limit`)
+        .send({ creditLimitFils: 10.5 })
+        .expect(400);
+    });
+
+    it("is refused for Sales, whatever switches they hold", async () => {
+      const { body } = await request(sales)
+        .patch(`/clients/${clientId}/credit-limit`)
+        .send({ creditLimitFils: 1 })
+        .expect(403);
+
+      expect(body.error.code).toBe("forbidden");
+      expect(body.error.message).toContain("Administrator");
+
+      const { body: client } = await request(http).get(`/clients/${clientId}`).expect(200);
+      expect(client.creditLimitFils).toBeNull();
     });
   });
 

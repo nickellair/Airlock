@@ -3,6 +3,7 @@ import { statedMinimum } from "@app/contracts";
 import type {
   Address,
   ClientProductRow,
+  ClientProfile,
   Order,
   OrderEvent,
   ProductTag,
@@ -41,6 +42,28 @@ export class MeRepository {
     });
 
     return rows.map(toClientProductRow);
+  }
+
+  /**
+   * The client's own commercial terms: payment terms, account manager and
+   * credit limit (decision log, 27 Nov 2026 D7). What the Account tab shows
+   * under the profile card. The scope narrows `client` to the one row, so
+   * findFirst is the whole lookup.
+   */
+  async profile(): Promise<ClientProfile> {
+    const row = await this.prisma.client.findFirst({
+      select: {
+        paymentTerms: true,
+        creditLimitFils: true,
+        accountManager: { select: { name: true } },
+      },
+    });
+
+    return {
+      paymentTerms: row?.paymentTerms ?? "",
+      ...(row?.accountManager ? { accountManagerName: row.accountManager.name } : {}),
+      creditLimitFils: row?.creditLimitFils ?? null,
+    };
   }
 
   /** The client's delivery addresses. Removed ones are not offered. */

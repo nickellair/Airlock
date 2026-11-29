@@ -56,6 +56,16 @@ export class MeController {
     return this.repository.products();
   }
 
+  /**
+   * The client's own terms, for the Account tab: payment terms, account
+   * manager and credit limit. Repeatable, unlike the sign-in response, so a
+   * limit Acme changes today is on the phone today.
+   */
+  @Get("profile")
+  async profile() {
+    return this.repository.profile();
+  }
+
   /** Delivery addresses, for the picker on the cart. */
   @Get("addresses")
   async addresses() {

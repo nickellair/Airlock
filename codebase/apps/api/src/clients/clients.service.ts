@@ -78,6 +78,24 @@ export class ClientsService {
     });
   }
 
+  /**
+   * Set or clear the credit limit. Not audited: client details have no
+   * history yet (audit layer entry, D3), and the 27 Nov 2026 entry accepts
+   * that for now rather than building the first piece of it here.
+   */
+  async setCreditLimit(
+    clientId: string,
+    creditLimitFils: number | null,
+  ): Promise<{ id: string; creditLimitFils: number | null }> {
+    await this.require(clientId);
+
+    return this.prisma.client.update({
+      where: { id: clientId },
+      data: { creditLimitFils },
+      select: { id: true, creditLimitFils: true },
+    });
+  }
+
   /** Deactivating stops a client signing in. Their orders stay where they are. */
   async setStatus(
     clientId: string,

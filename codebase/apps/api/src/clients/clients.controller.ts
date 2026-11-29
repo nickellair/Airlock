@@ -18,6 +18,8 @@ import {
   clientDetailsSchema,
   clientQuerySchema,
   clientStatusInputSchema,
+  creditLimitInputSchema,
+  MAY_SET_CREDIT_LIMITS,
   newClientSchema,
   type AddApprovedInput,
   type AddressInput,
@@ -26,12 +28,14 @@ import {
   type ClientDetailsInput,
   type ClientQuery,
   type ClientStatusInput,
+  type CreditLimitInput,
   type NewClientInput,
 } from "@app/contracts";
 import {
   ActingStaff,
   requireAddressAdministrator,
   requirePermission,
+  requireRoleIn,
 } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 import { StaffGuard } from "../auth/session.guard.js";
@@ -130,6 +134,22 @@ export class ClientsController {
     requirePermission(staff, "manageClients");
 
     return this.service.setStatus(clientId, body.status);
+  }
+
+  /**
+   * The credit limit (decision log, 27 Nov 2026 D7). Administrator only, as
+   * a role rather than a switch, because that is what Acme said. It is shown
+   * to the client and never enforced here.
+   */
+  @Patch(":clientId/credit-limit")
+  async setCreditLimit(
+    @ActingStaff() staff: StaffContext,
+    @Param("clientId") clientId: string,
+    @Body(zodPipe(creditLimitInputSchema)) body: CreditLimitInput,
+  ) {
+    requireRoleIn(staff, MAY_SET_CREDIT_LIMITS, "set a credit limit");
+
+    return this.service.setCreditLimit(clientId, body.creditLimitFils);
   }
 
   // --- branches ----------------------------------------------------------

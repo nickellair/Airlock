@@ -107,6 +107,7 @@ export async function seedClients(
       email: client.email,
       phone: client.phone,
       paymentTerms: client.paymentTerms,
+      creditLimitFils: client.creditLimitFils,
       accountManagerId,
       status: client.status,
     };

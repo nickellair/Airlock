@@ -186,6 +186,10 @@ model Client {
   phone        String @default("")
   /// Free text, e.g. "30 days from invoice".
   paymentTerms String @default("")
+  /// In fils. Set by an Administrator only, shown to the client in their app,
+  /// never enforced: the app holds no balance to enforce it against (decision
+  /// log, 27 Nov 2026 D7). Null until Acme sets one.
+  creditLimitFils Int?
 
   accountManagerId String?
   accountManager   Staff?  @relation(fields: [accountManagerId], references: [id], onDelete: SetNull)
