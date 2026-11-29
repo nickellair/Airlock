@@ -12,14 +12,12 @@ import {
   PhoneCallIcon,
 } from "@/components/icons";
 import { AssistantButton } from "@/components/domain/assistant";
-import { ACCOUNT_MANAGER, CLIENT } from "@/lib/data";
-import { useAddresses, useSessionClient } from "@/lib/data/queries";
+import { useAddresses, useProfile, useSessionClient } from "@/lib/data/queries";
 import { auth } from "@/lib/auth/auth-client";
-import { usesApi } from "@/lib/config";
 import { useAssistant } from "@/lib/assistant/assistant-context";
 import { useCart } from "@/lib/cart/cart-context";
 import { colors, gradients, radii, scrollBottomInset, space } from "@/theme";
-import { initial } from "@/lib/format";
+import { formatAed, initial } from "@/lib/format";
 
 /**
  * Account.
@@ -35,6 +33,7 @@ import { initial } from "@/lib/format";
 export default function Account() {
   const { data: addresses = [] } = useAddresses();
   const { data: client } = useSessionClient();
+  const { data: profile } = useProfile();
   const queryClient = useQueryClient();
   const assistant = useAssistant();
   const cart = useCart();
@@ -127,23 +126,52 @@ export default function Account() {
         </Card>
 
         {/*
-          Demo only, deliberately. Neither the account manager nor the payment
-          terms is in the sign-in response, and /me has no profile route, so
-          against the API there is nothing true to put here. Rendering the
-          fixture would state one client's terms as another's, which is worse
-          than an absent row. GET /me/profile is what this is waiting on.
+          The client's terms, from GET /me/profile (decision log, 27 Nov 2026
+          D7). The credit limit is the one figure on this screen, so it is the
+          one thing set in the serif, and its disclaimer sits directly under
+          it in the same muted voice as every other explanatory line here: it
+          is information about how Acme works, not a warning about this client.
+          Nothing in the app enforces the limit; Acme does.
         */}
-        {usesApi ? null : (
-          <View style={styles.manager}>
+        {profile ? (
+          <Card style={styles.terms}>
             <Text variant="label" color={colors.muted}>
-              Your account manager
+              Your account
             </Text>
-            <Text variant="bodyStrong">{ACCOUNT_MANAGER}</Text>
+
+            <View style={styles.term}>
+              <Text variant="micro" color={colors.muted}>
+                Credit limit
+              </Text>
+              <Text variant="cardTitle">
+                {profile.creditLimitFils === null
+                  ? "Not set"
+                  : formatAed(profile.creditLimitFils)}
+              </Text>
+            </View>
             <Text variant="micro" color={colors.muted}>
-              Payment terms · {CLIENT.paymentTerms}
+              Over-limit and past-due accounts won&apos;t be processed.
             </Text>
-          </View>
-        )}
+
+            {profile.paymentTerms ? (
+              <View style={styles.term}>
+                <Text variant="micro" color={colors.muted}>
+                  Payment terms
+                </Text>
+                <Text variant="bodyStrong">{profile.paymentTerms}</Text>
+              </View>
+            ) : null}
+
+            {profile.accountManagerName ? (
+              <View style={styles.term}>
+                <Text variant="micro" color={colors.muted}>
+                  Account manager
+                </Text>
+                <Text variant="bodyStrong">{profile.accountManagerName}</Text>
+              </View>
+            ) : null}
+          </Card>
+        ) : null}
 
         <PressableScale
           onPress={signOut}
@@ -247,7 +275,13 @@ const styles = StyleSheet.create({
     padding: space.md,
   },
   rowLabel: { flex: 1 },
-  manager: { gap: 2 },
+  terms: { gap: space.sm },
+  term: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: space.md,
+  },
   signOut: {
     flexDirection: "row",
     alignItems: "center",

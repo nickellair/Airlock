@@ -6,7 +6,7 @@ import {
   type OrderRevision,
   type OrderTotals,
 } from "@app/contracts";
-import { ACCOUNT_MANAGER, ADDRESSES, CLIENT, ACME_CONTACT } from "./fixtures/client";
+import { ACCOUNT_MANAGER, ADDRESSES, CLIENT, ACME_CONTACT, PROFILE } from "./fixtures/client";
 import { APPROVED_PRODUCTS } from "./fixtures/products.generated";
 import { ORDERS } from "./fixtures/orders";
 import { ANNOUNCEMENTS } from "./fixtures/announcements";
@@ -25,7 +25,7 @@ import type { CartLine, OrderCardVM, ShopProduct } from "./view-models";
  * touching a component.
  */
 
-export { ACCOUNT_MANAGER, ADDRESSES, CLIENT, ACME_CONTACT, ANNOUNCEMENTS };
+export { ACCOUNT_MANAGER, ADDRESSES, CLIENT, ACME_CONTACT, PROFILE, ANNOUNCEMENTS };
 export type { CartLine, OrderCardVM, ShopProduct };
 
 export function getApprovedProducts(): ShopProduct[] {

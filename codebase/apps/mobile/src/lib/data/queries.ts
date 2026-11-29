@@ -4,6 +4,7 @@ import {
   type Address,
   type AssistantTurn,
   type AssistantTurnRequest,
+  type ClientProfile,
   type Order,
   type PlaceOrderInput,
 } from "@app/contracts";
@@ -14,6 +15,7 @@ import { usesApi } from "@/lib/config";
 import {
   ADDRESSES,
   CLIENT,
+  PROFILE,
   getApprovedProducts,
   getOrder,
   getOrders,
@@ -74,6 +76,21 @@ export function useSessionClient() {
           },
           staleTime: FIXTURE_STALE_TIME,
         }),
+  });
+}
+
+/**
+ * The client's own terms: payment terms, account manager and credit limit.
+ *
+ * The read the Account tab waited on. Unlike the sign-in response it can be
+ * asked again, so a limit Acme changes today shows today rather than after the
+ * next sign-in. Cleared with everything else on sign-out.
+ */
+export function useProfile() {
+  return useQuery({
+    queryKey: ["profile"],
+    queryFn: () => apiRequest<ClientProfile>("/me/profile"),
+    ...(usesApi ? {} : { initialData: PROFILE, staleTime: FIXTURE_STALE_TIME }),
   });
 }
 

@@ -9,6 +9,7 @@ import { OrderCard } from "./order-card";
 import { OrderRevisionNotice } from "./order-revision-notice";
 import { colors, hitSlopFor, radii, space } from "@/theme";
 import { assistantOrderCard } from "@/lib/data";
+import { formatAed } from "@/lib/format";
 import {
   ACCOUNT_CARD,
   ADDRESSES_CARD,
@@ -138,13 +139,18 @@ function Block({
           <Text variant="eyebrow" color={colors.muted}>
             {ACCOUNT_CARD.title}
           </Text>
-          {block.accountManagerName || block.paymentTerms ? (
+          {block.accountManagerName ||
+          block.paymentTerms ||
+          block.creditLimitFils !== undefined ? (
             <>
               {block.accountManagerName ? (
                 <Row label={ACCOUNT_CARD.manager} value={block.accountManagerName} />
               ) : null}
               {block.paymentTerms ? (
                 <Row label={ACCOUNT_CARD.terms} value={block.paymentTerms} />
+              ) : null}
+              {block.creditLimitFils !== undefined ? (
+                <Row label={ACCOUNT_CARD.credit} value={formatAed(block.creditLimitFils)} />
               ) : null}
             </>
           ) : (

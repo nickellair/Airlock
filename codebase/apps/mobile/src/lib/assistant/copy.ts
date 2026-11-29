@@ -191,6 +191,7 @@ export const ACCOUNT_CARD = {
   title: "Your account",
   manager: "Account manager",
   terms: "Payment terms",
+  credit: "Credit limit",
   empty: "These details aren't on your account yet. Contact Acme for help.",
 } as const;
 
