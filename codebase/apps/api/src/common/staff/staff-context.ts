@@ -154,8 +154,8 @@ export function requireRoleIn(
 
 /**
  * Decision D3 (agreed): delivery addresses may only be changed by an
- * Administrator — not by Sales or Operations, who can otherwise manage
- * clients. A role check, not a permission switch, because it is not one.
+ * Administrator, not by Sales (who can otherwise manage clients) or
+ * Operations. A role check, not a permission switch, because it is not one.
  */
 export function requireAddressAdministrator(staff: StaffContext): void {
   if (staff.role !== "Administrator") {
