@@ -30,9 +30,9 @@ import { productImage } from "@/lib/media";
  * reference number Acme has entered, where it is going, what is on it, and what
  * it comes to.
  *
- * SO number only, and only once it exists. Picklist and invoice numbers were
- * removed from the product by decision D6, and the contract has no field for
- * them.
+ * SO number only, and only once it exists. Picklists were removed from the
+ * product (9 Sep 2026 D6); the shipment and invoice numbers Acme types later are
+ * Acme-internal and the customer API never sends them (27 Nov 2026 D4).
  */
 export default function OrderDetail() {
   const { reference } = useLocalSearchParams<{ reference: string }>();
