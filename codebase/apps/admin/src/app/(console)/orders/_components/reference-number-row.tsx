@@ -104,7 +104,7 @@ export function ReferenceNumberRow({
     <div className="flex items-center justify-between gap-4">
       <dt className="text-muted">{meta.label}</dt>
       <dd className="flex items-center gap-1.5 text-ink">
-        <span className={value ? undefined : "text-muted"}>{value ?? "—"}</span>
+        <span className={value ? undefined : "text-muted"}>{value ?? "Not yet"}</span>
         {canEdit && (
           <Button
             type="button"
