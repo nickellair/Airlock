@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { soNumberSchema } from "./ids.js";
+import {
+  invoiceNumberSchema,
+  shipmentNumberSchema,
+  soNumberSchema,
+} from "./ids.js";
 import { reviseOrderSchema } from "./order-revision.js";
 
 /**
@@ -14,13 +18,26 @@ import { reviseOrderSchema } from "./order-revision.js";
  * order does not carry prices: those come from the client's approved range,
  * because a price arriving from a device is a price a device can change.
  */
-export const advanceOrderSchema = z.object({
+/**
+ * The three numbers Acme types, each optional here because which one a step
+ * needs is the step's business (see REFERENCE_NUMBERS in order-status.ts).
+ * The service requires the one its step asks for and ignores the rest.
+ */
+const referenceNumberFields = {
   /**
-   * Required only when the next step asks for it — acknowledging does.
-   * Decision D5 may make this generated rather than typed; it stays in the
-   * body either way, because a generator still has to allow a correction.
+   * Typed when acknowledging. Decision D5 may make this generated rather than
+   * typed; it stays in the body either way, because a generator still has to
+   * allow a correction.
    */
   soNumber: soNumberSchema.optional(),
+  /** Typed when dispatching (27 Nov 2026 D1). */
+  shipmentNumber: shipmentNumberSchema.optional(),
+  /** Typed when delivering (27 Nov 2026 D2). */
+  invoiceNumber: invoiceNumberSchema.optional(),
+};
+
+export const advanceOrderSchema = z.object({
+  ...referenceNumberFields,
   /**
    * Reductions to apply as part of acknowledging, when Acme cannot fill the
    * order as placed.
@@ -36,11 +53,16 @@ export const advanceOrderSchema = z.object({
 });
 export type AdvanceOrderInput = z.infer<typeof advanceOrderSchema>;
 
-/** Correcting an SO number after the fact, which the spec allows at any time. */
-export const setSoNumberSchema = z.object({
-  soNumber: soNumberSchema,
-});
-export type SetSoNumberInput = z.infer<typeof setSoNumberSchema>;
+/**
+ * Correcting reference numbers after the fact, which Acme allows at any time
+ * (27 Nov 2026 D3). Any subset, at least one. It never moves the order.
+ */
+export const setReferenceNumbersSchema = z
+  .object(referenceNumberFields)
+  .refine((input) => Object.values(input).some(Boolean), {
+    message: "Give at least one reference number",
+  });
+export type SetReferenceNumbersInput = z.infer<typeof setReferenceNumbersSchema>;
 
 export const placeOrderLineSchema = z.object({
   productId: z.string().min(1),

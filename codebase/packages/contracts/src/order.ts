@@ -3,7 +3,9 @@ import { addressSchema } from "./address.js";
 import { filsSchema } from "./money.js";
 import {
   clientCodeSchema,
+  invoiceNumberSchema,
   orderReferenceSchema,
+  shipmentNumberSchema,
   soNumberSchema,
 } from "./ids.js";
 import { orderRevisionSchema } from "./order-revision.js";
@@ -86,7 +88,16 @@ export type OrderLine = z.infer<typeof orderLineSchema>;
  * still parse.
  */
 export const orderEventKindSchema = z
-  .enum(["placed", "status", "soNumber", "revised"])
+  .enum([
+    "placed",
+    "status",
+    // One per reference number, written when it is corrected rather than
+    // typed as part of a step. The names are the REFERENCE_NUMBER_KEYS.
+    "soNumber",
+    "shipmentNumber",
+    "invoiceNumber",
+    "revised",
+  ])
   .default("status");
 export type OrderEventKind = z.infer<typeof orderEventKindSchema>;
 
@@ -136,8 +147,15 @@ export const orderSchema = z.object({
    */
   lines: z.array(orderLineSchema).min(1),
   placedAt: z.iso.datetime(),
-  /** Set by Acme when the order is acknowledged. */
+  /** Set by Acme when the order is acknowledged. The one number clients see. */
   soNumber: soNumberSchema.optional(),
+  /**
+   * Set by Acme when dispatching and delivering. Acme-internal: the customer API
+   * never fills them in (27 Nov 2026 D4), so on the client's side of the
+   * contract they are always absent.
+   */
+  shipmentNumber: shipmentNumberSchema.optional(),
+  invoiceNumber: invoiceNumberSchema.optional(),
   history: z.array(orderEventSchema).default([]),
 });
 export type Order = z.infer<typeof orderSchema>;

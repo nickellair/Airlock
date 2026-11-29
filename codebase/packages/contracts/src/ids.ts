@@ -3,8 +3,11 @@ import { z } from "zod";
 /**
  * The reference numbers Acme uses. All of them are searchable in the admin panel.
  *
- * Note there is deliberately no picklist or invoice schema here: decision D6
- * removed those from the product entirely (wiki/decision-log).
+ * There is deliberately no picklist schema here: decision D6 of 9 Sep 2026
+ * removed picklists from the product. Invoice numbers were removed by the
+ * same decision and brought back on 27 Nov 2026, alongside a new shipment
+ * number, as Acme-internal references typed when dispatching and delivering.
+ * Neither is ever sent to the customer app.
  */
 
 /** Created by the app when an order is placed, e.g. AC-841205. */
@@ -18,6 +21,25 @@ export const soNumberSchema = z
   .string()
   .regex(/^SO-\d{5}$/, "SO number must look like SO-55021");
 export type SoNumber = z.infer<typeof soNumberSchema>;
+
+/**
+ * Shipment and invoice numbers are digits only, as Acme asked. No prefix and
+ * no fixed length, because they come out of Acme's ERP and we were told only
+ * that they are numeric. Twenty digits is a ceiling, not a format.
+ */
+const DIGITS_ONLY = /^\d{1,20}$/;
+
+/** Acme's shipment number, typed when an order is dispatched. */
+export const shipmentNumberSchema = z
+  .string()
+  .regex(DIGITS_ONLY, "Shipment number must be digits only");
+export type ShipmentNumber = z.infer<typeof shipmentNumberSchema>;
+
+/** Acme's invoice number, typed when an order is delivered. */
+export const invoiceNumberSchema = z
+  .string()
+  .regex(DIGITS_ONLY, "Invoice number must be digits only");
+export type InvoiceNumber = z.infer<typeof invoiceNumberSchema>;
 
 /** Client code, e.g. C-CPK-001. Unique, and how imports match a client. */
 export const clientCodeSchema = z

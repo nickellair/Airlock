@@ -1,3 +1,9 @@
+import type { z } from "zod";
+import {
+  invoiceNumberSchema,
+  shipmentNumberSchema,
+  soNumberSchema,
+} from "./ids.js";
 import type { OrderStatus } from "./order.js";
 
 /**
@@ -8,15 +14,74 @@ import type { OrderStatus } from "./order.js";
  * "everywhere — customer app, admin panel, emails", and the API has to enforce
  * the same transitions the admin panel offers.
  *
- * Two product decisions land here:
- *   D6 (agreed) moving to Dispatched asks for nothing. The spec still says it
- *       asks for a picklist and invoice number; the decision log removed both
- *       from the product entirely and is newer, so it wins. Do not add them.
- *   D7 (agreed) Acme asked to collapse this to Placed and Delivered and it was
- *       settled the other way: all four stay. Acknowledging is the step at
- *       which Acme decides what it can actually supply, so it is where a
- *       revision lives, and the two middle steps are no longer provisional.
+ * Three product decisions land here:
+ *   9 Sep D6 (agreed) removed picklist and invoice numbers, so for a while
+ *       the two later steps asked for nothing.
+ *   27 Nov D1 and D2 (agreed) brought invoice numbers back and added a
+ *       shipment number: dispatching asks for a shipment number and
+ *       delivering asks for an invoice number. Picklists stay gone. Both
+ *       numbers are Acme-internal and never reach the customer app.
+ *   8 Nov D5 (agreed) Acme had asked to collapse this to Placed and Delivered
+ *       and it was settled the other way: all four stay. Acknowledging is the
+ *       step at which Acme decides what it can actually supply, so it is where
+ *       a revision lives.
  */
+
+/**
+ * The reference numbers Acme types onto an order, one per step after Placed.
+ *
+ * One table rather than a field name repeated through the form, the Server
+ * Action, the API and the panel, which is how the SO number came to be
+ * hard-coded in ten places. Each step's `asks` names keys of this table; the
+ * form renders one field per key, the action parses each with its schema,
+ * and the service requires each before moving the order.
+ *
+ * The key is also the OrderEvent kind written when the number is corrected,
+ * so the two enums must agree (see orderEventKindSchema).
+ */
+export const REFERENCE_NUMBER_KEYS = [
+  "soNumber",
+  "shipmentNumber",
+  "invoiceNumber",
+] as const;
+export type ReferenceNumberKey = (typeof REFERENCE_NUMBER_KEYS)[number];
+
+export interface ReferenceNumberField {
+  /** As shown beside the value and above the input, e.g. "SO number". */
+  label: string;
+  placeholder: string;
+  hint: string;
+  schema: z.ZodString;
+  /** Digits only, so a phone keyboard can offer the numeric pad. */
+  numeric: boolean;
+}
+
+export const REFERENCE_NUMBERS: Record<ReferenceNumberKey, ReferenceNumberField> = {
+  soNumber: {
+    label: "SO number",
+    placeholder: "SO-55021",
+    hint: "Acme's sales order number for this order.",
+    schema: soNumberSchema,
+    numeric: false,
+  },
+  shipmentNumber: {
+    label: "Shipment number",
+    placeholder: "1042233",
+    hint: "Acme's shipment number, digits only.",
+    schema: shipmentNumberSchema,
+    numeric: true,
+  },
+  invoiceNumber: {
+    label: "Invoice number",
+    placeholder: "2026118804",
+    hint: "Acme's invoice number, digits only.",
+    schema: invoiceNumberSchema,
+    numeric: true,
+  },
+};
+
+/** The reference numbers an order carries, by key. Absent until typed. */
+export type ReferenceNumbers = Partial<Record<ReferenceNumberKey, string>>;
 
 /**
  * How a status is coloured.
@@ -36,8 +101,8 @@ export type StatusTone = "warn" | "ok" | "info" | "done";
 export interface NextStep {
   /** The button label in the order panel. */
   label: string;
-  /** Fields staff must supply to advance. Empty means just confirm. */
-  asks: readonly "soNumber"[];
+  /** Reference numbers staff must supply to advance. Empty means just confirm. */
+  asks: readonly ReferenceNumberKey[];
 }
 
 export interface StatusStep {
@@ -63,14 +128,14 @@ export const ORDER_STATUS_FLOW: readonly StatusStep[] = [
     label: "Acknowledged",
     tone: "ok",
     clientLabel: "Acknowledged",
-    next: { label: "Mark as dispatched", asks: [] },
+    next: { label: "Mark as dispatched", asks: ["shipmentNumber"] },
   },
   {
     id: "dispatched",
     label: "Dispatched",
     tone: "info",
     clientLabel: "Dispatched",
-    next: { label: "Mark as delivered", asks: [] },
+    next: { label: "Mark as delivered", asks: ["invoiceNumber"] },
   },
   {
     id: "delivered",
@@ -108,6 +173,23 @@ export function statusAfter(status: OrderStatus): OrderStatus | null {
 /** True once an order can go no further. */
 export function isFinalStatus(status: OrderStatus): boolean {
   return statusStep(status).next === null;
+}
+
+/**
+ * The status an order is at once this number has been typed, or null for a
+ * number no step asks for. The order panel uses it to show a reference-number
+ * row only once the order has reached the step that fills it.
+ */
+export function statusSetBy(key: ReferenceNumberKey): OrderStatus | null {
+  const step = ORDER_STATUS_FLOW.find((candidate) => candidate.next?.asks.includes(key));
+  return step ? statusAfter(step.id) : null;
+}
+
+/** True when `status` is `other` or comes after it in the flow. */
+export function hasReached(status: OrderStatus, other: OrderStatus): boolean {
+  const index = (candidate: OrderStatus) =>
+    ORDER_STATUS_FLOW.findIndex((step) => step.id === candidate);
+  return index(status) >= index(other);
 }
 
 /**

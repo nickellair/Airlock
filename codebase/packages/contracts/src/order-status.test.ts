@@ -2,12 +2,16 @@ import { describe, expect, it } from "vitest";
 import { orderStatusSchema } from "./order.js";
 import {
   ORDER_STATUS_FLOW,
+  REFERENCE_NUMBERS,
   STATUSES_AWAITING_ACTION,
+  hasReached,
   isFinalStatus,
   nextStep,
   statusAfter,
   statusLabel,
+  statusSetBy,
 } from "./order-status.js";
+import { orderEventKindSchema } from "./order.js";
 
 /**
  * The flow moved here from the admin app because the API enforces the same
@@ -31,12 +35,36 @@ describe("order status flow", () => {
     ]);
   });
 
-  it("asks for an SO number only when acknowledging", () => {
+  it("asks for one reference number at each step after Placed", () => {
     expect(nextStep("placed")?.asks).toEqual(["soNumber"]);
-    // Decision D6 removed picklist and invoice numbers, so dispatching asks
-    // for nothing even though the older spec text says otherwise.
-    expect(nextStep("acknowledged")?.asks).toEqual([]);
-    expect(nextStep("dispatched")?.asks).toEqual([]);
+    // 27 Nov 2026 D1 and D2: a shipment number to dispatch, an invoice number
+    // to deliver. Picklists stay gone (9 Sep 2026 D6).
+    expect(nextStep("acknowledged")?.asks).toEqual(["shipmentNumber"]);
+    expect(nextStep("dispatched")?.asks).toEqual(["invoiceNumber"]);
+  });
+
+  it("describes every number a step can ask for", () => {
+    for (const step of ORDER_STATUS_FLOW) {
+      for (const key of step.next?.asks ?? []) {
+        expect(REFERENCE_NUMBERS[key].label).toBeTruthy();
+        expect(REFERENCE_NUMBERS[key].schema.safeParse("").success).toBe(false);
+      }
+    }
+  });
+
+  it("has a history kind for correcting each reference number", () => {
+    for (const key of Object.keys(REFERENCE_NUMBERS)) {
+      expect(orderEventKindSchema.safeParse(key).success).toBe(true);
+    }
+  });
+
+  it("knows which status fills each number, and when it has been reached", () => {
+    expect(statusSetBy("soNumber")).toBe("acknowledged");
+    expect(statusSetBy("shipmentNumber")).toBe("dispatched");
+    expect(statusSetBy("invoiceNumber")).toBe("delivered");
+    expect(hasReached("dispatched", "acknowledged")).toBe(true);
+    expect(hasReached("dispatched", "dispatched")).toBe(true);
+    expect(hasReached("placed", "acknowledged")).toBe(false);
   });
 
   it("advances one step at a time and stops at delivered", () => {
