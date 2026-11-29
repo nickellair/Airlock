@@ -2,9 +2,10 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { roleSchema } from "@app/contracts";
+import { ROLE_DESCRIPTIONS, roleSchema } from "@app/contracts";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { SelectField, TextField } from "@/components/ui/field";
+import { ChoiceCards } from "@/components/ui/choice-cards";
+import { TextField } from "@/components/ui/field";
 import { FormStatus } from "@/components/ui/form-status";
 import { Dialog } from "@/components/ui/overlay";
 import { IDLE } from "@/lib/forms";
@@ -46,18 +47,21 @@ export function AddUserDialog() {
           error={errors?.email?.at(0)}
           required
         />
-        <SelectField
-          label="Role"
+        {/* Each role with what it is for, since Sales and Operations are
+            otherwise two words with nothing between them (decision log,
+            27 Nov 2026 D8). The description is the role's starting switches;
+            the person's own switches are set on their page afterwards. */}
+        <ChoiceCards
+          legend="Role"
           name="role"
           defaultValue="Sales"
+          choices={roleSchema.options.map((role) => ({
+            value: role,
+            label: role,
+            description: ROLE_DESCRIPTIONS[role],
+          }))}
           error={errors?.role?.at(0)}
-        >
-          {roleSchema.options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </SelectField>
+        />
 
         <div className="flex items-center justify-end gap-2 pt-1">
           <FormStatus state={state} />

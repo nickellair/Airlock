@@ -5,13 +5,15 @@ import { useFormStatus } from "react-dom";
 import {
   PERMISSION_LABELS,
   PERMISSIONS,
+  ROLE_DESCRIPTIONS,
   roleSchema,
   type Permission,
   type Role,
 } from "@app/contracts";
 import { Button } from "@/components/ui/button";
+import { ChoiceCards } from "@/components/ui/choice-cards";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { SelectField, Switch, TextField } from "@/components/ui/field";
+import { Switch, TextField } from "@/components/ui/field";
 import { FormStatus } from "@/components/ui/form-status";
 import { IDLE } from "@/lib/forms";
 import { saveStaffAction } from "../actions";
@@ -67,19 +69,18 @@ export function UserForm({
         error={errors?.email?.at(0)}
         required
       />
-      <SelectField
-        label="Role"
+      <ChoiceCards
+        legend="Role"
         name="role"
         defaultValue={role}
+        choices={roleSchema.options.map((option) => ({
+          value: option,
+          label: option,
+          description: ROLE_DESCRIPTIONS[option],
+        }))}
         error={errors?.role?.at(0)}
         hint="Roles are fixed. Use the switches below for exceptions."
-      >
-        {roleSchema.options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </SelectField>
+      />
 
       <fieldset>
         <Eyebrow as="legend">Permissions</Eyebrow>

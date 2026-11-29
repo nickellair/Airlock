@@ -70,8 +70,8 @@ export function can(session: Session, permission: Permission): boolean {
 
 /**
  * Decision D3 (agreed): delivery addresses may only be added, edited or
- * removed by an Administrator — not by Sales or Operations, even though they
- * can otherwise manage clients.
+ * removed by an Administrator, not by Sales (who can otherwise manage
+ * clients) or Operations.
  */
 export function canManageAddresses(session: Session): boolean {
   return session.role === "Administrator";
