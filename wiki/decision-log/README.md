@@ -68,3 +68,4 @@ outside the wiki.
 | 22 Nov 2026 | [The Acme Assistant chat screen: how it handles the cart and the conversation](2026-11-22-assistant-chat-screen.md) |
 | 26 Nov 2026 | [Acme confirms push notifications](2026-11-26-order-push-notifications.md) |
 | 26 Nov 2026 | [An Administrator can reset a staff member's password](2026-11-26-admin-password-reset.md) |
+| 27 Nov 2026 | [Shipment and invoice numbers, a client credit limit, a Next step column, Copy for ERP, and role descriptions](2026-11-27-reference-numbers-credit-limit-and-roles.md) |

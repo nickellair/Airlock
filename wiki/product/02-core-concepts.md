@@ -113,8 +113,8 @@ Use these four names **everywhere**: customer app, admin panel, emails and AI.
 | ------ | ------------- | ----------- | ---------------- | ----------- |
 | 🟡 **Placed** | Client sent the order | Client | — | "Placed · waiting for Acme" |
 | 🟢 **Acknowledged** | Acme accepted it | Acme staff | **SO number** (Acme's sales order) | Status + SO number |
-| 🔵 **Dispatched** | Goods left the warehouse | Acme staff | **Picklist #** and **Invoice #** | Status + picklist + invoice |
-| ✅ **Delivered** | Goods arrived | Acme staff | — | "Delivered" |
+| 🔵 **Dispatched** | Goods left the warehouse | Acme staff | **Shipment number** | "Dispatched" |
+| ✅ **Delivered** | Goods arrived | Acme staff | **Invoice number** | "Delivered" |
 
 - Every change shows up in the client's app **straight away**, ideally with a notification:
   "Your order AC-841205 has been acknowledged."
@@ -125,11 +125,13 @@ Use these four names **everywhere**: customer app, admin panel, emails and AI.
 | Number | Created by | Purpose |
 | ------ | ---------- | ------- |
 | Order reference (`AC-841205`) | The app, automatically | The client's receipt for their order |
-| SO number (`SO-55021`) | Acme, typed in | Acme's internal sales order |
-| Picklist # (`PL-2026-08102`) | Acme, typed in | Warehouse picking |
-| Invoice # (`INV-2026-11701`) | Acme, typed in | So the client can match Acme's invoice |
+| SO number (`SO-55021`) | Acme, typed in when acknowledging | Acme's internal sales order |
+| Shipment number (digits) | Acme, typed in when dispatching | Acme's internal shipment reference |
+| Invoice number (digits) | Acme, typed in when delivering | Acme's internal invoice reference |
 
-All four are searchable in the Admin Panel. The client sees all four on their order.
+All four are searchable in the Admin Panel, and any of the three Acme types can be corrected
+later. The client sees the order reference and the SO number only. There are no picklist
+numbers (decision log, 9 Sep 2026 D6 and 27 Nov 2026 D1 to D4).
 
 ---
 
@@ -159,9 +161,9 @@ People at Acme who use the Admin Panel. Each has a **role**:
 
 | Role | Typical job |
 | ---- | ----------- |
-| **Administrator** | Everything, including managing staff |
-| **Sales** | Clients, products, prices, accepting orders |
-| **Operations** | Working orders: picklist, invoice, dispatch, delivery |
+| **Administrator** | Everything, including staff accounts, delivery addresses and client credit limits |
+| **Sales** | Looks after clients: their details, their approved products and the prices they pay. Can also work orders |
+| **Operations** | Works orders from Placed to Delivered. Nothing else unless a switch is turned on |
 
 On top of the role, each person has **permission switches** that can be turned on or off:
 

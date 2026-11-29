@@ -77,9 +77,11 @@ never alters an order already placed.
 has ever been marked "Wiki updated", so the product pages still describe rules
 that were removed. Read the decision log first. Concretely:
 
-- Picklist and invoice numbers were deleted from the product entirely. The wiki
-  still mentions them in 13+ places. `order-status.ts` carries the warning
-  "Do not add them."
+- Picklist numbers were deleted from the product entirely. Invoice numbers
+  were deleted too, then brought back on 27 Nov 2026 as an Acme-internal
+  reference typed when delivering, alongside a shipment number typed when
+  dispatching. Neither is ever sent to the customer app. The wiki's product
+  pages still describe the older state in places.
 - Only an Administrator may add, edit or remove a client's delivery address.
 - The record is called an **address**. "Branch" means a physical outlet, or a
   column header in Acme's own spreadsheets, and nothing else.
