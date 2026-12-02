@@ -38,7 +38,7 @@ describe("product search", () => {
 
   it("returns nothing for a product only another client holds", async () => {
     const [group] = await as(sfbId).searchProducts(["ajwan"]);
-    expect(group).toEqual({ query: "ajwan", products: [], more: false });
+    expect(group).toEqual({ query: "ajwan", products: [], more: false, exact: false });
   });
 
   it("matches on name, on code and on brand, whatever the case", async () => {
@@ -81,14 +81,41 @@ describe("product search", () => {
       "capers, rice",
       "anything canned?",
     ]);
-    // Nothing is both capers and rice, so the two are separate asks: but the
-    // comma must not be what stops "capers" matching.
-    expect(list?.products).toEqual([]);
+    // Nothing is both capers and rice, so nothing matches exactly, and the
+    // closest products are the capers and the rice. The comma must not be
+    // what stops "capers" matching.
+    expect(list?.exact).toBe(false);
+    expect(list?.products.map((p) => p.code)).toContain("JHP0012");
     expect(question?.products.length).toBeGreaterThan(0);
     expect(question?.products.every((p) => p.category === "Canned")).toBe(true);
 
     const [capers] = await as(sfbId).searchProducts(["capers,"]);
     expect(capers?.products.map((p) => p.code)).toContain("JHP0012");
+  });
+
+  it("finds a product by a plural and by another word for it", async () => {
+    // Acme's names say ATTA and MAIDA where a client says flour.
+    const [flours] = await as(cpkId).searchProducts(["flours"]);
+    expect(flours?.exact).toBe(true);
+    expect(flours?.products.map((p) => p.name)).toContain("PILLSBURY CHAKKI FRESH ATTA 10KG");
+  });
+
+  it("falls back to the closest products when none matches every word", async () => {
+    const [group] = await as(sfbId).searchProducts(["premium basmati rice"]);
+    expect(group?.exact).toBe(false);
+    expect(group?.products.map((p) => p.name)).toContain("AL REMI BASMATI RICE");
+    // Matching basmati and rice ranks above matching rice alone.
+    expect(group?.products[0]?.name).toContain("BASMATI RICE");
+  });
+
+  it("finds nothing close on the range for a product only another client holds", async () => {
+    const [group] = await as(sfbId).searchProducts(["ajwan seed"]);
+    expect(group).toEqual({ query: "ajwan seed", products: [], more: false, exact: false });
+  });
+
+  it("does not offer products as close on a size alone", async () => {
+    const [group] = await as(sfbId).searchProducts(["wagyu 1kg"]);
+    expect(group?.products).toEqual([]);
   });
 
   it("gives the client's own price", async () => {
@@ -116,6 +143,27 @@ describe("product search", () => {
         data: { status: "active" },
       });
     }
+  });
+});
+
+describe("browsing", () => {
+  it("lists the categories of the client's own range only", async () => {
+    const categories = await as(sfbId).categories();
+    expect(categories).toContain("Canned");
+    expect(categories).toEqual([...categories].sort((a, b) => a.localeCompare(b)));
+    // Mexican Food is on Copper Pot Kitchen's range and not on this one.
+    expect(await as(cpkId).categories()).toContain("Mexican Food");
+    expect(categories).not.toContain("Mexican Food");
+  });
+
+  it("returns a category's products from the client's word for it", async () => {
+    const { products } = await as(sfbId).productsInCategory("canned");
+    expect(products.length).toBeGreaterThan(0);
+    expect(products.every((p) => p.category.toLowerCase().includes("canned"))).toBe(true);
+  });
+
+  it("returns nothing for a category only another client has", async () => {
+    expect(await as(sfbId).productsInCategory("mexican")).toEqual({ products: [], more: false });
   });
 });
 
@@ -171,6 +219,8 @@ describe("addresses and account", () => {
     expect(await as(sfbId).account()).toEqual({
       paymentTerms: "30 days from invoice",
       accountManagerName: "Acme Admin",
+      // The pilot fixture's limit (decision log, 27 Nov 2026 D7).
+      creditLimitFils: 1_000_000,
     });
   });
 
@@ -184,6 +234,7 @@ describe("addresses and account", () => {
     try {
       expect(await as(sfbId).account()).toEqual({
         paymentTerms: "30 days from invoice",
+        creditLimitFils: 1_000_000,
       });
     } finally {
       await prisma.client.update({

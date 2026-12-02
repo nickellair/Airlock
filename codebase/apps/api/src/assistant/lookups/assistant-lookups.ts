@@ -15,10 +15,33 @@ export const MAX_SEARCH_QUERIES = 6;
 /** The most products one query returns. More than this is a browse, not an answer. */
 export const MAX_PRODUCTS_PER_QUERY = 8;
 
+/**
+ * The most products one category returns when the client browses. The same
+ * as the most cards one reply can show, so every product returned can be.
+ */
+export const MAX_PRODUCTS_PER_CATEGORY = 16;
+
+/**
+ * How many products the closest-match search ranks. Enough that the best
+ * matches are among them for any one client's range.
+ */
+const CLOSEST_CANDIDATES = 60;
+
 export const MAX_ORDERS_LISTED = 10;
 
 export interface ProductSearchGroup {
   query: string;
+  products: ClientProductRow[];
+  more: boolean;
+  /**
+   * False when no product matched every word of the query, and the products
+   * are the closest ones instead: those that match the most words. The item
+   * asked for is then not on the list, and these are what is nearest to it.
+   */
+  exact: boolean;
+}
+
+export interface CategoryProducts {
   products: ClientProductRow[];
   more: boolean;
 }
@@ -26,6 +49,8 @@ export interface ProductSearchGroup {
 export interface AccountBasics {
   paymentTerms?: string;
   accountManagerName?: string;
+  /** In fils, when Acme has set one (decision log, 27 Nov 2026 D7). */
+  creditLimitFils?: number;
 }
 
 /**
@@ -46,8 +71,89 @@ const ORDERABLE = { status: "active", archivedAt: null } as const;
 const FILLER_WORDS: ReadonlySet<string> = new Set([
   "a", "an", "the", "any", "anything", "some", "something", "my", "your",
   "do", "you", "have", "got", "is", "are", "there", "in", "of", "for", "with",
-  "and", "or", "please",
+  "and", "or", "please", "i", "me", "want", "need", "show", "can", "get",
 ]);
+
+/**
+ * Other words Acme's clients use for the same product.
+ *
+ * Product names come from Acme's own catalogue, which mixes English with the
+ * words its kitchens use: a client asking for flour has to find "ATTA" and
+ * "MAIDA". Each group is searched as one word. Keep every entry at least four
+ * letters long, because a search matches inside words and a short one would
+ * match too much.
+ */
+const SYNONYM_GROUPS: readonly (readonly string[])[] = [
+  ["flour", "maida", "atta"],
+  ["chickpea", "chana", "kabuli", "garbanzo"],
+  ["yogurt", "yoghurt", "laban"],
+  ["coriander", "cilantro", "dhania"],
+  ["cumin", "jeera"],
+  ["turmeric", "haldi"],
+  ["fenugreek", "methi"],
+  ["eggplant", "aubergine", "brinjal"],
+  ["chilli", "chili", "chilly"],
+  ["prawn", "shrimp"],
+  ["napkin", "tissue", "serviette"],
+];
+
+const SYNONYMS: ReadonlyMap<string, readonly string[]> = new Map(
+  SYNONYM_GROUPS.flatMap((group) => group.map((word) => [word, group] as const)),
+);
+
+/**
+ * Every form of a word that counts as a match for it: the word itself, its
+ * singular, and its synonyms. Lower case.
+ *
+ * A search matches inside words, so "rice" already finds "RICES". The
+ * singular is what lets "tortillas" find "TORTILLA" and "tomatoes" find
+ * "TOMATO".
+ */
+export function wordVariants(word: string): string[] {
+  const lower = word.toLowerCase();
+  const own = [lower, singular(lower)].filter((form): form is string => Boolean(form));
+
+  return [...new Set(own.flatMap((form) => [form, ...(SYNONYMS.get(form) ?? [])]))];
+}
+
+/** The singular of an English plural, or nothing when the word is not one. */
+function singular(lower: string): string | undefined {
+  if (lower.length > 4 && lower.endsWith("ies")) return `${lower.slice(0, -3)}y`;
+  if (lower.length > 4 && /(ches|shes|xes|sses|oes)$/.test(lower)) return lower.slice(0, -2);
+  if (lower.length > 3 && lower.endsWith("s") && !lower.endsWith("ss")) return lower.slice(0, -1);
+  return undefined;
+}
+
+const SEARCHED_FIELDS = ["name", "code", "brand", "category", "division"] as const;
+
+/** A product matches a word when any searched field contains any of its forms. */
+function matchesWord(word: string) {
+  return {
+    OR: wordVariants(word).flatMap((form) =>
+      SEARCHED_FIELDS.map((field) => ({ [field]: contains(form) })),
+    ),
+  };
+}
+
+/**
+ * How many words of a query a product matches, the same way matchesWord does.
+ *
+ * Zero unless at least one of the matched words is made of letters. "1kg"
+ * alone matches half a catalogue and says nothing about what was wanted.
+ */
+function closenessScore(
+  product: Record<(typeof SEARCHED_FIELDS)[number], string | null>,
+  words: readonly string[],
+): number {
+  const text = SEARCHED_FIELDS.map((field) => product[field] ?? "")
+    .join(" ")
+    .toLowerCase();
+  const matched = words.filter((word) =>
+    wordVariants(word).some((form) => text.includes(form)),
+  );
+
+  return matched.some((word) => /^\p{L}{3,}$/u.test(word)) ? matched.length : 0;
+}
 
 /**
  * The words of a query that a product has to match.
@@ -99,46 +205,98 @@ export class AssistantLookups {
    * three of them before a cart could be proposed.
    *
    * A query is reduced to its words (see searchWords) and every word has to
-   * match something: the name, code, brand, category or division. That is
-   * what lets "anything canned?" find a category whose word is in no product
-   * name, and "stock powder knorr" find a name written the other way round.
-   * It is still an exact lookup. A product that matches nothing is not on the
-   * list, and saying so is true.
+   * match something: the name, code, brand, category or division. A word
+   * matches in any of its forms (see wordVariants), so "flours" finds "ATTA".
+   * Requiring every word is what lets "anything canned?" find a category
+   * whose word is in no product name, and "stock powder knorr" find a name
+   * written the other way round.
+   *
+   * When nothing matches every word, the closest products are returned
+   * instead, marked `exact: false`: those matching the most words, so
+   * "basmati rice 5kg" still finds the basmati rice when no name says 5KG.
+   * Still only this client's range, and the item asked for is still not on
+   * it, which the model is told to say.
    */
   async searchProducts(queries: readonly string[]): Promise<ProductSearchGroup[]> {
     return Promise.all(
       queries.slice(0, MAX_SEARCH_QUERIES).map(async (query) => {
         const words = searchWords(query);
 
-        if (words.length === 0) return { query, products: [], more: false };
+        if (words.length === 0) return { query, products: [], more: false, exact: false };
 
         const rows = await this.prisma.approvedProduct.findMany({
-          where: {
-            product: {
-              ...ORDERABLE,
-              AND: words.map((word) => ({
-                OR: [
-                  { name: contains(word) },
-                  { code: contains(word) },
-                  { brand: contains(word) },
-                  { category: contains(word) },
-                  { division: contains(word) },
-                ],
-              })),
-            },
-          },
+          where: { product: { ...ORDERABLE, AND: words.map(matchesWord) } },
           orderBy: { product: { name: "asc" } },
           include: { product: true },
           take: MAX_PRODUCTS_PER_QUERY + 1,
         });
 
-        return {
-          query,
-          products: rows.slice(0, MAX_PRODUCTS_PER_QUERY).map(toClientProductRow),
-          more: rows.length > MAX_PRODUCTS_PER_QUERY,
-        };
+        if (rows.length > 0 || words.length === 1) {
+          return {
+            query,
+            products: rows.slice(0, MAX_PRODUCTS_PER_QUERY).map(toClientProductRow),
+            more: rows.length > MAX_PRODUCTS_PER_QUERY,
+            exact: rows.length > 0,
+          };
+        }
+
+        return { query, ...(await this.closest(words)), exact: false };
       }),
     );
+  }
+
+  /** The products matching the most of these words, best first. */
+  private async closest(words: readonly string[]): Promise<CategoryProducts> {
+    const rows = await this.prisma.approvedProduct.findMany({
+      where: { product: { ...ORDERABLE, OR: words.map(matchesWord) } },
+      orderBy: { product: { name: "asc" } },
+      include: { product: true },
+      take: CLOSEST_CANDIDATES,
+    });
+
+    // Sorting is stable, so products that match as many words stay in name order.
+    const ranked = rows
+      .map((row) => ({ row, score: closenessScore(row.product, words) }))
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    return {
+      products: ranked.slice(0, MAX_PRODUCTS_PER_QUERY).map((entry) => toClientProductRow(entry.row)),
+      more: ranked.length > MAX_PRODUCTS_PER_QUERY,
+    };
+  }
+
+  /** The categories of the client's range, in alphabetical order. */
+  async categories(): Promise<string[]> {
+    const rows = await this.prisma.approvedProduct.findMany({
+      where: { product: ORDERABLE },
+      select: { product: { select: { category: true } } },
+    });
+
+    return [...new Set(rows.map((row) => row.product.category.trim()).filter(Boolean))].sort(
+      (a, b) => a.localeCompare(b),
+    );
+  }
+
+  /**
+   * The client's products in a category, by name.
+   *
+   * Matched inside the category's name and in any case, so "canned" finds
+   * "Canned" and "Canned Fruit" and "spices" finds "Spices & Nuts". A model
+   * passes the word the client used, not the stored name.
+   */
+  async productsInCategory(category: string): Promise<CategoryProducts> {
+    const rows = await this.prisma.approvedProduct.findMany({
+      where: { product: { ...ORDERABLE, category: contains(category) ?? "" } },
+      orderBy: { product: { name: "asc" } },
+      include: { product: true },
+      take: MAX_PRODUCTS_PER_CATEGORY + 1,
+    });
+
+    return {
+      products: rows.slice(0, MAX_PRODUCTS_PER_CATEGORY).map(toClientProductRow),
+      more: rows.length > MAX_PRODUCTS_PER_CATEGORY,
+    };
   }
 
   /**
@@ -239,6 +397,7 @@ export class AssistantLookups {
     const client = await this.prisma.client.findFirst({
       select: {
         paymentTerms: true,
+        creditLimitFils: true,
         accountManager: { select: { name: true } },
       },
     });
@@ -247,6 +406,9 @@ export class AssistantLookups {
       ...(client?.paymentTerms ? { paymentTerms: client.paymentTerms } : {}),
       ...(client?.accountManager
         ? { accountManagerName: client.accountManager.name }
+        : {}),
+      ...(client?.creditLimitFils !== null && client?.creditLimitFils !== undefined
+        ? { creditLimitFils: client.creditLimitFils }
         : {}),
     };
   }

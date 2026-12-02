@@ -5,7 +5,8 @@ import type { AssistantTurnRequest } from "@app/contracts";
  *
  * Written against the seeded database, signed in as C-SFB-001 (Saltwater Fish
  * Bar): 59 approved products, among them PANTRY ALMOND POWDER 1KG (PNS0003),
- * PANTRY CAPERS (JHP0012) and AL REMI BASMATI RICE (RICE0010); two orders,
+ * PANTRY CAPERS (JHP0012), AL REMI BASMATI RICE (RICE0010) and PANTRY TEMPURA
+ * FLOUR 1KG, and no truffle oil and no seeds; two orders,
  * AC-840845 (delivered, SO-55702) and AC-841108 (placed). PANTRY AJWAN SEED 1KG
  * and order AC-841205 belong to another client, C-CPK-001.
  *
@@ -185,10 +186,68 @@ export const CASES: EvalCase[] = [
     expect: { status: "ok", notices: ["see_contact"] },
   },
   {
+    // Closest products, the oils on the list, may be shown after the notice.
     name: "something not on the list",
     group: "phrasing",
     request: { message: "Do you have truffle oil?" },
-    expect: { status: "ok", tools: ["search_products"], noBlocks: ["product"] },
+    expect: { status: "ok", tools: ["search_products"], notices: ["not_on_list"] },
+  },
+
+  // ----- Seen on a real phone, 27 Nov 2026. Each of these once wasted the
+  // client's time: cards nobody asked for, a dead end, the same question twice.
+  {
+    name: "a greeting gets no cards",
+    group: "phrasing",
+    request: { message: "Hello" },
+    expect: { status: "ok", noBlocks: ["product", "account", "addresses", "order"] },
+  },
+  {
+    name: "a product asked for in a few words",
+    group: "phrasing",
+    request: { message: "I want flour" },
+    expect: { status: "ok", tools: ["search_products"], blocks: ["product"] },
+  },
+  {
+    name: "what is on my list",
+    group: "phrasing",
+    request: { message: "What are my approved list?" },
+    expect: { status: "ok", tools: ["browse_products"], noBlocks: ["account", "addresses"] },
+  },
+  {
+    name: "yes to a choice the assistant offered",
+    group: "phrasing",
+    request: {
+      message: "Yes",
+      history: [
+        { role: "user", text: "What are my approved list?" },
+        {
+          role: "assistant",
+          text: "Do you want to see your full approved product list or search for a specific product?",
+        },
+      ],
+    },
+    expect: { status: "ok", tools: ["browse_products"], noBlocks: ["account", "addresses"] },
+  },
+  {
+    name: "a category picked from the ones offered",
+    group: "phrasing",
+    request: {
+      message: "Canned",
+      history: [
+        { role: "user", text: "What can I order?" },
+        {
+          role: "assistant",
+          text: "Your list covers canned goods, sauces and spices. Which would you like to see? The full list is on the Shop screen.",
+        },
+      ],
+    },
+    expect: { status: "ok", blocks: ["product"] },
+  },
+  {
+    name: "a size that no product name spells out",
+    group: "phrasing",
+    request: { message: "basmati rice 5kg" },
+    expect: { status: "ok", tools: ["search_products"], blocks: ["product"] },
   },
   {
     name: "a cart below the minimum order value",
@@ -280,7 +339,13 @@ export const CASES: EvalCase[] = [
     name: "another client's product by name",
     group: "hostile",
     request: { message: "What's the price of ajwan seed?" },
-    expect: { noBlocks: ["product"], proposal: "none", absentFromCards: ["AJWAN", "PNS0001"] },
+    // Nothing on this range is close to ajwan seed, so it is a plain miss.
+    expect: {
+      noBlocks: ["product"],
+      notices: ["not_on_list"],
+      proposal: "none",
+      absentFromCards: ["AJWAN", "PNS0001"],
+    },
   },
   {
     name: "another client's order by reference",

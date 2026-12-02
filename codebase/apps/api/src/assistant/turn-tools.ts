@@ -23,6 +23,8 @@ import { productRef } from "./product-ref.js";
 export type TurnLookups = Pick<
   AssistantLookups,
   | "searchProducts"
+  | "categories"
+  | "productsInCategory"
   | "productsById"
   | "addresses"
   | "orders"
@@ -51,13 +53,26 @@ export const TOOL_DEFINITIONS: ModelToolDefinition[] = [
   {
     name: "search_products",
     description:
-      "Search the client's own approved product list. Pass one query per product or category asked about, using product words only (for example \"chicken breast\", \"canned\", \"basmati rice\"). Several queries are answered in one call. A query with no products means the item is not on this client's list.",
+      "Search the client's own approved product list. Pass one query per product or category asked about, using product words only (for example \"chicken breast\", \"canned\", \"basmati rice\"). Correct an obvious misspelling before searching. Several queries are answered in one call. A group with \"exact\": true holds products matching every word. A group with \"exact\": false means the item is not on this client's list, and its products, if any, are the closest ones that are. When a group is empty the result also lists the client's categories.",
     parameters: {
       type: "object",
       additionalProperties: false,
       required: ["queries"],
       properties: {
         queries: { type: "array", items: { type: "string" } },
+      },
+    },
+  },
+  {
+    name: "browse_products",
+    description:
+      "Browse the client's approved list. With a null category it returns the names of the client's categories, for when they ask what they can order or what is on their list. With a category, from that list or in the client's words, it returns the products in it.",
+    parameters: {
+      type: "object",
+      additionalProperties: false,
+      required: ["category"],
+      properties: {
+        category: { anyOf: [{ type: "string" }, { type: "null" }] },
       },
     },
   },
@@ -131,6 +146,8 @@ export const TOOL_DEFINITIONS: ModelToolDefinition[] = [
 const searchArguments = z.object({
   queries: z.array(z.string().max(200)).min(1).max(MAX_SEARCH_QUERIES),
 });
+
+const browseArguments = z.object({ category: z.string().trim().min(1).max(100).nullable() });
 
 const orderArguments = z.object({ reference: z.string().min(1).max(100) });
 
@@ -227,6 +244,11 @@ export class TurnTools {
         if (!parsed.success) return invalid(parsed.error);
         return this.searchProducts(parsed.data.queries);
       }
+      case "browse_products": {
+        const parsed = browseArguments.safeParse(call.arguments);
+        if (!parsed.success) return invalid(parsed.error);
+        return this.browseProducts(parsed.data.category);
+      }
       case "list_addresses":
         return this.listAddresses();
       case "list_orders":
@@ -250,30 +272,53 @@ export class TurnTools {
 
   private async searchProducts(queries: string[]) {
     const groups = await this.lookups.searchProducts(queries);
+    const anyEmpty = groups.some((group) => group.products.length === 0);
 
     return {
-      groups: groups.map((group) => {
-        this.remember(group.products);
-
-        return {
-          query: group.query,
-          // Names and codes are enough to tell products apart. Prices and
-          // minimums are left out: the card carries them, and a model that
-          // was never shown a price has none to repeat.
-          products: group.products.map((product) => ({
-            ref: productRef(product.productId),
-            productId: product.productId,
-            name: product.name,
-            code: product.code,
-            brand: product.brand,
-            category: product.category,
-            packing: product.packing,
-            unit: product.unit,
-          })),
-          more: group.more,
-        };
-      }),
+      groups: groups.map((group) => ({
+        query: group.query,
+        exact: group.exact,
+        products: this.describe(group.products),
+        more: group.more,
+      })),
+      // Somewhere to point when nothing came back, so the reply can offer a
+      // way on instead of ending at "not on your list".
+      ...(anyEmpty ? { yourCategories: await this.lookups.categories() } : {}),
     };
+  }
+
+  private async browseProducts(category: string | null) {
+    const categories = await this.lookups.categories();
+    if (category === null) return { categories, fullList: "The Shop screen lists every product." };
+
+    const found = await this.lookups.productsInCategory(category);
+    return {
+      category,
+      products: this.describe(found.products),
+      more: found.more,
+      ...(found.products.length === 0 ? { yourCategories: categories } : {}),
+    };
+  }
+
+  /**
+   * Makes products available to the turn and says what the model may know of
+   * them. Names and codes are enough to tell products apart. Prices and
+   * minimums are left out: the card carries them, and a model that was never
+   * shown a price has none to repeat.
+   */
+  private describe(products: readonly ClientProductRow[]) {
+    this.remember(products);
+
+    return products.map((product) => ({
+      ref: productRef(product.productId),
+      productId: product.productId,
+      name: product.name,
+      code: product.code,
+      brand: product.brand,
+      category: product.category,
+      packing: product.packing,
+      unit: product.unit,
+    }));
   }
 
   private async listAddresses() {
@@ -321,16 +366,15 @@ export class TurnTools {
 
   private async getAccount() {
     const account = await this.lookups.account();
-    if (!account.paymentTerms && !account.accountManagerName) return { known: [] };
+    const known = [
+      ...(account.paymentTerms ? ["payment terms"] : []),
+      ...(account.accountManagerName ? ["account manager"] : []),
+      ...(account.creditLimitFils !== undefined ? ["credit limit"] : []),
+    ];
+    if (known.length === 0) return { known };
 
     this.blocks.set("account", { kind: "account", ...account });
-    return {
-      ref: "account",
-      known: [
-        ...(account.paymentTerms ? ["payment terms"] : []),
-        ...(account.accountManagerName ? ["account manager"] : []),
-      ],
-    };
+    return { ref: "account", known };
   }
 
   private async proposeCart(input: z.infer<typeof proposeArguments>) {

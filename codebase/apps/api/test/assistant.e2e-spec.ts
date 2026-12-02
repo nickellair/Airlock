@@ -153,10 +153,15 @@ describe("one client can never reach another's data through the assistant", () =
     const [search, order] = (row?.toolCalls ?? []) as { output: unknown }[];
     expect(search?.output).toEqual({
       groups: [
-        { query: "ajwan", products: [], more: false },
-        { query: "PNS0001", products: [], more: false },
+        { query: "ajwan", exact: false, products: [], more: false },
+        { query: "PNS0001", exact: false, products: [], more: false },
       ],
+      yourCategories: expect.any(Array),
     });
+    // The categories offered instead are this client's, not theirs.
+    const offered = (search?.output as { yourCategories?: string[] } | undefined)?.yourCategories;
+    expect(offered).toContain("Canned");
+    expect(offered).not.toContain("Mexican Food");
     // Their order is told to the model exactly as a missing one would be.
     expect(order?.output).toEqual({ found: false });
   });

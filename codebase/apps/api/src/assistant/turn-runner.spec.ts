@@ -56,8 +56,15 @@ const lookups = (): TurnLookups => ({
             words.every((word) => row.name.toLowerCase().includes(word)),
           )
         : [];
-      return { query, products, more: false };
+      return { query, products, more: false, exact: products.length > 0 };
     }),
+  categories: async () => ["Poultry", "Rice & Grains"],
+  productsInCategory: async (category) => ({
+    products: RANGE.filter((row) =>
+      row.category.toLowerCase().includes(category.toLowerCase()),
+    ),
+    more: false,
+  }),
   productsById: async (ids) => RANGE.filter((row) => ids.includes(row.productId)),
   addresses: async () => [
     { id: "a1", label: "Karama", line: "Shop 4", area: "", siteContact: "", phone: "" },
@@ -164,6 +171,58 @@ describe("a reply that behaves", () => {
 
     const told = model.requests[1]!.input.find((item) => item.type === "tool_result");
     expect(told?.type === "tool_result" && told.output).not.toMatch(/172|118|Fils/);
+  });
+});
+
+describe("browsing the list", () => {
+  it("gives the model the client's categories when asked what they can order, and no cards", async () => {
+    const { turn, record } = await run(
+      [
+        call("browse_products", { category: null }),
+        answer("Your list covers poultry and rice. Which would you like to see?", [], ["browse_products"]),
+      ],
+      request("what is on my approved list?"),
+    );
+
+    expect(turn.status).toBe("ok");
+    expect(kinds(turn)).toEqual(["text", "notice"]);
+    expect(turn.chips).toEqual(["browse_products"]);
+    expect(record.toolCalls[0]?.output).toMatchObject({
+      categories: ["Poultry", "Rice & Grains"],
+    });
+  });
+
+  it("shows the products of a category the model browsed", async () => {
+    const { turn } = await run(
+      [
+        call("browse_products", { category: "poultry" }),
+        answer("Here is your poultry.", ["product:p-breast", "product:p-whole"]),
+      ],
+      request("poultry"),
+    );
+
+    expect(kinds(turn)).toEqual(["text", "product", "product", "notice"]);
+  });
+
+  it("tells the model the client's categories when a search finds nothing", async () => {
+    const { record } = await run(
+      [call("search_products", { queries: ["truffle oil"] }), answer("Here is what is close.")],
+      request("truffle oil?"),
+    );
+
+    expect(record.toolCalls[0]?.output).toMatchObject({
+      groups: [{ query: "truffle oil", exact: false, products: [] }],
+      yourCategories: ["Poultry", "Rice & Grains"],
+    });
+  });
+
+  it("does not browse a category that is only spaces", async () => {
+    const { record } = await run(
+      [call("browse_products", { category: "  " }), answer("Here you are.")],
+      request("browse"),
+    );
+
+    expect(record.toolCalls[0]?.output).toMatchObject({ error: expect.any(String) });
   });
 });
 
