@@ -104,7 +104,10 @@ function Shell({
           <h2 id="overlay-title" className="font-display text-lg font-bold">
             {title}
           </h2>
-          {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
+          {/* A div, not a p: an order's subtitle is a short list of labelled
+              codes, and a list cannot sit inside a paragraph. Plain text
+              renders the same either way. */}
+          {subtitle && <div className="mt-0.5 text-xs text-muted">{subtitle}</div>}
         </div>
         <Button
           variant="ghost"

@@ -5,6 +5,7 @@ import { can, type Session } from "@/lib/auth/session";
 import { getOrder, type OrderQuery } from "@/lib/data";
 import { revisableLines } from "@/lib/domain/revisable-lines";
 import { NextStepForm } from "./next-step-form";
+import { OrderIdentity } from "./order-identity";
 import { ordersHref } from "./order-urls";
 
 /**
@@ -47,10 +48,12 @@ export async function NextStepDialog({
     <Dialog
       title={step?.label ?? "Nothing left to do"}
       subtitle={
-        <>
-          {order.reference}
-          {order.clientCode ? ` · ${order.clientCode}` : ""} · {order.address.label}
-        </>
+        <OrderIdentity
+          reference={order.reference}
+          clientCode={order.clientCode}
+          address={order.address}
+          placedAt={order.placedAt}
+        />
       }
       returnHref={returnHref}
     >

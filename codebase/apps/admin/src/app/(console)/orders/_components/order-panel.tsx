@@ -21,6 +21,7 @@ import { getOrder, type OrderQuery } from "@/lib/data";
 import { getProduct } from "@/lib/data/products";
 import { VAT_RATE } from "@app/contracts";
 import { NextStepForm } from "./next-step-form";
+import { OrderIdentity } from "./order-identity";
 import { ordersHref } from "./order-urls";
 import { ReferenceNumberRow } from "./reference-number-row";
 
@@ -112,10 +113,11 @@ export async function OrderPanel({
     <Drawer
       title={order.reference}
       subtitle={
-        <>
-          {order.clientCode ? `${order.clientCode} · ` : ""}
-          {order.address.label} · <DateText iso={order.placedAt} />
-        </>
+        <OrderIdentity
+          clientCode={order.clientCode}
+          address={order.address}
+          placedAt={order.placedAt}
+        />
       }
       returnHref={ordersHref(query)}
       className="p-0"
