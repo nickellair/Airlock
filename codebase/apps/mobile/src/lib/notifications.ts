@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Platform } from "react-native";
-import Constants, { ExecutionEnvironment } from "expo-constants";
+import { isRunningInExpoGo } from "expo";
+import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 // Named, not off the namespace: it is re-exported through a types module that
 // eslint's namespace check cannot follow, though the runtime value is there.
@@ -45,11 +46,14 @@ const ORDER_CHANNEL_ID = "orders";
  * in Expo Go, which dropped remote notifications on Android in SDK 53 and
  * cannot receive this project's pushes on iOS either. A development build or
  * the UAT build is needed.
+ *
+ * Expo Go is detected the way expo-notifications itself detects it, so the
+ * two cannot disagree. An earlier check on executionEnvironment let Expo Go
+ * through, and the library then threw on Android as soon as a client signed
+ * in. That value also reads "storeClient" in a development build, which would
+ * have switched pushes off exactly where they are meant to be tested.
  */
-const pushAvailable =
-  usesApi &&
-  Platform.OS !== "web" &&
-  Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
+const pushAvailable = usesApi && Platform.OS !== "web" && !isRunningInExpoGo();
 
 /**
  * Show a notification that arrives while the app is open, too. The banner is
