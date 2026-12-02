@@ -124,5 +124,10 @@ in the wiki.
 
 ## Commits
 
+Never commit until the user explicitly approves it. Leave every change
+unstaged in the working tree until then: no `git add`, no `git commit`, not
+even for a fix that passes every check. Approval covers only the changes it
+names, and does not carry over to later work.
+
 One Conventional Commits line, no body, no `Co-Authored-By` trailer. Scope is the
 workspace: `feat(admin)`, `fix(api)`, `docs(infra)`.
