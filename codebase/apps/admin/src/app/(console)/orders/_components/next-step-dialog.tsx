@@ -56,7 +56,7 @@ export async function NextStepDialog({
     >
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3 text-[13px]">
-          <span className="text-muted">Now</span>
+          <span className="text-muted">Status</span>
           <StatusPill status={order.status} />
         </div>
 

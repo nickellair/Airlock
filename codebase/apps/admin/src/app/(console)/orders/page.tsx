@@ -99,7 +99,8 @@ async function ImportWindow({ searchParams }: { searchParams: Params }) {
  */
 async function Panel({ searchParams }: { searchParams: Params }) {
   const params = await searchParams;
-  const step = typeof params.step === "string" && params.step !== "" ? params.step : null;
+  const step =
+    typeof params.step === "string" && params.step !== "" ? params.step : null;
   const reference =
     typeof params.order === "string" && params.order !== "" ? params.order : null;
 
@@ -112,12 +113,10 @@ async function Panel({ searchParams }: { searchParams: Params }) {
     return <NextStepDialog reference={step} query={query} session={session} />;
   }
 
-  // Copy for ERP replaces the drawer for the same order while ?copy=1 is set.
+  // Copy order details replaces the drawer for the same order while ?copy=1 is set.
   if (params.copy === "1") {
     return <CopyOrderDialog reference={reference!} query={query} />;
   }
 
-  return (
-    <OrderPanel reference={reference!} query={query} session={session} />
-  );
+  return <OrderPanel reference={reference!} query={query} session={session} />;
 }

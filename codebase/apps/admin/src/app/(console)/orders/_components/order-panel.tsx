@@ -99,7 +99,13 @@ export async function OrderPanel({
     const setAt = statusSetBy(key);
     const reached = setAt !== null && hasReached(order.status, setAt);
     if (!reached && !order[key] && !upcoming.includes(key)) return [];
-    return [{ key, value: order[key], canEdit: canUpdate && (reached || Boolean(order[key])) }];
+    return [
+      {
+        key,
+        value: order[key],
+        canEdit: canUpdate && (reached || Boolean(order[key])),
+      },
+    ];
   });
 
   return (
@@ -154,9 +160,7 @@ export async function OrderPanel({
               </span>
             )}
           </p>
-          {address.code && (
-            <p className="text-xs text-muted">Code {address.code}</p>
-          )}
+          {address.code && <p className="text-xs text-muted">Code {address.code}</p>}
           <p className="mt-0.5 text-[13px] text-muted">{order.address.line}</p>
           {order.address.area && (
             <p className="text-[13px] text-muted">{order.address.area}</p>
@@ -186,18 +190,14 @@ export async function OrderPanel({
               className="-my-1 -mr-2"
             >
               <CopyIcon size={13} />
-              Copy for ERP
+              Copy Order Details
             </ButtonLink>
           }
         >
           <ul className="space-y-3">
             {order.lines.map((line, index) => (
               <li key={line.productId} className="flex items-start gap-3">
-                <Thumb
-                  src={products[index]?.imageUrl}
-                  name={line.name}
-                  size={38}
-                />
+                <Thumb src={products[index]?.imageUrl} name={line.name} size={38} />
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] font-semibold leading-snug text-ink">
                     {line.name}
@@ -228,9 +228,7 @@ export async function OrderPanel({
               </dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">
-                VAT ({Math.round(VAT_RATE * 100)}%)
-              </dt>
+              <dt className="text-muted">VAT ({Math.round(VAT_RATE * 100)}%)</dt>
               <dd>
                 <Money fils={totals.vatFils} />
               </dd>
@@ -252,8 +250,7 @@ export async function OrderPanel({
                 <span className="font-semibold text-ink">{event.action}</span>
                 <span className="text-muted">
                   {" "}
-                  by {event.by} ·{" "}
-                  <DateText iso={event.at} withTime />
+                  by {event.by} · <DateText iso={event.at} withTime />
                 </span>
 
                 {/*
@@ -272,8 +269,7 @@ export async function OrderPanel({
                       </li>
                     ))}
                     <li>
-                      Estimated total{" "}
-                      <Money fils={event.revision.totalFilsBefore} /> to{" "}
+                      Estimated total <Money fils={event.revision.totalFilsBefore} /> to{" "}
                       <Money fils={event.revision.totalFilsAfter} />
                     </li>
                   </ul>

@@ -22,7 +22,7 @@ export function ordersHref(
      */
     step?: string;
     /**
-     * With `order`: the Copy for ERP dialog for that order is open instead
+     * With `order`: the Copy order details dialog for that order is open instead
      * of its drawer. Closing it returns to the drawer.
      */
     copy?: boolean;

@@ -6,7 +6,7 @@ import { getOrder, type OrderQuery } from "@/lib/data";
 import { ordersHref } from "./order-urls";
 
 /**
- * Copy for ERP: an order's lines in the six columns Acme's ERP takes a sales
+ * Copy order details: an order's lines in the six columns Acme's ERP takes a sales
  * line in (decision log, 27 Nov 2026 D6), shown so they can be checked, and
  * copied tab-separated so they paste straight into a grid.
  *
@@ -40,17 +40,14 @@ export async function CopyOrderDialog({
 
   return (
     <Dialog
-      title="Copy for ERP"
-      subtitle={`${order.reference} · ${rows.length} ${rows.length === 1 ? "line" : "lines"}, as Acme's ERP takes them`}
+      title="Order details"
+      subtitle={`${order.reference}`}
       returnHref={returnHref}
       className="acme-dialog-wide"
       footer={
         <>
-          <span className="mr-auto text-xs text-muted">
-            Tab-separated, with the header row. Paste into the lines grid of the ERP.
-          </span>
           <CopyTextButton value={erpLinesTsv(order)} label="order lines">
-            Copy all
+            Copy Details
           </CopyTextButton>
         </>
       }
@@ -71,11 +68,17 @@ export async function CopyOrderDialog({
             {rows.map((row, index) => (
               <Tr key={`${row.itemNo}-${index}`}>
                 <Td className="text-muted">{row.type}</Td>
-                <Td className="whitespace-nowrap font-semibold text-ink">{row.itemNo}</Td>
+                <Td className="whitespace-nowrap font-semibold text-ink">
+                  {row.itemNo}
+                </Td>
                 <Td className="text-ink">{row.description}</Td>
                 <Td className="whitespace-nowrap">{row.unitOfMeasure}</Td>
-                <Td align="right" className="tabular-nums">{row.quantity}</Td>
-                <Td align="right" className="tabular-nums">{row.unitPrice}</Td>
+                <Td align="right" className="tabular-nums">
+                  {row.quantity}
+                </Td>
+                <Td align="right" className="tabular-nums">
+                  {row.unitPrice}
+                </Td>
               </Tr>
             ))}
           </Tbody>
