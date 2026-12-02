@@ -1,7 +1,7 @@
 import type { Order, OrderLine } from "./order.js";
 
 /**
- * An order's lines in the shape Acme's ERP takes a sales line, for Copy for ERP
+ * An order's lines in the shape Acme's ERP takes a sales line, for Copy order details
  * in the admin's order panel (decision log, 27 Nov 2026 D6).
  *
  * Acme showed us the layout as a spreadsheet row: Type, Item No., Item
@@ -90,7 +90,14 @@ export function erpOrderLines(order: Pick<Order, "lines">): ErpOrderLine[] {
 export function erpLinesTsv(order: Pick<Order, "lines">): string {
   const cell = (value: string | number) => String(value).replace(/[\t\r\n]+/g, " ");
   const rows = erpOrderLines(order).map((line) =>
-    [line.type, line.itemNo, line.description, line.unitOfMeasure, line.quantity, line.unitPrice]
+    [
+      line.type,
+      line.itemNo,
+      line.description,
+      line.unitOfMeasure,
+      line.quantity,
+      line.unitPrice,
+    ]
       .map(cell)
       .join("\t"),
   );
