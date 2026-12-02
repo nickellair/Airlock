@@ -1,4 +1,4 @@
-# Shipment and invoice numbers, a client credit limit, a Next step column, Copy for ERP, and role descriptions
+# Shipment and invoice numbers, a client credit limit, a Next step column, Copy order details, and role descriptions
 
 **Date:** 27 Nov 2026 (Acme's requests) and 29 Nov 2026 (Acme's answers) · **With:** Acme Foods ·
 **Channel:** not recorded
@@ -14,6 +14,7 @@ number only** (D4 closes D8 of 9 Sep 2026).
 ## Decisions
 
 ### D1 · A shipment number is required to mark an order Dispatched
+
 - **Proposal:** §2.7: moving to Dispatched asked for a picklist and invoice number; the
   9 Sep entry removed both, so the step asked for nothing.
 - **Acme said:** before dispatching, a shipment number must be added to the order's
@@ -26,6 +27,7 @@ number only** (D4 closes D8 of 9 Sep 2026).
   `product/04-admin-panel.md` (Orders), the in-app help page `order-management.mdx`
 
 ### D2 · An invoice number is required to mark an order Delivered
+
 - **Proposal:** §2.7 had an Invoice # typed at dispatch. D6 of
   [the 9 Sep entry](2026-09-09-acme-remarks-on-proposal.md) removed invoice numbers
   "entirely: no fields, columns, imports or display".
@@ -39,6 +41,7 @@ number only** (D4 closes D8 of 9 Sep 2026).
 - **Wiki to update:** as D1, plus `product/05-ai-assistant.md`
 
 ### D3 · Shipment and invoice numbers are numeric, unique, and correctable
+
 - **Acme said:** numeric; unique; can be corrected later.
 - **Decision:** both are digits only. Each is unique across orders, as the SO number is.
   Staff with Update Order Status can correct any of the three reference numbers from the
@@ -46,6 +49,7 @@ number only** (D4 closes D8 of 9 Sep 2026).
 - **Status:** ✅ Agreed
 
 ### D4 · Clients see the SO number and nothing else
+
 - **Proposal:** §3.4 showed SO, picklist and invoice numbers in the app. D8 of 9 Sep
   removed them and was left as "needs clarification".
 - **Acme said:** clients do not see shipment or invoice numbers.
@@ -56,6 +60,7 @@ number only** (D4 closes D8 of 9 Sep 2026).
 - **Wiki to update:** `product/03-customer-app.md` (Orders)
 
 ### D5 · The order book gets a Next step column
+
 - **Acme said:** asked for a **Mark as delivered** column in the orders table.
 - **Decision:** the orders table gains a **Next step** column. Each row shows the one
   action its status allows (Acknowledge order, Mark as dispatched, Mark as delivered) and
@@ -65,11 +70,12 @@ number only** (D4 closes D8 of 9 Sep 2026).
 - **Status:** ✅ Agreed
 - **Wiki to update:** `product/04-admin-panel.md` (Orders table)
 
-### D6 · Copy for ERP from the order panel
+### D6 · Copy order details from the order panel
+
 - **Acme said:** asked for a way to copy an order's details, from a button beside the items
   list, in the shape Acme's ERP takes a sales line: Type, Item No., Item Description, Unit of
   Measure, Quantity, Unit Price.
-- **Decision:** the order panel's Items section has a **Copy for ERP** button that opens a
+- **Decision:** the order panel's Items section has a **Copy order details** button that opens a
   dialog showing those six columns and copies them tab-separated. **Type** is always
   `item`. **Unit of Measure** is the unit the line was ordered in, written as Acme's ERP
   codes (CTN, PCS, KG). **Unit Price** is the frozen line price in AED.
@@ -77,6 +83,7 @@ number only** (D4 closes D8 of 9 Sep 2026).
   ERP Lead alongside the D2 export layout.
 
 ### D7 · Each client has a credit limit
+
 - **Acme said:** each customer gets a credit limit set from the admin panel and shown in the
   client's Account tab, with the line "Over-limit and past-due accounts won't be
   processed". Administrator only. A simple number. The assistant mentions it if asked.
@@ -96,6 +103,7 @@ number only** (D4 closes D8 of 9 Sep 2026).
   (Account), `product/04-admin-panel.md` (client Details tab)
 
 ### D8 · Roles carry a description
+
 - **Acme said:** Sales and Operations look the same in the admin panel; what is the
   difference?
 - **Decision:** each role has a one-line description shown wherever a role is chosen or
@@ -113,6 +121,7 @@ number only** (D4 closes D8 of 9 Sep 2026).
 - **Wiki to update:** `product/02-core-concepts.md` (roles table; done in this change)
 
 ### D9 · Multiple units of measure per item
+
 - **Acme said:** some items are sold in more than one unit (an item in CTN and in PCS) at
   different prices.
 - **Decision:** parked. Today a product has one unit and one price per client, and Acme's
@@ -123,10 +132,12 @@ number only** (D4 closes D8 of 9 Sep 2026).
 - **Status:** ❓ Needs clarification
 
 ## Open questions
+
 - D6: Acme's full list of ERP unit codes, with the D2 export layout, from ERP Lead.
 - D7: whether a credit-limit change should be recorded once client details are audited.
 - D9: the three questions above.
 
 ## Next steps
+
 - [ ] Build D1 to D8.
 - [ ] Update the product pages listed above, then mark each decision 📝 Wiki updated.

@@ -15,12 +15,12 @@ that change what we build.
 
 ## Decision status
 
-| Status | Meaning |
-| ------ | ------- |
-| ✅ **Agreed** | Clear and accepted. Build it this way |
+| Status                     | Meaning                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| ✅ **Agreed**              | Clear and accepted. Build it this way                                         |
 | ❓ **Needs clarification** | We know the direction, but a detail must be confirmed with Acme before building |
-| 📝 **Wiki updated** | The product pages now reflect this decision |
-| ❌ **Not doing** | Discussed and rejected (keep it here so nobody asks again) |
+| 📝 **Wiki updated**        | The product pages now reflect this decision                                   |
+| ❌ **Not doing**           | Discussed and rejected (keep it here so nobody asks again)                    |
 
 ## Adding an entry
 
@@ -32,11 +32,13 @@ Copy this into a new file:
 **Date:** 9 Sep 2026 · **With:** names (company) · **Channel:** email / meeting / call
 
 ## Summary
+
 One or two lines.
 
 ## Decisions
 
 ### D1 · Short title
+
 - **Proposal:** §x.x: what it said
 - **Acme said:** their words
 - **Decision:** what we will do
@@ -44,9 +46,11 @@ One or two lines.
 - **Wiki to update:** product/…
 
 ## Open questions
+
 - …
 
 ## Next steps
+
 - …
 ```
 
@@ -55,17 +59,17 @@ outside the wiki.
 
 ## Entries
 
-| Date | Entry |
-| ---- | ----- |
-| 9 Sep 2026 | [Acme's remarks on the proposal](2026-09-09-acme-remarks-on-proposal.md) |
-| 13 Oct 2026 | [Tooling bootstrap for the three-app codebase](2026-10-13-tooling-bootstrap.md) |
-| 26 Oct 2026 | [Address, not branch, is the product's term](2026-10-26-address-not-branch.md) |
-| 26 Oct 2026 | [A product's photo can be changed from its own panel](2026-10-26-product-photo-upload.md) |
-| 27 Oct 2026 | [The customer app moves to Expo SDK 58](2026-10-27-expo-sdk-58.md) |
-| 8 Nov 2026 | [Acme can reduce an order while acknowledging it](2026-11-08-order-revision.md) |
-| 11 Nov 2026 | [Auditing: what is recorded and what is not](2026-11-11-audit-layer.md) |
-| 13 Nov 2026 | [The Acme Assistant is an AI assistant, and its scope is settled](2026-11-13-assistant-scope.md) |
-| 22 Nov 2026 | [The Acme Assistant chat screen: how it handles the cart and the conversation](2026-11-22-assistant-chat-screen.md) |
-| 26 Nov 2026 | [Acme confirms push notifications](2026-11-26-order-push-notifications.md) |
-| 26 Nov 2026 | [An Administrator can reset a staff member's password](2026-11-26-admin-password-reset.md) |
-| 27 Nov 2026 | [Shipment and invoice numbers, a client credit limit, a Next step column, Copy for ERP, and role descriptions](2026-11-27-reference-numbers-credit-limit-and-roles.md) |
+| Date        | Entry                                                                                                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 9 Sep 2026  | [Acme's remarks on the proposal](2026-09-09-acme-remarks-on-proposal.md)                                                                                                         |
+| 13 Oct 2026 | [Tooling bootstrap for the three-app codebase](2026-10-13-tooling-bootstrap.md)                                                                                              |
+| 26 Oct 2026 | [Address, not branch, is the product's term](2026-10-26-address-not-branch.md)                                                                                               |
+| 26 Oct 2026 | [A product's photo can be changed from its own panel](2026-10-26-product-photo-upload.md)                                                                                    |
+| 27 Oct 2026 | [The customer app moves to Expo SDK 58](2026-10-27-expo-sdk-58.md)                                                                                                           |
+| 8 Nov 2026  | [Acme can reduce an order while acknowledging it](2026-11-08-order-revision.md)                                                                                                |
+| 11 Nov 2026 | [Auditing: what is recorded and what is not](2026-11-11-audit-layer.md)                                                                                                      |
+| 13 Nov 2026 | [The Acme Assistant is an AI assistant, and its scope is settled](2026-11-13-assistant-scope.md)                                                                               |
+| 22 Nov 2026 | [The Acme Assistant chat screen: how it handles the cart and the conversation](2026-11-22-assistant-chat-screen.md)                                                            |
+| 26 Nov 2026 | [Acme confirms push notifications](2026-11-26-order-push-notifications.md)                                                                                                     |
+| 26 Nov 2026 | [An Administrator can reset a staff member's password](2026-11-26-admin-password-reset.md)                                                                                   |
+| 27 Nov 2026 | [Shipment and invoice numbers, a client credit limit, a Next step column, Copy order details, and role descriptions](2026-11-27-reference-numbers-credit-limit-and-roles.md) |
