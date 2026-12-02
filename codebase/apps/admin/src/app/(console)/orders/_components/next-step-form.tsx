@@ -64,6 +64,23 @@ export function NextStepForm({
   const [revising, setRevising] = useState(false);
   /** Position to its new quantity. Only lines staff actually changed. */
   const [staged, setStaged] = useState<ReadonlyMap<number, number>>(new Map());
+
+  /**
+   * A saved step re-renders this form with the order's new status, but React
+   * keeps its state, so the staged quantities outlived the acknowledgement:
+   * the button still read "Acknowledge with 1 change" on an Acknowledged
+   * order, and would have posted that revision with the next step, which the
+   * server refuses past Placed. Edits belong to one status, so a new status
+   * drops them. Reset during render rather than remounting with a key, which
+   * would also wipe the "saved" message the action just returned.
+   */
+  const [editedAt, setEditedAt] = useState(status);
+  if (editedAt !== status) {
+    setEditedAt(status);
+    setRevising(false);
+    setStaged(new Map());
+  }
+
   const step = nextStep(status);
 
   if (!step) {
