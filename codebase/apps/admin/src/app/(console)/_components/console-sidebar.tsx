@@ -1,5 +1,5 @@
 import { Sidebar } from "@/components/console/sidebar";
-import { can, requireSession } from "@/lib/auth/session";
+import { can, canSeeCatalogue, requireSession } from "@/lib/auth/session";
 import { countActiveClients } from "@/lib/data/clients";
 import { countAwaitingAcknowledgement } from "@/lib/data/orders";
 import { countActiveProducts } from "@/lib/data/products";
@@ -22,15 +22,20 @@ import { countActiveProducts } from "@/lib/data/products";
 export async function ConsoleSidebar() {
   const session = await requireSession();
 
+  // Not asked for by someone the catalogue is not offered to: the API would
+  // refuse the count, and the refusal would take the whole sidebar with it.
+  const showProducts = canSeeCatalogue(session);
+
   const [awaiting, clients, products] = await Promise.all([
     countAwaitingAcknowledgement(),
     countActiveClients(),
-    countActiveProducts(),
+    showProducts ? countActiveProducts() : 0,
   ]);
 
   return (
     <Sidebar
       counts={{ awaiting, clients, products }}
+      showProducts={showProducts}
       showUsers={can(session, "manageUsers")}
     />
   );

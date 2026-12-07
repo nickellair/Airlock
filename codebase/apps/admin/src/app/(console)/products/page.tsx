@@ -11,6 +11,8 @@ import {
   productQuerySchema,
 } from "@/lib/data";
 import { TransferBar, TransferPanel } from "@/components/domain/transfer";
+import { EmptyState } from "@/components/ui/empty-state";
+import { canSeeCatalogue, requireSession } from "@/lib/auth/session";
 import { TableSkeleton } from "../_components/section-skeleton";
 import { DivisionTabs } from "./_components/division-tabs";
 import { productsHref } from "./_components/product-urls";
@@ -66,6 +68,8 @@ export default function ProductsPage({ searchParams }: PageProps<"/products">) {
 type Params = PageProps<"/products">["searchParams"];
 
 async function Filters({ searchParams }: { searchParams: Params }) {
+  if (!canSeeCatalogue(await requireSession())) return null;
+
   const query = parseQuery(productQuerySchema, await searchParams);
   const [divisions, categories] = await Promise.all([
     listDivisionCounts(),
@@ -101,7 +105,21 @@ async function Filters({ searchParams }: { searchParams: Params }) {
   );
 }
 
+/**
+ * The sidebar does not offer this screen to someone with neither catalogue
+ * switch, but a bookmark or a typed address still reaches it. They get the
+ * same answer as Users gives, instead of the error page.
+ */
 async function Table({ searchParams }: { searchParams: Params }) {
+  if (!canSeeCatalogue(await requireSession())) {
+    return (
+      <EmptyState
+        title="You do not have access to Products."
+        hint="Seeing the catalogue needs the Manage Products or Manage Pricing switch. Ask an Administrator if you need it."
+      />
+    );
+  }
+
   const query = parseQuery(productQuerySchema, await searchParams);
   return <ProductTable query={query} />;
 }

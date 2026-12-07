@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/overlay";
 import { Tabs } from "@/components/ui/tabs";
 import {
-  getProduct,
+  lookUpProduct,
   listCategories,
   listDivisionCounts,
   type ProductQuery,
@@ -30,8 +30,8 @@ export async function ProductPanel({
   const returnHref = productsHref(query);
   const isNew = productId === "new";
 
-  const product = isNew ? null : await getProduct(productId);
-  if (!isNew && !product) {
+  const found = isNew ? null : await lookUpProduct(productId);
+  if (found?.status === "missing") {
     return (
       <Drawer title="Product not found" returnHref={returnHref}>
         <p className="text-sm text-muted">
@@ -40,6 +40,16 @@ export async function ProductPanel({
       </Drawer>
     );
   }
+  // A link to a product in a division this account does not work with, or
+  // opened by someone without Manage Products. The API's sentence says which.
+  if (found?.status === "refused") {
+    return (
+      <Drawer title="No access to this product" returnHref={returnHref}>
+        <p className="text-sm text-muted">{found.message}</p>
+      </Drawer>
+    );
+  }
+  const product = found?.status === "found" ? found.product : null;
 
   const [categories, divisionCounts] = await Promise.all([
     listCategories(query.division),

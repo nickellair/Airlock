@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { MAY_MANAGE_PASSWORDS } from "@app/contracts";
 import { ButtonLink } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/overlay";
-import { getStaff, listStaffSignIns } from "@/lib/data/staff";
+import { getStaff, listStaffDivisions, listStaffSignIns } from "@/lib/data/staff";
 import type { Session } from "@/lib/auth/session";
 import { SignInHistory } from "../../account/_components/sign-in-history";
 import { SignInPanel } from "./sign-in-panel";
@@ -45,7 +45,10 @@ export async function UserPanel({
   /** A `PASSWORD_NOTICE` key from the URL, when a removal did nothing. */
   notice?: string;
 }) {
-  const member = await getStaff(staffId);
+  const [member, divisions] = await Promise.all([
+    getStaff(staffId),
+    listStaffDivisions(),
+  ]);
 
   if (!member) {
     return (
@@ -105,6 +108,8 @@ export async function UserPanel({
           email={member.email}
           role={member.role}
           permissions={member.permissions}
+          access={member.divisions}
+          divisions={divisions}
         />
 
         <SignInPanel

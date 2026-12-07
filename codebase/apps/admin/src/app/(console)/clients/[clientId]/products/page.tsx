@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchInput } from "@/components/ui/search-input";
 import { Table, Tbody, Th, Thead, Tr } from "@/components/ui/table";
+import { canAccessDivision } from "@app/contracts";
 import { can, requireSession } from "@/lib/auth/session";
 import {
   approvedQuerySchema,
@@ -174,7 +175,10 @@ export default async function ClientProductsPage({
                   key={row.productId}
                   clientId={clientId}
                   row={row}
-                  canEdit={canEdit}
+                  // A line in a division this person does not work with stays
+                  // visible, since the client is theirs, but read-only: the
+                  // API refuses changes to it (division access, 7 Dec 2026).
+                  canEdit={canEdit && canAccessDivision(session.divisions, row.division)}
                 />
               ))}
             </Tbody>

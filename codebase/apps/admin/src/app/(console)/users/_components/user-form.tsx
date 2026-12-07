@@ -17,9 +17,11 @@ import { Switch, TextField } from "@/components/ui/field";
 import { FormStatus } from "@/components/ui/form-status";
 import { IDLE } from "@/lib/forms";
 import { saveStaffAction } from "../actions";
+import { DivisionAccessFields } from "./division-access-fields";
 
 /**
- * Details, role and the six permission switches, saved together.
+ * Details, role, the six permission switches and division access, saved
+ * together.
  *
  * The switches are real checkboxes sharing one name, so the action reads them
  * with `formData.getAll("permissions")` — no client state to keep in step.
@@ -40,12 +42,18 @@ export function UserForm({
   email,
   role,
   permissions,
+  access,
+  divisions,
 }: {
   staffId: string;
   name: string;
   email: string;
   role: Role;
   permissions: Permission[];
+  /** Their division access: null for every division. */
+  access: string[] | null;
+  /** Every division in the catalogue. */
+  divisions: string[];
 }) {
   const [state, formAction] = useActionState(saveStaffAction, IDLE);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
@@ -96,6 +104,13 @@ export function UserForm({
           ))}
         </div>
       </fieldset>
+
+      <DivisionAccessFields
+        role={role}
+        access={access}
+        divisions={divisions}
+        error={errors?.divisions?.at(0)}
+      />
 
       <div className="flex items-center gap-3">
         <SaveButton />

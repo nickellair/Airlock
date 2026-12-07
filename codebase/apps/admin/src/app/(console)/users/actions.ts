@@ -3,7 +3,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { permissionSchema, resetPasswordSchema, roleSchema } from "@app/contracts";
+import {
+  ALWAYS_EVERY_DIVISION,
+  divisionSchema,
+  permissionSchema,
+  resetPasswordSchema,
+  roleSchema,
+} from "@app/contracts";
 import { requireSession } from "@/lib/auth/session";
 import {
   addStaff,
@@ -67,9 +73,27 @@ export async function saveStaffAction(
     .catch([])
     .parse(formData.getAll("permissions"));
 
+  // Division access: the All divisions switch, or the named ones. Ignored
+  // for an Administrator, who always has every division.
+  const named = divisionSchema
+    .array()
+    .catch([])
+    .parse(formData.getAll("divisions"));
+  const divisions =
+    ALWAYS_EVERY_DIVISION.has(parsed.data.role) || formData.get("allDivisions") === "on"
+      ? null
+      : named;
+
+  if (divisions !== null && divisions.length === 0) {
+    return actionError("Check the highlighted fields.", {
+      divisions: ["Choose at least one division, or turn on All divisions."],
+    });
+  }
+
   const result = await updateStaff(parsed.data.staffId, {
     ...parsed.data,
     permissions,
+    divisions,
   });
 
   if (!result.ok) {

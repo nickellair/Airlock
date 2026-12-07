@@ -84,8 +84,14 @@ export async function OrderPanel({
 
   const address = nameAddress(order.address);
   const totals = orderTotals(order.lines);
-  const products = await Promise.all(
-    order.lines.map((line) => getProduct(line.productId)),
+  // Each line froze its own photo when the order was placed. The product is
+  // read only for a line from before that, and a refusal is just no photo:
+  // the read needs Manage Products and, since 7 Dec 2026, access to the
+  // product's division, and neither is needed to work an order.
+  const photos = await Promise.all(
+    order.lines.map(async (line) =>
+      line.imageUrl ?? (await getProduct(line.productId))?.imageUrl,
+    ),
   );
   const canUpdate = can(session, "updateOrderStatus");
 
@@ -199,7 +205,7 @@ export async function OrderPanel({
           <ul className="space-y-3">
             {order.lines.map((line, index) => (
               <li key={line.productId} className="flex items-start gap-3">
-                <Thumb src={products[index]?.imageUrl} name={line.name} size={38} />
+                <Thumb src={photos[index]} name={line.name} size={38} />
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] font-semibold leading-snug text-ink">
                     {line.name}

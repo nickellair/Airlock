@@ -35,4 +35,15 @@ describe("the sidebar", () => {
     // The rest of the nav is not what the switch is about.
     expect(screen.getByRole("link", { name: /^clients/i })).toBeTruthy();
   });
+
+  it("offers Products only to someone who may see the catalogue", () => {
+    render(<Sidebar counts={COUNTS} showUsers={false} showProducts={false} />);
+    expect(screen.queryByRole("link", { name: /^products/i })).toBeNull();
+    cleanup();
+
+    render(<Sidebar counts={COUNTS} showUsers={false} showProducts />);
+    expect(
+      screen.getByRole("link", { name: /^products/i }).getAttribute("href"),
+    ).toBe("/products");
+  });
 });

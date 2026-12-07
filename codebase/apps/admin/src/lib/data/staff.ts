@@ -7,6 +7,15 @@ export async function listStaff(): Promise<StaffRow[]> {
   return api.get("/staff");
 }
 
+/**
+ * Every division in the catalogue, for the division access switches. Not
+ * the products list's own division tabs, which only show the divisions the
+ * person looking may open.
+ */
+export async function listStaffDivisions(): Promise<string[]> {
+  return api.get("/staff/divisions");
+}
+
 export async function getStaff(staffId: string): Promise<Staff | null> {
   return maybe(api.get<Staff>(`/staff/${staffId}`));
 }

@@ -46,9 +46,15 @@ export interface SidebarCounts {
 
 export function Sidebar({
   counts,
+  showProducts = true,
   showUsers,
 }: {
   counts: SidebarCounts;
+  /**
+   * Products needs Manage Products or Manage Pricing (CATALOGUE_READERS).
+   * Offering it to anyone else leads to a screen that refuses them.
+   */
+  showProducts?: boolean;
   /** The Users screen is manageUsers only; offering it to others is a 403. */
   showUsers: boolean;
 }) {
@@ -72,7 +78,9 @@ export function Sidebar({
       heading: "Catalogue & clients",
       items: [
         { href: "/clients", label: "Clients", icon: UsersIcon, count: counts.clients },
-        { href: "/products", label: "Products", icon: BoxIcon, count: counts.products },
+        ...(showProducts
+          ? [{ href: "/products", label: "Products", icon: BoxIcon, count: counts.products }]
+          : []),
       ],
     },
     ...(showUsers

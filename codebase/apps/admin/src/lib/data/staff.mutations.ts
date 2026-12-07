@@ -34,6 +34,8 @@ export async function updateStaff(
     email: string;
     role: Role;
     permissions: Permission[];
+    /** Null for every division. */
+    divisions: string[] | null;
   },
 ): Promise<StaffResult> {
   return asResult(

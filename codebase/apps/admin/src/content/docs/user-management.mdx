@@ -42,6 +42,12 @@ turned on or off for that person, whatever their role.
 | Update Order Status | Acknowledge, dispatch and deliver orders |
 | Manage Users | Add staff, change their roles and permissions, deactivate them |
 
+**Products** appears in the sidebar for anyone with Manage Products or Manage
+Pricing, because changing a base price means finding the product first. With
+Manage Pricing alone the catalogue can be browsed but products cannot be
+added or edited. Someone with neither, such as Operations on its starting
+switches, does not see Products or the dashboard's Catalogue card.
+
 Users itself is behind the last of these: it appears in the sidebar only for
 someone with Manage Users switched on. Everyone else looks after their own
 account from **My account**.
@@ -61,6 +67,29 @@ One rule sits outside the switches. **Only an Administrator can add, edit or
 remove a client's delivery addresses.** Not Sales, not Operations, even
 though both can otherwise manage clients. Getting an address wrong sends food
 to the wrong kitchen, so it is deliberately a narrow door.
+
+## Divisions
+
+Below the switches, each person has a **Divisions** section. It decides which
+food divisions' products they work with, such as Acme Gourmet.
+
+Everyone starts with **All divisions, including new ones** switched on. Turn it
+off and a switch appears for each division, so you can leave on only the ones
+they should see. At least one must stay on.
+
+A person without a division cannot see its products anywhere: not in
+Products, search, the dashboard's catalogue figures or exports. They cannot
+add those products to a client's range, change what a client pays for them, or
+import changes to them; rows like that come back as needing attention, with
+the reason.
+
+Clients and orders are not affected. A restricted person still sees every client and every
+order, including lines from a division they do not have, because an order is
+worked as a whole.
+
+Administrators always have every division and cannot be restricted. A division
+added later is open to everyone on All divisions, and closed to everyone with a
+list, until you switch it on for them.
 
 ## Signing in
 

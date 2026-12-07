@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { catalogueSnapshot } from "@/lib/data";
+import { canSeeCatalogue, requireSession } from "@/lib/auth/session";
 
 /**
  * Products per division, active versus inactive.
@@ -9,6 +10,10 @@ import { catalogueSnapshot } from "@/lib/data";
  * lands and Acme Pantry folds into Acme Gourmet, this needs no change.
  */
 export async function CatalogueSnapshot() {
+  // Left out, not shown as an error, for someone the catalogue is not offered
+  // to. Quick actions below it moves up into the space.
+  if (!canSeeCatalogue(await requireSession())) return null;
+
   const divisions = await catalogueSnapshot();
 
   return (

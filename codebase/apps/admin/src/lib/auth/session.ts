@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { MAY_SET_CREDIT_LIMITS } from "@app/contracts";
+import { MAY_SET_CREDIT_LIMITS, canReadCatalogue } from "@app/contracts";
 import type { Permission, SessionUser, SignInRecord, Staff } from "@app/contracts";
 import { ApiError, api } from "@/lib/api/client";
 import { sessionToken } from "./token";
@@ -67,6 +67,15 @@ export function mySignIns(): Promise<SignInRecord[]> {
 /** Permission switches sit on top of the role. */
 export function can(session: Session, permission: Permission): boolean {
   return session.permissions.includes(permission);
+}
+
+/**
+ * Whether the Products screen and the dashboard's catalogue card are offered.
+ * The rule lives in contracts beside the API's own check, so the link and the
+ * refusal cannot disagree.
+ */
+export function canSeeCatalogue(session: Session): boolean {
+  return canReadCatalogue(session.permissions);
 }
 
 /**

@@ -2,6 +2,7 @@ import { OrdersIcon, PlusIcon } from "@/components/icons";
 import { Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
 import { countAwaitingAcknowledgement } from "@/lib/data";
+import { can, requireSession } from "@/lib/auth/session";
 
 /**
  * The three shortcuts the spec puts on the dashboard.
@@ -13,6 +14,7 @@ import { countAwaitingAcknowledgement } from "@/lib/data";
  * whichever action is actually waiting on someone.
  */
 export async function QuickActions() {
+  const session = await requireSession();
   const awaiting = await countAwaitingAcknowledgement();
 
   return (
@@ -33,10 +35,14 @@ export async function QuickActions() {
           Onboard client
         </ButtonLink>
 
-        <ButtonLink href="/products?new=1" variant="secondary">
-          <PlusIcon size={15} />
-          Add product
-        </ButtonLink>
+        {/* Only for someone who can add one. `product=new` is what opens the
+            form on Products; the `new=1` this used to send opened nothing. */}
+        {can(session, "manageProducts") ? (
+          <ButtonLink href="/products?product=new" variant="secondary">
+            <PlusIcon size={15} />
+            Add product
+          </ButtonLink>
+        ) : null}
       </div>
     </Card>
   );
