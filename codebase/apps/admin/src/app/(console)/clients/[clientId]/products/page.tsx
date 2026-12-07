@@ -19,7 +19,7 @@ import { ApprovedPriceRow } from "../_components/approved-price-row";
 import { AddProductsDialog } from "../_components/add-products-dialog";
 import { RangeHistory } from "../_components/range-history";
 
-/** `?add=` and `?pq=` name one value each; `?id=` may repeat. */
+/** `?add=`, `?pq=` and `?pp=` name one value each; `?id=` may repeat. */
 function one(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
@@ -75,7 +75,12 @@ export default async function ClientProductsPage({
   );
   const canEdit = can(session, "managePricing");
   const href = `/clients/${clientId}/products`;
-  const addStep = canEdit ? one(search.add) : undefined;
+  // A page of the picker is submitted with `pp` and no `add` (see
+  // add-products-dialog.tsx), so `pp` alone still means step 1 is open.
+  const addStep = canEdit
+    ? (one(search.add) ?? (one(search.pp) ? "select" : undefined))
+    : undefined;
+  const pickerPage = Math.max(1, Number.parseInt(one(search.pp) ?? "1", 10) || 1);
   const showHistory = one(search.history) === "1";
   const historyPage = Math.max(1, Number(one(search.hpage)) || 1);
 
@@ -216,6 +221,7 @@ export default async function ClientProductsPage({
           clientName={client.name}
           step={addStep}
           query={one(search.pq) ?? ""}
+          page={pickerPage}
           selected={many(search.id)}
           returnHref={href}
         />
