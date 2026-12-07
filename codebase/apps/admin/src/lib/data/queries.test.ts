@@ -66,7 +66,7 @@ describe("paginate", () => {
 
 describe("matches", () => {
   it("is case-insensitive and matches any field", () => {
-    expect(matches("cpk", "Copper Pot Kitchen", "C-CPK-001")).toBe(true);
+    expect(matches("glc-b", "Copper Pot Kitchen", "GLC-B-0001")).toBe(true);
     expect(matches("POT KIT", "Copper Pot Kitchen")).toBe(true);
     expect(matches("zzz", "Copper Pot Kitchen")).toBe(false);
   });

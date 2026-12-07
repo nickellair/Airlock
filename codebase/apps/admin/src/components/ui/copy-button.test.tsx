@@ -39,7 +39,7 @@ describe("CopyButton", () => {
   it("keeps its name while it confirms, so the control does not rename itself", async () => {
     stubClipboard(async () => {});
 
-    render(<CopyButton value="C-CPK-001" label="client code" />);
+    render(<CopyButton value="GLC-B-0001" label="client code" />);
     const button = screen.getByRole("button", { name: "Copy client code" });
     await userEvent.click(button);
 

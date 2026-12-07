@@ -29,7 +29,7 @@ export function BusinessStep({
           onChange={(event) =>
             onChange({ code: event.target.value.toUpperCase() })
           }
-          placeholder="C-CPK-001"
+          placeholder="GLC-1-0001"
           hint="Unique. Imports match on this."
           error={errors?.code?.at(0)}
           required
