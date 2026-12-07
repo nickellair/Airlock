@@ -123,7 +123,7 @@ export const orderSchema = z.object({
   status: orderStatusSchema,
   clientId: z.string().min(1),
   /**
-   * C-CPK-001, the client's own code.
+   * GLC-1-0001, the client's own code.
    *
    * Optional because only the admin panel has a use for it. `/me/orders`
    * serves one client their own orders, so repeating their code on every one
