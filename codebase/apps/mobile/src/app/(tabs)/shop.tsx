@@ -21,6 +21,7 @@ import { ProductRow } from "@/components/domain/product-row";
 import { ANNOUNCEMENTS, type ShopProduct } from "@/lib/data";
 import { useAddresses, useProducts, useSessionClient } from "@/lib/data/queries";
 import { useCart } from "@/lib/cart/cart-context";
+import { useFavourites } from "@/lib/use-favourites";
 import {
   categories,
   categoryLead,
@@ -151,6 +152,7 @@ export default function Shop() {
    * moves for exactly one row.
    */
   const { add, increase, decrease, quantityOf } = cart;
+  const { favourites, toggle } = useFavourites();
 
   const renderProduct = useCallback(
     ({ item, index }: { item: ShopProduct; index: number }) => (
@@ -163,10 +165,12 @@ export default function Shop() {
           onAdd={add}
           onIncrease={increase}
           onDecrease={decrease}
+          favourite={favourites.has(item.productId)}
+          onToggleFavourite={toggle}
         />
       </View>
     ),
-    [settled, quantityOf, add, increase, decrease],
+    [settled, quantityOf, add, increase, decrease, favourites, toggle],
   );
 
   const width = Dimensions.get("window").width - space.screen * 2;

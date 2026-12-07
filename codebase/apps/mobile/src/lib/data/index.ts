@@ -32,6 +32,16 @@ export function getApprovedProducts(): ShopProduct[] {
   return APPROVED_PRODUCTS;
 }
 
+/**
+ * The demo client's favourites: a handful spread through the range, so the
+ * Favourites tab has something in it and the hearts in Shop are visibly mixed.
+ */
+export function getFavourites(): string[] {
+  return [0, 6, 19, 41, 88]
+    .map((index) => APPROVED_PRODUCTS[index]?.productId)
+    .filter((id): id is string => id !== undefined);
+}
+
 export function getOrders(): Order[] {
   return ORDERS;
 }

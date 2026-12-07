@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   assistantTurnSchema,
@@ -17,6 +18,7 @@ import {
   CLIENT,
   PROFILE,
   getApprovedProducts,
+  getFavourites,
   getOrder,
   getOrders,
   type ShopProduct,
@@ -92,6 +94,87 @@ export function useProfile() {
     queryFn: () => apiRequest<ClientProfile>("/me/profile"),
     ...(usesApi ? {} : { initialData: PROFILE, staleTime: FIXTURE_STALE_TIME }),
   });
+}
+
+const FAVOURITES = ["favourites"] as const;
+
+/**
+ * The ids of the client's favourite products, most recently marked first.
+ *
+ * Ids rather than products: the products themselves, priced for this client,
+ * are already in useProducts(), and a favourite that has left the range is
+ * kept here but has nothing to show there. Intersecting the two is what keeps
+ * it off screen until it comes back.
+ */
+export function useFavouriteIds() {
+  return useQuery({
+    queryKey: FAVOURITES,
+    queryFn: () => apiRequest<string[]>("/me/favourites"),
+    ...(usesApi
+      ? {}
+      : { initialData: getFavourites(), staleTime: FIXTURE_STALE_TIME }),
+  });
+}
+
+/**
+ * Marking and unmarking a favourite, shown at once and saved behind it.
+ *
+ * Optimistic because the heart is the whole of the feedback: a heart that
+ * fills a second after the tap reads as a missed tap, and gets tapped again.
+ * A failure puts the list back as it was and calls `onError`, so the screen
+ * can say so.
+ *
+ * The returned function takes the product id and decides add or remove from
+ * the cache at the moment of the tap. Its identity never changes, which is
+ * what lets ProductRow stay memoised: see the note there.
+ *
+ * Under the demo nothing is sent; the change lives in the cache until the app
+ * closes, which is as long as any demo change lives.
+ */
+export function useToggleFavourite(onError?: () => void): (productId: string) => void {
+  const queryClient = useQueryClient();
+
+  const { mutate } = useMutation({
+    mutationKey: FAVOURITES,
+    mutationFn: async ({ productId, favourite }: { productId: string; favourite: boolean }) => {
+      if (!usesApi) return;
+
+      await apiRequest<void>(`/me/favourites/${encodeURIComponent(productId)}`, {
+        method: favourite ? "PUT" : "DELETE",
+      });
+    },
+    onMutate: async ({ productId, favourite }) => {
+      await queryClient.cancelQueries({ queryKey: FAVOURITES });
+      const previous = queryClient.getQueryData<string[]>(FAVOURITES);
+
+      queryClient.setQueryData<string[]>(FAVOURITES, (ids = []) => {
+        const rest = ids.filter((id) => id !== productId);
+        return favourite ? [productId, ...rest] : rest;
+      });
+
+      return { previous };
+    },
+    onError: (_error, _input, context) => {
+      if (context?.previous) queryClient.setQueryData(FAVOURITES, context.previous);
+      onError?.();
+    },
+    onSettled: () => {
+      // Once the last of a burst of taps has landed, ask the server what it
+      // holds. Asking after each one would let an early answer overwrite a
+      // later tap that is still on its way.
+      if (usesApi && queryClient.isMutating({ mutationKey: FAVOURITES }) === 1) {
+        void queryClient.invalidateQueries({ queryKey: FAVOURITES });
+      }
+    },
+  });
+
+  return useCallback(
+    (productId: string) => {
+      const ids = queryClient.getQueryData<string[]>(FAVOURITES) ?? [];
+      mutate({ productId, favourite: !ids.includes(productId) });
+    },
+    [queryClient, mutate],
+  );
 }
 
 export function useAddresses() {

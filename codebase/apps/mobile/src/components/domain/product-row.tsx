@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 import { AddButton, Card, Entrance, Stepper, Text, Thumb } from "@/components/ui";
+import { FavouriteButton } from "./favourite-button";
 import { Money } from "./money";
 import { colors, radii, space } from "@/theme";
 import { productImage } from "@/lib/media";
@@ -18,6 +19,10 @@ interface Props {
   onIncrease?: (productId: string) => void;
   /** At the product's minimum this removes the line, so the row returns to + ADD. */
   onDecrease?: (productId: string) => void;
+  /** Whether the heart on the photo is filled. */
+  favourite?: boolean;
+  /** Absent means no heart at all, for a row that only displays. */
+  onToggleFavourite?: (productId: string) => void;
 }
 
 /**
@@ -39,6 +44,7 @@ interface Props {
  * couple of hundred rows for one tap. Taking the product or its id as an
  * argument lets Shop pass the cart's own action functions, whose identity
  * never changes, so only the row whose quantity actually moved re-renders.
+ * The heart follows the same rule: `onToggleFavourite` takes the id.
  */
 export const ProductRow = memo(function ProductRow({
   product,
@@ -48,6 +54,8 @@ export const ProductRow = memo(function ProductRow({
   onAdd,
   onIncrease,
   onDecrease,
+  favourite = false,
+  onToggleFavourite,
 }: Props) {
   const active = quantity > 0;
   const source = productImage(product.imageUrl, product.category);
@@ -55,7 +63,17 @@ export const ProductRow = memo(function ProductRow({
   return (
     <Entrance delay={Math.min(index * 30, 150)} animate={animate}>
       <Card style={[styles.row, active && styles.rowActive]}>
-        <Thumb source={source} size={54} />
+        <View>
+          <Thumb source={source} size={54} />
+          {onToggleFavourite ? (
+            <FavouriteButton
+              productId={product.productId}
+              name={product.name}
+              favourite={favourite}
+              onToggle={onToggleFavourite}
+            />
+          ) : null}
+        </View>
 
         <View style={styles.body}>
           {product.tag ? (

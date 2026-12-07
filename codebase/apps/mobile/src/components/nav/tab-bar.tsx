@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabTrigger, type TabTriggerSlotProps } from "expo-router/ui";
 import {
   CartIcon,
+  HeartIcon,
   OrdersIcon,
   ShopIcon,
   UserIcon,
@@ -15,9 +16,11 @@ import { PressableScale, Text } from "@/components/ui";
  * The bottom tab bar: "frosted white bar; the active tab is green with a small
  * gold dot".
  *
- * Four destinations, which is inside the 3-5 a tab bar should carry, and at
- * the bottom where primary destinations belong on mobile — a thumb reaches
- * there without crossing the screen.
+ * Five destinations, the most a tab bar should carry, and at the bottom where
+ * primary destinations belong on mobile: a thumb reaches there without
+ * crossing the screen. Favourites sits beside Shop because it is a shortcut
+ * into shopping, and the order of the other four is unchanged so nobody's
+ * thumb has to relearn them.
  *
  * THE ACTIVE STATE IS NOT COLOUR ALONE. Green-vs-muted is joined by the gold
  * indicator dot above the icon and a slight scale: navigation active states
@@ -35,6 +38,7 @@ const TABS: {
   Icon: (props: IconProps) => React.ReactElement;
 }[] = [
   { name: "shop", href: "/shop", label: "Shop", Icon: ShopIcon },
+  { name: "favourites", href: "/favourites", label: "Favourites", Icon: HeartIcon },
   { name: "cart", href: "/cart", label: "Cart", Icon: CartIcon },
   { name: "orders", href: "/orders", label: "Orders", Icon: OrdersIcon },
   { name: "account", href: "/account", label: "Account", Icon: UserIcon },

@@ -64,6 +64,21 @@ export const CartIcon = ({ size = 21, color = colors.ink }: IconProps) => (
   </Svg>
 );
 
+/**
+ * A heart, for favourites. Outline when not saved, filled when saved: the
+ * fill is the state, so it reads the same to someone who cannot tell the
+ * two colours apart. Used on the tab bar outline-only, like its neighbours.
+ */
+export const HeartIcon = ({
+  size = 21,
+  color = colors.ink,
+  filled = false,
+}: IconProps & { filled?: boolean }) => (
+  <Svg {...useBase(size, color)} fill={filled ? color : "none"}>
+    <Path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.5 3.4 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z" />
+  </Svg>
+);
+
 // --- Actions ---------------------------------------------------------------
 
 export const TrashIcon = ({ size = 16, color = colors.ink }: IconProps) => (

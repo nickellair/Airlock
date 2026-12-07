@@ -8,7 +8,7 @@ import { useRevisionAlert } from "@/lib/use-revision-alert";
 import { colors } from "@/theme";
 
 /**
- * The four-tab shell.
+ * The five-tab shell.
  *
  * Built on the headless `expo-router/ui` API rather than the `Tabs` component
  * from `expo-router`, which documents no way to substitute the bar. The design
@@ -53,6 +53,7 @@ export default function TabsLayout() {
 
       <TabList style={styles.hidden}>
         <TabTrigger name="shop" href="/shop" />
+        <TabTrigger name="favourites" href="/favourites" />
         <TabTrigger name="cart" href="/cart" />
         <TabTrigger name="orders" href="/orders" />
         <TabTrigger name="account" href="/account" />
