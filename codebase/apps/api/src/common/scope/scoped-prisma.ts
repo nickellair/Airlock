@@ -19,7 +19,8 @@ import { ForbiddenScopeError } from "./scope.errors.js";
  *     through this client: Acme sets prices and addresses. The two writes a
  *     client's request does cause, placing an order and recording an
  *     assistant turn, each go through a service on the unscoped client that
- *     takes the client id from the scope and never from the request. Add
+ *     takes the client id from the scope and never from the request.
+ *     Registering a phone and marking a favourite work the same way. Add
  *     any further write the same deliberate way; do not loosen this.
  *
  * The exhaustiveness test in test/scope.e2e-spec.ts reads the Prisma schema and
@@ -71,6 +72,13 @@ const CLIENT_OWNED: Record<string, ScopePath> = {
    */
   ClientDevice: { via: "column" },
   OrderNotification: { via: "column" },
+  /**
+   * The products a client has marked as favourites. Read in client scope by
+   * MeRepository. Marking and unmarking one is a client-caused write, the
+   * fourth sanctioned one, and goes through FavouritesService on the
+   * unscoped client with the client taken from the scope.
+   */
+  ClientFavourite: { via: "column" },
 
   /**
    * The auth tables.

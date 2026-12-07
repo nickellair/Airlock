@@ -221,6 +221,7 @@ model Client {
   assistantTurns AssistantTurn[]
   devices       ClientDevice[]
   notifications OrderNotification[]
+  favourites    ClientFavourite[]
 
   /// listClients() filters on status and sorts by name; countActiveClients()
   /// is an index-only count.
@@ -361,6 +362,7 @@ model Product {
 
   approved   ApprovedProduct[]
   rangeEvents ApprovedProductEvent[]
+  favouredBy ClientFavourite[]
   orderLines OrderLine[]
 
   /// listProducts({division}) and the division tab counts.
@@ -897,6 +899,24 @@ model ClientDevice {
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
 
   @@index([clientId])
+}
+
+/// A product a client has marked as a favourite in the app.
+///
+/// Held against the client account, not a person or a phone: everyone who
+/// signs in as the client shares one list, on any device. Kept when the
+/// product leaves the client's range or is archived, so it comes back if the
+/// product does. The app shows only favourites still in the range.
+model ClientFavourite {
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([clientId, productId])
 }
 
 enum OrderNotificationKind {

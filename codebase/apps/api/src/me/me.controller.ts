@@ -24,6 +24,7 @@ import {
 } from "../auth/session.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { DevicesService } from "../notifications/devices.service.js";
+import { FavouritesService } from "../favourites/favourites.service.js";
 import { OrdersService } from "../orders/orders.service.js";
 import { MeRepository } from "./me.repository.js";
 
@@ -48,6 +49,7 @@ export class MeController {
     private readonly repository: MeRepository,
     private readonly orders: OrdersService,
     private readonly devices: DevicesService,
+    private readonly favouritesService: FavouritesService,
   ) {}
 
   /** The client's approved range, priced for them. */
@@ -64,6 +66,34 @@ export class MeController {
   @Get("profile")
   async profile() {
     return this.repository.profile();
+  }
+
+  /** The ids of the products the client has marked as favourites. */
+  @Get("favourites")
+  async favourites() {
+    return this.repository.favourites();
+  }
+
+  /**
+   * Mark a product as a favourite. The product id is the only thing taken
+   * from the path; whose favourite it is comes from the scope.
+   */
+  @Put("favourites/:productId")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async markFavourite(
+    @CurrentClient() clientId: string,
+    @Param("productId") productId: string,
+  ): Promise<void> {
+    await this.favouritesService.mark(clientId, productId);
+  }
+
+  @Delete("favourites/:productId")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async unmarkFavourite(
+    @CurrentClient() clientId: string,
+    @Param("productId") productId: string,
+  ): Promise<void> {
+    await this.favouritesService.unmark(clientId, productId);
   }
 
   /** Delivery addresses, for the picker on the cart. */
@@ -108,9 +138,9 @@ export class MeController {
    *
    * This runs on the unscoped client inside the service, which is a
    * sanctioned exception to the customer-side rule, because client scope is
-   * read-only by design. There are three such writes: placing an order
-   * here, registering a phone for notifications below, and the record the
-   * assistant keeps of each turn.
+   * read-only by design. There are four such writes: placing an order
+   * here, marking a favourite above, registering a phone for notifications
+   * below, and the record the assistant keeps of each turn.
    */
   @Post("orders")
   @HttpCode(HttpStatus.CREATED)

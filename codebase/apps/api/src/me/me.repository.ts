@@ -66,6 +66,22 @@ export class MeRepository {
     };
   }
 
+  /**
+   * The ids of the client's favourite products, most recently marked first.
+   *
+   * Every one kept, including any that have since left the range. The app
+   * shows the ones it also has in /me/products, so a product that returns
+   * to the range comes back as a favourite without anyone marking it again.
+   */
+  async favourites(): Promise<string[]> {
+    const rows = await this.prisma.clientFavourite.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { productId: true },
+    });
+
+    return rows.map((row) => row.productId);
+  }
+
   /** The client's delivery addresses. Removed ones are not offered. */
   async addresses(): Promise<Address[]> {
     const rows = await this.prisma.address.findMany({
