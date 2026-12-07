@@ -228,7 +228,7 @@ export function allCopy(): string[] {
     COMPOSER.send,
     COMPOSER.left(1),
     COMPOSER.left(50),
-    greeting({ name: "Copper Pot Kitchen", code: "C-CPK-001" }),
+    greeting({ name: "Copper Pot Kitchen", code: "TST-B-0001" }),
     greeting(null),
     ...Object.values(CHIPS).flatMap((chip) => [
       chip.label,

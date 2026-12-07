@@ -54,8 +54,8 @@ describe("the house style", () => {
 
 describe("the greeting", () => {
   it("names the account when it is known", () => {
-    expect(greeting({ name: "Copper Pot Kitchen", code: "C-CPK-001" })).toContain(
-      "Copper Pot Kitchen account (C-CPK-001)",
+    expect(greeting({ name: "Copper Pot Kitchen", code: "TST-B-0001" })).toContain(
+      "Copper Pot Kitchen account (TST-B-0001)",
     );
   });
 
