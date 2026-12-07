@@ -181,14 +181,19 @@ describe("approved range round-trip", () => {
     });
     expect(rows).toHaveLength(fixtures.approved.length);
 
-    // Keyed by the business codes, since that is what the fixture ids encode.
+    // Keyed by the business codes. A product's fixture id encodes its code,
+    // but a client's no longer does (C-CPK-001 is TST-B-0001), so the
+    // client's code comes from its fixture.
     const byKey = new Map(
       rows.map((row) => [`${row.client.code}|${row.product.code}`, row]),
+    );
+    const clientCodeById = new Map(
+      fixtures.clients.map((client) => [client.id, client.code]),
     );
 
     for (const fixture of fixtures.approved) {
       const productCode = fixture.productId.replace(/^P-/, "");
-      const key = `${fixture.clientId}|${productCode}`;
+      const key = `${clientCodeById.get(fixture.clientId)}|${productCode}`;
       const row = byKey.get(key);
       expect(row, `approved line ${key} is missing`).toBeDefined();
       if (!row) continue;

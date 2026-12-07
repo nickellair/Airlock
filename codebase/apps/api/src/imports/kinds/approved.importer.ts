@@ -67,8 +67,8 @@ export const approvedImporter: Importer<ApprovedValues, Loaded> = {
   template: {
     header: ["Client code", "Product code", "Client price", "MOQ", "Packing", "Unit"],
     examples: [
-      ["C-CPK-001", "BAKE0003", "2.56", "", "1 x 1kg", "kg"],
-      ["C-CPK-001", "BAKE0007", "97.28", "2", "48 x 100g", "piece"],
+      ["GLC-B-0001", "BAKE0003", "2.56", "", "1 x 1kg", "kg"],
+      ["GLC-B-0001", "BAKE0007", "97.28", "2", "48 x 100g", "piece"],
     ],
   },
 

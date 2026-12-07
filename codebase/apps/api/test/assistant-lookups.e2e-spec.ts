@@ -11,16 +11,16 @@ import { prisma } from "./prisma-test-client.js";
  * answer to "can the assistant be talked into showing another client's data"
  * is settled here and not in a prompt.
  *
- * The seeded pair is the same one scope.e2e-spec.ts uses: C-CPK-001 with 195
- * approved lines and C-SFB-001 with 59. PANTRY AJWAN SEED 1KG is on the first
+ * The seeded pair is the same one scope.e2e-spec.ts uses: TST-B-0001 with 195
+ * approved lines and TST-B-0002 with 59. PANTRY AJWAN SEED 1KG is on the first
  * client's range and not the second's.
  */
 let cpkId = "";
 let sfbId = "";
 
 beforeAll(async () => {
-  cpkId = (await prisma.client.findUniqueOrThrow({ where: { code: "C-CPK-001" } })).id;
-  sfbId = (await prisma.client.findUniqueOrThrow({ where: { code: "C-SFB-001" } })).id;
+  cpkId = (await prisma.client.findUniqueOrThrow({ where: { code: "TST-B-0001" } })).id;
+  sfbId = (await prisma.client.findUniqueOrThrow({ where: { code: "TST-B-0002" } })).id;
 });
 
 afterAll(async () => {

@@ -8,7 +8,7 @@ import { startApp } from "./test-app.js";
 /**
  * Favourites in the customer app (decision log, 7 Dec 2026 D4).
  *
- * Signed in as C-SFB-001. Every write is checked against the database as
+ * Signed in as TST-B-0002. Every write is checked against the database as
  * well as the API, because the guarantee that matters is whose row it is.
  */
 describe("favourites", () => {
@@ -22,8 +22,8 @@ describe("favourites", () => {
   let notMine = "";
 
   beforeAll(async () => {
-    sfbId = (await prisma.client.findUniqueOrThrow({ where: { code: "C-SFB-001" } })).id;
-    cpkId = (await prisma.client.findUniqueOrThrow({ where: { code: "C-CPK-001" } })).id;
+    sfbId = (await prisma.client.findUniqueOrThrow({ where: { code: "TST-B-0002" } })).id;
+    cpkId = (await prisma.client.findUniqueOrThrow({ where: { code: "TST-B-0001" } })).id;
 
     const approved = await prisma.approvedProduct.findMany({
       where: { clientId: sfbId },

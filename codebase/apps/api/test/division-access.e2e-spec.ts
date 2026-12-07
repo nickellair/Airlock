@@ -63,7 +63,7 @@ describe("division access", () => {
     };
     ({ app: restrictedApp, http: restricted } = await startApp({ as: context }));
 
-    const client = await prisma.client.findUniqueOrThrow({ where: { code: "C-SFB-001" } });
+    const client = await prisma.client.findUniqueOrThrow({ where: { code: "TST-B-0002" } });
     clientId = client.id;
 
     // Products this client does not have yet, one from each division, so the

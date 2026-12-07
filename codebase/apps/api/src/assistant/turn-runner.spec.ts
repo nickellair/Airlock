@@ -74,7 +74,7 @@ const lookups = (): TurnLookups => ({
   recentOrderLines: async () => [],
   orderLines: async () => null,
   account: async () => ({ accountManagerName: "Alex Morgan" }),
-  client: async () => ({ name: "Copper Pot Kitchen", code: "C-CPK-001" }),
+  client: async () => ({ name: "Copper Pot Kitchen", code: "TST-B-0001" }),
 });
 
 const request = (

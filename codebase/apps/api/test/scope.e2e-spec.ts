@@ -22,10 +22,10 @@ let sfbId = "";
 
 beforeAll(async () => {
   const cpk = await prisma.client.findUniqueOrThrow({
-    where: { code: "C-CPK-001" },
+    where: { code: "TST-B-0001" },
   });
   const sfb = await prisma.client.findUniqueOrThrow({
-    where: { code: "C-SFB-001" },
+    where: { code: "TST-B-0002" },
   });
   cpkId = cpk.id;
   sfbId = sfb.id;

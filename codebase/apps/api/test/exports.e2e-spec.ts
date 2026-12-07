@@ -153,7 +153,7 @@ describe("exports", () => {
 
     expect(response.headers["content-type"]).toContain("text/csv");
     expect(response.text).toContain("Client code");
-    expect(response.text).toContain("C-CPK-001");
+    expect(response.text).toContain("TST-B-0001");
   });
 
   it("builds a template from the same columns the importer reads", async () => {

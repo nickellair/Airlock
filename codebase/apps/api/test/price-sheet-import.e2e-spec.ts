@@ -56,8 +56,8 @@ describe("Acme's price-sheet import", () => {
     const result = await preview();
 
     expect(result.sheets).toEqual([
-      { sheet: "COPPER POT KITCHEN", clientCode: "C-CPK-001", matchedBy: "name", rowCount: 195 },
-      { sheet: "SALTWATER FISH BAR", clientCode: "C-SFB-001", matchedBy: "name", rowCount: 59 },
+      { sheet: "COPPER POT KITCHEN", clientCode: "TST-B-0001", matchedBy: "name", rowCount: 195 },
+      { sheet: "SALTWATER FISH BAR", clientCode: "TST-B-0002", matchedBy: "name", rowCount: 59 },
       // The tab the spec's "confirm which client each tab belongs to" exists
       // for: Acme's file carries a client that was never created.
       { sheet: "HARBOUR LANE CAFE", clientCode: null, matchedBy: "none", rowCount: 66 },
@@ -102,10 +102,10 @@ describe("Acme's price-sheet import", () => {
   });
 
   it("takes an assignment and prices that tab against the chosen client", async () => {
-    const result = await preview({ "HARBOUR LANE CAFE": "C-SFB-001" });
+    const result = await preview({ "HARBOUR LANE CAFE": "TST-B-0002" });
 
     const sheet = result.sheets?.find((entry) => entry.sheet === "HARBOUR LANE CAFE");
-    expect(sheet).toMatchObject({ clientCode: "C-SFB-001", matchedBy: "chosen" });
+    expect(sheet).toMatchObject({ clientCode: "TST-B-0002", matchedBy: "chosen" });
 
     // Those 66 rows are now real work rather than reasons.
     expect(result.counts.needsAttention).toBeLessThan(66);
@@ -123,7 +123,7 @@ describe("Acme's price-sheet import", () => {
   it("writes nothing while previewing, however many times", async () => {
     const before = await prisma.approvedProduct.count();
     await preview();
-    await preview({ "HARBOUR LANE CAFE": "C-SFB-001" });
+    await preview({ "HARBOUR LANE CAFE": "TST-B-0002" });
 
     expect(await prisma.approvedProduct.count()).toBe(before);
   });

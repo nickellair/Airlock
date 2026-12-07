@@ -186,7 +186,8 @@ model Staff {
 model Client {
   id String @id @default(cuid())
 
-  /// C-CPK-001. The key the Clients import matches on.
+  /// GLC-1-0001, exactly as Acme's ERP writes it. The key the Clients import
+  /// matches on.
   code String @unique
   name String
 

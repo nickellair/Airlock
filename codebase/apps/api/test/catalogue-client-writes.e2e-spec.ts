@@ -43,7 +43,7 @@ describe("catalogue and client writes", () => {
     const client = await request(http)
       .post("/clients")
       .send({
-        code: "C-TEST-001",
+        code: "TST-T-0001",
         name: "Test Catering",
         contactName: "Test Contact",
         email: "writes-test@acmefoods.example",
@@ -58,12 +58,20 @@ describe("catalogue and client writes", () => {
   });
 
   afterAll(async () => {
+    // Every filter names its rows. When setup fails before the client exists,
+    // `clientId` is undefined, and Prisma reads `{ clientId: undefined }` as
+    // no filter at all: these deletes would then reach every client's rows.
+    const clientIds = clientId ? [clientId] : [];
     await prisma.approvedProduct.deleteMany({
-      where: { OR: [{ clientId }, { productId: { in: productIds } }] },
+      where: {
+        OR: [{ clientId: { in: clientIds } }, { productId: { in: productIds } }],
+      },
     });
-    await prisma.addressVersion.deleteMany({ where: { address: { clientId } } });
-    await prisma.address.deleteMany({ where: { clientId } });
-    await prisma.client.deleteMany({ where: { id: clientId } });
+    await prisma.addressVersion.deleteMany({
+      where: { address: { clientId: { in: clientIds } } },
+    });
+    await prisma.address.deleteMany({ where: { clientId: { in: clientIds } } });
+    await prisma.client.deleteMany({ where: { id: { in: clientIds } } });
     await prisma.product.deleteMany({ where: { id: { in: productIds } } });
 
     await app.close();

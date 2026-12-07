@@ -64,8 +64,8 @@ export const addressesImporter: Importer<AddressValues, Loaded> = {
     // The second example leaves the address code blank, because most of Acme's
     // own ship-to rows do and the template should not imply it is required.
     examples: [
-      ["C-CPK-001", "Karama", "GC10002-01", "Shop 4, Al Karama", "Karama", "Kitchen manager", "+971 4 111 2222"],
-      ["C-CPK-001", "Al Barsha 2", "", "Unit 12, Al Barsha 2", "Al Barsha", "Chef", "+971 4 333 4444"],
+      ["GLC-B-0001", "Karama", "GC10002-01", "Shop 4, Al Karama", "Karama", "Kitchen manager", "+971 4 111 2222"],
+      ["GLC-B-0001", "Al Barsha 2", "", "Unit 12, Al Barsha 2", "Al Barsha", "Chef", "+971 4 333 4444"],
     ],
   },
 

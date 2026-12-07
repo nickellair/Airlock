@@ -58,8 +58,8 @@ export const clientsImporter: Importer<ClientValues, Loaded> = {
       "Payment terms", "Account manager email", "Status",
     ],
     examples: [
-      ["C-CPK-001", "Copper Pot Kitchen", "Alex Morgan", "orders@copperpotkitchen.invalid", "+971 4 123 4567", "30 days from invoice", "alex@acmefoods.example", "active"],
-      ["C-NEW-001", "New Client LLC", "Sara Khan", "orders@newclient.invalid", "+971 4 765 4321", "Cash on delivery", "", "active"],
+      ["GLC-B-0001", "Copper Pot Kitchen", "Alex Morgan", "orders@copperpotkitchen.invalid", "+971 4 123 4567", "30 days from invoice", "alex@acmefoods.example", "active"],
+      ["TST-N-0001", "New Client LLC", "Sara Khan", "orders@newclient.invalid", "+971 4 765 4321", "Cash on delivery", "", "active"],
     ],
   },
 

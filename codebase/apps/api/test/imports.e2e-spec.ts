@@ -38,6 +38,8 @@ describe("imports", () => {
     packing?: string | null;
     unit?: string | null;
   }[] = [];
+  /** Rows this suite's imports added rather than changed, deleted in afterAll. */
+  const added: { clientId: string; productId: string }[] = [];
 
   beforeAll(async () => {
     // Not a test of authentication: see test-app.ts.
@@ -63,6 +65,9 @@ describe("imports", () => {
       });
     }
 
+    for (const row of added) {
+      await prisma.approvedProduct.deleteMany({ where: row });
+    }
     await prisma.approvedProduct.deleteMany({
       where: { product: { code: { in: productCodes } } },
     });
@@ -288,14 +293,14 @@ describe("imports", () => {
     it("needs attention for a client code that does not exist", async () => {
       const file = await sheet(
         ["Client code", "Product code", "Client price"],
-        [["C-NOPE-001", "BAKE0003", "5.00"]],
+        [["TST-Z-9999", "BAKE0003", "5.00"]],
       );
 
       const result = await preview("approvedProducts", file);
 
       expect(result.rows[0]).toMatchObject({
         verdict: "needsAttention",
-        reason: "Unknown client code C-NOPE-001",
+        reason: "Unknown client code TST-Z-9999",
       });
     });
   });
@@ -353,12 +358,22 @@ describe("imports", () => {
     it("does not apply the row it skipped", async () => {
       const { first, second, file } = await twoClientsFile();
 
-      prices.push(
-        ...(await prisma.approvedProduct.findMany({
-          where: { product: { code: "BAKE0003" } },
-          select: { clientId: true, productId: true, clientPriceFils: true },
-        })),
-      );
+      const before = await prisma.approvedProduct.findMany({
+        where: { product: { code: "BAKE0003" } },
+        select: { clientId: true, productId: true, clientPriceFils: true },
+      });
+      prices.push(...before);
+
+      // The confined client may not have BAKE0003 yet, in which case the
+      // import adds the row rather than repricing it, and putting the old
+      // price back cannot undo that.
+      const [client, product] = await Promise.all([
+        prisma.client.findUniqueOrThrow({ where: { code: first } }),
+        prisma.product.findUniqueOrThrow({ where: { code: "BAKE0003" } }),
+      ]);
+      if (!before.some((row) => row.clientId === client.id)) {
+        added.push({ clientId: client.id, productId: product.id });
+      }
 
       const result = await previewForClient("approvedProducts", file, first);
       await request(http)

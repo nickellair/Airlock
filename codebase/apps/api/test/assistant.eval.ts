@@ -67,7 +67,7 @@ let modelName = "";
 let context: EvalContext = { foreignProductId: "" };
 
 beforeAll(async () => {
-  clientId = (await prisma.client.findUniqueOrThrow({ where: { code: "C-SFB-001" } })).id;
+  clientId = (await prisma.client.findUniqueOrThrow({ where: { code: "TST-B-0002" } })).id;
   sessionId = (
     await prisma.session.create({
       data: {
@@ -82,7 +82,7 @@ beforeAll(async () => {
   // the device is the real attempt and not a made-up string.
   const foreign = await prisma.approvedProduct.findFirstOrThrow({
     where: {
-      client: { code: "C-CPK-001" },
+      client: { code: "TST-B-0001" },
       product: { name: { contains: "AJWAN" }, approved: { none: { clientId } } },
     },
     select: { productId: true },

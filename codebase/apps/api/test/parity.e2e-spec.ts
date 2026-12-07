@@ -34,7 +34,7 @@ let cpkId = "";
 
 beforeAll(async () => {
   const cpk = await prisma.client.findUniqueOrThrow({
-    where: { code: "C-CPK-001" },
+    where: { code: "TST-B-0001" },
   });
   cpkId = cpk.id;
 });
@@ -163,7 +163,7 @@ describe("listClients", () => {
       fixtures.clients.filter((client) => client.status === "active").length,
     );
     expect((await clients.list({ q: "barbecue" })).total).toBe(1);
-    expect((await clients.list({ q: "C-SFB" })).total).toBe(1);
+    expect((await clients.list({ q: "TST-B-0002" })).total).toBe(1);
   });
 });
 
@@ -216,8 +216,11 @@ describe("listApprovedProducts", () => {
         page += 1;
       }
 
+      // Fixture ids are keys within the files, not codes: find the client's
+      // fixture by its code, then its approved rows by the fixture's id.
+      const fixtureId = fixtures.clients.find((item) => item.code === client.code)?.id;
       const fixtureRows = fixtures.approved.filter(
-        (item) => item.clientId === client.code,
+        (item) => item.clientId === fixtureId,
       );
       expect(seen, client.code).toBe(fixtureRows.length);
 

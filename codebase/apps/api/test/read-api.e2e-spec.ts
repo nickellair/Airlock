@@ -185,11 +185,12 @@ describe("staff read API", () => {
       expect(body.total).toBe(fixtures.clients.length);
       expect(body.rows).toHaveLength(50);
 
-      // Every account code is one the contract would accept. Acme's own customer
-      // numbers (C180, GLC-A-0107) are prefixed into this shape by the fixture
-      // builder, so a code that fails here means that prefixing broke.
+      // Every account code is one the contract would accept. The fixture
+      // builder keeps Acme's customer numbers verbatim and leaves out any that
+      // do not fit (C180, GBD-X101), so a code that fails here means that
+      // filter broke.
       const codes = body.rows.map((row: { code: string }) => row.code);
-      for (const code of codes) expect(code).toMatch(/^C-[A-Z0-9-]+$/);
+      for (const code of codes) expect(code).toMatch(/^[A-Z]{3}-[A-Z0-9]-\d{4}$/);
     });
 
     it("returns one client with its branches in the order Acme listed them", async () => {
@@ -198,7 +199,7 @@ describe("staff read API", () => {
 
       const { body } = await request(http).get(`/clients/${clientId}`).expect(200);
 
-      expect(body.code).toBe("C-CPK-001");
+      expect(body.code).toBe("TST-B-0001");
       expect(body.addresses.map((a: { label: string }) => a.label)).toEqual([
         "Karama",
         "Al Barsha 2",
