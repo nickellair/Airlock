@@ -11,7 +11,7 @@ A **business** that buys from Acme, such as a restaurant chain or a hotel. Never
 | Detail | Example |
 | ------ | ------- |
 | Company name | Copper Pot Kitchen |
-| Client code | C-CPK-001 |
+| Client code | GLC-B-0001: Acme's own customer number, exactly as Acme writes it |
 | Primary contact (name, email, phone) | Store Manager · procurement@… · +971 … |
 | Payment terms (just text) | 30 days from invoice |
 | Account manager (Acme person) | Alex Morgan |
