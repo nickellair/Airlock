@@ -1,6 +1,7 @@
 import { apiUrl } from "@/lib/config";
 import { readToken } from "@/lib/auth/session";
 import { ApiError, FALLBACK_MESSAGE, apiErrorFromBody } from "./failure";
+import { announceSessionEnded } from "./session-ended";
 
 /**
  * Every call this app makes to the API.
@@ -52,7 +53,14 @@ export async function apiRequest<T>(path: string, options: Options = {}): Promis
     throw new ApiError("Can't reach Acme right now. Check your connection.", "offline");
   }
 
-  if (!response.ok) throw await failureFrom(response);
+  if (!response.ok) {
+    const failure = await failureFrom(response);
+    // Refused although a token was sent: the session is over on the server
+    // (expired, revoked, or the client deactivated). Without a token, a 401
+    // is a wrong sign-in code and belongs to the screen that asked.
+    if (response.status === 401 && token) announceSessionEnded();
+    throw failure;
+  }
 
   // Some endpoints answer 2xx with no body at all.
   const text = await response.text();

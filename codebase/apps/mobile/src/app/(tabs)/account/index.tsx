@@ -1,5 +1,4 @@
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
-import { useQueryClient } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -13,9 +12,7 @@ import {
 } from "@/components/icons";
 import { AssistantButton } from "@/components/domain/assistant";
 import { useAddresses, useProfile, useSessionClient } from "@/lib/data/queries";
-import { auth } from "@/lib/auth/auth-client";
-import { useAssistant } from "@/lib/assistant/assistant-context";
-import { useCart } from "@/lib/cart/cart-context";
+import { useEndSession } from "@/lib/auth/use-end-session";
 import { colors, gradients, radii, scrollBottomInset, space } from "@/theme";
 import { formatAed, initial } from "@/lib/format";
 
@@ -34,45 +31,17 @@ export default function Account() {
   const { data: addresses = [] } = useAddresses();
   const { data: client } = useSessionClient();
   const { data: profile } = useProfile();
-  const queryClient = useQueryClient();
-  const assistant = useAssistant();
-  const cart = useCart();
+  const endSession = useEndSession();
   const insets = useSafeAreaInsets();
 
-  /**
-   * Signing out has to clear everything the session left on the device.
-   *
-   * This used to navigate and nothing else, which left the bearer token in
-   * secure storage, the session alive on the server, and every answered query
-   * in the cache. The next client to sign in on the device would have seen
-   * the previous one's catalogue until each query happened to refetch.
-   */
+  /** The cleanup itself lives in useEndSession, shared with an expired session. */
   const signOut = () =>
     Alert.alert("Sign out?", "You'll need a new code emailed to you to sign back in.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Sign out",
         style: "destructive",
-        onPress: () => {
-          void (async () => {
-            try {
-              await auth.signOut();
-            } finally {
-              // Whatever happened on the wire, this device ends up at sign-in
-              // with nothing cached from the session that just ended.
-              queryClient.clear();
-              // The conversation is the session's too, and a reply still on
-              // its way must not land in the next client's chat.
-              assistant.reset();
-              // So is the cart. Its lines carry this client's prices and
-              // range, and the assistant fills it, so the next client must
-              // not start with them. Cleared after the reset, so a proposal
-              // still on its way cannot refill it.
-              cart.clear();
-              router.replace("/sign-in");
-            }
-          })();
-        },
+        onPress: () => void endSession(),
       },
     ]);
 

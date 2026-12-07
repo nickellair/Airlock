@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
 import { emailSchema } from "@app/contracts";
 import { GoldButton, Text, TextField } from "@/components/ui";
@@ -42,6 +42,10 @@ export default function SignIn() {
    * designed states still drive the UI alongside the mutation, which is what
    * keeps /sign-in?state=sending reviewable without a server.
    */
+  // Set by useEndSession when the server ended the session, so arriving here
+  // unasked comes with the reason rather than looking like a crash.
+  const { ended } = useLocalSearchParams<{ ended?: string }>();
+
   const sendCode = useMutation({
     mutationFn: () => auth.requestCode(email),
     onSuccess: () => router.push({ pathname: "/verify", params: { email } }),
@@ -79,6 +83,12 @@ export default function SignIn() {
           <Text variant="body" color={colors.onGreenBody} style={styles.lead}>
             Sign in with your work email
           </Text>
+
+          {ended === "1" ? (
+            <Text variant="body" color={colors.goldSoft} style={styles.notice}>
+              Your session has ended. Sign in again.
+            </Text>
+          ) : null}
 
           <View style={styles.form}>
             <TextField
@@ -159,6 +169,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   lead: { marginTop: 6 },
+  notice: { marginTop: space.md, textAlign: "center" },
   form: { alignSelf: "stretch", gap: space.md, marginTop: space.xl },
   centre: { textAlign: "center" },
   footer: { textAlign: "center", paddingBottom: space.xl },

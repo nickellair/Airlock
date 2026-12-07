@@ -12,6 +12,7 @@ import { ApiError } from "@/lib/api/failure";
 import { FONT_MAP } from "@/lib/fonts";
 import { colors } from "@/theme";
 import { ToastHost } from "@/components/ui";
+import { SessionEndedWatcher } from "@/lib/auth/session-ended-watcher";
 
 // Module scope, before the component renders: the native splash must stay up
 // until the fonts resolve, or the first frame shows Playfair as a system
@@ -88,6 +89,9 @@ export default function RootLayout() {
             The android bar is configured by the expo-status-bar config plugin. */}
             <StatusBar style="light" />
             <ToastHost>
+              {/* Inside the cart and assistant providers, because ending a
+                  session clears both. */}
+              <SessionEndedWatcher />
               <Stack
                 screenOptions={{
                   headerShown: false,

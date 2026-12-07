@@ -16,6 +16,7 @@ import { AnnouncementCard } from "@/components/domain/announcement-card";
 import { AssistantButton, AssistantCard } from "@/components/domain/assistant";
 import { CategoryTile } from "@/components/domain/category-tile";
 import { DivisionCard } from "@/components/domain/division-card";
+import { LoadFailure } from "@/components/domain/load-failure";
 import { ProductRow } from "@/components/domain/product-row";
 import { ANNOUNCEMENTS, type ShopProduct } from "@/lib/data";
 import { useAddresses, useProducts, useSessionClient } from "@/lib/data/queries";
@@ -50,7 +51,13 @@ const STATES = [
 export default function Shop() {
   const state = useScreenState(STATES, "default");
   const insets = useSafeAreaInsets();
-  const { data: products = [], isPending } = useProducts();
+  const {
+    data: products = [],
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useProducts();
   const { data: addresses = [] } = useAddresses();
   const { data: client } = useSessionClient();
   const cart = useCart();
@@ -222,6 +229,12 @@ export default function Shop() {
 
       {loading ? (
         <ShopSkeleton />
+      ) : isError && products.length === 0 ? (
+        <LoadFailure
+          title="Your products didn't load."
+          error={error}
+          onRetry={() => void refetch()}
+        />
       ) : (
         <SectionList
           sections={grouped}
@@ -322,7 +335,14 @@ export default function Shop() {
           }
           renderItem={renderProduct}
           ListEmptyComponent={
-            <ZeroResults query={query} onBrowse={() => setQuery("")} />
+            searching ? (
+              <ZeroResults query={query} onBrowse={() => setQuery("")} />
+            ) : (
+              <EmptyState
+                title="No products yet."
+                body="Acme hasn't added products to your account yet. Contact your account manager."
+              />
+            )
           }
         />
       )}
