@@ -18,6 +18,7 @@ import type {
 } from "@app/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
+import { mayUseDivision } from "../common/staff/division-access.js";
 import type { Importer } from "./importer.js";
 import { readSheet, readWorkbook } from "./workbook.js";
 import { addressesImporter } from "./kinds/addresses.importer.js";
@@ -189,6 +190,7 @@ export class ImportsService {
     }
 
     if (onlyClientCode) confineToClient(rows, onlyClientCode);
+    await this.confineToDivisions(kind, rows, parsed, staff);
 
     const counts = countOf(rows);
 
@@ -350,6 +352,52 @@ export class ImportsService {
     return run.kind;
   }
 
+  /**
+   * Division access (7 Dec 2026), applied to a catalogue import the way
+   * confineToClient applies a client page's promise: a row about a product
+   * in a division this person does not work with needs attention instead of
+   * being applied. That covers a product already filed there and, for the
+   * products import, a row that would file one there.
+   *
+   * After the importer's own verdict, so its reasons win for rows that were
+   * already wrong, and confirm skips these rows like any other.
+   */
+  private async confineToDivisions(
+    kind: ImportKind,
+    rows: StoredRow[],
+    parsed: ParsedEntry[],
+    staff: StaffContext,
+  ): Promise<void> {
+    if (staff.divisions === null) return;
+
+    const targets = parsed.flatMap((entry) => {
+      const target = catalogueTargetOf(kind, entry.values);
+      return target ? [{ index: entry.index, ...target }] : [];
+    });
+    if (targets.length === 0) return;
+
+    const existing = await this.prisma.product.findMany({
+      where: { code: { in: [...new Set(targets.map((target) => target.code))] } },
+      select: { code: true, division: true },
+    });
+    const divisionByCode = new Map(existing.map((product) => [product.code, product.division]));
+
+    for (const target of targets) {
+      const row = rows[target.index]!;
+      if (row.verdict === "needsAttention") continue;
+
+      const closed = [divisionByCode.get(target.code), target.division].find(
+        (division) => division !== undefined && !mayUseDivision(staff, division),
+      );
+      if (closed === undefined) continue;
+
+      row.verdict = "needsAttention";
+      row.reason = `This account does not have access to the ${closed} division.`;
+      row.changes = [];
+      row.values = null;
+    }
+  }
+
   async confirm(runId: string, staff: StaffContext): Promise<ImportResult> {
     const run = await this.prisma.importRun.findUnique({ where: { id: runId } });
 
@@ -498,6 +546,27 @@ export class ImportsService {
  * client column at all are left alone: this only means anything for the
  * imports that name a client.
  */
+/**
+ * The product each row is about, for the kinds that touch the catalogue, and
+ * for a products row the division it would file the product under.
+ */
+function catalogueTargetOf(
+  kind: ImportKind,
+  values: unknown,
+): { code: string; division?: string } | null {
+  const row = values as Record<string, unknown>;
+  if (kind === "products" && typeof row.code === "string") {
+    return {
+      code: row.code,
+      ...(typeof row.division === "string" ? { division: row.division } : {}),
+    };
+  }
+  if ((kind === "approvedProducts" || kind === "priceSheet") && typeof row.productCode === "string") {
+    return { code: row.productCode };
+  }
+  return null;
+}
+
 function confineToClient(rows: StoredRow[], clientCode: string): void {
   const wanted = clientCode.trim().toUpperCase();
 

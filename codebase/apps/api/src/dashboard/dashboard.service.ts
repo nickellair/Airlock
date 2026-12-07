@@ -5,6 +5,7 @@ import { businessDayRange } from "../common/business-day.js";
 import { ClientsRepository } from "../clients/clients.repository.js";
 import { ProductsRepository } from "../catalogue/products.repository.js";
 import { OrdersRepository } from "../orders/orders.repository.js";
+import type { DivisionScope } from "../common/staff/division-access.js";
 
 /**
  * The dashboard's numbers.
@@ -58,7 +59,7 @@ export class DashboardService {
     return rows.slice(0, limit);
   }
 
-  async catalogue() {
-    return this.products.snapshot();
+  async catalogue(within: DivisionScope = {}) {
+    return this.products.snapshot(within);
   }
 }

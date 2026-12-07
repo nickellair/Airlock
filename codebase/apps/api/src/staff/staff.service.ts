@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
+  ALWAYS_EVERY_DIVISION,
   DEFAULT_PERMISSIONS,
   type NewStaffInput,
   type Permission,
@@ -182,6 +183,13 @@ export class StaffService {
         email: input.email,
         role: input.role,
         permissions: input.permissions as Permission[],
+        // An Administrator always has every division, so nothing is stored
+        // that would quietly apply if their role were later changed.
+        ...(ALWAYS_EVERY_DIVISION.has(input.role) || input.divisions === null
+          ? { allDivisions: true, divisions: [] }
+          : input.divisions === undefined
+            ? {}
+            : { allDivisions: false, divisions: [...new Set(input.divisions)] }),
       },
       select: { id: true },
     });

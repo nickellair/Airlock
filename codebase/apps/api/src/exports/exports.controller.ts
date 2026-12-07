@@ -17,6 +17,7 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { ImportsService } from "../imports/imports.service.js";
 import { EXPORTERS, exportFiltersSchema, type ExportFilters } from "./exporters.js";
 import { writeSheet } from "./sheet-writer.js";
+import { divisionWhere } from "../common/staff/division-access.js";
 
 const CONTENT_TYPE = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -52,7 +53,7 @@ export class ExportsController {
     const filters: ExportFilters =
       query.scope === "view" ? exportFiltersSchema.parse(raw) : {};
 
-    const rows = await exporter.rows(this.prisma, filters);
+    const rows = await exporter.rows(this.prisma, filters, divisionWhere(staff));
     const file = await writeSheet(
       query.format,
       exporter.sheetName,

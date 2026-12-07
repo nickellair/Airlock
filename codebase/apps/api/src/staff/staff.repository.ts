@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { Permission, Role, Staff, StaffRow, StaffStatus } from "@app/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { divisionAccessOf } from "../common/staff/division-access.js";
 
 const ROW = {
   id: true,
@@ -10,6 +11,8 @@ const ROW = {
   status: true,
   lastSignInAt: true,
   permissions: true,
+  allDivisions: true,
+  divisions: true,
   passwordSetAt: true,
   invitedAt: true,
 } as const;
@@ -22,6 +25,8 @@ type Row = {
   status: string;
   lastSignInAt: Date | null;
   permissions: string[];
+  allDivisions: boolean;
+  divisions: string[];
   passwordSetAt: Date | null;
   invitedAt: Date | null;
 };
@@ -44,6 +49,18 @@ export class StaffRepository {
     });
 
     return rows.map(toStaffRow);
+  }
+
+  /** Every division a product is filed under, in alphabetical order. */
+  async divisions(): Promise<string[]> {
+    const rows = await this.prisma.product.findMany({
+      where: { archivedAt: null },
+      distinct: ["division"],
+      select: { division: true },
+      orderBy: { division: "asc" },
+    });
+
+    return rows.map((row) => row.division);
   }
 
   async get(staffId: string): Promise<Staff | null> {
@@ -75,6 +92,7 @@ export function toStaff(row: Row): Staff {
     email: row.email,
     role: row.role as Role,
     permissions: row.permissions as Permission[],
+    divisions: divisionAccessOf(row),
     status: row.status as StaffStatus,
     hasPassword: row.passwordSetAt !== null,
     ...(row.lastSignInAt ? { lastSignInAt: row.lastSignInAt.toISOString() } : {}),

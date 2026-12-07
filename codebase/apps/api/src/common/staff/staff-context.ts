@@ -19,6 +19,11 @@ export interface StaffContext {
   readonly role: Role;
   readonly permissions: readonly Permission[];
   /**
+   * The divisions this person works with, or null for all of them. Always
+   * null for an Administrator. Read through division-access.ts.
+   */
+  readonly divisions: readonly string[] | null;
+  /**
    * The sign-in this request runs under. Every history row written for a
    * staff action records it, so a change can be tied to a session and from
    * there to a device and an address. Null only outside HTTP, where there is

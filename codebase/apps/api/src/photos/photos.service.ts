@@ -22,6 +22,7 @@ import type {
 import { PrismaService } from "../prisma/prisma.service.js";
 import { PhotoStorage, keyFor } from "../media/photo-storage.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
+import { mayUseDivision } from "../common/staff/division-access.js";
 
 /** The square every product photo is cropped to. Square, per the design rules. */
 const SIZE = 800;
@@ -91,7 +92,7 @@ export class PhotosService {
         code: { in: codes.filter((code): code is string => code !== null) },
         archivedAt: null,
       },
-      select: { id: true, code: true, name: true, imageUrl: true },
+      select: { id: true, code: true, name: true, imageUrl: true, division: true },
     });
     const byCode = new Map(products.map((product) => [product.code, product]));
 
@@ -99,7 +100,12 @@ export class PhotosService {
 
     for (const [index, file] of files.entries()) {
       const code = codes[index] ?? null;
-      const product = code ? byCode.get(code) : undefined;
+      const found = code ? byCode.get(code) : undefined;
+      // A product in a division this person does not work with is not
+      // theirs to photograph (division access, 7 Dec 2026). Said plainly, so
+      // nobody hunts for a typo in a code that is right.
+      const closed = found !== undefined && !mayUseDivision(staff, found.division);
+      const product = closed ? undefined : found;
 
       if (!product) {
         items.push({
@@ -113,9 +119,11 @@ export class PhotosService {
           position: "centre",
           key: null,
           sourceKey: null,
-          reason: code
-            ? `No product with the code ${code}`
-            : "The file name does not look like a product code",
+          reason: closed
+            ? `This account does not have access to the ${found.division} division`
+            : code
+              ? `No product with the code ${code}`
+              : "The file name does not look like a product code",
         });
         continue;
       }

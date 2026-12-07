@@ -130,6 +130,17 @@ model Staff {
   permissions Permission[]
   status      RecordStatus @default(active)
 
+  /// Division access (7 Dec 2026): which parts of the catalogue this person
+  /// works with. True, the default, means every division, including any Acme
+  /// adds later. False means only those named in `divisions`. Two columns
+  /// because Prisma has no nullable list, and an empty list cannot stand
+  /// for "all". Administrators always have every division, whatever this
+  /// says (ALWAYS_EVERY_DIVISION in @app/contracts).
+  allDivisions Boolean  @default(true)
+  /// Division names exactly as products spell them. Read only when
+  /// allDivisions is false.
+  divisions    String[] @default([])
+
   /// The contract's `hasPassword` is this being non-null. A password is
   /// optional and admin-panel only, and is what the "your password was
   /// changed" security email is sent from.

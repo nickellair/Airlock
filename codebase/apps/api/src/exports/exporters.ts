@@ -17,6 +17,7 @@ import {
   readableDateTime,
   type Cell,
 } from "./sheet-writer.js";
+import { divisionAccessOf, type DivisionScope } from "../common/staff/division-access.js";
 
 /**
  * The screen filters an export repeats for `scope=view`.
@@ -65,7 +66,11 @@ export interface Exporter {
   sheetName: string;
   permission: Permission;
   header: string[];
-  rows(prisma: PrismaService, filters: ExportFilters): Promise<Cell[][]>;
+  /**
+   * `within` is the reader's division access (division-access.ts). Only the
+   * catalogue exports read it; the rest ignore the third argument.
+   */
+  rows(prisma: PrismaService, filters: ExportFilters, within: DivisionScope): Promise<Cell[][]>;
 }
 
 /** The filter the list screens use, so "this view" means the same thing. */
@@ -79,11 +84,12 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
     sheetName: "Products",
     permission: "manageProducts",
     header: productsImporter.template.header,
-    async rows(prisma, filters) {
+    async rows(prisma, filters, within) {
       const search = like(filters.q);
       const products = await prisma.product.findMany({
         where: {
           archivedAt: null,
+          ...(within.division ? { AND: [within] } : {}),
           ...(filters.division ? { division: filters.division } : {}),
           ...(filters.category ? { category: filters.category } : {}),
           ...(filters.recordStatus ? { status: filters.recordStatus } : {}),
@@ -179,17 +185,20 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
     sheetName: "Approved products",
     permission: "managePricing",
     header: approvedImporter.template.header,
-    async rows(prisma, filters) {
+    async rows(prisma, filters, within) {
       const search = like(filters.q);
       const approved = await prisma.approvedProduct.findMany({
-        where: search
-          ? {
-              OR: [
-                { client: { OR: [{ name: search }, { code: search }] } },
-                { product: { OR: [{ name: search }, { code: search }] } },
-              ],
-            }
-          : {},
+        where: {
+          ...(within.division ? { product: within } : {}),
+          ...(search
+            ? {
+                OR: [
+                  { client: { OR: [{ name: search }, { code: search }] } },
+                  { product: { OR: [{ name: search }, { code: search }] } },
+                ],
+              }
+            : {}),
+        },
         orderBy: [{ client: { code: "asc" } }, { product: { code: "asc" } }],
         include: {
           client: { select: { code: true } },
@@ -387,7 +396,7 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
     stem: "users",
     sheetName: "Users",
     permission: "manageUsers",
-    header: ["Name", "Email", "Role", "Permissions", "Status", "Last sign-in"],
+    header: ["Name", "Email", "Role", "Permissions", "Divisions", "Status", "Last sign-in"],
     async rows(prisma, filters) {
       const search = like(filters.q);
       const staff = await prisma.staff.findMany({
@@ -400,6 +409,7 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
         member.email,
         member.role,
         member.permissions.join(", "),
+        divisionAccessOf(member)?.join(", ") ?? "All",
         member.status,
         readableDate(member.lastSignInAt),
       ]);

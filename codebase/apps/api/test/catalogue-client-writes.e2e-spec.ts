@@ -242,6 +242,7 @@ describe("catalogue and client writes", () => {
           "manageProducts", "manageClients", "managePricing",
           "viewOrders", "updateOrderStatus", "manageUsers",
         ],
+        divisions: null,
         sessionId: null,
         device: "Test harness",
         ip: "",

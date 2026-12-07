@@ -72,6 +72,20 @@ export class StaffController {
     return this.staff.list();
   }
 
+  /**
+   * Every division in the catalogue, for the division access switches on a
+   * staff member's panel. Its own route under manageUsers, because whoever
+   * sets access may not hold manageProducts, and must see every division
+   * whatever their own access is: you cannot grant what you cannot name.
+   * Before `:staffId`, which would otherwise swallow it.
+   */
+  @Get("divisions")
+  async divisions(@ActingStaff() staff: StaffContext) {
+    requirePermission(staff, "manageUsers");
+
+    return this.staff.divisions();
+  }
+
   @Get(":staffId")
   async get(
     @ActingStaff() staff: StaffContext,

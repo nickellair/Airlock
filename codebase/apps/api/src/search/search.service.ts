@@ -6,6 +6,7 @@ import {
 } from "@app/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { contains } from "../common/paging.js";
+import type { DivisionScope } from "../common/staff/division-access.js";
 
 /**
  * The command palette's one query.
@@ -19,7 +20,8 @@ import { contains } from "../common/paging.js";
 export class SearchService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async everything(query: string): Promise<SearchHit[]> {
+  /** `within` limits the product group to the divisions the reader works with. */
+  async everything(query: string, within: DivisionScope = {}): Promise<SearchHit[]> {
     const search = contains(query);
 
     if (!search) return [];
@@ -58,6 +60,7 @@ export class SearchService {
       this.prisma.product.findMany({
         where: {
           archivedAt: null,
+          ...within,
           OR: [{ name: search }, { code: search }],
         },
         orderBy: { name: "asc" },

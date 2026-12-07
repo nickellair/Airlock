@@ -494,6 +494,7 @@ describe("imports", () => {
         name: admin.name,
         role: "Sales",
         permissions: ["manageClients", "managePricing", "viewOrders", "updateOrderStatus"],
+        divisions: null,
         sessionId: null,
         device: "Test harness",
         ip: "",

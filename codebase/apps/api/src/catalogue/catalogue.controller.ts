@@ -18,6 +18,7 @@ import {
   type ProductInput,
   type ProductQuery,
   type ProductStatusInput,
+  CATALOGUE_READERS,
 } from "@app/contracts";
 import { ClientsRepository } from "../clients/clients.repository.js";
 import {
@@ -26,6 +27,7 @@ import {
   requirePermission,
 } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
+import { divisionWhere, requireDivision } from "../common/staff/division-access.js";
 import { StaffGuard } from "../auth/session.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { ProductsRepository } from "./products.repository.js";
@@ -50,9 +52,12 @@ export class CatalogueController {
   /** Both of these precede `:productId`, which would otherwise swallow them. */
   @Get("divisions")
   async divisions(@ActingStaff() staff: StaffContext) {
-    requirePermission(staff, "manageProducts");
+    // The same readers as the list below, because the Products screen shows
+    // both together: one refusing while the other answers took the whole
+    // screen down for Sales on its default switches.
+    requireAnyPermission(staff, CATALOGUE_READERS);
 
-    return this.products.countByDivision();
+    return this.products.countByDivision(divisionWhere(staff));
   }
 
   @Get("categories")
@@ -60,9 +65,12 @@ export class CatalogueController {
     @ActingStaff() staff: StaffContext,
     @Query("division") division?: string,
   ) {
-    requirePermission(staff, "manageProducts");
+    requireAnyPermission(staff, CATALOGUE_READERS);
 
-    return this.products.listCategories(division?.trim() || undefined);
+    const named = division?.trim() || undefined;
+    if (named) requireDivision(staff, named);
+
+    return this.products.listCategories(named, divisionWhere(staff));
   }
 
   @Get()
@@ -70,9 +78,11 @@ export class CatalogueController {
     @ActingStaff() staff: StaffContext,
     @Query(zodPipe(productQuerySchema)) query: ProductQuery,
   ) {
-    requireAnyPermission(staff, ["manageProducts", "managePricing"]);
+    requireAnyPermission(staff, CATALOGUE_READERS);
 
-    return this.products.list(query);
+    // Also the picker that adds products to a client's range, so a closed
+    // division's products cannot be chosen there either.
+    return this.products.list({ ...query, within: divisionWhere(staff) });
   }
 
   @Get(":productId")
@@ -82,6 +92,15 @@ export class CatalogueController {
   ) {
     requirePermission(staff, "manageProducts");
 
+    return this.productInReach(staff, productId);
+  }
+
+  /**
+   * The product, once it is known to exist and to be in a division this
+   * person works with. A 403 that names the division rather than a 404: the
+   * product is real, and "not found" would send someone looking for a typo.
+   */
+  private async productInReach(staff: StaffContext, productId: string) {
     const product = await this.products.get(productId);
 
     if (!product) {
@@ -91,6 +110,7 @@ export class CatalogueController {
       });
     }
 
+    requireDivision(staff, product.division);
     return product;
   }
 
@@ -107,6 +127,7 @@ export class CatalogueController {
     @Param("productId") productId: string,
   ) {
     requirePermission(staff, "managePricing");
+    await this.productInReach(staff, productId);
 
     return this.clients.listClientAccess(productId);
   }
@@ -117,6 +138,9 @@ export class CatalogueController {
     @Body(zodPipe(productInputSchema)) body: ProductInput,
   ) {
     requirePermission(staff, "manageProducts");
+    // Which also stops a restricted account founding a new division: a name
+    // they were not given is a division they do not have.
+    requireDivision(staff, body.division);
 
     return this.service.create(body);
   }
@@ -128,6 +152,9 @@ export class CatalogueController {
     @Body(zodPipe(productInputSchema)) body: ProductInput,
   ) {
     requirePermission(staff, "manageProducts");
+    // Both ends: the division it is in now, and the one it is being moved to.
+    await this.productInReach(staff, productId);
+    requireDivision(staff, body.division);
 
     return this.service.update(productId, body);
   }
@@ -140,6 +167,7 @@ export class CatalogueController {
     @Body(zodPipe(productStatusInputSchema)) body: ProductStatusInput,
   ) {
     requirePermission(staff, "manageProducts");
+    await this.productInReach(staff, productId);
 
     return this.service.setStatus(productId, body.status);
   }
@@ -157,6 +185,7 @@ export class CatalogueController {
     @Param("productId") productId: string,
   ) {
     requirePermission(staff, "manageProducts");
+    await this.productInReach(staff, productId);
 
     return this.service.archive(productId, staff);
   }

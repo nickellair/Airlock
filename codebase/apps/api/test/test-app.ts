@@ -129,6 +129,8 @@ async function actingStaff(): Promise<StaffContext> {
     role: staff.role as Role,
     permissions: staff.permissions as Permission[],
     // No session: the guard is stubbed, so no sign-in ever happened.
+    // The seeded Administrator, who always has every division.
+    divisions: null,
     sessionId: null,
     device: "Test harness",
     ip: "",

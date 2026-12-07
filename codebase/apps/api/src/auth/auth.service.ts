@@ -30,6 +30,7 @@ import {
   signInCodeEmail,
 } from "../mail/templates.js";
 import { describeDevice } from "./device.js";
+import { divisionAccessOf } from "../common/staff/division-access.js";
 import {
   equal,
   generateSessionToken,
@@ -637,6 +638,7 @@ export class AuthService {
           email: staff.email,
           role: staff.role as Role,
           permissions: staff.permissions as Permission[],
+          divisions: divisionAccessOf(staff),
           status: staff.status,
           hasPassword: staff.passwordHash !== null,
           ...(staff.lastSignInAt

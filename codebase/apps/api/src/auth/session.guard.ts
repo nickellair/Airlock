@@ -146,7 +146,13 @@ export class ClientGuard implements CanActivate {
  * and address, so these describe the person rather than the Next container.
  */
 function staffContextOf(
-  staff: { id: string; name: string; role: string; permissions: string[] },
+  staff: {
+    id: string;
+    name: string;
+    role: string;
+    permissions: string[];
+    divisions: readonly string[] | null;
+  },
   sessionId: string,
   request: Request,
 ): StaffContext {
@@ -155,6 +161,7 @@ function staffContextOf(
     name: staff.name,
     role: staff.role as Role,
     permissions: staff.permissions as Permission[],
+    divisions: staff.divisions,
     sessionId,
     device: describeDevice(request.headers["user-agent"] ?? ""),
     ip: callerIp(request.headers, request.ip),

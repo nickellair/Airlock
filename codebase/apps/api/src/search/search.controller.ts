@@ -1,10 +1,11 @@
 import { Controller, Get, Query, UseGuards } from "@nestjs/common";
-import { searchQuerySchema, type SearchQuery } from "@app/contracts";
+import { canReadCatalogue, searchQuerySchema, type SearchQuery } from "@app/contracts";
 import { ActingStaff, requirePermission } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 import { StaffGuard } from "../auth/session.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { SearchService } from "./search.service.js";
+import { divisionWhere } from "../common/staff/division-access.js";
 
 @Controller("search")
 @UseGuards(StaffGuard)
@@ -23,6 +24,13 @@ export class SearchController {
   ) {
     requirePermission(staff, "viewOrders");
 
-    return this.search.everything(query.q);
+    // Someone not offered the catalogue gets no product hits either: each
+    // one would open a product panel that refuses them. An empty list of
+    // divisions matches nothing, so the same filter does it.
+    const within = canReadCatalogue(staff.permissions)
+      ? divisionWhere(staff)
+      : { division: { in: [] } };
+
+    return this.search.everything(query.q, within);
   }
 }

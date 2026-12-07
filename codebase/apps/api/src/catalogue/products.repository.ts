@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { Division, Page, ProductRow } from "@app/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
+import type { DivisionScope } from "../common/staff/division-access.js";
 import {
   contains,
   pageOf,
@@ -14,6 +15,8 @@ export interface ProductListParams extends ListParams {
   status?: "active" | "inactive";
   /** A client id. Products already in that client's range are left out. */
   notApprovedFor?: string;
+  /** The divisions the reader may see. See division-access.ts. */
+  within?: DivisionScope;
 }
 
 /**
@@ -42,6 +45,9 @@ export class ProductsRepository {
       ...(params.notApprovedFor
         ? { approved: { none: { clientId: params.notApprovedFor } } }
         : {}),
+      // AND rather than a spread, so it cannot collide with the division
+      // filter above: a tab the reader may not open simply comes back empty.
+      ...(params.within?.division ? { AND: [params.within] } : {}),
     };
 
     const [rows, total] = await Promise.all([
@@ -70,10 +76,12 @@ export class ProductsRepository {
   }
 
   /** Division tab counts, in the order the admin renders them. */
-  async countByDivision(): Promise<{ division: string; count: number }[]> {
+  async countByDivision(
+    within: DivisionScope = {},
+  ): Promise<{ division: string; count: number }[]> {
     const grouped = await this.prisma.product.groupBy({
       by: ["division"],
-      where: { archivedAt: null },
+      where: { archivedAt: null, ...within },
       _count: true,
       orderBy: { division: "asc" },
     });
@@ -85,9 +93,13 @@ export class ProductsRepository {
   }
 
   /** Distinct categories, optionally within one division. */
-  async listCategories(division?: string): Promise<string[]> {
+  async listCategories(division?: string, within: DivisionScope = {}): Promise<string[]> {
     const rows = await this.prisma.product.findMany({
-      where: { archivedAt: null, ...(division ? { division } : {}) },
+      where: {
+        archivedAt: null,
+        ...(division ? { division } : {}),
+        ...(within.division ? { AND: [within] } : {}),
+      },
       distinct: ["category"],
       select: { category: true },
       orderBy: { category: "asc" },
@@ -97,12 +109,12 @@ export class ProductsRepository {
   }
 
   /** The dashboard's catalogue snapshot: total and active per division. */
-  async snapshot(): Promise<
-    { division: string; total: number; active: number }[]
-  > {
+  async snapshot(
+    within: DivisionScope = {},
+  ): Promise<{ division: string; total: number; active: number }[]> {
     const grouped = await this.prisma.product.groupBy({
       by: ["division", "status"],
-      where: { archivedAt: null },
+      where: { archivedAt: null, ...within },
       _count: true,
     });
 

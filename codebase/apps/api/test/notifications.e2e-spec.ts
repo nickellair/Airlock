@@ -161,6 +161,7 @@ describe("order notifications", () => {
     name: "Test harness",
     role: "Administrator" as const,
     permissions: [],
+    divisions: null,
     sessionId: null,
     device: "Test harness",
     ip: "",

@@ -13,6 +13,7 @@ const sales: StaffContext = {
   name: "Alex Morgan",
   role: "Sales",
   permissions: ["manageClients", "managePricing", "viewOrders"],
+  divisions: null,
   sessionId: "session-1",
   device: "Chrome on macOS",
   ip: "10.0.0.1",

@@ -38,6 +38,7 @@ import {
   requireRoleIn,
 } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
+import { requireDivisions } from "../common/staff/division-access.js";
 import { StaffGuard } from "../auth/session.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { ClientsRepository } from "./clients.repository.js";
@@ -215,6 +216,12 @@ export class ClientsController {
     @Body(zodPipe(addApprovedSchema)) body: AddApprovedInput,
   ) {
     requirePermission(staff, "managePricing");
+    // Division access covers the catalogue, and a client's range is chosen
+    // from it: a product in a closed division cannot be added here either.
+    requireDivisions(
+      staff,
+      await this.clients.divisionsOf(body.items.map((item) => item.productId)),
+    );
 
     return this.service.addApproved(clientId, body, staff);
   }
@@ -247,6 +254,7 @@ export class ClientsController {
     @Body(zodPipe(approvedPriceSchema)) body: ApprovedPriceInput,
   ) {
     requirePermission(staff, "managePricing");
+    requireDivisions(staff, await this.clients.divisionsOf([productId]));
 
     return this.service.setApprovedPrice(clientId, productId, body, staff);
   }
@@ -258,6 +266,7 @@ export class ClientsController {
     @Param("productId") productId: string,
   ) {
     requirePermission(staff, "managePricing");
+    requireDivisions(staff, await this.clients.divisionsOf([productId]));
 
     return this.service.removeApproved(clientId, productId, staff);
   }

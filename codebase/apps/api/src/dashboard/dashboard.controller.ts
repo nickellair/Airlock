@@ -1,10 +1,12 @@
 import { Controller, Get, Query, UseGuards } from "@nestjs/common";
 import { z } from "zod";
-import { ActingStaff, requirePermission } from "../common/staff/staff-context.js";
+import { CATALOGUE_READERS } from "@app/contracts";
+import { ActingStaff, requireAnyPermission, requirePermission } from "../common/staff/staff-context.js";
 import type { StaffContext } from "../common/staff/staff-context.js";
 import { StaffGuard } from "../auth/session.guard.js";
 import { zodPipe } from "../common/validation/zod.pipe.js";
 import { DashboardService } from "./dashboard.service.js";
+import { divisionWhere } from "../common/staff/division-access.js";
 
 const recentQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(50).default(5).catch(5),
@@ -40,8 +42,8 @@ export class DashboardController {
 
   @Get("catalogue")
   async catalogue(@ActingStaff() staff: StaffContext) {
-    requirePermission(staff, "manageProducts");
+    requireAnyPermission(staff, CATALOGUE_READERS);
 
-    return this.dashboard.catalogue();
+    return this.dashboard.catalogue(divisionWhere(staff));
   }
 }

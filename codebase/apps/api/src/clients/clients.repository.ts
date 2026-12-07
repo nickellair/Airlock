@@ -125,6 +125,7 @@ export class ClientsRepository {
       clientPriceFils: row.clientPriceFils,
       moq: statedMinimum(row.moq, row.product.moq),
       isCustomPrice: row.clientPriceFils !== row.product.basePriceFils,
+      division: row.product.division,
     }));
 
     return pageOf(items, total, pagination);
@@ -256,6 +257,21 @@ export class ClientsRepository {
     });
 
     return pageOf(events, total, pagination);
+  }
+
+  /**
+   * The divisions these products are filed under, for checking division
+   * access before a change to a client's range. An id that matches no
+   * product contributes nothing; the write itself reports it.
+   */
+  async divisionsOf(productIds: readonly string[]): Promise<string[]> {
+    const rows = await this.prisma.product.findMany({
+      where: { id: { in: [...productIds] } },
+      distinct: ["division"],
+      select: { division: true },
+    });
+
+    return rows.map((row) => row.division);
   }
 
   async listClientAccess(productId: string): Promise<ClientAccessRow[]> {
