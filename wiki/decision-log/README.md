@@ -73,3 +73,4 @@ outside the wiki.
 | 26 Nov 2026 | [Acme confirms push notifications](2026-11-26-order-push-notifications.md)                                                                                                     |
 | 26 Nov 2026 | [An Administrator can reset a staff member's password](2026-11-26-admin-password-reset.md)                                                                                   |
 | 27 Nov 2026 | [Shipment and invoice numbers, a client credit limit, a Next step column, Copy order details, and role descriptions](2026-11-27-reference-numbers-credit-limit-and-roles.md) |
+| 7 Dec 2026  | [Division access for staff, favourites in the app, and paging in the approval picker](2026-12-07-division-access-favourites-and-approval-paging.md)                          |
