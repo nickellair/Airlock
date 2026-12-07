@@ -93,6 +93,11 @@ export interface ApprovedProductRow {
   moq?: number;
   /** True when this client pays something other than the base price. */
   isCustomPrice: boolean;
+  /**
+   * The product's division, so a staff member without access to it sees the
+   * line read-only rather than with controls the API would refuse.
+   */
+  division: Division;
 }
 
 /**

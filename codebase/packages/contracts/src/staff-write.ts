@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { permissionSchema, roleSchema, staffStatusSchema } from "./staff.js";
+import {
+  divisionAccessSchema,
+  permissionSchema,
+  roleSchema,
+  staffStatusSchema,
+} from "./staff.js";
 
 /**
  * Creating and changing Acme's own staff accounts.
@@ -16,9 +21,19 @@ export const newStaffSchema = z.object({
 });
 export type NewStaffInput = z.infer<typeof newStaffSchema>;
 
-/** Editing an existing account, where the switches are set individually. */
+/**
+ * Editing an existing account, where the switches are set individually.
+ *
+ * `divisions` is null for every division. A named list must name at least
+ * one: an account restricted to none would open a catalogue with nothing in
+ * it and no way to tell why. Leaving it out keeps what is stored, so a caller
+ * that predates division access cannot reset it by saving.
+ */
 export const staffInputSchema = newStaffSchema.extend({
   permissions: z.array(permissionSchema),
+  divisions: divisionAccessSchema.refine((access) => access === null || access.length > 0, {
+    message: "Choose at least one division, or turn on All divisions.",
+  }).optional(),
 });
 export type StaffInput = z.infer<typeof staffInputSchema>;
 
