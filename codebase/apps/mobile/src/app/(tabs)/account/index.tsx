@@ -2,7 +2,7 @@ import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { Card, GreenHeader, IconTile, PressableScale, Text } from "@/components/ui";
+import { Card, Divider, GreenHeader, IconTile, PressableScale, Text } from "@/components/ui";
 import {
   ChevronRight,
   LogOutIcon,
@@ -96,50 +96,41 @@ export default function Account() {
 
         {/*
           The client's terms, from GET /me/profile (decision log, 27 Nov 2026
-          D7). The credit limit is the one figure on this screen, so it is the
-          one thing set in the serif, and its disclaimer sits directly under
-          it in the same muted voice as every other explanatory line here: it
-          is information about how Acme works, not a warning about this client.
-          Nothing in the app enforces the limit; Acme does.
+          D7). Three facts of equal standing, so one row style for all three,
+          the same label and value pair as the order summary. The note covers
+          the whole account (limit and payment terms alike), so it closes the
+          card under a hairline rather than sitting beside one row. It is
+          information about how Acme works, not a warning about this client:
+          nothing in the app enforces the limit; Acme does.
         */}
         {profile ? (
-          <Card style={styles.terms}>
-            <Text variant="label" color={colors.muted}>
+          <View>
+            <Text variant="label" color={colors.muted} style={styles.sectionLabel}>
               Your account
             </Text>
+            <Card style={styles.terms}>
+              <Term
+                label="Credit limit"
+                value={
+                  profile.creditLimitFils === null
+                    ? null
+                    : formatAed(profile.creditLimitFils)
+                }
+              />
+              {profile.paymentTerms ? (
+                <Term label="Payment terms" value={profile.paymentTerms} />
+              ) : null}
+              {profile.accountManagerName ? (
+                <Term label="Account manager" value={profile.accountManagerName} />
+              ) : null}
 
-            <View style={styles.term}>
-              <Text variant="micro" color={colors.muted}>
-                Credit limit
+              <Divider style={styles.rule} />
+              <Text variant="meta" color={colors.muted}>
+                Orders from accounts that are over their limit or past due
+                won&apos;t be processed.
               </Text>
-              <Text variant="cardTitle">
-                {profile.creditLimitFils === null
-                  ? "Not set"
-                  : formatAed(profile.creditLimitFils)}
-              </Text>
-            </View>
-            <Text variant="micro" color={colors.muted}>
-              Over-limit and past-due accounts won&apos;t be processed.
-            </Text>
-
-            {profile.paymentTerms ? (
-              <View style={styles.term}>
-                <Text variant="micro" color={colors.muted}>
-                  Payment terms
-                </Text>
-                <Text variant="bodyStrong">{profile.paymentTerms}</Text>
-              </View>
-            ) : null}
-
-            {profile.accountManagerName ? (
-              <View style={styles.term}>
-                <Text variant="micro" color={colors.muted}>
-                  Account manager
-                </Text>
-                <Text variant="bodyStrong">{profile.accountManagerName}</Text>
-              </View>
-            ) : null}
-          </Card>
+            </Card>
+          </View>
         ) : null}
 
         <PressableScale
@@ -188,6 +179,24 @@ function GreenAccountHeader() {
         <AssistantButton />
       </View>
     </GreenHeader>
+  );
+}
+
+/** A null value reads "Not set" in the muted voice, not as a missing row. */
+function Term({ label, value }: { label: string; value: string | null }) {
+  return (
+    <View style={styles.term}>
+      <Text variant="body" color={colors.muted}>
+        {label}
+      </Text>
+      <Text
+        variant="bodyStrong"
+        color={value === null ? colors.muted : undefined}
+        style={styles.termValue}
+      >
+        {value ?? "Not set"}
+      </Text>
+    </View>
   );
 }
 
@@ -244,13 +253,16 @@ const styles = StyleSheet.create({
     padding: space.md,
   },
   rowLabel: { flex: 1 },
-  terms: { gap: space.sm },
+  sectionLabel: { marginBottom: space.sm },
+  terms: { padding: space.screen, gap: space.sm },
   term: {
     flexDirection: "row",
     alignItems: "baseline",
     justifyContent: "space-between",
     gap: space.md,
   },
+  termValue: { flexShrink: 1, textAlign: "right" },
+  rule: { marginVertical: space.xs },
   signOut: {
     flexDirection: "row",
     alignItems: "center",
