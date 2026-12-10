@@ -593,14 +593,20 @@ resource admin 'Microsoft.App/containerApps@2024-03-01' = {
       ]
       scale: {
         /**
-         * Zero when nobody is working.
+         * One, always, so the panel never freezes after a quiet spell.
          *
-         * Acme is three staff in one timezone, so the panel is idle most of
-         * the day and all night. The cost is a cold start on the first
-         * request of the morning; the saving is most of the bill. Raise
-         * this to 1 if that first load is judged too slow in practice.
+         * This was zero. Five minutes after the last request the replica was
+         * removed, and the next click waited about 30 seconds while a new one
+         * was placed, pulled and passed its readiness probe: measured at 28
+         * and 32 seconds on 7 Dec 2026, against 0.2 seconds warm. Acme staff
+         * step away between orders all day, so it happened up to eight times
+         * a day and read as the panel hanging. See
+         * infra/decision-log/2026-12-10-admin-keeps-one-replica.md.
+         *
+         * Do not set this back to zero to save money: the saving is a few
+         * dollars a month, and the cost is the complaint that started this.
          */
-        minReplicas: 0
+        minReplicas: 1
         maxReplicas: 3
         rules: [
           {
@@ -780,7 +786,8 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
       ]
       scale: {
         /**
-         * One, not zero — unlike the admin, and for three reasons.
+         * One, not zero, for three reasons. (The admin keeps one too, for a
+         * reason of its own: see its scale block.)
          *
          * Internal ingress means the pipeline cannot curl this app, so the
          * deploy check falls back to the control plane's health state, and

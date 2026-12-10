@@ -79,6 +79,8 @@ reader does not "fix" them and discover why they were that way.
 
 ### D5 · The API runs one replica, unlike the admin
 - **Decision:** `minReplicas: 1`, `maxReplicas: 2`. The admin stays at zero.
+  *(Superseded in part, 10 Dec 2026: the admin keeps one replica too. See
+  [the admin replica entry](2026-12-10-admin-keeps-one-replica.md).)*
 - **Why not zero:** internal ingress means the pipeline cannot curl the API, so
   the deploy check falls back to the control plane's health state — which
   reports nothing when there is no replica to probe. The admin's server-side

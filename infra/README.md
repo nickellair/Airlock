@@ -5,11 +5,13 @@ environment.
 
 ## Why these choices
 
-**Container Apps, not App Service or AKS.** The admin panel is used by about
-three people in one timezone, so it is idle most of the day — Container Apps
-scales to zero and costs nothing while it is. It also gives revisions and
-traffic splitting, which is how a bad release gets rolled back in one
-command rather than one rebuild.
+**Container Apps, not App Service or AKS.** It runs a container with no
+cluster to manage, and gives revisions and traffic splitting, which is how a
+bad release gets rolled back in one command rather than one rebuild. It can
+also scale to zero, which the admin panel did until December 2026: a panel
+that took 30 seconds to wake after five idle minutes cost more in staff
+patience than it saved, so both apps now keep one replica (see
+[the decision log](decision-log/2026-12-10-admin-keeps-one-replica.md)).
 
 **Managed identity, not registry passwords.** `adminUserEnabled` is off on
 the registry. The pipeline pushes with its own Entra identity and the
