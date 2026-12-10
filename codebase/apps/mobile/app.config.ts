@@ -29,9 +29,20 @@ const googleServicesFile = process.env.GOOGLE_SERVICES_JSON;
 const apnsMode =
   process.env.EAS_BUILD_PROFILE === "development" ? "development" : "production";
 
+/**
+ * The EAS project this app belongs to, @acmefoods/airlock.
+ *
+ * Builds are linked to it and updates are fetched from it, so both read this
+ * one value. Keep it. The Android keystore belongs to the project, not to the
+ * app, so building against a different id produces a differently signed APK
+ * and testers cannot upgrade in place over the one they have.
+ */
+const easProjectId = "00000000-0000-0000-0000-000000000000";
+
 const config: ExpoConfig = {
   name: "airlock",
   slug: "airlock",
+  owner: "acmefoods",
   version: "0.1.0",
   // Expo Router needs a scheme to resolve deep links.
   scheme: "airlock",
@@ -107,14 +118,23 @@ const config: ExpoConfig = {
      * file is a module rather than JSON, so the command links the project on
      * the server and then fails with nowhere to put the id, which reads like
      * the link failed. It did not; only the write did.
-     *
-     * Keep this value. The Android keystore belongs to the project, not to
-     * the app, so building against a different id produces a differently
-     * signed APK and testers cannot upgrade in place over the one they have.
      */
     eas: {
-      projectId: "00000000-0000-0000-0000-000000000000",
+      projectId: easProjectId,
     },
+  },
+  updates: {
+    url: `https://u.expo.dev/${easProjectId}`,
+  },
+  /**
+   * An update reaches every build with the same `version`. That is safe only
+   * while updates change JavaScript and nothing native: the app adds no native
+   * modules of its own. If one is ever added, raise `version` in the same
+   * change, or an update built from it would reach installs without the module
+   * and crash them on launch.
+   */
+  runtimeVersion: {
+    policy: "appVersion",
   },
 };
 
