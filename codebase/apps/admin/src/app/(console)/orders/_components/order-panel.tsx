@@ -3,6 +3,7 @@ import {
   hasReached,
   nextStep,
   orderTotals,
+  statusLabel,
   statusSetBy,
 } from "@app/contracts";
 import { nameAddress } from "@/lib/domain/address";
@@ -97,9 +98,15 @@ export async function OrderPanel({
 
   /**
    * Which of Acme's numbers to list: those the order has reached, plus the one
-   * the next step is about to ask for, shown as a dash so staff can see what
-   * comes next. A number two steps away is left out; a Placed order listing
-   * an empty invoice number would be noise.
+   * the next step is about to ask for, so staff can see what comes next. A
+   * number two steps away is left out; a Placed order listing an empty
+   * invoice number would be noise.
+   *
+   * An empty row says which of two things it is. A number still to come
+   * names the status that brings it ("Added when delivered"), so the gap
+   * reads as expected. A number the order has passed without one (an order
+   * delivered before invoice numbers existed) reads "Not recorded", beside
+   * the Add button that fills it.
    */
   const upcoming = nextStep(order.status)?.asks ?? [];
   const referenceRows = REFERENCE_NUMBER_KEYS.flatMap((key) => {
@@ -110,6 +117,10 @@ export async function OrderPanel({
       {
         key,
         value: order[key],
+        emptyText:
+          reached || setAt === null
+            ? "Not recorded"
+            : `Added when ${statusLabel(setAt).toLowerCase()}`,
         canEdit: canUpdate && (reached || Boolean(order[key])),
       },
     ];
@@ -153,6 +164,7 @@ export async function OrderPanel({
                 reference={order.reference}
                 field={row.key}
                 value={row.value}
+                emptyText={row.emptyText}
                 canEdit={row.canEdit}
               />
             ))}

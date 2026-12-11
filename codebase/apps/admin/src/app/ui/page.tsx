@@ -99,7 +99,6 @@ export default function UiReferencePage() {
         <div className="flex flex-wrap gap-2">
           <DivisionBadge division="Acme Frozen" />
           <DivisionBadge division="Acme Gourmet" />
-          <DivisionBadge division="Acme Pantry" />
         </div>
       </Section>
 

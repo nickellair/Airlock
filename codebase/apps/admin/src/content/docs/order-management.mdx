@@ -1,7 +1,7 @@
 export const meta = {
   title: "Order management",
   summary:
-    "Where orders come from, the four statuses and what each one means, and what Acme does at every step.",
+    "Where orders come from, the three statuses and what each one means, and what Acme does at every step.",
   order: 4,
 };
 
@@ -37,7 +37,7 @@ Estimated is the right word and worth keeping. Acme's invoice is the final bill,
 and weights, substitutions and short deliveries can all move the number
 between placing and invoicing.
 
-## The four statuses
+## The three statuses
 
 An order moves forward one step at a time, and only forward.
 
@@ -45,7 +45,6 @@ An order moves forward one step at a time, and only forward.
 | --- | --- | --- |
 | Placed | The client has sent it. Nobody at Acme has looked yet | Placed · waiting for Acme |
 | Acknowledged | Acme has accepted it and it is being prepared | Acknowledged |
-| Dispatched | It has left the warehouse | Dispatched |
 | Delivered | It has arrived | Delivered |
 
 Every change appears in the client's app straight away. There is nothing to
@@ -61,17 +60,16 @@ that step, so a batch of deliveries can be marked without opening each order.
 | From | Button | What it asks for |
 | --- | --- | --- |
 | Placed | Acknowledge order | Acme's SO number |
-| Acknowledged | Mark as dispatched | Acme's shipment number |
-| Dispatched | Mark as delivered | Acme's invoice number |
+| Acknowledged | Mark as delivered | Acme's invoice number |
 
 Each step types in one of Acme's own references: the sales order number, then
-the shipment number, then the invoice number. All three are searchable
-afterwards, which matters when somebody calls about an order and quotes a
-number from your system rather than ours. Shipment and invoice numbers are
-digits only, and no two orders can carry the same one.
+the invoice number. Both are searchable afterwards, which matters when
+somebody calls about an order and quotes a number from your system rather than
+ours. Invoice numbers are digits only, and no two orders can carry the same
+one.
 
-Only the SO number is shown to the client in their app. The shipment and
-invoice numbers stay on Acme's side.
+Only the SO number is shown to the client in their app. The invoice number
+stays on Acme's side.
 
 If a number was typed wrongly, open the order and press **Edit** beside it
 under **Reference numbers**. A correction can be made at any status, including

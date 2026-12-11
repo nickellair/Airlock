@@ -154,21 +154,23 @@ route out of prerendering — a deliberate trade when the time comes.
 Settled decisions are applied directly in the code:
 
 - **D6 (9 Sep) and the 27 Nov 2026 entry: picklist numbers are gone, invoice
-  numbers are back.** Dispatching asks for a shipment number and delivering
-  asks for an invoice number. Both are Acme-internal: shown and correctable in
-  the order panel, searchable, exported, and never sent to the customer app.
+  numbers are back.** Delivering asks for an invoice number. It is
+  Acme-internal: shown and correctable in the order panel, searchable, exported,
+  and never sent to the customer app. The shipment number was removed on
+  10 Dec 2026 with the Dispatched step.
   Which number a step asks for is read from `REFERENCE_NUMBERS` in the
   contracts, not spelled out in any form.
 - **D3 — only an Administrator may change a delivery address.** Enforced in the
   Server Action, not just hidden in the UI.
+- **D1 (settled 11 Dec 2026): two divisions, Acme Frozen and Acme Gourmet.** Acme
+  Pantry's products moved to Acme Gourmet. Divisions are read from the products,
+  so no list of them is kept in code.
 
 Unresolved decisions are isolated so flipping one is a located edit:
 
 | Decision | Where it lives | To flip |
 | -------- | -------------- | ------- |
-| D1 · drop the Acme Pantry division | `lib/config/decisions.ts` | Change the list; divisions are read from data elsewhere |
 | D5 · SO number system-generated | `lib/config/decisions.ts` | `SO_NUMBER_IS_STAFF_ENTERED` |
-| D7 · two statuses, not four | `lib/domain/order-status.ts` | Delete the two middle entries from `ORDER_STATUS_FLOW` |
 
 The order status flow is also the one business rule this app enforces: the
 server recomputes the next status rather than accepting one from the form, so a
@@ -176,10 +178,9 @@ stale page cannot skip Acknowledged. The prototype allowed any status at any
 time and said so on screen.
 
 **One correction to the prototype:** it displayed order statuses as "Requested"
-and "Confirmed" and had no Dispatched state at all. The spec requires the four
-names — Placed, Acknowledged, Dispatched, Delivered — everywhere, so the labels
-come from the domain module. Worth mentioning to Acme, since it is a visible
-difference from the approved design.
+and "Confirmed". The product uses Placed, Acknowledged and Delivered everywhere
+(three since Acme dropped Dispatched on 10 Dec 2026), so the labels come from the
+domain module.
 
 Money is **integer fils** everywhere. It becomes a decimal in exactly two
 places: parsing what someone typed (`parseAedToFils`) and formatting for display

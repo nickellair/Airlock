@@ -6,15 +6,14 @@ import { Badge } from "@/components/ui/badge";
  * The order status, shown the way the wiki insists on everywhere.
  *
  * Note this corrects the prototype, which displayed "Requested" and
- * "Confirmed" and had no Dispatched state at all. The four names are fixed
+ * "Confirmed". The status names are fixed
  * product vocabulary, so the labels come from the domain module.
  */
 const TONE_TO_BADGE = {
   warn: "warn",
   ok: "green",
-  info: "info",
   done: "done",
-} as const satisfies Record<StatusTone, "warn" | "green" | "info" | "done">;
+} as const satisfies Record<StatusTone, "warn" | "green" | "done">;
 
 export function StatusPill({ status }: { status: OrderStatus }) {
   const step = statusStep(status);

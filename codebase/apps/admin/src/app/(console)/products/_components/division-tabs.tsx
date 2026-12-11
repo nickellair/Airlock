@@ -5,9 +5,8 @@ import { productsHref } from "./product-urls";
 /**
  * Division tabs, with counts.
  *
- * Divisions come from the data, not a hardcoded list. Decision D1 proposes
- * dropping Acme Pantry and folding its products into Acme Gourmet; when that lands,
- * the fixtures change and this needs no edit.
+ * Divisions come from the data, not a hardcoded list, so Acme Pantry's removal on
+ * 11 Dec 2026 (its products moved to Acme Gourmet) needed no edit here.
  */
 export function DivisionTabs({
   query,

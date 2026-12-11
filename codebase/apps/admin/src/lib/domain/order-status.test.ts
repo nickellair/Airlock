@@ -16,21 +16,20 @@ describe("order status flow", () => {
 
   it("uses the wiki's exact wording, not the prototype's", () => {
     // The prototype displayed "Requested" and "Confirmed", which the product
-    // spec forbids: these four names are used everywhere.
+    // spec forbids: these names are used everywhere. Three since Acme dropped
+    // Dispatched (decision log, 10 Dec 2026).
     expect(ORDER_STATUS_FLOW.map((step) => step.label)).toEqual([
       "Placed",
       "Acknowledged",
-      "Dispatched",
       "Delivered",
     ]);
   });
 
   it("asks for one reference number at each step after Placed", () => {
     expect(nextStep("placed")?.asks).toEqual(["soNumber"]);
-    // 27 Nov 2026: a shipment number to dispatch, an invoice number to
-    // deliver. Picklists stay gone (9 Sep 2026 D6).
-    expect(nextStep("acknowledged")?.asks).toEqual(["shipmentNumber"]);
-    expect(nextStep("dispatched")?.asks).toEqual(["invoiceNumber"]);
+    // An invoice number to deliver (27 Nov 2026 D2). Picklists stay gone
+    // (9 Sep 2026 D6), and the shipment number is gone (10 Dec 2026 D2).
+    expect(nextStep("acknowledged")?.asks).toEqual(["invoiceNumber"]);
   });
 
   it("ends at delivered", () => {
@@ -40,8 +39,7 @@ describe("order status flow", () => {
 
   it("advances one step at a time", () => {
     expect(statusAfter("placed")).toBe("acknowledged");
-    expect(statusAfter("acknowledged")).toBe("dispatched");
-    expect(statusAfter("dispatched")).toBe("delivered");
+    expect(statusAfter("acknowledged")).toBe("delivered");
   });
 
   it("labels every status", () => {

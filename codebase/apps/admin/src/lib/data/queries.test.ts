@@ -25,9 +25,9 @@ describe("parseQuery", () => {
   });
 
   /**
-   * Division is free text, not an enum of the three divisions we have today:
-   * the database column is text for the same reason, because decision D1 may
-   * remove Acme Pantry. An unknown division therefore filters to nothing and the
+   * Division is free text, not an enum of the divisions we have today: the
+   * database column is text for the same reason, because Acme adds and removes
+   * divisions (Acme Pantry went on 11 Dec 2026). An unknown division therefore filters to nothing and the
    * screen shows its empty state, rather than being dropped and quietly
    * showing the whole catalogue.
    */

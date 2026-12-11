@@ -6,8 +6,8 @@ import { canSeeCatalogue, requireSession } from "@/lib/auth/session";
 /**
  * Products per division, active versus inactive.
  *
- * Divisions come from the data rather than a hardcoded list, so if decision D1
- * lands and Acme Pantry folds into Acme Gourmet, this needs no change.
+ * Divisions come from the data rather than a hardcoded list, so a division
+ * Acme adds or removes needs no change here.
  */
 export async function CatalogueSnapshot() {
   // Left out, not shown as an error, for someone the catalogue is not offered

@@ -21,11 +21,11 @@ function SaveButton() {
 /**
  * One of Acme's reference numbers in the order panel, with its correction.
  *
- * Acme allows any of the three to be corrected at any status (decision log,
+ * Acme allows either number to be corrected at any status (decision log,
  * 27 Nov 2026 D3). The row reads as a plain label and value until Edit is
  * pressed, then becomes a one-field form in place, so a correction happens
  * where the wrong value is seen rather than on another screen. Each row is
- * its own form on purpose: a mistyped shipment number should not resubmit the
+ * its own form on purpose: a mistyped invoice number should not resubmit the
  * SO number beside it.
  *
  * `canEdit` is false for a number the order has not reached yet: that one is
@@ -35,11 +35,14 @@ export function ReferenceNumberRow({
   reference,
   field,
   value,
+  emptyText,
   canEdit,
 }: {
   reference: string;
   field: ReferenceNumberKey;
   value?: string;
+  /** What an empty row says, chosen by the panel from the order's status. */
+  emptyText: string;
   canEdit: boolean;
 }) {
   const [state, formAction] = useActionState(setReferenceNumberAction, IDLE);
@@ -104,7 +107,7 @@ export function ReferenceNumberRow({
     <div className="flex items-center justify-between gap-4">
       <dt className="text-muted">{meta.label}</dt>
       <dd className="flex items-center gap-1.5 text-ink">
-        <span className={value ? undefined : "text-muted"}>{value ?? "Not yet"}</span>
+        <span className={value ? undefined : "text-muted"}>{value ?? emptyText}</span>
         {canEdit && (
           <Button
             type="button"

@@ -51,7 +51,7 @@ const STEPS = [
   {
     target: "/orders",
     title: "Work the order book",
-    tip: "Acknowledge what is waiting, then dispatch and deliver as the day goes on.",
+    tip: "Acknowledge what is waiting, then mark each order delivered as it arrives.",
   },
   {
     target: "/clients",

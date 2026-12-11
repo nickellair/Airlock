@@ -10,12 +10,12 @@ import { Badge } from "@/components/ui/badge";
  * keeps the shape shared and the paint local.
  *
  * An unknown division falls back to the plain badge, which matters because
- * decision D1 may change this list.
+ * a division is whatever name products carry, and Acme can add one. There are
+ * two today: Acme Pantry was folded into Acme Gourmet on 11 Dec 2026.
  */
 const TINT: Record<string, string> = {
   "Acme Frozen": "bg-tint-frozen text-frozen-ink",
   "Acme Gourmet": "bg-tint-gold text-gold-ink",
-  "Acme Pantry": "bg-tint-pantry text-pantry-ink",
 };
 
 export function DivisionBadge({ division }: { division: string }) {

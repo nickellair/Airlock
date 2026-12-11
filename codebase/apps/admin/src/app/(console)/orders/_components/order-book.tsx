@@ -20,10 +20,10 @@ const addressOf = (order: OrderListItem) =>
  * The order book.
  *
  * No Picklist column: decision D6 removed picklists from the product. The
- * shipment and invoice numbers Acme types (27 Nov 2026) are not columns either:
- * the table already carries eight and a ninth went to the Next step column
- * below, which is the one Acme asked for. Both numbers are searchable from the
- * box above and sit in the order panel.
+ * invoice number Acme types (27 Nov 2026) is not a column either: the table
+ * already carries eight and a ninth went to the Next step column below, which
+ * is the one Acme asked for. It is searchable from the box above and sits in
+ * the order panel.
  */
 const COLUMNS: Column<OrderListItem>[] = [
   {
@@ -126,8 +126,8 @@ const COLUMNS: Column<OrderListItem>[] = [
 /**
  * The Next step column Acme asked for (decision log, 27 Nov 2026 D5), beside
  * the status it follows from: a Placed row offers Acknowledge order, an
- * Acknowledged row Mark as dispatched, a Dispatched row Mark as delivered,
- * and a Delivered row nothing. It opens a dialog for that one step rather
+ * Acknowledged row Mark as delivered, and a Delivered row nothing (three
+ * statuses since 10 Dec 2026). It opens a dialog for that one step rather
  * than moving the order on the spot, because every step now asks for a
  * number, and a one-click "delivered" that skipped the invoice number would
  * be refused by the API anyway.

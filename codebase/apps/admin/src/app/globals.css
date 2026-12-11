@@ -46,7 +46,6 @@
   --acme-violet: #7a4a86;
   --acme-gold-ink: #9a7b27;
   --acme-frozen-ink: #2c5ba8;
-  --acme-pantry-ink: #3b6b53;
   --acme-danger: #b5462f;
 }
 
@@ -104,7 +103,6 @@
      must not read as the same thing. Acme Gourmet reuses the gold tint, which is
      what the design already specifies for it. */
   --tint-frozen: #e7effb;
-  --tint-pantry: #e9eeeb;
 
   /* On a dark surface. Not theme-scoped: see the palette note above. */
   --surface-glass: rgb(255 255 255 / 0.04);
@@ -183,7 +181,6 @@
      colour. White on this is 5.3:1. */
   --tint-done: #1f7a52;
   --tint-frozen: #15283f;
-  --tint-pantry: #162b22;
 
   /* Status inks lift, because the palette's are tuned for white. */
   --acme-ok: #4caf7d;
@@ -193,7 +190,6 @@
   --acme-violet: #b98bc4;
   --acme-gold-ink: #d9b85f;
   --acme-frozen-ink: #7fa9e8;
-  --acme-pantry-ink: #6fae8c;
 
   --surface-top-bar: #10261d;
   --border-top-bar: var(--border-default);
@@ -255,9 +251,7 @@
   --color-tint-neutral: var(--tint-neutral);
   --color-tint-done: var(--tint-done);
   --color-tint-frozen: var(--tint-frozen);
-  --color-tint-pantry: var(--tint-pantry);
   --color-frozen-ink: var(--acme-frozen-ink);
-  --color-pantry-ink: var(--acme-pantry-ink);
 
   --color-glass: var(--surface-glass);
   --color-border-glass: var(--border-glass);
