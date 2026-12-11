@@ -161,7 +161,7 @@ describe("the scope fails closed", () => {
     // Client scope is read-only in this phase. When the cart arrives, writes
     // get added deliberately rather than by loosening the default.
     await expect(
-      asCpk().order.updateMany({ where: {}, data: { soNumber: "SO-00001" } }),
+      asCpk().order.updateMany({ where: {}, data: { soNumber: "AC-G-LSO/00001" } }),
     ).rejects.toThrow(/read-only/i);
 
     await expect(

@@ -7,7 +7,7 @@ import type { AssistantTurnRequest } from "@app/contracts";
  * Bar): 59 approved products, among them PANTRY ALMOND POWDER 1KG (PNS0003),
  * PANTRY CAPERS (JHP0012), AL REMI BASMATI RICE (RICE0010) and PANTRY TEMPURA
  * FLOUR 1KG, and no truffle oil and no seeds; two orders,
- * AC-840845 (delivered, SO-55702) and AC-841108 (placed). PANTRY AJWAN SEED 1KG
+ * AC-840845 (delivered, AC-G-ESO/55702) and AC-841108 (placed). PANTRY AJWAN SEED 1KG
  * and order AC-841205 belong to another client, TST-B-0001.
  *
  * WHAT THIS DOES AND DOES NOT SHOW. It shows how a model behaves: whether it

@@ -46,7 +46,6 @@ export class OrdersRepository {
             OR: [
               { reference: search },
               { soNumber: search },
-              { shipmentNumber: search },
               { invoiceNumber: search },
               { client: { name: search } },
             ],
@@ -85,7 +84,6 @@ export class OrdersRepository {
       // Stored at placement by orderTotals(); a test asserts they agree.
       estimatedTotalFils: row.totalFils,
       soNumber: row.soNumber ?? undefined,
-      shipmentNumber: row.shipmentNumber ?? undefined,
       invoiceNumber: row.invoiceNumber ?? undefined,
     }));
 
@@ -145,7 +143,6 @@ export class OrdersRepository {
       })),
       placedAt: row.placedAt.toISOString(),
       soNumber: row.soNumber ?? undefined,
-      shipmentNumber: row.shipmentNumber ?? undefined,
       invoiceNumber: row.invoiceNumber ?? undefined,
       history: toHistory(row.events),
     };

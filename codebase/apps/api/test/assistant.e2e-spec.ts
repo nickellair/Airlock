@@ -177,7 +177,7 @@ describe("one client can never reach another's data through the assistant", () =
     const card = turn.blocks.find((block) => block.kind === "order");
 
     expect(card).toMatchObject({
-      order: { reference: "AC-840845", status: "delivered", soNumber: "SO-55702" },
+      order: { reference: "AC-840845", status: "delivered", soNumber: "AC-G-ESO/55702" },
     });
   });
 });

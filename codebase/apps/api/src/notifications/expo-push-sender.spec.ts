@@ -19,9 +19,9 @@ describe("ExpoPushSender", () => {
 
   const message = (to: string) => ({
     to,
-    title: "On its way",
-    body: "Your order AC-841205 is on its way.",
-    data: { reference: "AC-841205", kind: "dispatched" },
+    title: "Delivered",
+    body: "Your order AC-841205 has been delivered.",
+    data: { reference: "AC-841205", kind: "delivered" },
   });
 
   it("posts to Expo on the orders channel and reads one ticket per message", async () => {

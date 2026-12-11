@@ -82,7 +82,7 @@ export const productsImporter: Importer<ProductValues, Loaded> = {
     ],
     examples: [
       ["PC-BRB", "BARBECUE SAUCE 1KG", "Acme Gourmet", "Sauces", "12 x 1kg", "case", "48.00", "", "active"],
-      ["BAKE0003", "PANTRY CORN FLOUR IN PKT", "Acme Pantry", "Bakery", "1 x 1kg", "kg", "2.56", "2", "active"],
+      ["BAKE0003", "PANTRY CORN FLOUR IN PKT", "Acme Gourmet", "Bakery", "1 x 1kg", "kg", "2.56", "2", "active"],
     ],
   },
 

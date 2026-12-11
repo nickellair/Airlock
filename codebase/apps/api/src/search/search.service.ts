@@ -40,7 +40,6 @@ export class SearchService {
           OR: [
             { reference: search },
             { soNumber: search },
-            { shipmentNumber: search },
             { invoiceNumber: search },
           ],
         },

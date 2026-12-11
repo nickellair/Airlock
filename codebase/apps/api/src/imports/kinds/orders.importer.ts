@@ -13,7 +13,6 @@ import { queueNotification } from "../../notifications/queue.js";
 interface OrderValues {
   reference: string;
   soNumber: string;
-  shipmentNumber?: string;
   invoiceNumber?: string;
 }
 
@@ -30,13 +29,14 @@ interface Loaded {
  *
  * **Items and prices can never be changed by import.** The spec says so and
  * the schema enforces it: order lines are a frozen copy with no update path.
- * This import touches Acme's three reference numbers and nothing else.
+ * This import touches Acme's reference numbers and nothing else.
  *
  * Filling the SO on a Placed order acknowledges it, exactly as doing it by
- * hand would, and writes the same history entry. The shipment and invoice
- * numbers (27 Nov 2026) are corrections only: an import never dispatches or
- * delivers an order, because those steps are Acme confirming what physically
- * happened and a spreadsheet cannot confirm that.
+ * hand would, and writes the same history entry. The invoice number (27 Nov
+ * 2026) is a correction only: an import never delivers an order, because that
+ * step is Acme confirming what physically happened and a spreadsheet cannot
+ * confirm it. A "Shipment number" column in an older sheet is ignored: the
+ * field was removed on 10 Dec 2026.
  */
 export const ordersImporter: Importer<OrderValues, Loaded> = {
   kind: "orders",
@@ -44,17 +44,16 @@ export const ordersImporter: Importer<OrderValues, Loaded> = {
   columns: {
     reference: ["Order reference", "Reference", "Order"],
     soNumber: ["SO number", "SO", "SO #"],
-    shipmentNumber: ["Shipment number", "Shipment", "Shipment #"],
     invoiceNumber: ["Invoice number", "Invoice", "Invoice #"],
   },
 
   required: ["reference", "soNumber"],
 
   template: {
-    header: ["Order reference", "SO number", "Shipment number", "Invoice number"],
+    header: ["Order reference", "SO number", "Invoice number"],
     examples: [
-      ["AC-841108", "SO-55901", "", ""],
-      ["AC-841205", "SO-55902", "1042233", "2026118804"],
+      ["AC-841108", "AC-G-LSO/55901", ""],
+      ["AC-841205", "AC-G-LSO/55902", "2026118804"],
     ],
   },
 
@@ -79,7 +78,7 @@ export const ordersImporter: Importer<OrderValues, Loaded> = {
     const result: OrderValues = { reference, soNumber };
 
     // Optional, and only checked when present: a blank cell means "leave it".
-    for (const key of ["shipmentNumber", "invoiceNumber"] as const) {
+    for (const key of ["invoiceNumber"] as const) {
       const text = cleanText(values[key]);
       if (!text) continue;
 
@@ -102,7 +101,6 @@ export const ordersImporter: Importer<OrderValues, Loaded> = {
       reference: true,
       status: true,
       soNumber: true,
-      shipmentNumber: true,
       invoiceNumber: true,
     } as const;
 
@@ -189,7 +187,6 @@ export const ordersImporter: Importer<OrderValues, Loaded> = {
             clientId: true,
             status: true,
             soNumber: true,
-            shipmentNumber: true,
             invoiceNumber: true,
           },
         });

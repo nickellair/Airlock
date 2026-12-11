@@ -34,12 +34,11 @@ enum RecordStatus {
   inactive
 }
 
-/// Mirrors orderStatusSchema. All four are settled (decision D7); the
-/// transitions live in @app/contracts/order-status, not here.
+/// Mirrors orderStatusSchema. Three since Acme dropped Dispatched (decision log,
+/// 10 Dec 2026); the transitions live in @app/contracts/order-status, not here.
 enum OrderStatus {
   placed
   acknowledged
-  dispatched
   delivered
 }
 
@@ -50,7 +49,6 @@ enum OrderEventKind {
   placed
   status
   soNumber
-  shipmentNumber
   invoiceNumber
   revised
 }
@@ -333,7 +331,8 @@ model Product {
 
   /// Text, not a Prisma enum: the values contain spaces ("Acme Frozen"), which
   /// are not valid Prisma identifiers. Validated by divisionSchema at the API
-  /// edge. Decision D1 may remove one, and the reorderable "Manage sections"
+  /// edge. Acme Pantry was removed this way on 11 Dec 2026, by data alone. The
+  /// reorderable "Manage sections"
   /// screen will eventually need these to be rows — see the README.
   division String
   /// Free text; the Products import auto-creates a new category under a known
@@ -508,12 +507,12 @@ model Order {
   /// D5) cannot collide with a hand-typed value; nullable and mutable because
   /// reference numbers "can be corrected at any time".
   soNumber String? @unique
-  /// Typed by Acme when dispatching and delivering (decision log, 27 Nov 2026).
-  /// Digits only, unique, correctable, and Acme-internal: the customer API never
-  /// selects them. Nullable because orders that reached these statuses before
-  /// the columns existed have none, and because an order is Placed first.
-  shipmentNumber String? @unique
-  invoiceNumber  String? @unique
+  /// Typed by Acme when delivering (decision log, 27 Nov 2026). Digits only,
+  /// unique, correctable, and Acme-internal: the customer API never selects it.
+  /// Nullable because orders delivered before the column existed have none,
+  /// and because an order is Placed first. (A shipment number beside it was
+  /// removed on 10 Dec 2026 with the Dispatched step.)
+  invoiceNumber String? @unique
 
   placedAt  DateTime @default(now()) @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
@@ -924,7 +923,6 @@ enum OrderNotificationKind {
   placed
   acknowledged
   revised
-  dispatched
   delivered
 }
 

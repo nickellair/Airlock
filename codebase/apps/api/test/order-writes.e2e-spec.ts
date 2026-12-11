@@ -44,7 +44,6 @@ describe("order writes", () => {
         id: true,
         status: true,
         soNumber: true,
-        shipmentNumber: true,
         invoiceNumber: true,
       },
     });
@@ -66,7 +65,6 @@ describe("order writes", () => {
         data: {
           status: before.status,
           soNumber: before.soNumber,
-          shipmentNumber: before.shipmentNumber,
           invoiceNumber: before.invoiceNumber,
         },
       });
@@ -89,14 +87,14 @@ describe("order writes", () => {
       await restoring(reference, async () => {
         const { body } = await request(http)
           .post(`/orders/${reference}/advance`)
-          .send({ soNumber: "SO-99001" })
+          .send({ soNumber: "AC-G-LSO/99001" })
           .expect(200);
 
         expect(body.status).toBe("acknowledged");
 
         const after = await request(http).get(`/orders/${reference}`).expect(200);
         expect(after.body.status).toBe("acknowledged");
-        expect(after.body.soNumber).toBe("SO-99001");
+        expect(after.body.soNumber).toBe("AC-G-LSO/99001");
         expect(after.body.history.at(-1)).toMatchObject({
           action: "Acknowledged",
           by: ACTING.name,
@@ -122,15 +120,18 @@ describe("order writes", () => {
     it("rejects a malformed SO number and names the field", async () => {
       const reference = await referenceWithStatus("placed");
 
-      const { body } = await request(http)
-        .post(`/orders/${reference}/advance`)
-        .send({ soNumber: "nope" })
-        .expect(400);
+      // The old SO-55021 form is refused too (10 Dec 2026 D1).
+      for (const soNumber of ["nope", "SO-55021"]) {
+        const { body } = await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({ soNumber })
+          .expect(400);
 
-      expect(body.error.issues?.[0]?.path).toBe("soNumber");
+        expect(body.error.issues?.[0]?.path).toBe("soNumber");
+      }
     });
 
-    it("asks for a shipment number to dispatch and an invoice number to deliver", async () => {
+    it("delivers an acknowledged order in one step, asking for the invoice number", async () => {
       const reference = await referenceWithStatus("acknowledged");
 
       await restoring(reference, async () => {
@@ -138,56 +139,34 @@ describe("order writes", () => {
           .post(`/orders/${reference}/advance`)
           .send({})
           .expect(400);
-        expect(refused.body.error.message).toContain("Shipment number");
+        expect(refused.body.error.message).toContain("Invoice number");
 
-        // A number the step did not ask for is ignored, not written.
-        const dispatched = await request(http)
-          .post(`/orders/${reference}/advance`)
-          .send({ shipmentNumber: "99001", invoiceNumber: "99002" })
-          .expect(200);
-        expect(dispatched.body).toMatchObject({ status: "dispatched", shipmentNumber: "99001" });
-
-        const mid = await request(http).get(`/orders/${reference}`).expect(200);
-        expect(mid.body.shipmentNumber).toBe("99001");
-        expect(mid.body.invoiceNumber).toBeUndefined();
-
-        const stuck = await request(http)
-          .post(`/orders/${reference}/advance`)
-          .send({})
-          .expect(400);
-        expect(stuck.body.error.message).toContain("Invoice number");
-
-        await request(http)
+        const delivered = await request(http)
           .post(`/orders/${reference}/advance`)
           .send({ invoiceNumber: "99002" })
           .expect(200);
+        expect(delivered.body).toMatchObject({ status: "delivered" });
 
         const after = await request(http).get(`/orders/${reference}`).expect(200);
         expect(after.body.status).toBe("delivered");
         expect(after.body.invoiceNumber).toBe("99002");
-        expect(after.body.history.slice(-2).map((event: { action: string }) => event.action)).toEqual([
-          "Dispatched",
-          "Delivered",
-        ]);
+        expect(after.body.history.at(-1).action).toBe("Delivered");
       });
     });
 
-    it("refuses a shipment number another order already holds", async () => {
+    it("refuses a corrected invoice number another order already holds", async () => {
       const reference = await referenceWithStatus("acknowledged");
       const holder = await prisma.order.findFirstOrThrow({
-        where: { shipmentNumber: { not: null } },
-        select: { shipmentNumber: true },
+        where: { invoiceNumber: { not: null }, reference: { not: reference } },
+        select: { invoiceNumber: true },
       });
 
       const { body } = await request(http)
-        .post(`/orders/${reference}/advance`)
-        .send({ shipmentNumber: holder.shipmentNumber })
+        .post(`/orders/${reference}/reference-numbers`)
+        .send({ invoiceNumber: holder.invoiceNumber })
         .expect(409);
 
-      expect(body.error.message).toContain("Shipment number");
-
-      const after = await prisma.order.findUniqueOrThrow({ where: { reference } });
-      expect(after.status).toBe("acknowledged");
+      expect(body.error.message).toContain("Invoice number");
     });
 
     it("refuses to move a delivered order any further", async () => {
@@ -221,10 +200,10 @@ describe("order writes", () => {
         const results = await Promise.all([
           request(http)
             .post(`/orders/${reference}/advance`)
-            .send({ soNumber: "SO-99002" }),
+            .send({ soNumber: "AC-G-LSO/99002" }),
           request(http)
             .post(`/orders/${reference}/advance`)
-            .send({ soNumber: "SO-99003" }),
+            .send({ soNumber: "AC-G-LSO/99003" }),
         ]);
 
         const codes = results.map((result) => result.status).sort((a, b) => a - b);
@@ -243,17 +222,17 @@ describe("order writes", () => {
       await restoring(reference, async () => {
         const { body: result } = await request(http)
           .post(`/orders/${reference}/reference-numbers`)
-          .send({ soNumber: "SO-99004", invoiceNumber: "99004" })
+          .send({ soNumber: "AC-G-LSO/99004", invoiceNumber: "99004" })
           .expect(200);
-        expect(result).toMatchObject({ soNumber: "SO-99004", invoiceNumber: "99004" });
+        expect(result).toMatchObject({ soNumber: "AC-G-LSO/99004", invoiceNumber: "99004" });
 
         const { body } = await request(http).get(`/orders/${reference}`).expect(200);
 
-        expect(body.soNumber).toBe("SO-99004");
+        expect(body.soNumber).toBe("AC-G-LSO/99004");
         expect(body.invoiceNumber).toBe("99004");
         expect(body.status).toBe("delivered");
         expect(body.history.slice(-2)).toMatchObject([
-          { kind: "soNumber", action: "SO number set to SO-99004" },
+          { kind: "soNumber", action: "SO number set to AC-G-LSO/99004" },
           { kind: "invoiceNumber", action: "Invoice number set to 99004" },
         ]);
       });
@@ -282,9 +261,9 @@ describe("order writes", () => {
 
       const { body } = await request(http)
         .post(`/orders/${reference}/reference-numbers`)
-        .send({ shipmentNumber: "SH-1" })
+        .send({ invoiceNumber: "IN-1" })
         .expect(400);
-      expect(body.error.issues?.[0]?.path).toBe("shipmentNumber");
+      expect(body.error.issues?.[0]?.path).toBe("invoiceNumber");
     });
   });
 
@@ -521,7 +500,7 @@ describe("order writes", () => {
         await request(http)
           .post(`/orders/${reference}/advance`)
           .send({
-            soNumber: "SO-99900",
+            soNumber: "AC-G-LSO/99900",
             revision: {
               lines: [{ position: target.position, quantity: target.quantity - 1 }],
             },
@@ -564,7 +543,7 @@ describe("order writes", () => {
         await request(http)
           .post(`/orders/${reference}/advance`)
           .send({
-            soNumber: "SO-99901",
+            soNumber: "AC-G-LSO/99901",
             revision: { lines: [{ position: target.position, quantity: 0 }] },
           })
           .expect(200);
@@ -606,7 +585,7 @@ describe("order writes", () => {
         await request(http)
           .post(`/orders/${reference}/advance`)
           .send({
-            soNumber: "SO-99902",
+            soNumber: "AC-G-LSO/99902",
             revision: {
               lines: [{ position: target.position, quantity: target.quantity - 1 }],
             },
@@ -633,7 +612,7 @@ describe("order writes", () => {
         await request(http)
           .post(`/orders/${reference}/advance`)
           .send({
-            soNumber: "SO-99903",
+            soNumber: "AC-G-LSO/99903",
             revision: {
               lines: [{ position: target.position, quantity: target.quantity - 1 }],
             },
@@ -675,7 +654,7 @@ describe("order writes", () => {
         const { body } = await request(http)
           .post(`/orders/${reference}/advance`)
           .send({
-            soNumber: "SO-99904",
+            soNumber: "AC-G-LSO/99904",
             revision: {
               lines: [{ position: target.position, quantity: target.quantity + 1 }],
             },
@@ -700,7 +679,7 @@ describe("order writes", () => {
         const { body } = await request(http)
           .post(`/orders/${reference}/advance`)
           .send({
-            soNumber: "SO-99905",
+            soNumber: "AC-G-LSO/99905",
             revision: {
               lines: lines.map((line) => ({ position: line.position, quantity: 0 })),
             },
@@ -723,7 +702,7 @@ describe("order writes", () => {
       const { body } = await request(http)
         .post(`/orders/${reference}/advance`)
         .send({
-          soNumber: "SO-99906",
+          soNumber: "AC-G-LSO/99906",
           revision: { lines: [{ position: 999, quantity: 0 }] },
         })
         .expect(400);

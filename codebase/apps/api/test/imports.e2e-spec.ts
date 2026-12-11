@@ -412,7 +412,7 @@ describe("imports", () => {
     it("needs attention for an unknown reference, because imports never create orders", async () => {
       const file = await sheet(
         ["Order reference", "SO number"],
-        [["AC-000001", "SO-91001"]],
+        [["AC-000001", "AC-G-LSO/91001"]],
       );
 
       const result = await preview("orders", file);
@@ -431,7 +431,7 @@ describe("imports", () => {
 
       const file = await sheet(
         ["Order reference", "SO number"],
-        [[placed.reference, "SO-91002"]],
+        [[placed.reference, "AC-G-LSO/91002"]],
       );
 
       const result = await preview("orders", file);
@@ -443,14 +443,14 @@ describe("imports", () => {
       });
     });
 
-    it("fills a shipment number on an acknowledged order without moving it", async () => {
+    it("fills an invoice number on an acknowledged order without delivering it", async () => {
       const order = await prisma.order.findFirstOrThrow({
-        where: { status: "acknowledged" },
+        where: { status: "acknowledged", invoiceNumber: null },
         select: { reference: true, soNumber: true },
       });
 
       const file = await sheet(
-        ["Order reference", "SO number", "Shipment number"],
+        ["Order reference", "SO number", "Invoice number"],
         [[order.reference, order.soNumber!, "91003"]],
       );
 
@@ -458,31 +458,31 @@ describe("imports", () => {
 
       expect(result.rows[0]!.verdict).toBe("updated");
       expect(result.rows[0]!.changes).toEqual([
-        { field: "Shipment number", from: "", to: "91003" },
+        { field: "Invoice number", from: "", to: "91003" },
       ]);
     });
 
-    it("needs attention for a shipment number another order holds", async () => {
+    it("needs attention for an invoice number another order holds", async () => {
       const [acknowledged, holder] = await Promise.all([
         prisma.order.findFirstOrThrow({
-          where: { status: "acknowledged" },
+          where: { status: "acknowledged", invoiceNumber: null },
           select: { reference: true, soNumber: true },
         }),
         prisma.order.findFirstOrThrow({
-          where: { shipmentNumber: { not: null } },
-          select: { shipmentNumber: true },
+          where: { invoiceNumber: { not: null } },
+          select: { invoiceNumber: true },
         }),
       ]);
 
       const file = await sheet(
-        ["Order reference", "SO number", "Shipment number"],
-        [[acknowledged.reference, acknowledged.soNumber!, holder.shipmentNumber!]],
+        ["Order reference", "SO number", "Invoice number"],
+        [[acknowledged.reference, acknowledged.soNumber!, holder.invoiceNumber!]],
       );
 
       const result = await preview("orders", file);
 
       expect(result.rows[0]!.verdict).toBe("needsAttention");
-      expect(result.rows[0]!.reason).toContain("Shipment number already used");
+      expect(result.rows[0]!.reason).toContain("Invoice number already used");
     });
   });
 

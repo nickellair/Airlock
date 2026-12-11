@@ -11,8 +11,13 @@ import { startApp } from "./test-app.js";
 /** Counts come from the fixtures; see the note in read-api.e2e-spec.ts. */
 const fixtures = readFixtures();
 const catalogueRows = fixtures.products.length + 1; // Products plus the header.
-const gourmetRows =
-  fixtures.products.filter((product) => product.division === "Acme Gourmet").length + 1;
+/**
+ * A filter that narrows the catalogue. Not a division: every seeded product
+ * is Acme Gourmet since Acme Pantry was folded into it (11 Dec 2026).
+ */
+const category = fixtures.products[0]!.category;
+const categoryRows =
+  fixtures.products.filter((product) => product.category === category).length + 1;
 
 describe("exports", () => {
   let app: INestApplication<App>;
@@ -95,8 +100,8 @@ describe("exports", () => {
 
       expect(rows.length).toBeGreaterThan(1);
       expect(rows.length).toBeLessThan(7);
-      // Status sits after the four reference numbers, Client and Branch.
-      for (const row of rows.slice(1)) expect(row[6]).toBe("delivered");
+      // Status sits after the three reference numbers, Client and Branch.
+      for (const row of rows.slice(1)) expect(row[5]).toBe("delivered");
     });
 
     it("ignores an unreadable record status on the catalogue", async () => {
@@ -128,11 +133,12 @@ describe("exports", () => {
   });
 
   it("repeats the screen's filters for this view, and ignores them for everything", async () => {
-    const view = await download("/exports/products?scope=view&division=Acme%20Gourmet");
-    const all = await download("/exports/products?scope=all&division=Acme%20Gourmet");
+    const filter = `category=${encodeURIComponent(category)}`;
+    const view = await download(`/exports/products?scope=view&${filter}`);
+    const all = await download(`/exports/products?scope=all&${filter}`);
 
-    expect(await rowsOf(view.file)).toHaveLength(gourmetRows);
-    expect(gourmetRows).toBeLessThan(catalogueRows);
+    expect(await rowsOf(view.file)).toHaveLength(categoryRows);
+    expect(categoryRows).toBeLessThan(catalogueRows);
     expect(await rowsOf(all.file)).toHaveLength(catalogueRows);
   });
 
@@ -142,8 +148,8 @@ describe("exports", () => {
     const lines = await prisma.orderLine.count();
 
     expect(rows).toHaveLength(lines + 1);
-    // Placed sits after the four reference numbers, Client and Status.
-    expect(String(rows[1]![6])).toMatch(/^\d{1,2} \w{3} \d{4}$/);
+    // Placed sits after the three reference numbers, Client and Status.
+    expect(String(rows[1]![5])).toMatch(/^\d{1,2} \w{3} \d{4}$/);
   });
 
   it("exports CSV when asked", async () => {

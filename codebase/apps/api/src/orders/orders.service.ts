@@ -364,7 +364,7 @@ export class OrdersService {
   ): Promise<ReferenceNumbers> {
     const order = await this.prisma.order.findUnique({
       where: { reference },
-      select: { id: true, soNumber: true, shipmentNumber: true, invoiceNumber: true },
+      select: { id: true, soNumber: true, invoiceNumber: true },
     });
 
     if (!order) {

@@ -130,7 +130,6 @@ describe("order notifications", () => {
         reference: true,
         status: true,
         soNumber: true,
-        shipmentNumber: true,
         invoiceNumber: true,
       },
     });
@@ -149,7 +148,6 @@ describe("order notifications", () => {
         data: {
           status: order.status,
           soNumber: order.soNumber,
-          shipmentNumber: order.shipmentNumber,
           invoiceNumber: order.invoiceNumber,
         },
       });

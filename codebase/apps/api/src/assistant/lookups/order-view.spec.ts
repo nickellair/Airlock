@@ -36,7 +36,7 @@ const order = (history: Order["history"]): Order => ({
     },
   ],
   placedAt: "2026-06-16T08:00:00.000Z",
-  soNumber: "SO-55021",
+  soNumber: "AC-G-LSO/55021",
   history,
 });
 
@@ -71,7 +71,7 @@ describe("toAssistantOrder", () => {
     expect(view.order).toMatchObject({
       reference: "AC-841205",
       status: "acknowledged",
-      soNumber: "SO-55021",
+      soNumber: "AC-G-LSO/55021",
       addressLabel: "Karama",
     });
   });

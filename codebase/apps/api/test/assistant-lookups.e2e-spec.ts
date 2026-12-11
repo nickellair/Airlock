@@ -186,7 +186,7 @@ describe("orders", () => {
   it("reads one order with its status, SO number and totals", async () => {
     const found = await as(sfbId).order("AC-840845");
     expect(found?.order.status).toBe("delivered");
-    expect(found?.order.soNumber).toBe("SO-55702");
+    expect(found?.order.soNumber).toBe("AC-G-ESO/55702");
     expect(found?.order.totals.subtotalFils).toBeGreaterThan(0);
     expect(found?.revision).toBeUndefined();
   });

@@ -15,11 +15,15 @@ import { ACTING, startApp } from "./test-app.js";
  *
  * The restricted account is a Sales role holding every permission switch, so
  * each refusal here can only come from the division rule and never from a
- * missing switch. It works with Acme Gourmet and not with Acme Pantry, the two
- * divisions the seed carries.
+ * missing switch. It works with Acme Gourmet and not with Acme Frozen.
+ *
+ * The seed carries Acme Gourmet only (Acme Pantry was folded into it on 11 Dec
+ * 2026, and Acme's exports hold no frozen lines), so the suite creates its own
+ * Acme Frozen product and removes it at the end. Test files run one at a time,
+ * so no other suite counts it.
  */
 const OPEN = "Acme Gourmet";
-const CLOSED = "Acme Pantry";
+const CLOSED = "Acme Frozen";
 
 async function sheet(header: string[], rows: (string | number)[][]): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
@@ -75,7 +79,18 @@ describe("division access", () => {
         select: { id: true, code: true },
       });
     openProduct = await notOnRange(OPEN);
-    closedProduct = await notOnRange(CLOSED);
+    closedProduct = await prisma.product.create({
+      data: {
+        code: "ZZDIV900",
+        name: "DIVISION ACCESS TEST LINE",
+        division: CLOSED,
+        category: "Testing",
+        packing: "1 x 1kg",
+        unit: "kg",
+        basePriceFils: 1000,
+      },
+      select: { id: true, code: true },
+    });
 
     // A staff account to set access on, written directly so no invitation
     // email is sent from a test.
@@ -100,6 +115,7 @@ describe("division access", () => {
       where: { clientId, productId: { in: [openProduct.id, closedProduct.id] } },
     });
     await prisma.importRun.deleteMany({ where: { id: { in: runIds } } });
+    await prisma.product.deleteMany({ where: { id: closedProduct.id } });
     await prisma.staff.deleteMany({ where: { id: staffId } });
     await restrictedApp.close();
     await adminApp.close();

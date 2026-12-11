@@ -71,7 +71,6 @@ describe("staff read API", () => {
       expect(Object.keys(body.byStatus)).toEqual([
         "placed",
         "acknowledged",
-        "dispatched",
         "delivered",
       ]);
       expect(body.awaitingAcknowledgement).toBe(body.byStatus.placed);
@@ -124,14 +123,17 @@ describe("staff read API", () => {
     it("filters by division", async () => {
       const { body } = await request(http).get("/products?division=Acme%20Gourmet").expect(200);
 
+      // Every seeded product is Acme Gourmet since Acme Pantry was folded into it
+      // (11 Dec 2026), so this checks the filter keeps them all; the test
+      // below checks that it also excludes.
       expect(body.total).toBe(gourmetProducts);
-      expect(body.total).toBeLessThan(fixtures.products.length);
       for (const row of body.rows) expect(row.division).toBe("Acme Gourmet");
     });
 
     /**
-     * Division is free text because decision D1 may remove one, so an unknown
-     * division finds nothing rather than being dropped.
+     * Division is free text because divisions come and go with their products
+     * (Acme Pantry went on 11 Dec 2026), so an unknown division finds nothing
+     * rather than being dropped.
      */
     it("returns nothing for a division that does not exist", async () => {
       const { body } = await request(http).get("/products?division=Acme%20Nope").expect(200);
