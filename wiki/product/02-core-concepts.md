@@ -107,13 +107,14 @@ The smallest quantity a client may order of a product. It is optional.
 
 ## Order journey (status)
 
-Use these four names **everywhere**: customer app, admin panel, emails and AI.
+Use these three names **everywhere**: customer app, admin panel, emails and AI. There
+were four until Acme dropped Dispatched
+([decision log, 10 Dec 2026](../decision-log/2026-12-10-three-order-statuses.md)).
 
 | Status | What happened | Who does it | What Acme types in | Client sees |
 | ------ | ------------- | ----------- | ---------------- | ----------- |
 | 🟡 **Placed** | Client sent the order | Client | — | "Placed · waiting for Acme" |
 | 🟢 **Acknowledged** | Acme accepted it | Acme staff | **SO number** (Acme's sales order) | Status + SO number |
-| 🔵 **Dispatched** | Goods left the warehouse | Acme staff | **Shipment number** | "Dispatched" |
 | ✅ **Delivered** | Goods arrived | Acme staff | **Invoice number** | "Delivered" |
 
 - Every change shows up in the client's app **straight away**, ideally with a notification:
@@ -125,13 +126,13 @@ Use these four names **everywhere**: customer app, admin panel, emails and AI.
 | Number | Created by | Purpose |
 | ------ | ---------- | ------- |
 | Order reference (`AC-841205`) | The app, automatically | The client's receipt for their order |
-| SO number (`SO-55021`) | Acme, typed in when acknowledging | Acme's internal sales order |
-| Shipment number (digits) | Acme, typed in when dispatching | Acme's internal shipment reference |
+| SO number (`AC-G-LSO/00012`) | Acme, typed in when acknowledging. Acme Gourmet's format: `AC-G-`, `ESO` or `LSO`, a slash and the number | Acme's internal sales order |
 | Invoice number (digits) | Acme, typed in when delivering | Acme's internal invoice reference |
 
-All four are searchable in the Admin Panel, and any of the three Acme types can be corrected
-later. The client sees the order reference and the SO number only. There are no picklist
-numbers (decision log, 9 Sep 2026 D6 and 27 Nov 2026 D1 to D4).
+All three are searchable in the Admin Panel, and either Acme number an order carries can be
+corrected later. The client sees the order reference and the SO number only. There are
+no picklist or shipment numbers (decision log, 9 Sep 2026 D6, 27 Nov 2026 D1 to D4,
+10 Dec 2026 D2, and the 10 Dec 2026 SO number entry).
 
 ---
 

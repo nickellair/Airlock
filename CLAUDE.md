@@ -79,9 +79,10 @@ that were removed. Read the decision log first. Concretely:
 
 - Picklist numbers were deleted from the product entirely. Invoice numbers
   were deleted too, then brought back on 27 Nov 2026 as an Acme-internal
-  reference typed when delivering, alongside a shipment number typed when
-  dispatching. Neither is ever sent to the customer app. The wiki's product
-  pages still describe the older state in places.
+  reference typed when delivering, never sent to the customer app. A shipment
+  number came with it and was removed on 10 Dec 2026 together with the
+  Dispatched status. The wiki's product pages still describe the older state
+  in places.
 - Only an Administrator may add, edit or remove a client's delivery address.
 - The record is called an **address**. "Branch" means a physical outlet, or a
   column header in Acme's own spreadsheets, and nothing else.

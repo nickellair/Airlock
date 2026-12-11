@@ -8,13 +8,15 @@ at their agreed prices, and Acme staff manage everything from a web panel.
 ## Who is Acme?
 
 Acme Foods is a food supplier in Dubai. It delivers to hotels, restaurants and caterers
-across the UAE. It sells through three divisions:
+across the UAE. It sells through two divisions:
 
 | Division | What it sells |
 | -------- | ------------- |
 | **Acme Frozen** | Frozen chicken, beef, lamb, seafood, vegetables, fries |
-| **Acme Gourmet** | Imported premium groceries: rice, oils, cheese, sauces, pasta, drinks |
-| **Acme Pantry** | Acme's own brand of kitchen staples: canned goods, spices, oils, honey |
+| **Acme Gourmet** | Imported premium groceries: rice, oils, cheese, sauces, pasta, drinks, and Pantry, Acme's own brand of kitchen staples: canned goods, spices, oils, honey |
+
+Acme Pantry was a third division until 11 Dec 2026; its products are now part of Acme Gourmet
+(decision log, 11 Dec 2026).
 
 ## The problem
 

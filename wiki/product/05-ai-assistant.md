@@ -115,7 +115,7 @@ never get a different answer from the chat than from the Cart screen.
 > **Client:** Where is my last order?
 > **Assistant:** Here is your most recent order.
 > *Order card: **AC-841205** · 16 Jun · Karama · **Acknowledged** · SO number
-> **SO-55021** · lines and total*
+> **AC-G-LSO/55021** · lines and total*
 
 The card shows the SO number once Acme has entered one, and leaves it out until then.
 

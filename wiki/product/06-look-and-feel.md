@@ -30,7 +30,6 @@ confident and expensive-looking, never loud.
 | ------ | ------ |
 | Placed | Amber `#9A7414` |
 | Acknowledged | Green `#1F7A52` |
-| Dispatched | Blue `#3A6A92` |
 | Delivered | Deep green with a ✓ |
 | Error / delete | Rust `#B5462F` |
 

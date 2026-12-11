@@ -60,7 +60,7 @@ The client's personal catalogue. Only **their approved products, at their prices
    full.
 4. **Acme Assistant card:** "✨ Acme Assistant · AI. Reorder your staples or build an order in
    seconds. Just ask." Tap it to open the assistant.
-5. **Shop by division:** Acme Frozen · Acme Gourmet · Acme Pantry. Only show divisions the client
+5. **Shop by division:** Acme Frozen · Acme Gourmet. Only show divisions the client
    has products in.
 6. **Shop by category:** big image tiles with item counts (e.g. "Poultry & Chicken · 9").
 7. **Product list:** grouped by category. Once a category is picked, show chips across the
@@ -134,7 +134,7 @@ A full-screen celebration moment.
 
 Each order card shows:
 
-- Reference (**AC-841205**) and the status pill (Placed / Acknowledged / Dispatched / Delivered)
+- Reference (**AC-841205**) and the status pill (Placed / Acknowledged / Delivered)
 - Date · number of items · branch
 - The first few items ("4 × Mozzarella Shredded…")
 - Estimated total
@@ -150,7 +150,7 @@ Tap a card to open the **order detail**:
 **Empty:** "📦 No orders yet. Your orders will appear here."
 
 > When Acme updates an order, the change must show up straight away, and the client gets a
-> push notification on their phone for each stage ("AC-841205 has been dispatched").
+> push notification on their phone for each stage ("AC-841205 has been delivered").
 > Confirmed by Acme on 26 Nov 2026: see
 > [the decision](../decision-log/2026-11-26-order-push-notifications.md).
 

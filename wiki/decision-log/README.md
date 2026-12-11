@@ -75,3 +75,6 @@ outside the wiki.
 | 27 Nov 2026 | [Shipment and invoice numbers, a client credit limit, a Next step column, Copy order details, and role descriptions](2026-11-27-reference-numbers-credit-limit-and-roles.md) |
 | 7 Dec 2026  | [Division access for staff, favourites in the app, and paging in the approval picker](2026-12-07-division-access-favourites-and-approval-paging.md)                          |
 | 7 Dec 2026  | [Client codes are Acme's own customer numbers](2026-12-07-client-code-format.md)                                                                                               |
+| 10 Dec 2026 | [Orders have three statuses: Placed, Acknowledged, Delivered](2026-12-10-three-order-statuses.md)                                                                            |
+| 10 Dec 2026 | [SO numbers are Acme Gourmet's own sales order numbers](2026-12-10-sales-order-number-format.md)                                                                               |
+| 11 Dec 2026 | [Acme Pantry is no longer a division; its products move to Acme Gourmet](2026-12-11-acme-pantry-folded-into-acme-gourmet.md)                                                             |

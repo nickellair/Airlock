@@ -30,9 +30,8 @@ meetings.
 - **Acme said:** "2 PRODUCTS SECTIONS ONLY (ACMEFROZEN/ACMEGOURMET) – REMOVE ACME PANTRY"
 - **Decision:** The product has two divisions only: **Acme Frozen** and **Acme Gourmet**. Acme
   Pantry is no longer a division.
-- **Status:** ❓ Needs clarification. Most of Acme's real client products (206 of 223 in Acme's
-  price sheets) are Pantry brand. Our assumption: they move under **Acme Gourmet** and keep
-  "Pantry" as the brand name. Confirm with Acme.
+- **Status:** ✅ Agreed 11 Dec 2026: Acme Pantry's products move under **Acme Gourmet**
+  ([11 Dec entry](2026-12-11-acme-pantry-folded-into-acme-gourmet.md)).
 - **Wiki to update:** product/01-overview, 02-core-concepts, 03-customer-app, 04-admin-panel
 
 ### D2 · Orders exported as CSV for Acme's ERP
@@ -131,7 +130,7 @@ meetings.
 
 Bring these to the first review meeting:
 
-1. **D1:** Do Pantry-brand products move under Acme Gourmet?
+1. ~~**D1:** Do Pantry-brand products move under Acme Gourmet?~~ Answered 11 Dec: yes.
 2. ~~**D4:** One MOV for everyone, or per client? Before or after VAT?~~ Answered 13 Nov: one for everyone, before VAT.
 3. **D5:** Is the SO number created by airlock or by Acme's ERP?
 4. **D7:** Is "Acknowledged" still a step?

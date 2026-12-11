@@ -47,8 +47,9 @@ stores and shows those numbers exactly, and accepts only numbers in that format 
 
 ## Open questions
 
-- What are the current numbers for LEGACY CUSTOMER ONE (GBD-X101) and LEGACY CUSTOMER
-  TWO (GBD-X102)?
+- ~~What are the current numbers for LEGACY CUSTOMER ONE (GBD-X101) and LEGACY CUSTOMER
+  TWO (GBD-X102)?~~ Closed 11 Dec 2026: no GBD customers come to the app
+  ([10 Dec entry](2026-12-10-sales-order-number-format.md), D5).
 - Should the pilot Copper Pot Kitchen become Acme's GLC-B-0001 record?
 
 ## Next steps

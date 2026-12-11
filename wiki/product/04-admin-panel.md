@@ -80,10 +80,11 @@ A panel slides in from the right:
    | Current status | Button | Asks for |
    | -------------- | ------ | -------- |
    | Placed | **Acknowledge order** | SO number |
-   | Acknowledged | **Mark as dispatched** | Picklist # and Invoice # |
-   | Dispatched | **Mark as delivered** | — |
+   | Acknowledged | **Mark as delivered** | Invoice number |
 
-3. **Reference numbers:** SO, Picklist and Invoice. These can be corrected at any time.
+   The orders table has a **Next step** column offering the same button on each row.
+
+3. **Reference numbers:** SO and invoice. These can be corrected at any time.
 4. **Delivery address**, as it was when the order was placed.
 5. **Items:** photo, name, code, qty × price, line total. Then Subtotal, VAT (5%) and Estimated total.
 6. **History:** every change, who made it and when. Example: "Acknowledged by Sam · 16 Jun, 10:42".
@@ -149,7 +150,7 @@ in). Four tabs:
 
 **Top:**
 
-- Division tabs: All · Acme Frozen · Acme Gourmet · Acme Pantry (each with a count)
+- Division tabs: All · Acme Frozen · Acme Gourmet (each with a count)
 - Search: name or code
 - Filters: Category · Unit · Status (active/inactive) · Price range
 - **+ Add product** · **Import** · **Upload photos** · **Export** · **Manage sections**
@@ -287,9 +288,9 @@ Acme lives in Excel, and airlock has no ERP link. Import and export save hours o
   ("AED 172 → AED 17.20. Typo?").
 - **Clients import:** a tick-box "Send welcome emails now" (off by default), so Acme can set
   everything up first and invite later.
-- **Orders import:** filling the SO moves a *Placed* order to *Acknowledged*. Filling
-  Picklist # and Invoice # moves it to *Dispatched*. Items and prices can never be changed
-  by import. Clients see the updates straight away.
+- **Orders import:** filling the SO moves a *Placed* order to *Acknowledged*. Invoice
+  numbers can be filled or corrected, but an import never marks an order delivered.
+  Items and prices can never be changed by import. Clients see the updates straight away.
 - **Permissions apply:** for example, importing prices needs *Manage Pricing*.
 - Handles thousands of rows, with a progress bar.
 
