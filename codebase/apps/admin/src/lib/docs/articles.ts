@@ -6,14 +6,16 @@ import { cacheLife } from "next/cache";
 import { compile, run } from "@mdx-js/mdx";
 import remarkGfm from "remark-gfm";
 import * as runtime from "react/jsx-runtime";
+import { DOCS_SECTIONS, type DocsSectionId } from "./sections";
 
 /**
- * The knowledge base, read from `src/content/docs`.
+ * The knowledge base, read from `src/content/docs/<section>`.
  *
- * Adding an article is dropping an `.mdx` file in that folder. Nothing else:
- * no registry to update, no route to add. That is the whole point of the
- * feature, so the index and the contents rail are both built from the folder
- * rather than from a list somebody has to remember to edit.
+ * Adding an article is dropping an `.mdx` file in its section's folder
+ * (`admin` or `mobile`, see sections.ts). Nothing else: no registry to update,
+ * no route to add. That is the whole point of the feature, so the index and
+ * the contents rail are both built from the folders rather than from a list
+ * somebody has to remember to edit.
  *
  * MDX is compiled here rather than by a bundler plugin. `@next/mdx` wants to
  * route each file as a page, which would mean keeping a separate list for the
@@ -31,6 +33,8 @@ export interface ArticleMeta {
 }
 
 export interface Article {
+  section: DocsSectionId;
+  /** Unique within its section, not across the whole knowledge base. */
   slug: string;
   meta: ArticleMeta;
   Content: (props: {
@@ -60,7 +64,9 @@ const DOCS_DIR = path.join(process.cwd(), "src", "content", "docs");
  * function is only possible because we compile here ourselves; `@next/mdx`
  * under Turbopack would require it named as a string.
  */
-async function compiledArticles(): Promise<{ slug: string; code: string }[]> {
+async function compiledArticles(): Promise<
+  { section: DocsSectionId; slug: string; code: string }[]
+> {
   "use cache";
   /*
    * `max`, and this is a correctness setting rather than a tuning one.
@@ -73,15 +79,28 @@ async function compiledArticles(): Promise<{ slug: string; code: string }[]> {
    */
   cacheLife("max");
 
-  const files = (await fs.readdir(DOCS_DIR))
-    .filter((file) => file.endsWith(".mdx"))
-    .sort();
+  /*
+   * One folder per section, read by name. A folder no section names is not
+   * served, and an `.mdx` left loose at the top level is not either: both are
+   * caught by articles.test.ts rather than silently published somewhere.
+   */
+  const files = (
+    await Promise.all(
+      DOCS_SECTIONS.map(async ({ id }) =>
+        (await fs.readdir(path.join(DOCS_DIR, id)))
+          .filter((file) => file.endsWith(".mdx"))
+          .sort()
+          .map((file) => ({ section: id, file })),
+      ),
+    )
+  ).flat();
 
   return Promise.all(
-    files.map(async (file) => {
-      const source = await fs.readFile(path.join(DOCS_DIR, file));
+    files.map(async ({ section, file }) => {
+      const source = await fs.readFile(path.join(DOCS_DIR, section, file));
 
       return {
+        section,
         slug: file.replace(/\.mdx$/, ""),
         // `development: false` in both modes, so one jsx runtime serves both.
         code: String(
@@ -108,7 +127,7 @@ export async function listArticles(): Promise<Article[]> {
   const compiled = await compiledArticles();
 
   const articles = await Promise.all(
-    compiled.map(async ({ slug, code }) => {
+    compiled.map(async ({ section, slug, code }) => {
       const loaded = (await run(code, {
         ...runtime,
         baseUrl: import.meta.url,
@@ -120,6 +139,7 @@ export async function listArticles(): Promise<Article[]> {
       const meta = loaded.meta ?? {};
 
       return {
+        section,
         slug,
         Content: loaded.default,
         meta: {
@@ -137,8 +157,15 @@ export async function listArticles(): Promise<Article[]> {
   return articles.sort(byOrderThenTitle);
 }
 
-export async function findArticle(slug: string): Promise<Article | null> {
+export async function findArticle(
+  section: string,
+  slug: string,
+): Promise<Article | null> {
   const articles = await listArticles();
 
-  return articles.find((article) => article.slug === slug) ?? null;
+  return (
+    articles.find(
+      (article) => article.section === section && article.slug === slug,
+    ) ?? null
+  );
 }

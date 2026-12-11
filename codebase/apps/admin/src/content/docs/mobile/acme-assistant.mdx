@@ -1,0 +1,74 @@
+export const meta = {
+  title: "Acme Assistant",
+  summary:
+    "The chat assistant inside the app: what it answers, how it fills the cart, and the limits it never crosses.",
+  order: 4,
+};
+
+## What it is
+
+The Acme Assistant is an AI chat inside the client's app. It is not in the admin
+panel, and it is not a person or a WhatsApp chat. It is available at any hour.
+
+The client opens it with the sparkle button in the corner of any tab, or from
+the assistant card on Shop. It fills the screen, and closing it never loses the
+cart.
+
+It only knows that client's own records: their approved products and prices,
+their addresses, their orders and their account details. That is why it is only
+as good as what you keep in the admin panel.
+
+## What it does
+
+| The client asks | The assistant |
+| --- | --- |
+| A product question, such as "What's my price for chicken breast?" | Shows the product from their approved list, with packing and their price |
+| To build an order, such as "Add 5 cartons of whole chicken" | Puts the items in the cart and shows what it added |
+| To repeat an order, such as "Reorder my last order" | Rebuilds it at today's range and prices, and says what can no longer be ordered |
+| About an order, such as "Where is my last order?" | Shows its status, the SO number once you have entered it, and any reduction you made |
+| About their account | Shows their delivery addresses, payment terms and account manager's name |
+
+"My usual" means the items in at least two of the client's last five orders, at
+the most recent quantity.
+
+## How it fills the cart
+
+The assistant fills the same cart the Cart screen shows, under the same rules.
+
+- **It adds, and never takes away.** It can add items and raise quantities. To
+  lower a quantity or remove a line, the client uses the Cart screen.
+- **It applies minimum quantities.** If the client asks for fewer than the
+  minimum, it adds the minimum and says so.
+- **It states any shortfall.** Below the minimum order value, it says how much
+  more is needed. It never picks products to close the gap.
+- **It never places an order.** Its **Review and place order** button closes
+  the chat onto the Cart screen, where the client chooses the address and taps
+  **Place order** themselves.
+
+## What it never does
+
+- Make up a product or a price. Every price, quantity, total, status and SO
+  number it shows comes from airlock's own records, never from the AI.
+- Mention a product outside the client's approved list, or anything about
+  another client.
+- Change a price or offer a discount. It refers the client to their account
+  manager.
+- Change, undo or explain a reduction you made to an order. It reports what
+  changed and nothing more.
+- Give an invoice number, or a phone number for an account manager. airlock
+  holds none for account managers. For contact details it points to the app's
+  **Contact Acme** screen.
+- Talk about anything other than the client's Acme products, orders and account.
+
+## Limits
+
+Each client business can send 100 messages a day, counted on Dubai time. After
+that the assistant says so and points to **Contact Acme** until the next day.
+
+A conversation lasts until the app is closed. Opening and closing the chat
+carries on where it left off. Fully closing the app, or signing out, starts a
+new one.
+
+> When a client says the assistant told them something wrong, check the record
+> it read from first: the approved product list, the account manager and
+> payment terms on **Details**, or the order's SO number.

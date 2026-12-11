@@ -57,7 +57,7 @@ describe("the top bar heading", () => {
   });
 
   it("is in the markup on the first render, before any navigation", () => {
-    pathname = "/docs/user-management";
+    pathname = "/docs/mobile/getting-started";
     render(<TopBar {...props} />);
 
     expect(heading()).toBe("Docs");

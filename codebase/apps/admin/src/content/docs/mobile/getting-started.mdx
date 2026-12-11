@@ -1,0 +1,80 @@
+export const meta = {
+  title: "Getting started",
+  summary:
+    "How a client gets into the app: the welcome email, signing in with an emailed code, and what to check when a code never arrives.",
+  order: 1,
+};
+
+## Before a client can sign in
+
+A client cannot sign themselves up. The app has no sign-up button, and the
+sign-in screen says so: "Accounts are created by Acme. Contact your account
+manager."
+
+So the first step is always yours. Create the client in **Clients**, then send
+the welcome email at the end, or later from the client's **Details** tab. The
+email invites them to download airlock and sign in with the address you
+entered. It contains no password, because clients have none.
+
+A client is a business, not a person. Everyone at that business signs in with
+the same email, and any number of phones can be signed in to it at once. They
+all see the same orders, cart rules and favourites.
+
+## Signing in
+
+Signing in takes two screens.
+
+1. **Work email.** The client types the email on their account and taps
+   **Send code**.
+2. **Check your email.** A six-digit code arrives by email. They type it in, or
+   paste it, and the app signs them in as soon as the sixth digit is entered.
+
+The code lasts 10 minutes. If it has not arrived, **Resend code** becomes
+available after 30 seconds. **Use a different email** takes them back a step.
+
+| What the client sees | What it means |
+| --- | --- |
+| That code isn't right. Try again. | A typing mistake. They can try again |
+| Please request a new code. | Five wrong tries. The code no longer works, so they need to tap **Resend code** |
+| This code has expired. We've sent you a new one. | More than 10 minutes passed. A fresh code is already on its way |
+| Your session has ended. Sign in again. | They were signed out, see below |
+
+## Staying signed in
+
+Once in, a client stays signed in on that phone. They only see the sign-in
+screen again if they sign out, or if the app goes unused on that phone for 90
+days.
+
+Signing out is on the **Account** tab. The app asks first, because getting back
+in needs a new emailed code.
+
+## Notifications
+
+Right after the first sign-in, the phone asks whether airlock may send
+notifications. If the client allows it, they are told each time an order moves
+on. See "Tracking orders" for the messages they receive.
+
+If they refuse, the app never asks again. They can switch notifications on
+later in their phone's settings, and nothing else about the app changes
+either way.
+
+## When a code never arrives
+
+> For privacy, the app always says a code was sent, whether or not the email
+> belongs to an account. So "I never got the code" usually means the address
+> is not one airlock will send to.
+
+Work through these in order:
+
+1. Check the email on the client's **Details** tab, letter by letter, against
+   what they are typing.
+2. Check the client is **active**. An inactive client is treated as no account
+   at all, so no code is sent.
+3. Ask them to look in their spam or junk folder, then tap **Resend code**.
+
+## A demo build
+
+If the sign-in screen shows the line **Demo build · data is bundled, orders are
+not sent**, the client has a test copy of the app. It accepts any six digits,
+shows sample products and lets them place an order, but nothing reaches Acme.
+They need the real app before any order they place will appear in **Orders**.

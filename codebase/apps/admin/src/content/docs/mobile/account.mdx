@@ -1,0 +1,59 @@
+export const meta = {
+  title: "Account",
+  summary:
+    "The client's profile, their read-only delivery addresses, how they contact Acme, and signing out.",
+  order: 5,
+};
+
+## My Profile
+
+The **Account** tab opens on **My Profile**. At the top is the client's company
+name, client code and sign-in email, exactly as on their **Details** tab. The
+client cannot edit any of it in the app. If something is wrong, they will ask
+you to change it.
+
+Below that are three rows:
+
+| Row | Where it goes |
+| --- | --- |
+| Delivery addresses | A read-only list of the client's addresses |
+| Order history | The Orders tab |
+| Contact Acme | Acme's phone, WhatsApp, email, working hours and office |
+
+## Your account
+
+A **Your account** card shows three figures from the client's record:
+
+| Shows | Comes from |
+| --- | --- |
+| Credit limit | The client's credit limit, or **Not set** if there is none |
+| Payment terms | Their payment terms, left out if blank |
+| Account manager | The Acme person who looks after them, left out if blank |
+
+Under them the app says: "Orders from accounts that are over their limit or
+past due won't be processed." That is a statement of how Acme works. The app
+itself never stops a client ordering because of their credit limit; that
+decision stays with Acme.
+
+## Delivery addresses
+
+The list shows every delivery address on the client's **Addresses** tab, with
+the note "Managed by Acme. To add or change an address, please contact us."
+
+A client cannot add, edit or remove an address in the app. Only an
+Administrator can, on the client's **Addresses** tab in the admin panel.
+
+## Contact Acme
+
+**Contact Acme** offers **Call us**, **WhatsApp** and **Email**, each of which
+opens the phone's own app, plus Acme's **Working hours** and **Office** address.
+
+> These details are built into the app, not read from the admin panel. If Acme's
+> phone number, WhatsApp number, email or hours change, the app needs an update
+> before clients see the new ones.
+
+## Signing out
+
+**Sign out** is at the bottom of the tab. The app asks "Sign out?" first,
+because getting back in needs a new code emailed to the client. Signing out
+also starts a fresh Acme Assistant conversation next time.

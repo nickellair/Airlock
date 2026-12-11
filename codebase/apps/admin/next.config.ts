@@ -35,6 +35,31 @@ const nextConfig: NextConfig = {
     agentUpgrade: "security",
   },
   partialPrefetching: true,
+  /*
+   * The Docs split into two guides on 11 Dec 2026, and the four articles that
+   * existed before it moved under /docs/admin. These keep links and bookmarks
+   * to the old addresses working. The list is closed on purpose: an article
+   * added since never had an old address, and a pattern matching any slug
+   * would also catch /docs/admin and /docs/mobile themselves.
+   *
+   * The two bare section paths have no page of their own, so they go to the
+   * index, where both guides are listed.
+   */
+  redirects() {
+    return [
+      {
+        source:
+          "/docs/:slug(user-management|client-management|product-management|order-management)",
+        destination: "/docs/admin/:slug",
+        permanent: true,
+      },
+      {
+        source: "/docs/:section(admin|mobile)",
+        destination: "/docs",
+        permanent: false,
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

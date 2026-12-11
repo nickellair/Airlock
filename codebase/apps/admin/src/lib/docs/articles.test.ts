@@ -4,9 +4,10 @@ import { compile, run } from "@mdx-js/mdx";
 import remarkGfm from "remark-gfm";
 import * as runtime from "react/jsx-runtime";
 import { describe, expect, it } from "vitest";
+import { DOCS_SECTIONS } from "./sections";
 
 /**
- * The contract every article in `src/content/docs` has to keep.
+ * The contract every article in `src/content/docs/<section>` has to keep.
  *
  * Adding an article is dropping a file in a folder, which is the feature and
  * also the risk. Nothing stops somebody dropping in a file that does not
@@ -22,10 +23,18 @@ import { describe, expect, it } from "vitest";
 
 const DOCS_DIR = path.join(import.meta.dirname, "../../content/docs");
 
-async function articleFiles(): Promise<string[]> {
-  const files = await fs.readdir(DOCS_DIR);
+/** Paths relative to DOCS_DIR, such as `admin/user-management.mdx`. */
+async function articleFiles(section?: string): Promise<string[]> {
+  const sections = section ? [section] : DOCS_SECTIONS.map(({ id }) => id);
+  const files = await Promise.all(
+    sections.map(async (id) =>
+      (await fs.readdir(path.join(DOCS_DIR, id)))
+        .filter((file) => file.endsWith(".mdx"))
+        .map((file) => `${id}/${file}`),
+    ),
+  );
 
-  return files.filter((file) => file.endsWith(".mdx")).sort();
+  return files.flat().sort();
 }
 
 async function metaOf(file: string): Promise<Record<string, unknown>> {
@@ -66,8 +75,27 @@ describe("markdown features the articles rely on", () => {
 });
 
 describe("the docs folder", () => {
-  it("has articles in it", async () => {
-    expect((await articleFiles()).length).toBeGreaterThan(0);
+  it("has articles in every section", async () => {
+    for (const { id } of DOCS_SECTIONS) {
+      expect((await articleFiles(id)).length, `${id} has no articles`).toBeGreaterThan(0);
+    }
+  });
+
+  /**
+   * The loader reads only the folders sections.ts names. A file left at the
+   * top level, or a folder nobody added to that list, would be written,
+   * reviewed and then never shown, with nothing saying why.
+   */
+  it("has nothing outside a known section", async () => {
+    const known = new Set<string>(DOCS_SECTIONS.map(({ id }) => id));
+    const entries = await fs.readdir(DOCS_DIR, { withFileTypes: true });
+
+    for (const entry of entries) {
+      expect(
+        entry.isDirectory() && known.has(entry.name),
+        `${entry.name} is not a section folder listed in sections.ts`,
+      ).toBe(true);
+    }
   });
 
   it("compiles every article and finds a title and a summary", async () => {
@@ -84,24 +112,30 @@ describe("the docs folder", () => {
     }
   });
 
-  it("gives every article its own slug", async () => {
-    const slugs = (await articleFiles()).map((file) => file.replace(/\.mdx$/, ""));
+  /**
+   * The index and the contents rail read in `order` then title, one guide at
+   * a time, so an order only has to be unique within its guide. A duplicate
+   * is not wrong, but it is usually a copy-paste nobody meant.
+   */
+  it("does not give two articles in one guide the same order", async () => {
+    for (const { id } of DOCS_SECTIONS) {
+      const orders: number[] = [];
 
-    expect(new Set(slugs).size).toBe(slugs.length);
+      for (const file of await articleFiles(id)) {
+        const { order } = await metaOf(file);
+        if (typeof order === "number") orders.push(order);
+      }
+
+      expect(new Set(orders).size, `${id} repeats an order`).toBe(orders.length);
+    }
   });
 
-  /**
-   * The index and the contents rail read in `order` then title. A duplicate
-   * order is not wrong, but it is usually a copy-paste nobody meant.
-   */
-  it("does not give two articles the same order", async () => {
-    const orders: number[] = [];
-
+  /** The house style forbids the em dash everywhere, docs included. */
+  it("contains no em dash", async () => {
     for (const file of await articleFiles()) {
-      const { order } = await metaOf(file);
-      if (typeof order === "number") orders.push(order);
-    }
+      const source = await fs.readFile(path.join(DOCS_DIR, file), "utf8");
 
-    expect(new Set(orders).size).toBe(orders.length);
+      expect(source.includes("\u2014"), `${file} contains an em dash`).toBe(false);
+    }
   });
 });

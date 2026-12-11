@@ -1,0 +1,94 @@
+export const meta = {
+  title: "Shopping and placing an order",
+  summary:
+    "The Shop and Favourites tabs, the cart, choosing a delivery address and placing an order, as the client sees them.",
+  order: 2,
+};
+
+## The five tabs
+
+Along the bottom of the app are **Shop**, **Favourites**, **Cart**,
+**Orders** and **Account**. The Cart tab carries a badge with the number of
+items in it. The sparkle button in the top corner of each tab opens the Acme
+Assistant, which has its own article.
+
+## Shop
+
+Shop is the client's own catalogue. It lists only the products on their
+**Approved products** tab, at the prices you set there. Nothing else exists as
+far as they are concerned: they cannot search for it, see it or ask for it.
+
+From top to bottom, Shop shows:
+
+- the client's name and the area of their first delivery address
+- a search box, which matches a product's name, code or brand as they type
+- offer cards from Acme, when there are any
+- a card that opens the Acme Assistant
+- **Shop by division**, listing only divisions the client has products in
+- **Shop by category**, with a picture tile for each category
+
+Each product row shows a photo, the name, the code and packing, and the
+client's price per unit. If you set a minimum order quantity, the row says
+**Min** with the number, and the first tap on **+ ADD** adds that many at once.
+After that, **+ ADD** turns into a stepper for changing the quantity.
+
+A search with no results says so and suggests asking the Acme Assistant or the
+account manager. A product missing from Shop is almost always a product
+missing from the client's approved list.
+
+## Favourites
+
+A heart on each product's photo saves it to the **Favourites** tab, which lists
+saved products A to Z with the same **+ ADD** buttons as Shop.
+
+Favourites belong to the client account, not the phone. Everyone signed in as
+that client shares one list.
+
+If a product leaves the client's approved list, it disappears from Favourites
+too. It is kept, though, and comes back if you approve it again.
+
+## The cart
+
+Once anything is in the cart, a bar floats above the tabs showing the running
+total and **View cart**.
+
+**My Cart** has three parts:
+
+| Part | What it shows |
+| --- | --- |
+| Deliver to | The chosen delivery address. Tap to change it |
+| Order items | Each product with a quantity stepper, the line total and a remove button |
+| Payment summary | Subtotal, VAT at 5% and the **Estimated total** |
+
+Prices in the cart cannot be edited. There is no payment step: under the button
+the app says "No payment now. Acme will confirm your order."
+
+> The cart is held only while the app is open. If the client fully closes the
+> app, the cart starts empty next time. Orders already placed are never
+> affected.
+
+## Choosing a delivery address
+
+A client with one delivery address has it chosen for them. A client with
+several sees **Select delivery address** and must pick one before ordering.
+
+The address screen lists the client's addresses to choose from, then
+**Confirm delivery address**. The client cannot add or edit an address. The
+screen tells them to contact their Acme account manager for a new one. Only an
+Administrator can change addresses, on the client's **Addresses** tab.
+
+## Placing the order
+
+**Place order** stays disabled until two things are true:
+
+- **An address is chosen.** Until then the button reads **Select address**.
+- **The cart reaches the minimum order value**, AED 300 before VAT. Below it,
+  the cart shows how much more is needed, for example "Add AED 64.00 more to
+  place your order".
+
+When the client taps **Place order**, the order arrives in your **Orders** list
+as **Placed**. The client sees **Order placed** with a large reference such as
+**AC-841205**. It is made to be read out over the phone, so ask for it when a
+client calls about an order.
+
+From there, **View my orders** takes them to the Orders tab.

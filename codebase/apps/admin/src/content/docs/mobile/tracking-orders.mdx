@@ -1,0 +1,70 @@
+export const meta = {
+  title: "Tracking orders",
+  summary:
+    "What the client sees after placing an order: the Orders tab, the three statuses, the SO number, notifications, and the notice when Acme reduces an order.",
+  order: 3,
+};
+
+## The Orders tab
+
+**My Orders** lists every order the client has placed, newest first. Each card
+shows the reference, the status, the date, the items, the delivery address and
+the estimated total. Pulling the list down refreshes it.
+
+Tapping a card opens the order, with these parts:
+
+| Part | What it shows |
+| --- | --- |
+| Progress | The three statuses, ticked off as Acme moves the order on |
+| Acme reference | The **Sales order** number, once Acme has entered it |
+| Delivery address | The address as it was when the order was placed |
+| Items | Every line, with quantity, price and line total |
+| Payment summary | Subtotal, VAT and the estimated total |
+
+## What each of your steps looks like to them
+
+Everything you do to an order in the admin panel shows in the app straight
+away. There is nothing to send or publish.
+
+| You, in the admin panel | The client's status | Notification on their phone |
+| --- | --- | --- |
+| Nothing yet | Placed · waiting for Acme | **Order received.** We have your order AC-841205. Acme will confirm it shortly. |
+| **Acknowledge order**, entering the SO number | Acknowledged | **Order confirmed.** Acme has confirmed your order AC-841205. |
+| Acknowledge, having reduced the order | Acknowledged | **Your order changed.** Acme changed your order AC-841205. Tap to see what is different. |
+| **Mark as delivered** | Delivered | **Delivered.** Your order AC-841205 has been delivered. |
+
+Tapping a notification opens that order. Every phone signed in to the client's
+account gets the notification, not only the phone that placed the order.
+
+## Which numbers the client sees
+
+The client sees two numbers:
+
+- the order **reference**, such as AC-841205, from the moment they place it
+- the **SO number**, such as AC-G-LSO/00012, once you acknowledge the order
+
+The **invoice number** you type when marking an order delivered is for Acme only.
+It never appears in the app, in a notification or in the assistant. If a client
+asks for it, it has to come from you.
+
+## When Acme reduces an order
+
+If you lower a quantity or take a line off while acknowledging, the client is
+told in three ways:
+
+1. **A full-screen notice** the next time they open the app, once on each
+   phone. It lists each changed line as ordered and supplying, then the new
+   estimated total with the old one struck through and how much less it is.
+   Below that: "Prices are unchanged. You are charged only for what Acme
+   supplies, and the invoice is the final bill." Its buttons are **View order**
+   and one to contact Acme.
+2. **A marked card** in the Orders list, saying how many items are short.
+3. **A note on the order itself**, above the progress, which stays there for
+   good.
+
+The client cannot accept, refuse or undo a change. A reduction can only ever
+lower what they owe, so it is information for them, not a question. If they
+want to discuss it, they will contact Acme.
+
+> The notice says what changed, not why. If a reason matters to the client,
+> expect a call.

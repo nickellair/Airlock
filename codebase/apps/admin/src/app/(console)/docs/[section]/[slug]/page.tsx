@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { listArticles } from "@/lib/docs/articles";
-import { DocsNav } from "../_components/docs-nav";
-import { mdxComponents } from "../_components/mdx-components";
+import { DownloadIcon } from "@/components/icons";
+import { ButtonLink } from "@/components/ui/button";
+import { DOCS_SECTIONS } from "@/lib/docs/sections";
+import { DocsNav } from "../../_components/docs-nav";
+import { mdxComponents } from "../../_components/mdx-components";
 
 /**
  * One article.
@@ -14,12 +17,19 @@ import { mdxComponents } from "../_components/mdx-components";
 export async function generateStaticParams() {
   const articles = await listArticles();
 
-  return articles.map((article) => ({ slug: article.slug }));
+  return articles.map((article) => ({
+    section: article.section,
+    slug: article.slug,
+  }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/docs/[slug]">) {
-  const { slug } = await params;
-  const article = (await listArticles()).find((entry) => entry.slug === slug);
+export async function generateMetadata({
+  params,
+}: PageProps<"/docs/[section]/[slug]">) {
+  const { section, slug } = await params;
+  const article = (await listArticles()).find(
+    (entry) => entry.section === section && entry.slug === slug,
+  );
 
   return { title: `${article?.meta.title ?? "Docs"} · airlock Admin` };
 }
@@ -32,7 +42,9 @@ export async function generateMetadata({ params }: PageProps<"/docs/[slug]">) {
  * the URL resolves, so the navigation stops being instant. It warns about
  * exactly this route if the await moves back up.
  */
-export default function ArticlePage({ params }: PageProps<"/docs/[slug]">) {
+export default function ArticlePage({
+  params,
+}: PageProps<"/docs/[section]/[slug]">) {
   return (
     <Suspense fallback={<Loading />}>
       <Article params={params} />
@@ -43,11 +55,13 @@ export default function ArticlePage({ params }: PageProps<"/docs/[slug]">) {
 async function Article({
   params,
 }: {
-  params: PageProps<"/docs/[slug]">["params"];
+  params: PageProps<"/docs/[section]/[slug]">["params"];
 }) {
-  const { slug } = await params;
+  const { section, slug } = await params;
   const articles = await listArticles();
-  const article = articles.find((entry) => entry.slug === slug);
+  const article = articles.find(
+    (entry) => entry.section === section && entry.slug === slug,
+  );
 
   /*
    * An unknown slug renders the not-found page, but under a 200 rather than a
@@ -73,12 +87,35 @@ async function Article({
   if (!article) notFound();
 
   const { Content } = article;
+  const guide = DOCS_SECTIONS.find((entry) => entry.id === article.section);
 
   return (
     <div className="flex flex-col gap-8 lg:flex-row lg:gap-10">
-      <DocsNav articles={articles} current={article.slug} />
+      <DocsNav articles={articles} current={article} />
 
       <article className="min-w-0 flex-1">
+        {/*
+          Which guide this is, above the title. Two articles can share a
+          subject across the guides (orders, say), and the eyebrow is what
+          tells a reader landing from a link which app it describes.
+        */}
+        <div className="mb-2 flex max-w-prose items-center justify-between gap-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
+            {guide?.title}
+          </p>
+          {/* Ghost, beside the guide's name: it downloads the guide, not just this article. */}
+          <ButtonLink
+            href={`/docs/${article.section}/download`}
+            variant="ghost"
+            size="sm"
+            prefetch={false}
+            download
+            aria-label={`Download the ${guide?.title ?? "guide"} as a PDF`}
+          >
+            <DownloadIcon size={14} />
+            PDF
+          </ButtonLink>
+        </div>
         <h2 className="font-display text-[28px] font-bold leading-tight text-ink">
           {article.meta.title}
         </h2>
