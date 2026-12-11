@@ -82,7 +82,6 @@ export const SCREEN_STATES: ScreenGroup[] = [
       { href: "/orders?state=loading", label: "Loading" },
       { href: "/orders/AC-841205", label: "Detail · placed" },
       { href: "/orders/AC-840992", label: "Detail · acknowledged" },
-      { href: "/orders/AC-840788", label: "Detail · dispatched" },
       { href: "/orders/AC-840701", label: "Detail · delivered" },
       { href: "/orders/AC-000000", label: "Detail · not found" },
     ],

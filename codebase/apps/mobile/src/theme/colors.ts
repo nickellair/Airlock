@@ -111,7 +111,6 @@ export const colors = {
 export const toneColors: Record<StatusTone, { fg: string; bg: string }> = {
   warn: { fg: colors.warn, bg: colors.tint.warn },
   ok: { fg: colors.ok, bg: colors.tint.ok },
-  info: { fg: colors.info, bg: colors.tint.info },
   /**
    * The closed order: "Deep green with a tick" in the look-and-feel table, and
    * the only filled pill in the app.

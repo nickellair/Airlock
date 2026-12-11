@@ -21,6 +21,10 @@ interface Props {
  * a hardcoded list: divisionSchema became free text precisely so Acme can add
  * one without a deploy, and the spec independently says to show "only the
  * divisions the client has products in".
+ *
+ * Each card is as wide as its name, not a share of the row. With Acme Pantry gone
+ * a client often has a single division, and a card stretched across the
+ * screen read as a banner rather than a filter.
  */
 export function DivisionCard({ name, count, selected = false, onPress }: Props) {
   return (
@@ -51,7 +55,7 @@ export function DivisionCard({ name, count, selected = false, onPress }: Props) 
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1 },
+  wrap: { flexShrink: 1 },
   card: { paddingHorizontal: space.md, paddingVertical: 11, gap: 2 },
   cardOn: { backgroundColor: colors.green, borderColor: colors.green },
 });

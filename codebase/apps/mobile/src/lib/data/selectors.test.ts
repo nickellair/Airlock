@@ -3,6 +3,7 @@ import {
   MOV_FILS,
   meetsMinimumOrderValue,
   orderTotals,
+  SO_NUMBER_PATTERN,
   shortfallToMinimumFils,
 } from "@app/contracts";
 import { formatAed } from "../format";
@@ -165,12 +166,12 @@ describe("grouping", () => {
 });
 
 describe("the order fixtures", () => {
-  it("covers all four statuses, so the timeline is reviewable", () => {
+  it("covers every status, so the timeline is reviewable", () => {
     // Coverage, not a sequence. The point is that no step of the timeline is
     // unreachable in dev mode; asserting the exact list made adding a fixture
     // for any other reviewable state fail this for no reason.
     expect(new Set(ORDERS.map((o) => o.status))).toEqual(
-      new Set(["placed", "acknowledged", "dispatched", "delivered"]),
+      new Set(["placed", "acknowledged", "delivered"]),
     );
   });
 
@@ -213,7 +214,7 @@ describe("the order fixtures", () => {
   it("records a history entry for each step reached", () => {
     for (const order of ORDERS) {
       const expected =
-        ["placed", "acknowledged", "dispatched", "delivered"].indexOf(
+        ["placed", "acknowledged", "delivered"].indexOf(
           order.status,
         ) + 1;
       expect(order.history).toHaveLength(expected);
@@ -223,7 +224,7 @@ describe("the order fixtures", () => {
   it("carries an SO number from acknowledgement onwards, and never before", () => {
     for (const order of ORDERS) {
       if (order.status === "placed") expect(order.soNumber).toBeUndefined();
-      else expect(order.soNumber).toMatch(/^SO-\d{5}$/);
+      else expect(order.soNumber).toMatch(SO_NUMBER_PATTERN);
     }
   });
 });

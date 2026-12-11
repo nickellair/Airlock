@@ -452,7 +452,12 @@ const styles = StyleSheet.create({
     paddingTop: space.md,
     paddingBottom: space.xs,
   },
-  divisionRow: { flexDirection: "row", gap: space.sm, paddingHorizontal: space.screen },
+  divisionRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: space.sm,
+    paddingHorizontal: space.screen,
+  },
   rail: { paddingHorizontal: space.screen, gap: space.md },
   resultsHead: {
     flexDirection: "row",

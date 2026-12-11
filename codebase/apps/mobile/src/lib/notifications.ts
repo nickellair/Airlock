@@ -91,7 +91,7 @@ async function register(): Promise<void> {
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync(ORDER_CHANNEL_ID, {
       name: "Order updates",
-      description: "When Acme confirms, changes, dispatches or delivers an order.",
+      description: "When Acme confirms, changes or delivers an order.",
       importance: AndroidImportance.HIGH,
     });
   }

@@ -31,8 +31,8 @@ import { productImage } from "@/lib/media";
  * it comes to.
  *
  * SO number only, and only once it exists. Picklists were removed from the
- * product (9 Sep 2026 D6); the shipment and invoice numbers Acme types later are
- * Acme-internal and the customer API never sends them (27 Nov 2026 D4).
+ * product (9 Sep 2026 D6); the invoice number Acme types later is Acme-internal
+ * and the customer API never sends it (27 Nov 2026 D4).
  */
 export default function OrderDetail() {
   const { reference } = useLocalSearchParams<{ reference: string }>();

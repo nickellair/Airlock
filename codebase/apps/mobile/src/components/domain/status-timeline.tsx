@@ -10,7 +10,7 @@ import { colors, radii, space } from "@/theme";
 import { formatDateTime } from "@/lib/format";
 
 /**
- * The order's journey, all four steps, ticked off with a date and time.
+ * The order's journey, every step, ticked off with a date and time.
  *
  * DERIVED FROM ORDER_STATUS_FLOW, never a local list of four names. The
  * contract's own comment says consumers should "read the flow from their own
@@ -65,9 +65,11 @@ export function StatusTimeline({ order }: { order: Order }) {
               >
                 {current ? step.clientLabel : step.label}
               </Text>
-              <Text variant="micro" color={colors.muted}>
-                {event ? formatDateTime(event.at) : "·"}
-              </Text>
+              {event ? (
+                <Text variant="micro" color={colors.muted}>
+                  {formatDateTime(event.at)}
+                </Text>
+              ) : null}
             </View>
           </View>
         );
