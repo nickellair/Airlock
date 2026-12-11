@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { addressSchema } from "./address.js";
-import { orderReferenceSchema, soNumberSchema } from "./ids.js";
+import { orderReferenceSchema, storedSoNumberSchema } from "./ids.js";
 import { filsSchema, orderTotalsSchema } from "./money.js";
 import { orderStatusSchema } from "./order.js";
 import { orderRevisionSchema } from "./order-revision.js";
@@ -102,7 +102,7 @@ export const assistantOrderSchema = z.object({
   status: orderStatusSchema,
   placedAt: z.iso.datetime(),
   addressLabel: z.string(),
-  soNumber: soNumberSchema.optional(),
+  soNumber: storedSoNumberSchema.optional(),
   lines: z.array(
     z.object({
       name: z.string().min(1),

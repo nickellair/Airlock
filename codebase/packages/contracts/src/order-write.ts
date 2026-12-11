@@ -1,9 +1,5 @@
 import { z } from "zod";
-import {
-  invoiceNumberSchema,
-  shipmentNumberSchema,
-  soNumberSchema,
-} from "./ids.js";
+import { invoiceNumberSchema, soNumberSchema } from "./ids.js";
 import { reviseOrderSchema } from "./order-revision.js";
 
 /**
@@ -19,7 +15,7 @@ import { reviseOrderSchema } from "./order-revision.js";
  * because a price arriving from a device is a price a device can change.
  */
 /**
- * The three numbers Acme types, each optional here because which one a step
+ * The numbers Acme types, each optional here because which one a step
  * needs is the step's business (see REFERENCE_NUMBERS in order-status.ts).
  * The service requires the one its step asks for and ignores the rest.
  */
@@ -30,8 +26,6 @@ const referenceNumberFields = {
    * allow a correction.
    */
   soNumber: soNumberSchema.optional(),
-  /** Typed when dispatching (27 Nov 2026 D1). */
-  shipmentNumber: shipmentNumberSchema.optional(),
   /** Typed when delivering (27 Nov 2026 D2). */
   invoiceNumber: invoiceNumberSchema.optional(),
 };

@@ -13,7 +13,8 @@ import type { OrderStatus } from "./order.js";
  */
 
 /**
- * Which step a notification announces.
+ * Which step a notification announces. There was a `dispatched` kind, "On its
+ * way", until the Dispatched step was removed (decision log, 10 Dec 2026 D4).
  *
  * `revised` is an acknowledgement that carried a revision. It replaces the
  * `acknowledged` notification for that step rather than adding a second one,
@@ -23,7 +24,6 @@ export const orderNotificationKindSchema = z.enum([
   "placed",
   "acknowledged",
   "revised",
-  "dispatched",
   "delivered",
 ]);
 export type OrderNotificationKind = z.infer<typeof orderNotificationKindSchema>;
@@ -39,7 +39,6 @@ export function notificationForStatus(
   revised: boolean,
 ): OrderNotificationKind | null {
   if (status === "acknowledged") return revised ? "revised" : "acknowledged";
-  if (status === "dispatched") return "dispatched";
   if (status === "delivered") return "delivered";
   return null;
 }
@@ -73,11 +72,6 @@ export function notificationText(
       return {
         title: "Your order changed",
         body: `Acme changed your order ${reference}. Tap to see what is different.`,
-      };
-    case "dispatched":
-      return {
-        title: "On its way",
-        body: `Your order ${reference} is on its way.`,
       };
     case "delivered":
       return {

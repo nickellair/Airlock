@@ -30,17 +30,21 @@ describe("order status flow", () => {
     expect(ORDER_STATUS_FLOW.map((step) => step.label)).toEqual([
       "Placed",
       "Acknowledged",
-      "Dispatched",
       "Delivered",
     ]);
   });
 
   it("asks for one reference number at each step after Placed", () => {
     expect(nextStep("placed")?.asks).toEqual(["soNumber"]);
-    // 27 Nov 2026 D1 and D2: a shipment number to dispatch, an invoice number
-    // to deliver. Picklists stay gone (9 Sep 2026 D6).
-    expect(nextStep("acknowledged")?.asks).toEqual(["shipmentNumber"]);
-    expect(nextStep("dispatched")?.asks).toEqual(["invoiceNumber"]);
+    // 27 Nov 2026 D2: an invoice number to deliver. Picklists stay gone
+    // (9 Sep 2026 D6), and the shipment number went with Dispatched
+    // (10 Dec 2026 D2).
+    expect(nextStep("acknowledged")?.asks).toEqual(["invoiceNumber"]);
+  });
+
+  it("knows no shipment number, which was removed with Dispatched", () => {
+    expect(Object.keys(REFERENCE_NUMBERS)).toEqual(["soNumber", "invoiceNumber"]);
+    expect(orderEventKindSchema.safeParse("shipmentNumber").success).toBe(false);
   });
 
   it("describes every number a step can ask for", () => {
@@ -60,17 +64,15 @@ describe("order status flow", () => {
 
   it("knows which status fills each number, and when it has been reached", () => {
     expect(statusSetBy("soNumber")).toBe("acknowledged");
-    expect(statusSetBy("shipmentNumber")).toBe("dispatched");
     expect(statusSetBy("invoiceNumber")).toBe("delivered");
-    expect(hasReached("dispatched", "acknowledged")).toBe(true);
-    expect(hasReached("dispatched", "dispatched")).toBe(true);
+    expect(hasReached("delivered", "acknowledged")).toBe(true);
+    expect(hasReached("acknowledged", "acknowledged")).toBe(true);
     expect(hasReached("placed", "acknowledged")).toBe(false);
   });
 
   it("advances one step at a time and stops at delivered", () => {
     expect(statusAfter("placed")).toBe("acknowledged");
-    expect(statusAfter("acknowledged")).toBe("dispatched");
-    expect(statusAfter("dispatched")).toBe("delivered");
+    expect(statusAfter("acknowledged")).toBe("delivered");
     expect(statusAfter("delivered")).toBeNull();
     expect(nextStep("delivered")).toBeNull();
   });
@@ -83,11 +85,7 @@ describe("order status flow", () => {
   it("derives the awaiting-action list rather than hardcoding it", () => {
     // The sidebar badge and dashboard card read this. Derived from the flow so
     // D7 cannot leave a stale literal behind.
-    expect(STATUSES_AWAITING_ACTION).toEqual([
-      "placed",
-      "acknowledged",
-      "dispatched",
-    ]);
+    expect(STATUSES_AWAITING_ACTION).toEqual(["placed", "acknowledged"]);
     expect(STATUSES_AWAITING_ACTION).not.toContain("delivered");
   });
 

@@ -6,9 +6,9 @@ import { productCodeSchema } from "./ids.js";
  * Products are grouped Division -> Category -> Product, and that order is the
  * order clients see in the app.
  *
- * Free text, like `category` beside it, and for the same reason: the division
- * list is a product decision still in flux — D1 proposes dropping Acme Pantry —
- * and Acme adds one without waiting for a deploy. It was an enum of three until
+ * Free text, like `category` beside it, and for the same reason: Acme adds a
+ * division without waiting for a deploy, and has removed one (Acme Pantry, folded
+ * into Acme Gourmet on 11 Dec 2026) without one either. It was an enum of three until
  * 26 Oct 2026; nothing but this schema ever enforced that, because the column
  * is text and the list filter already took any string.
  *
@@ -45,8 +45,7 @@ export const productSchema = z.object({
   /**
    * The brand, e.g. "Pantry". Required by the customer app's search, which
    * matches "name, code or brand" — the wiki's product field table omits it,
-   * which is a gap rather than an intention. Decision D1 also assumes Pantry
-   * survives as a brand once it stops being a division.
+   * which is a gap rather than an intention.
    */
   brand: z.string().default(""),
   division: divisionSchema,

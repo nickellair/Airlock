@@ -5,25 +5,19 @@ import {
   clientCodeSchema,
   invoiceNumberSchema,
   orderReferenceSchema,
-  shipmentNumberSchema,
-  soNumberSchema,
+  storedSoNumberSchema,
 } from "./ids.js";
 import { orderRevisionSchema } from "./order-revision.js";
 
 /**
  * Order lifecycle, in the wording the wiki uses (wiki/product/02-core-concepts).
- * These four names are used everywhere — admin panel, customer app, emails.
+ * These three names are used everywhere: admin panel, customer app, emails.
  *
- * Decision D7 proposed collapsing this to just Placed and Delivered and was
- * settled the other way: all four stay. Consumers should still read the flow
- * from order-status.ts rather than branching on these values directly.
+ * There were four until Acme dropped Dispatched (decision log, 10 Dec 2026 D1).
+ * Consumers should read the flow from order-status.ts rather than branching on
+ * these values directly, which is what made removing one a contained change.
  */
-export const orderStatusSchema = z.enum([
-  "placed",
-  "acknowledged",
-  "dispatched",
-  "delivered",
-]);
+export const orderStatusSchema = z.enum(["placed", "acknowledged", "delivered"]);
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
 
 /**
@@ -94,7 +88,6 @@ export const orderEventKindSchema = z
     // One per reference number, written when it is corrected rather than
     // typed as part of a step. The names are the REFERENCE_NUMBER_KEYS.
     "soNumber",
-    "shipmentNumber",
     "invoiceNumber",
     "revised",
   ])
@@ -148,13 +141,12 @@ export const orderSchema = z.object({
   lines: z.array(orderLineSchema).min(1),
   placedAt: z.iso.datetime(),
   /** Set by Acme when the order is acknowledged. The one number clients see. */
-  soNumber: soNumberSchema.optional(),
+  soNumber: storedSoNumberSchema.optional(),
   /**
-   * Set by Acme when dispatching and delivering. Acme-internal: the customer API
-   * never fills them in (27 Nov 2026 D4), so on the client's side of the
-   * contract they are always absent.
+   * Set by Acme when delivering. Acme-internal: the customer API never fills it
+   * in (27 Nov 2026 D4), so on the client's side of the contract it is always
+   * absent.
    */
-  shipmentNumber: shipmentNumberSchema.optional(),
   invoiceNumber: invoiceNumberSchema.optional(),
   history: z.array(orderEventSchema).default([]),
 });

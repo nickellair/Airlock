@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   invoiceNumberSchema,
   orderReferenceSchema,
-  shipmentNumberSchema,
   soNumberSchema,
+  storedSoNumberSchema,
 } from "./ids.js";
 import { orderStatusSchema } from "./order.js";
 import { setReferenceNumbersSchema } from "./order-write.js";
@@ -18,20 +18,34 @@ describe("order contract", () => {
     expect(() => orderReferenceSchema.parse("841205")).toThrow();
   });
 
-  it("knows the four statuses the wiki defines", () => {
-    expect(orderStatusSchema.options).toHaveLength(4);
+  it("knows the three statuses Acme settled on (10 Dec 2026 D1)", () => {
+    expect(orderStatusSchema.options).toEqual(["placed", "acknowledged", "delivered"]);
   });
 
-  it("accepts a well-formed SO number", () => {
-    expect(soNumberSchema.parse("SO-55021")).toBe("SO-55021");
-    expect(() => soNumberSchema.parse("55021")).toThrow();
+  it("takes SO numbers in Acme Gourmet's format only (10 Dec 2026 D1)", () => {
+    for (const good of ["AC-G-LSO/00012", "AC-G-ESO/00018", "AC-G-LSO/000012", "AC-G-LSO/7"]) {
+      expect(soNumberSchema.parse(good)).toBe(good);
+    }
+    for (const bad of [
+      "SO-55021",
+      "AC-G-LSO/",
+      "AC-G-LSO/12A",
+      "AC-ALR-LSO/00758",
+      "AC-G-XSO/00012",
+      "ac-g-lso/00012",
+      " AC-G-LSO/00012",
+    ]) {
+      expect(soNumberSchema.safeParse(bad).success).toBe(false);
+    }
   });
 
-  it("takes shipment and invoice numbers as digits only", () => {
-    expect(shipmentNumberSchema.parse("1042233")).toBe("1042233");
+  it("still reads an order holding an SO number in the old format (10 Dec 2026 D2)", () => {
+    expect(storedSoNumberSchema.parse("SO-55021")).toBe("SO-55021");
+  });
+
+  it("takes invoice numbers as digits only", () => {
     expect(invoiceNumberSchema.parse("2026118804")).toBe("2026118804");
-    for (const bad of ["", "SH-1", "12 34", "1".repeat(21)]) {
-      expect(shipmentNumberSchema.safeParse(bad).success).toBe(false);
+    for (const bad of ["", "IN-1", "12 34", "1".repeat(21)]) {
       expect(invoiceNumberSchema.safeParse(bad).success).toBe(false);
     }
   });

@@ -1,30 +1,30 @@
 import type { z } from "zod";
-import {
-  invoiceNumberSchema,
-  shipmentNumberSchema,
-  soNumberSchema,
-} from "./ids.js";
+import { invoiceNumberSchema, soNumberSchema } from "./ids.js";
 import type { OrderStatus } from "./order.js";
 
 /**
  * The order lifecycle: labels, colour tone, and what staff can do next.
  *
  * This lives in the contract rather than in one app because it is shared
- * vocabulary, not UI. The wiki is explicit that the four status names are used
- * "everywhere — customer app, admin panel, emails", and the API has to enforce
- * the same transitions the admin panel offers.
+ * vocabulary, not UI. The status names are used everywhere (customer app,
+ * admin panel, emails), and the API has to enforce the same transitions the
+ * admin panel offers.
  *
- * Three product decisions land here:
+ * Four product decisions land here:
  *   9 Sep D6 (agreed) removed picklist and invoice numbers, so for a while
  *       the two later steps asked for nothing.
- *   27 Nov D1 and D2 (agreed) brought invoice numbers back and added a
- *       shipment number: dispatching asks for a shipment number and
- *       delivering asks for an invoice number. Picklists stay gone. Both
- *       numbers are Acme-internal and never reach the customer app.
+ *   27 Nov D1 and D2 (agreed) brought invoice numbers back, asked for when
+ *       delivering, and added a shipment number asked for when dispatching.
+ *       Picklists stay gone. Both were Acme-internal and never reached the
+ *       customer app.
  *   8 Nov D5 (agreed) Acme had asked to collapse this to Placed and Delivered
  *       and it was settled the other way: all four stay. Acknowledging is the
  *       step at which Acme decides what it can actually supply, so it is where
  *       a revision lives.
+ *   10 Dec D1 to D3 (agreed) then removed Dispatched: Placed, Acknowledged,
+ *       Delivered. Acknowledging still asks for the SO number and is still
+ *       where a revision lives; delivering asks for the invoice number. The
+ *       shipment number was removed from the product with it.
  */
 
 /**
@@ -41,7 +41,6 @@ import type { OrderStatus } from "./order.js";
  */
 export const REFERENCE_NUMBER_KEYS = [
   "soNumber",
-  "shipmentNumber",
   "invoiceNumber",
 ] as const;
 export type ReferenceNumberKey = (typeof REFERENCE_NUMBER_KEYS)[number];
@@ -59,17 +58,10 @@ export interface ReferenceNumberField {
 export const REFERENCE_NUMBERS: Record<ReferenceNumberKey, ReferenceNumberField> = {
   soNumber: {
     label: "SO number",
-    placeholder: "SO-55021",
+    placeholder: "AC-G-LSO/00012",
     hint: "Acme's sales order number for this order.",
     schema: soNumberSchema,
     numeric: false,
-  },
-  shipmentNumber: {
-    label: "Shipment number",
-    placeholder: "1042233",
-    hint: "Acme's shipment number, digits only.",
-    schema: shipmentNumberSchema,
-    numeric: true,
   },
   invoiceNumber: {
     label: "Invoice number",
@@ -86,16 +78,16 @@ export type ReferenceNumbers = Partial<Record<ReferenceNumberKey, string>>;
 /**
  * How a status is coloured.
  *
- * Four tones for four statuses. Three could not say what the look-and-feel
- * table says, which gives Acknowledged "Green" and Delivered "Deep green with
- * a tick": both collapsed to `ok`, so the two ends of the journey arrived at
- * the pill looking identical.
+ * One tone per status. Acknowledged is "Green" and Delivered "Deep green with
+ * a tick" in the look-and-feel table, so they cannot share `ok`, or the two
+ * ends of the journey would arrive at the pill looking identical. (Dispatched
+ * was blue, `info`, until it was removed on 10 Dec 2026.)
  *
- * `done` means the order is closed, not merely going well. The three live
- * tones are soft tints; `done` inverts that, so it reads apart from `ok` by
- * weight rather than by a second shade of green.
+ * `done` means the order is closed, not merely going well. The live tones
+ * are soft tints; `done` inverts that, so it reads apart from `ok` by weight
+ * rather than by a second shade of green.
  */
-export type StatusTone = "warn" | "ok" | "info" | "done";
+export type StatusTone = "warn" | "ok" | "done";
 
 /** What staff must supply to move an order on. */
 export interface NextStep {
@@ -128,13 +120,6 @@ export const ORDER_STATUS_FLOW: readonly StatusStep[] = [
     label: "Acknowledged",
     tone: "ok",
     clientLabel: "Acknowledged",
-    next: { label: "Mark as dispatched", asks: ["shipmentNumber"] },
-  },
-  {
-    id: "dispatched",
-    label: "Dispatched",
-    tone: "info",
-    clientLabel: "Dispatched",
     next: { label: "Mark as delivered", asks: ["invoiceNumber"] },
   },
   {

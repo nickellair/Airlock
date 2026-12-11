@@ -5,9 +5,9 @@ import { z } from "zod";
  *
  * There is deliberately no picklist schema here: decision D6 of 9 Sep 2026
  * removed picklists from the product. Invoice numbers were removed by the
- * same decision and brought back on 27 Nov 2026, alongside a new shipment
- * number, as Acme-internal references typed when dispatching and delivering.
- * Neither is ever sent to the customer app.
+ * same decision and brought back on 27 Nov 2026 as an Acme-internal reference
+ * typed when delivering, never sent to the customer app. A shipment number
+ * came with it and was removed again on 10 Dec 2026 with the Dispatched step.
  */
 
 /** Created by the app when an order is placed, e.g. AC-841205. */
@@ -16,29 +16,34 @@ export const orderReferenceSchema = z
   .regex(/^AC-\d{6}$/, "Order reference must look like AC-841205");
 export type OrderReference = z.infer<typeof orderReferenceSchema>;
 
-/** Sales order number, e.g. SO-55021. */
+/**
+ * Acme Gourmet's sales order number, exactly as Acme's ERP writes it, e.g.
+ * AC-G-LSO/00012: the company (G for Gourmet), the series (ESO or LSO), a
+ * slash and the number. Acme supplied this format on 10 Dec 2026. The number
+ * has no fixed length: Acme's list shows both five and six digits.
+ *
+ * Checked where an SO number is typed or imported. Reads use
+ * `storedSoNumberSchema` instead, so an order holding a number in the older
+ * SO-55021 form keeps working everywhere it is shown.
+ */
+export const SO_NUMBER_PATTERN = /^AC-G-[EL]SO\/\d+$/;
 export const soNumberSchema = z
   .string()
-  .regex(/^SO-\d{5}$/, "SO number must look like SO-55021");
+  .regex(SO_NUMBER_PATTERN, "SO number must look like AC-G-LSO/00012");
 export type SoNumber = z.infer<typeof soNumberSchema>;
 
+/** An SO number as stored: any non-empty text, whatever format it was typed in. */
+export const storedSoNumberSchema = z.string().min(1);
+
 /**
- * Shipment and invoice numbers are digits only, as Acme asked. No prefix and
- * no fixed length, because they come out of Acme's ERP and we were told only
- * that they are numeric. Twenty digits is a ceiling, not a format.
+ * Acme's invoice number, typed when an order is delivered. Digits only, as Acme
+ * asked. No prefix and no fixed length, because it comes out of Acme's ERP and
+ * we were told only that it is numeric. Twenty digits is a ceiling, not a
+ * format.
  */
-const DIGITS_ONLY = /^\d{1,20}$/;
-
-/** Acme's shipment number, typed when an order is dispatched. */
-export const shipmentNumberSchema = z
-  .string()
-  .regex(DIGITS_ONLY, "Shipment number must be digits only");
-export type ShipmentNumber = z.infer<typeof shipmentNumberSchema>;
-
-/** Acme's invoice number, typed when an order is delivered. */
 export const invoiceNumberSchema = z
   .string()
-  .regex(DIGITS_ONLY, "Invoice number must be digits only");
+  .regex(/^\d{1,20}$/, "Invoice number must be digits only");
 export type InvoiceNumber = z.infer<typeof invoiceNumberSchema>;
 
 /**

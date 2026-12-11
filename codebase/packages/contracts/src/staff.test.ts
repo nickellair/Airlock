@@ -10,7 +10,7 @@ describe("division access", () => {
 
   it("opens only the named divisions otherwise", () => {
     expect(canAccessDivision(["Acme Gourmet"], "Acme Gourmet")).toBe(true);
-    expect(canAccessDivision(["Acme Gourmet"], "Acme Pantry")).toBe(false);
+    expect(canAccessDivision(["Acme Gourmet"], "Acme Frozen")).toBe(false);
   });
 
   it("ignores case and spacing, as product writes do", () => {

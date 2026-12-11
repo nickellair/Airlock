@@ -21,7 +21,11 @@ describe("order notifications", () => {
     expect(notificationForStatus("acknowledged", true)).toBe("revised");
     expect(notificationForStatus("acknowledged", false)).toBe("acknowledged");
     // A revision only rides on acknowledging, so it never changes the others.
-    expect(notificationForStatus("dispatched", true)).toBe("dispatched");
+    expect(notificationForStatus("delivered", true)).toBe("delivered");
+  });
+
+  it("has no notification for the removed Dispatched step", () => {
+    expect(orderNotificationKindSchema.safeParse("dispatched").success).toBe(false);
   });
 
   it("names the order in every notification", () => {

@@ -38,10 +38,10 @@ export const clientQuerySchema = listQuerySchema.extend({
 export type ClientQuery = z.infer<typeof clientQuerySchema>;
 
 /**
- * `division` is a trimmed string, not an enum of the three current divisions.
- * The schema stores it as text for the same reason: decision D1 may remove Acme
- * Pantry, and an unknown division should return nothing rather than become a
- * deploy. The admin's division tabs are built from its own decisions module.
+ * `division` is a trimmed string, not an enum of the current divisions. The
+ * schema stores it as text for the same reason: divisions come and go with
+ * the products that carry them, and an unknown division should return nothing
+ * rather than become a deploy. The admin's division tabs are built from data.
  */
 export const productQuerySchema = listQuerySchema.extend({
   division: z.string().trim().optional().catch(undefined),
