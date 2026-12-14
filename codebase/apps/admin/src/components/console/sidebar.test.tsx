@@ -11,7 +11,8 @@ const COUNTS = { awaiting: 0, clients: 0, products: 0 };
 /**
  * The Administration group is the one part of the nav that depends on who
  * is signed in: Users is a 403 for anyone without the Manage Users switch,
- * so the link goes with the switch. That decision arrives as one boolean,
+ * so the link goes with the switch. Contact details stays for everyone,
+ * read-only for all but an Administrator (decision log, 11 Dec 2026). That decision arrives as one boolean,
  * which an inverted condition or a dropped prop would silently flip for
  * every Administrator while everything else stayed green.
  */
@@ -27,11 +28,13 @@ describe("the sidebar", () => {
     expect(screen.getByRole("heading", { name: /administration/i })).toBeTruthy();
   });
 
-  it("hides the whole Administration group from everyone else", () => {
+  it("hides Users from everyone else, and keeps Contact details", () => {
     render(<Sidebar counts={COUNTS} showUsers={false} />);
 
     expect(screen.queryByRole("link", { name: /^users$/i })).toBeNull();
-    expect(screen.queryByRole("heading", { name: /administration/i })).toBeNull();
+    expect(
+      screen.getByRole("link", { name: /^contact details$/i }).getAttribute("href"),
+    ).toBe("/contact");
     // The rest of the nav is not what the switch is about.
     expect(screen.getByRole("link", { name: /^clients/i })).toBeTruthy();
   });

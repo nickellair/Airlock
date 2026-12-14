@@ -30,7 +30,7 @@ function sentTo(response: ReturnType<typeof middleware>): string | null {
 
 describe("signed out", () => {
   it("turns away every console route", () => {
-    for (const path of ["/", "/orders", "/products", "/clients", "/users", "/account"]) {
+    for (const path of ["/", "/orders", "/products", "/clients", "/users", "/contact", "/account"]) {
       expect(sentTo(visit(path))).toMatch(/^\/sign-in/);
     }
   });

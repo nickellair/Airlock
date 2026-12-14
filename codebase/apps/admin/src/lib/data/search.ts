@@ -24,6 +24,7 @@ const PAGES: SearchResult[] = [
   { group: "Pages", id: "page-clients", title: "Clients", subtitle: "Accounts and ranges", href: "/clients" },
   { group: "Pages", id: "page-products", title: "Products", subtitle: "Catalogue", href: "/products" },
   { group: "Pages", id: "page-users", title: "Users", subtitle: "Acme staff", href: "/users" },
+  { group: "Pages", id: "page-contact", title: "Contact details", subtitle: "Contact Acme in the app", href: "/contact" },
 ];
 
 const LIMIT_PER_GROUP = 5;

@@ -213,6 +213,37 @@ export const ChevronDownIcon = ({ className, size = 18 }: IconProps) => (
   </svg>
 );
 
+export const ChevronUpIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <path d="m18 15-6-6-6 6" />
+  </svg>
+);
+
+export const PhoneIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" />
+  </svg>
+);
+
+export const MailIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <rect x="2" y="4" width="20" height="16" rx="2" />
+    <path d="m22 7-10 6L2 7" />
+  </svg>
+);
+
+/**
+ * A speech bubble with a handset inside, drawn in the same stroke as the
+ * rest of the set. Recognisably WhatsApp's shape without its filled logo,
+ * which would sit oddly among outline icons.
+ */
+export const WhatsAppIcon = ({ className, size = 18 }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <path d="M3 21l1.6-4.7A9 9 0 1 1 7.9 19.6Z" />
+    <path d="M9 8.6c0 3.3 3 6.4 6.4 6.4l1-1.4-2-1-.9.8a5 5 0 0 1-2.9-2.9l.8-.9-1-2Z" />
+  </svg>
+);
+
 export const CropIcon = ({ className, size = 18 }: IconProps) => (
   <svg {...base(size)} className={className}>
     <path d="M6 2v14a2 2 0 0 0 2 2h14" />

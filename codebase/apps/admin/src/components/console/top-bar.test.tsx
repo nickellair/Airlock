@@ -68,6 +68,7 @@ describe("the top bar heading", () => {
     expect(titleFor("/clients")).toBe("Clients");
     expect(titleFor("/products")).toBe("Products");
     expect(titleFor("/users")).toBe("Users");
+    expect(titleFor("/contact")).toBe("Contact details");
     expect(titleFor("/account")).toBe("Account");
     expect(titleFor("/docs")).toBe("Docs");
   });

@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { MAY_SET_CREDIT_LIMITS, canReadCatalogue } from "@app/contracts";
+import { MAY_EDIT_ACME_CONTACT, MAY_SET_CREDIT_LIMITS, canReadCatalogue } from "@app/contracts";
 import type { Permission, SessionUser, SignInRecord, Staff } from "@app/contracts";
 import { ApiError, api } from "@/lib/api/client";
 import { sessionToken } from "./token";
@@ -94,4 +94,12 @@ export function canManageAddresses(session: Session): boolean {
  */
 export function canSetCreditLimits(session: Session): boolean {
   return MAY_SET_CREDIT_LIMITS.has(session.role);
+}
+
+/**
+ * Decision log, 11 Dec 2026 D1: Acme's contact details, as the app shows them,
+ * are changed by an Administrator only. Everyone else sees them read-only.
+ */
+export function canEditAcmeContact(session: Session): boolean {
+  return MAY_EDIT_ACME_CONTACT.has(session.role);
 }

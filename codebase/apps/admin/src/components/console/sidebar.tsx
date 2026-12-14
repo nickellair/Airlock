@@ -6,6 +6,7 @@ import {
   BoxIcon,
   GridIcon,
   OrdersIcon,
+  PhoneIcon,
   ShieldIcon,
   UsersIcon,
 } from "@/components/icons";
@@ -83,14 +84,14 @@ export function Sidebar({
           : []),
       ],
     },
-    ...(showUsers
-      ? [
-          {
-            heading: "Administration",
-            items: [{ href: "/users", label: "Users", icon: ShieldIcon }],
-          },
-        ]
-      : []),
+    {
+      heading: "Administration",
+      items: [
+        ...(showUsers ? [{ href: "/users", label: "Users", icon: ShieldIcon }] : []),
+        // Everyone may look; only an Administrator may change it.
+        { href: "/contact", label: "Contact details", icon: PhoneIcon },
+      ],
+    },
   ];
 
   function isActive(href: string) {

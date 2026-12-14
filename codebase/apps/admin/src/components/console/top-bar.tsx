@@ -41,6 +41,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/clients", title: "Clients" },
   { prefix: "/products", title: "Products" },
   { prefix: "/users", title: "Users" },
+  { prefix: "/contact", title: "Contact details" },
   { prefix: "/account", title: "Account" },
   { prefix: "/docs", title: "Docs" },
 ];
