@@ -47,7 +47,7 @@ These rules make airlock what it is. Never break them.
 3. **Prices are fixed.** Acme sets a price for each client. Clients can never change it.
 4. **Every order gets a unique reference number**, such as `AC-841205`.
 5. **No payments in the app.** Clients pay Acme the usual way, outside the app.
-6. **No ERP connection.** Acme types its own reference numbers (sales order, picklist, invoice) into the panel.
+6. **No ERP connection.** Acme types its own sales order number into the panel.
 7. **Privacy between clients.** One client can never see another client's anything.
 
 ## What it is NOT

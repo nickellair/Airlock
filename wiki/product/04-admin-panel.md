@@ -60,12 +60,12 @@ The order book. This is where Acme works every day.
 
 **Top:**
 
-- Search box: reference, client, SO, picklist or invoice
+- Search box: reference, client or SO number
 - Filters: Status · Client · Date range
 - **Export** · **Import references** (see [Import & export](#9-import--export))
 
-**Table columns:** Reference · Client · Branch · Date · Items · Est. total · SO · Picklist ·
-Invoice · Status
+**Table columns:** Reference · Client · Address · Date · Items · Est. total · SO · Status ·
+Next step
 
 Show "—" for numbers not entered yet. The *Placed* rows should stand out. They are the
 to-do list.
@@ -80,11 +80,11 @@ A panel slides in from the right:
    | Current status | Button | Asks for |
    | -------------- | ------ | -------- |
    | Placed | **Acknowledge order** | SO number |
-   | Acknowledged | **Mark as delivered** | Invoice number |
+   | Acknowledged | **Mark as delivered** | Nothing: one click |
 
    The orders table has a **Next step** column offering the same button on each row.
 
-3. **Reference numbers:** SO and invoice. These can be corrected at any time.
+3. **Reference numbers:** the SO number, which can be corrected at any time.
 4. **Delivery address**, as it was when the order was placed.
 5. **Items:** photo, name, code, qty × price, line total. Then Subtotal, VAT (5%) and Estimated total.
 6. **History:** every change, who made it and when. Example: "Acknowledged by Sam · 16 Jun, 10:42".
@@ -260,7 +260,7 @@ Acme lives in Excel, and airlock has no ERP link. Import and export save hours o
 | **Clients** | Adds or updates client accounts (bulk onboarding) | The client list | Client code | Client code · Company name · Contact name · Email · Phone · Payment terms · Account manager email · Status |
 | **Delivery addresses** | Adds or updates branches (all clients, or one client from their page) | All addresses | Client code + Label | Client code · Label · Address line · Area · Site contact · Phone |
 | **Approved products & prices** | Sets which products each client can order, at what price and MOQ (all clients from Clients, or one client from their tab) | Every client's price list | Client code + Product code | Client code · Product code · Client price · MOQ · Packing · Unit |
-| **Orders** | **Updates reference numbers only** (SO, picklist, invoice), e.g. copied from Acme's ERP | The order book (one row per order, or one row per item) | Order reference | Order reference · SO number · Picklist # · Invoice # |
+| **Orders** | **Updates SO numbers only**, e.g. copied from Acme's ERP | The order book (one row per order, or one row per item) | Order reference | Order reference · SO number |
 | **Users** | — | Staff list | — | — |
 | **Sign-in history** | — | Who signed in, when, how, from where | — | — |
 
@@ -302,8 +302,8 @@ Acme lives in Excel, and airlock has no ERP link. Import and export save hours o
   ("AED 172 → AED 17.20. Typo?").
 - **Clients import:** a tick-box "Send welcome emails now" (off by default), so Acme can set
   everything up first and invite later.
-- **Orders import:** filling the SO moves a *Placed* order to *Acknowledged*. Invoice
-  numbers can be filled or corrected, but an import never marks an order delivered.
+- **Orders import:** filling the SO moves a *Placed* order to *Acknowledged*. An SO
+  number can be corrected, but an import never marks an order delivered.
   Items and prices can never be changed by import. Clients see the updates straight away.
 - **Permissions apply:** for example, importing prices needs *Manage Pricing*.
 - Handles thousands of rows, with a progress bar.
@@ -335,7 +335,7 @@ Acme lives in Excel, and airlock has no ERP link. Import and export save hours o
 | ----- | ---------- |
 | Pages | "users", "dashboard" |
 | Clients | name or client code |
-| Orders | order reference, SO number or invoice number |
+| Orders | order reference or SO number |
 | Products | name or product code |
 
 Move with the arrow keys and press Enter to open.

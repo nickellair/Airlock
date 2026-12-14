@@ -142,7 +142,7 @@ Each order card shows:
 Tap a card to open the **order detail**:
 
 - A **status timeline** with all four steps, ticked off with date and time
-- Reference numbers once Acme enters them: **SO**, **Picklist**, **Invoice**. Each is easy to copy
+- The **SO number** once Acme enters it, easy to copy
 - Delivery address
 - All items with quantity, price and line total
 - Subtotal, VAT and estimated total

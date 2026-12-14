@@ -115,7 +115,7 @@ were four until Acme dropped Dispatched
 | ------ | ------------- | ----------- | ---------------- | ----------- |
 | 🟡 **Placed** | Client sent the order | Client | — | "Placed · waiting for Acme" |
 | 🟢 **Acknowledged** | Acme accepted it | Acme staff | **SO number** (Acme's sales order) | Status + SO number |
-| ✅ **Delivered** | Goods arrived | Acme staff | **Invoice number** | "Delivered" |
+| ✅ **Delivered** | Goods arrived | Acme staff | Nothing: one click | "Delivered" |
 
 - Every change shows up in the client's app **straight away**, ideally with a notification:
   "Your order AC-841205 has been acknowledged."
@@ -127,12 +127,11 @@ were four until Acme dropped Dispatched
 | ------ | ---------- | ------- |
 | Order reference (`AC-841205`) | The app, automatically | The client's receipt for their order |
 | SO number (`AC-G-LSO/00012`) | Acme, typed in when acknowledging. Acme Gourmet's format: `AC-G-`, `ESO` or `LSO`, a slash and the number | Acme's internal sales order |
-| Invoice number (digits) | Acme, typed in when delivering | Acme's internal invoice reference |
 
-All three are searchable in the Admin Panel, and either Acme number an order carries can be
-corrected later. The client sees the order reference and the SO number only. There are
-no picklist or shipment numbers (decision log, 9 Sep 2026 D6, 27 Nov 2026 D1 to D4,
-10 Dec 2026 D2, and the 10 Dec 2026 SO number entry).
+Both are searchable in the Admin Panel, and the SO number can be corrected later. The
+client sees both. There are no picklist, shipment or invoice numbers (decision log,
+9 Sep 2026 D6, 27 Nov 2026 D1 to D4, 10 Dec 2026 D2, the 10 Dec 2026 SO number entry, and
+14 Dec 2026 D1).
 
 ---
 
