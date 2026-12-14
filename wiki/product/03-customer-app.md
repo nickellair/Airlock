@@ -163,7 +163,7 @@ Tap a card to open the **order detail**:
 | Profile card | Company initial, company name, client code, email |
 | Delivery addresses | Read-only list. Note: "Managed by Acme. To add or change an address, please contact us." |
 | Order history | Opens the Orders tab |
-| Contact Acme | Call · WhatsApp · Email · working hours · office address (tap to call, chat or email) |
+| Contact Acme | Acme's phone numbers, WhatsApp numbers and emails, in the order and with the labels an Administrator sets in the admin panel, then working hours and office address. Tap to call, open a WhatsApp chat or email |
 | Sign out | Asks to confirm, then returns to Sign in (next time they'll need a new code) |
 
 ---

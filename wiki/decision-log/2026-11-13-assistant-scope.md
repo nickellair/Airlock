@@ -110,6 +110,9 @@ everything decided since its product page was written.
 - **Why:** cut-off times and Acme's contact details are not stored anywhere in airlock,
   and account managers have no phone number on record. The assistant does not answer from
   memory, so what it does not hold, it does not say.
+- **Superseded in part, 11 Dec 2026:** Acme's contact details are now set in the admin panel,
+  and the assistant shows them on a contact card. Cut-off times are still not stored. See
+  [the 11 Dec entry](2026-12-11-contact-details-and-whatsapp.md), D3.
 - **Status:** 📝 Wiki updated
 
 ### D10 · Reordering, and what "my usual" means

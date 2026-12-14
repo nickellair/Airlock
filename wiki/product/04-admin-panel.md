@@ -218,6 +218,20 @@ email"). No password is needed.
 
 Ask "Are you sure?" before deactivating someone. Never allow deactivating yourself.
 
+### Contact details
+
+Sets what the app's **Contact Acme** screen and the Acme Assistant show (decision log, 11 Dec
+2026). Every staff member can open it; only an Administrator can change it.
+
+- **Heading** and **subheading** at the top of Contact Acme
+- **Ways to reach Acme:** up to twelve phone numbers, WhatsApp numbers and email addresses,
+  each with a label ("Orders desk"), in the order the app lists them. A WhatsApp row has
+  **Test in WhatsApp** to check the number opens the right chat before saving
+- **Working hours** and **office** (left empty, the app hides the row)
+- A preview of the app's screen beside the form, updated as you type, and who saved last
+
+The app shows a change the next time Contact Acme is opened. No app release is needed.
+
 ---
 
 ## 8. My account (every staff member)

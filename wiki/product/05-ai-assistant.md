@@ -23,9 +23,11 @@ WhatsApp chat and it has no working hours.
 | **3. Answer order questions** | "Where is my last order?" · "What is the SO number for order AC-841205?" · "What changed on my order?" | Gives the status and the SO number Acme has entered, and any change Acme made to the order when acknowledging it |
 
 It can also answer simple account questions from the client's record: their delivery
-addresses, their payment terms and who their account manager is. For delivery cut-off times
-and how to contact Acme it points to the app's **Contact** screen, because airlock does not
-hold those and the assistant never answers from memory.
+addresses, their payment terms and who their account manager is. Asked how to reach Acme, it
+shows a contact card with the details an Administrator set, where "Chat on WhatsApp" opens a
+chat with Acme's number (decision log, 11 Dec 2026). For delivery cut-off times it points to
+the app's **Contact Acme** screen, because airlock does not hold those and the assistant
+never answers from memory.
 
 **Reordering.** "Reorder my last order" and "reorder AC-841205" repeat that order at today's
 range and today's prices, and say which items can no longer be ordered. "My usual" means the

@@ -78,3 +78,4 @@ outside the wiki.
 | 10 Dec 2026 | [Orders have three statuses: Placed, Acknowledged, Delivered](2026-12-10-three-order-statuses.md)                                                                            |
 | 10 Dec 2026 | [SO numbers are Acme Gourmet's own sales order numbers](2026-12-10-sales-order-number-format.md)                                                                               |
 | 11 Dec 2026 | [Acme Pantry is no longer a division; its products move to Acme Gourmet](2026-12-11-acme-pantry-folded-into-acme-gourmet.md)                                                             |
+| 11 Dec 2026 | [Acme's contact details are set in the admin panel, and WhatsApp opens from the app and the assistant](2026-12-11-contact-details-and-whatsapp.md)                            |
