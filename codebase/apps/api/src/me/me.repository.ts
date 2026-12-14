@@ -293,9 +293,8 @@ export function toOrder(row: {
       unitPriceFils: line.unitPriceFils,
     })),
     placedAt: row.placedAt.toISOString(),
-    // The SO number is the one reference number a client sees. The invoice
-    // number is Acme-internal (27 Nov 2026 D4) and is left out here on purpose,
-    // so the customer API never carries it.
+    // The SO number is the one reference number an order carries
+    // (14 Dec 2026 D1). The empty invoice number column is never read.
     soNumber: row.soNumber ?? undefined,
     history: toHistory(row.events),
   };

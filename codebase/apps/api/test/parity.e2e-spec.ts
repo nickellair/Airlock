@@ -314,13 +314,6 @@ describe("listOrders", () => {
     expect((await orders.list({ q: "barbecue" })).total).toBe(
       fixtures.orders.filter((order) => order.clientId === "C-CPK-001").length,
     );
-
-    // 27 Nov 2026: invoice numbers are searchable too.
-    const delivered = fixtures.orders.find((order) => order.invoiceNumber);
-    expect(delivered?.invoiceNumber).toBeTruthy();
-    expect((await orders.list({ q: delivered!.invoiceNumber! })).rows[0]?.reference).toBe(
-      delivered!.reference,
-    );
   });
 
   it("counts by status, totalling every order", async () => {

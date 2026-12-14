@@ -443,9 +443,11 @@ describe("imports", () => {
       });
     });
 
-    it("fills an invoice number on an acknowledged order without delivering it", async () => {
+    // 14 Dec 2026 D1: an older sheet still carrying the column imports as if
+    // it were not there.
+    it("ignores an Invoice number column from an older sheet", async () => {
       const order = await prisma.order.findFirstOrThrow({
-        where: { status: "acknowledged", invoiceNumber: null },
+        where: { status: "acknowledged" },
         select: { reference: true, soNumber: true },
       });
 
@@ -456,33 +458,8 @@ describe("imports", () => {
 
       const result = await preview("orders", file);
 
-      expect(result.rows[0]!.verdict).toBe("updated");
-      expect(result.rows[0]!.changes).toEqual([
-        { field: "Invoice number", from: "", to: "91003" },
-      ]);
-    });
-
-    it("needs attention for an invoice number another order holds", async () => {
-      const [acknowledged, holder] = await Promise.all([
-        prisma.order.findFirstOrThrow({
-          where: { status: "acknowledged", invoiceNumber: null },
-          select: { reference: true, soNumber: true },
-        }),
-        prisma.order.findFirstOrThrow({
-          where: { invoiceNumber: { not: null } },
-          select: { invoiceNumber: true },
-        }),
-      ]);
-
-      const file = await sheet(
-        ["Order reference", "SO number", "Invoice number"],
-        [[acknowledged.reference, acknowledged.soNumber!, holder.invoiceNumber!]],
-      );
-
-      const result = await preview("orders", file);
-
-      expect(result.rows[0]!.verdict).toBe("needsAttention");
-      expect(result.rows[0]!.reason).toContain("Invoice number already used");
+      expect(result.rows[0]!.verdict).toBe("unchanged");
+      expect(result.rows[0]!.changes).toEqual([]);
     });
   });
 

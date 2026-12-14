@@ -364,7 +364,7 @@ export class OrdersService {
   ): Promise<ReferenceNumbers> {
     const order = await this.prisma.order.findUnique({
       where: { reference },
-      select: { id: true, soNumber: true, invoiceNumber: true },
+      select: { id: true, soNumber: true },
     });
 
     if (!order) {
@@ -652,7 +652,7 @@ function pickReferenceNumbers(
 }
 
 /**
- * Each of Acme's three numbers is unique across orders. Typing one another
+ * Each reference number Acme types is unique across orders. Typing one another
  * order already holds is a mistake worth naming, not a 500.
  */
 function rethrowReferenceNumberCollision(error: unknown): never {

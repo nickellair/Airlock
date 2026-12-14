@@ -260,7 +260,6 @@ describe("orders round-trip", () => {
         })),
         placedAt: row.placedAt.toISOString(),
         soNumber: row.soNumber ?? undefined,
-        invoiceNumber: row.invoiceNumber ?? undefined,
         history: row.events.map((event) => ({
           at: event.at.toISOString(),
           by: event.byName,
@@ -273,7 +272,6 @@ describe("orders round-trip", () => {
       expect(parsed.reference).toBe(fixture.reference);
       expect(parsed.status).toBe(fixture.status);
       expect(parsed.soNumber).toBe(fixture.soNumber);
-      expect(parsed.invoiceNumber).toBe(fixture.invoiceNumber);
       expect(parsed.placedAt).toBe(fixture.placedAt);
       expect(parsed.history).toEqual(fixture.history);
       // brand is dropped from both sides: the fixture lines predate it, so

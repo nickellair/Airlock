@@ -245,7 +245,6 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
                 OR: [
                   { reference: search },
                   { soNumber: search },
-                  { invoiceNumber: search },
                   { client: { name: search } },
                 ],
               }
@@ -262,7 +261,6 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
       return orders.map((order) => [
         order.reference,
         order.soNumber ?? "",
-        order.invoiceNumber ?? "",
         order.client.name,
         order.addressVersion.label,
         order.status,
@@ -282,7 +280,7 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
     sheetName: "Order items",
     permission: "viewOrders",
     header: [
-      "Order reference", "SO number", "Invoice number",
+      "Order reference", "SO number",
       "Client", "Status", "Placed",
       "Product code", "Product", "Packing", "Unit", "Quantity",
       "Unit price", "Line total",
@@ -305,7 +303,6 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
                   OR: [
                     { reference: search },
                     { soNumber: search },
-                    { invoiceNumber: search },
                     { client: { name: search } },
                   ],
                 },
@@ -316,7 +313,7 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
         include: {
           order: {
             select: {
-              reference: true, soNumber: true, invoiceNumber: true, status: true, placedAt: true,
+              reference: true, soNumber: true, status: true, placedAt: true,
               client: { select: { name: true } },
             },
           },
@@ -326,7 +323,6 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
       return lines.map((line) => [
         line.order.reference,
         line.order.soNumber ?? "",
-        line.order.invoiceNumber ?? "",
         line.order.client.name,
         line.order.status,
         readableDate(line.order.placedAt),

@@ -40,7 +40,6 @@ export class SearchService {
           OR: [
             { reference: search },
             { soNumber: search },
-            { invoiceNumber: search },
           ],
         },
         orderBy: { placedAt: "desc" },

@@ -49,7 +49,6 @@ enum OrderEventKind {
   placed
   status
   soNumber
-  invoiceNumber
   revised
 }
 
@@ -507,11 +506,12 @@ model Order {
   /// D5) cannot collide with a hand-typed value; nullable and mutable because
   /// reference numbers "can be corrected at any time".
   soNumber String? @unique
-  /// Typed by Acme when delivering (decision log, 27 Nov 2026). Digits only,
-  /// unique, correctable, and Acme-internal: the customer API never selects it.
-  /// Nullable because orders delivered before the column existed have none,
-  /// and because an order is Placed first. (A shipment number beside it was
-  /// removed on 10 Dec 2026 with the Dispatched step.)
+  /// Unused and always empty. The invoice number was typed when delivering
+  /// from 27 Nov 2026 until Acme removed it on 14 Dec 2026 (decision log, D1);
+  /// the stored values were cleared then (D3). The column is kept, empty, at
+  /// Acme's request in case it returns (D4). Nothing reads or writes it: not
+  /// the API, the admin panel, the app or the assistant. (A shipment number
+  /// beside it was removed on 10 Dec 2026 with the Dispatched step.)
   invoiceNumber String? @unique
 
   placedAt  DateTime @default(now()) @db.Timestamptz(6)

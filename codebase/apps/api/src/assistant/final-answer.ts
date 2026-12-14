@@ -97,9 +97,10 @@ const STATUS_WORDS =
 const NON_LATIN_LETTER = /[^\P{L}\p{Script=Latin}]/u;
 
 /**
- * Picklists were removed from the product. Invoice numbers exist again since
- * 27 Nov 2026 but are Acme-internal and never shown to a client, so a reply
- * that starts talking about invoices is still a reply to replace.
+ * Picklist and invoice numbers are not part of the product (invoice numbers
+ * were removed again on 14 Dec 2026), so a reply that starts talking about
+ * them is a reply to replace. "Invoice" as the bill Acme sends is not a word the
+ * assistant needs either: totals are estimates and the card says so.
  */
 const RETIRED_WORDS = /\b(invoices?|picklists?)\b/i;
 

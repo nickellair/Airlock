@@ -130,7 +130,6 @@ describe("order notifications", () => {
         reference: true,
         status: true,
         soNumber: true,
-        invoiceNumber: true,
       },
     });
     const before = (
@@ -148,7 +147,6 @@ describe("order notifications", () => {
         data: {
           status: order.status,
           soNumber: order.soNumber,
-          invoiceNumber: order.invoiceNumber,
         },
       });
     }

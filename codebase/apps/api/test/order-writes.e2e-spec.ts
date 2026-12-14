@@ -44,7 +44,6 @@ describe("order writes", () => {
         id: true,
         status: true,
         soNumber: true,
-        invoiceNumber: true,
       },
     });
     const eventIds = (
@@ -65,7 +64,6 @@ describe("order writes", () => {
         data: {
           status: before.status,
           soNumber: before.soNumber,
-          invoiceNumber: before.invoiceNumber,
         },
       });
     }
@@ -131,42 +129,43 @@ describe("order writes", () => {
       }
     });
 
-    it("delivers an acknowledged order in one step, asking for the invoice number", async () => {
+    // 14 Dec 2026 D2: one click, nothing to type.
+    it("delivers an acknowledged order with nothing asked for", async () => {
       const reference = await referenceWithStatus("acknowledged");
 
       await restoring(reference, async () => {
-        const refused = await request(http)
-          .post(`/orders/${reference}/advance`)
-          .send({})
-          .expect(400);
-        expect(refused.body.error.message).toContain("Invoice number");
-
         const delivered = await request(http)
           .post(`/orders/${reference}/advance`)
-          .send({ invoiceNumber: "99002" })
+          .send({})
           .expect(200);
         expect(delivered.body).toMatchObject({ status: "delivered" });
 
         const after = await request(http).get(`/orders/${reference}`).expect(200);
         expect(after.body.status).toBe("delivered");
-        expect(after.body.invoiceNumber).toBe("99002");
         expect(after.body.history.at(-1).action).toBe("Delivered");
       });
     });
 
-    it("refuses a corrected invoice number another order already holds", async () => {
+    // 14 Dec 2026 D4: the column stays, empty, and nothing writes it, even
+    // a stale admin page still sending the old field.
+    it("ignores an invoice number sent by an old form", async () => {
       const reference = await referenceWithStatus("acknowledged");
-      const holder = await prisma.order.findFirstOrThrow({
-        where: { invoiceNumber: { not: null }, reference: { not: reference } },
-        select: { invoiceNumber: true },
+
+      await restoring(reference, async () => {
+        await request(http)
+          .post(`/orders/${reference}/advance`)
+          .send({ invoiceNumber: "99002" })
+          .expect(200);
+
+        const stored = await prisma.order.findUniqueOrThrow({
+          where: { reference },
+          select: { invoiceNumber: true },
+        });
+        expect(stored.invoiceNumber).toBeNull();
+
+        const { body } = await request(http).get(`/orders/${reference}`).expect(200);
+        expect(body).not.toHaveProperty("invoiceNumber");
       });
-
-      const { body } = await request(http)
-        .post(`/orders/${reference}/reference-numbers`)
-        .send({ invoiceNumber: holder.invoiceNumber })
-        .expect(409);
-
-      expect(body.error.message).toContain("Invoice number");
     });
 
     it("refuses to move a delivered order any further", async () => {
@@ -216,7 +215,7 @@ describe("order writes", () => {
   });
 
   describe("POST /orders/:reference/reference-numbers", () => {
-    it("corrects numbers on an order that is already delivered, one history entry each", async () => {
+    it("corrects the SO number on an order that is already delivered, with a history entry", async () => {
       const reference = await referenceWithStatus("delivered");
 
       await restoring(reference, async () => {
@@ -224,17 +223,17 @@ describe("order writes", () => {
           .post(`/orders/${reference}/reference-numbers`)
           .send({ soNumber: "AC-G-LSO/99004", invoiceNumber: "99004" })
           .expect(200);
-        expect(result).toMatchObject({ soNumber: "AC-G-LSO/99004", invoiceNumber: "99004" });
+        expect(result).toEqual({ soNumber: "AC-G-LSO/99004" });
 
         const { body } = await request(http).get(`/orders/${reference}`).expect(200);
 
         expect(body.soNumber).toBe("AC-G-LSO/99004");
-        expect(body.invoiceNumber).toBe("99004");
+        expect(body).not.toHaveProperty("invoiceNumber");
         expect(body.status).toBe("delivered");
-        expect(body.history.slice(-2)).toMatchObject([
-          { kind: "soNumber", action: "SO number set to AC-G-LSO/99004" },
-          { kind: "invoiceNumber", action: "Invoice number set to 99004" },
-        ]);
+        expect(body.history.at(-1)).toMatchObject({
+          kind: "soNumber",
+          action: "SO number set to AC-G-LSO/99004",
+        });
       });
     });
 
@@ -254,16 +253,20 @@ describe("order writes", () => {
       expect(await prisma.orderEvent.count({ where: { orderId: order.id } })).toBe(before);
     });
 
-    it("refuses an empty correction and a malformed number", async () => {
+    it("refuses an empty correction, an invoice number alone, and a malformed number", async () => {
       const reference = await referenceWithStatus("delivered");
 
       await request(http).post(`/orders/${reference}/reference-numbers`).send({}).expect(400);
+      await request(http)
+        .post(`/orders/${reference}/reference-numbers`)
+        .send({ invoiceNumber: "99005" })
+        .expect(400);
 
       const { body } = await request(http)
         .post(`/orders/${reference}/reference-numbers`)
-        .send({ invoiceNumber: "IN-1" })
+        .send({ soNumber: "SO-1" })
         .expect(400);
-      expect(body.error.issues?.[0]?.path).toBe("invoiceNumber");
+      expect(body.error.issues?.[0]?.path).toBe("soNumber");
     });
   });
 
