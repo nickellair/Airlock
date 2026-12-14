@@ -21,12 +21,11 @@ function SaveButton() {
 /**
  * One of Acme's reference numbers in the order panel, with its correction.
  *
- * Acme allows either number to be corrected at any status (decision log,
- * 27 Nov 2026 D3). The row reads as a plain label and value until Edit is
+ * Acme allows a reference number to be corrected at any status (decision log,
+ * 27 Nov 2026 D3; the SO number is the only one since 14 Dec 2026). The row reads as a plain label and value until Edit is
  * pressed, then becomes a one-field form in place, so a correction happens
  * where the wrong value is seen rather than on another screen. Each row is
- * its own form on purpose: a mistyped invoice number should not resubmit the
- * SO number beside it.
+ * its own form on purpose, so a mistyped number never resubmits another.
  *
  * `canEdit` is false for a number the order has not reached yet: that one is
  * typed through the step button above, not corrected here.

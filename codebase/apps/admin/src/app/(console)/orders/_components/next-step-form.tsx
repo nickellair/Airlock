@@ -18,8 +18,8 @@ import { ReviseLines, type RevisableLine } from "./revise-lines";
  * The prototype let staff set any status at any time and told the user so
  * ("Freely editable anytime — no transition rules"). Here the flow decides:
  * Placed offers "Acknowledge order" and asks for the SO number, Acknowledged
- * offers "Mark as delivered" and asks for an invoice number, and Delivered
- * offers nothing (decision log, 27 Nov and 10 Dec 2026). The fields are rendered from
+ * offers "Mark as delivered" and asks for nothing, so it is one press, and
+ * Delivered offers nothing (decision log, 10 Dec and 14 Dec 2026). The fields are rendered from
  * what the step asks for, so a change to the flow is a change in one place.
  *
  * Acknowledging can also carry a revision, when Acme cannot ship the order as

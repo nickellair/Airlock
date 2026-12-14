@@ -99,14 +99,13 @@ export async function OrderPanel({
   /**
    * Which of Acme's numbers to list: those the order has reached, plus the one
    * the next step is about to ask for, so staff can see what comes next. A
-   * number two steps away is left out; a Placed order listing an empty
-   * invoice number would be noise.
+   * number two steps away is left out. Since 14 Dec 2026 the SO number is
+   * the only one, but the rule stays general.
    *
    * An empty row says which of two things it is. A number still to come
-   * names the status that brings it ("Added when delivered"), so the gap
-   * reads as expected. A number the order has passed without one (an order
-   * delivered before invoice numbers existed) reads "Not recorded", beside
-   * the Add button that fills it.
+   * names the status that brings it ("Added when acknowledged"), so the gap
+   * reads as expected. A number the order has passed without one reads "Not
+   * recorded", beside the Add button that fills it.
    */
   const upcoming = nextStep(order.status)?.asks ?? [];
   const referenceRows = REFERENCE_NUMBER_KEYS.flatMap((key) => {

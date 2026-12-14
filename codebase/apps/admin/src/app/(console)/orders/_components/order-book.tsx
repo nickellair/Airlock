@@ -8,6 +8,7 @@ import { Money } from "@/components/ui/money";
 import { Pagination } from "@/components/ui/pagination";
 import { listOrders, type OrderListItem, type OrderQuery } from "@/lib/data";
 import { nameAddress } from "@/lib/domain/address";
+import { OneClickStep } from "./one-click-step";
 import { ordersHref } from "./order-urls";
 
 const addressOf = (order: OrderListItem) =>
@@ -19,11 +20,9 @@ const addressOf = (order: OrderListItem) =>
 /**
  * The order book.
  *
- * No Picklist column: decision D6 removed picklists from the product. The
- * invoice number Acme types (27 Nov 2026) is not a column either: the table
- * already carries eight and a ninth went to the Next step column below, which
- * is the one Acme asked for. It is searchable from the box above and sits in
- * the order panel.
+ * No Picklist or Invoice column: picklists were removed on 9 Sep 2026 (D6)
+ * and invoice numbers on 14 Dec 2026 (D1). The SO number is the one Acme number
+ * an order carries.
  */
 const COLUMNS: Column<OrderListItem>[] = [
   {
@@ -127,10 +126,12 @@ const COLUMNS: Column<OrderListItem>[] = [
  * The Next step column Acme asked for (decision log, 27 Nov 2026 D5), beside
  * the status it follows from: a Placed row offers Acknowledge order, an
  * Acknowledged row Mark as delivered, and a Delivered row nothing (three
- * statuses since 10 Dec 2026). It opens a dialog for that one step rather
- * than moving the order on the spot, because every step now asks for a
- * number, and a one-click "delivered" that skipped the invoice number would
- * be refused by the API anyway.
+ * statuses since 10 Dec 2026).
+ *
+ * A step that asks for a number opens a dialog for it: Acknowledge order needs
+ * the SO number, and may carry a change to the quantities. A step that asks
+ * for nothing happens on the spot: Mark as delivered is one click since
+ * 14 Dec 2026 (D2), as Acme first asked on 27 Nov.
  *
  * Quiet by design: an outlined button in the row's own type size, so fifty
  * rows do not become fifty calls to action. The status pill beside it is
@@ -145,6 +146,10 @@ function nextStepColumn(query: OrderQuery): Column<OrderListItem> {
     cell: (order) => {
       const step = nextStep(order.status);
       if (!step) return null;
+
+      if (step.asks.length === 0) {
+        return <OneClickStep reference={order.reference} label={step.label} />;
+      }
 
       return (
         <ButtonLink

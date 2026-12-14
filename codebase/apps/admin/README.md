@@ -153,11 +153,9 @@ route out of prerendering — a deliberate trade when the time comes.
 
 Settled decisions are applied directly in the code:
 
-- **D6 (9 Sep) and the 27 Nov 2026 entry: picklist numbers are gone, invoice
-  numbers are back.** Delivering asks for an invoice number. It is
-  Acme-internal: shown and correctable in the order panel, searchable, exported,
-  and never sent to the customer app. The shipment number was removed on
-  10 Dec 2026 with the Dispatched step.
+- **Picklist, shipment and invoice numbers are gone** (9 Sep D6, 10 Dec D2
+  and 14 Dec 2026 D1). The SO number is the one reference number Acme types.
+  Mark as delivered asks for nothing and is one click from the order book.
   Which number a step asks for is read from `REFERENCE_NUMBERS` in the
   contracts, not spelled out in any form.
 - **D3 — only an Administrator may change a delivery address.** Enforced in the

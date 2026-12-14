@@ -54,24 +54,23 @@ send or publish.
 
 Open an order from **Orders**, or from the client's own Orders tab. The button
 at the top tells you what comes next. The **Next step** column in the orders
-table offers the same button for each row and opens a small window for just
-that step, so a batch of deliveries can be marked without opening each order.
+table offers the same button for each row, so a batch of deliveries can be
+marked without opening each order.
 
 | From | Button | What it asks for |
 | --- | --- | --- |
-| Placed | Acknowledge order | Acme's SO number |
-| Acknowledged | Mark as delivered | Acme's invoice number |
+| Placed | Acknowledge order | Acme's SO number, in a small window |
+| Acknowledged | Mark as delivered | Nothing. One click marks it delivered |
 
-Each step types in one of Acme's own references: the sales order number, then
-the invoice number. Both are searchable afterwards, which matters when
-somebody calls about an order and quotes a number from your system rather than
-ours. Invoice numbers are digits only, and no two orders can carry the same
-one.
+**Mark as delivered** happens as soon as you press it, and the client is told
+straight away, so check the row before you press. The row then shows
+Delivered and the button goes.
 
-Only the SO number is shown to the client in their app. The invoice number
-stays on Acme's side.
+The SO number is searchable afterwards, which matters when somebody calls
+about an order and quotes a number from your system rather than ours. No two
+orders can carry the same one, and the client sees it in their app.
 
-If a number was typed wrongly, open the order and press **Edit** beside it
+If the SO number was typed wrongly, open the order and press **Edit** beside it
 under **Reference numbers**. A correction can be made at any status, including
 after delivery, and it is recorded in the order's history.
 

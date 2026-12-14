@@ -25,11 +25,11 @@ describe("order status flow", () => {
     ]);
   });
 
-  it("asks for one reference number at each step after Placed", () => {
+  it("asks for the SO number to acknowledge and nothing to deliver", () => {
     expect(nextStep("placed")?.asks).toEqual(["soNumber"]);
-    // An invoice number to deliver (27 Nov 2026 D2). Picklists stay gone
-    // (9 Sep 2026 D6), and the shipment number is gone (10 Dec 2026 D2).
-    expect(nextStep("acknowledged")?.asks).toEqual(["invoiceNumber"]);
+    // One click since 14 Dec 2026 D2. Picklist, shipment and invoice numbers
+    // are all gone (9 Sep D6, 10 Dec D2, 14 Dec D1).
+    expect(nextStep("acknowledged")?.asks).toEqual([]);
   });
 
   it("ends at delivered", () => {

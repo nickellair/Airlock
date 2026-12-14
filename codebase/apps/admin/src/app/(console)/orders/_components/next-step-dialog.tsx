@@ -11,11 +11,11 @@ import { ordersHref } from "./order-urls";
 /**
  * One step for one order, opened from the book's Next step column.
  *
- * Acme asked for a "Mark as delivered" column (decision log, 27 Nov 2026 D5).
- * Every step after Placed now asks for a number, so a column cannot be one
- * click; this is the smallest thing it can be instead: the same form the
- * panel shows, with nothing else around it, and it closes itself when the
- * step is saved. Centred rather than a drawer because it is one short task,
+ * For a step that asks for something, which since 14 Dec 2026 means
+ * Acknowledge order (the SO number, and perhaps changed quantities). Mark as
+ * delivered asks for nothing and is one click from the book instead. This is
+ * the same form the panel shows, with nothing else around it, and it closes
+ * itself when the step is saved. Centred rather than a drawer because it is one short task,
  * not an inspection.
  *
  * Rendered only when the URL names it (?step=AC-…), like every overlay here.

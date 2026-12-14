@@ -25,7 +25,7 @@ import { actionError, actionSuccess, type ActionState } from "@/lib/forms";
  * The next status is not accepted from the form: the server reads the order
  * and recomputes it. The form only supplies the reference numbers the step
  * asks for, which REFERENCE_NUMBERS describes: the SO number to acknowledge,
- * the invoice number to deliver (decision log, 27 Nov and 10 Dec 2026).
+ * and nothing to deliver (decision log, 14 Dec 2026).
  *
  * Acknowledging may also carry a revision: the reduced quantities Acme can
  * actually supply. It rides on this action rather than having one of its own
