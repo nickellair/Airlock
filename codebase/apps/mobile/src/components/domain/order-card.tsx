@@ -17,9 +17,8 @@ interface Props {
  *
  * NO TRACKING REFERENCES BLOCK. The prototype's order card renders a cream
  * panel carrying Picklist and Invoice numbers. Picklists were removed from
- * the product (9 Sep 2026 D6), and the invoice number Acme types is
- * Acme-internal and never reaches the app (27 Nov 2026 D4). This is the one
- * place the prototype is deliberately not followed.
+ * the product (9 Sep 2026 D6), and invoice numbers on 14 Dec 2026 (D1).
+ * This is the one place the prototype is deliberately not followed.
  *
  * The preview is capped at three lines with a "+n more": enough to recognise
  * which order this is without the card becoming the order.
