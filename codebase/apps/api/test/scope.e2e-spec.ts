@@ -179,6 +179,18 @@ describe("the scope fails closed", () => {
     const products = await asCpk().product.findMany({ take: 5 });
     expect(products.length).toBe(5);
   });
+  it("lets every client read Acme's contact details and none change them", async () => {
+    // The same details for every client (decision log, 11 Dec 2026 D1).
+    const mine = await asCpk().contactPoint.findMany({ orderBy: { position: "asc" } });
+    const theirs = await asSfb().contactPoint.findMany({ orderBy: { position: "asc" } });
+    expect(mine.length).toBeGreaterThan(0);
+    expect(theirs).toEqual(mine);
+
+    await expect(asCpk().contactPoint.deleteMany({})).rejects.toThrow(/read-only/i);
+    await expect(
+      asCpk().acmeContact.updateMany({ where: {}, data: { heading: "Changed" } }),
+    ).rejects.toThrow(/read-only/i);
+  });
 });
 
 describe("the classification is exhaustive", () => {

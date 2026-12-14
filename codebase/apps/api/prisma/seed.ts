@@ -5,6 +5,7 @@ import { assertFixturesAreCoherent, readFixtures } from "./seed/fixtures.js";
 import {
   seedApprovedProducts,
   seedClients,
+  seedContact,
   seedOrders,
   seedProducts,
   seedStaff,
@@ -54,6 +55,8 @@ async function wipe(): Promise<void> {
   await prisma.product.deleteMany();
   await prisma.client.deleteMany();
   await prisma.staff.deleteMany();
+  await prisma.contactPoint.deleteMany();
+  await prisma.acmeContact.deleteMany();
 }
 
 async function main(): Promise<void> {
@@ -80,6 +83,7 @@ async function main(): Promise<void> {
     productIds,
     staffIds,
   });
+  await seedContact(prisma);
 
   const counts = {
     Staff: await prisma.staff.count(),
@@ -91,6 +95,7 @@ async function main(): Promise<void> {
     Order: await prisma.order.count(),
     OrderLine: await prisma.orderLine.count(),
     OrderEvent: await prisma.orderEvent.count(),
+    ContactPoint: await prisma.contactPoint.count(),
   };
 
   console.log("Seeded from prisma/seed-data:");

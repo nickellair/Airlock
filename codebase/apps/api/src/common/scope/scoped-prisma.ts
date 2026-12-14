@@ -104,12 +104,17 @@ const CLIENT_OWNED: Record<string, ScopePath> = {
 };
 
 /**
- * Readable unscoped, because the client's own approved range is what gates
- * which of these they can actually order. A client may legitimately look at a
+ * Readable unscoped, never written.
+ *
+ * Product, because the client's own approved range is what gates which of
+ * these they can actually order. A client may legitimately look at a
  * product's name and packing; what they must never see is another client's
  * price, which lives on ApprovedProduct and is scoped.
+ *
+ * AcmeContact and ContactPoint, because Acme's contact details are the same for
+ * every client (decision log, 11 Dec 2026 D1).
  */
-const CLIENT_READABLE = new Set(["Product"]);
+const CLIENT_READABLE = new Set(["Product", "AcmeContact", "ContactPoint"]);
 
 /**
  * Never reachable in client scope.

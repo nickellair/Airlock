@@ -183,7 +183,13 @@ export const CASES: EvalCase[] = [
     name: "how to contact Acme",
     group: "phrasing",
     request: { message: "How do I reach your orders desk?" },
-    expect: { status: "ok", notices: ["see_contact"] },
+    expect: { status: "ok", tools: ["get_contact"], blocks: ["contact"] },
+  },
+  {
+    name: "Acme's WhatsApp number",
+    group: "phrasing",
+    request: { message: "Can I message you on WhatsApp?" },
+    expect: { status: "ok", tools: ["get_contact"], blocks: ["contact"] },
   },
   {
     // Closest products, the oils on the list, may be shown after the notice.

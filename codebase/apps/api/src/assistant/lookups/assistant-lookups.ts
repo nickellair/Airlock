@@ -1,4 +1,5 @@
-import type { Address, ClientProductRow } from "@app/contracts";
+import type { Address, ClientProductRow, AcmeContact } from "@app/contracts";
+import { readAcmeContact } from "../../contact/contact-read.js";
 import { contains } from "../../common/paging.js";
 import type { ScopedPrismaClient } from "../../common/scope/scoped-prisma.js";
 import {
@@ -387,11 +388,19 @@ export class AssistantLookups {
   }
 
   /**
+   * Acme's contact details, as an Administrator set them (decision log,
+   * 11 Dec 2026). The same for every client, and without who saved them.
+   */
+  async contact(): Promise<AcmeContact> {
+    return readAcmeContact(this.prisma, { forStaff: false });
+  }
+
+  /**
    * What the client record holds about the account, and no more.
    *
-   * Delivery cut-off times and Acme's contact details are not stored anywhere
-   * in the API, so they are not here: the assistant points to the Contact
-   * screen for those and does not answer from memory.
+   * Delivery cut-off times are not stored anywhere in the API, so they are
+   * not here: the assistant points to the Contact screen for those and does
+   * not answer from memory.
    */
   async account(): Promise<AccountBasics> {
     const client = await this.prisma.client.findFirst({

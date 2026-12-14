@@ -4,12 +4,14 @@ import type {
   Address,
   ClientProductRow,
   ClientProfile,
+  AcmeContact,
   Order,
   OrderEvent,
   ProductTag,
 } from "@app/contracts";
 import { toHistory } from "../orders/order-history.js";
 import { CLIENT_PRISMA } from "../common/scope/scope.module.js";
+import { readAcmeContact } from "../contact/contact-read.js";
 import type { ScopedPrismaClient } from "../common/scope/scoped-prisma.js";
 
 /**
@@ -64,6 +66,15 @@ export class MeRepository {
       ...(row?.accountManager ? { accountManagerName: row.accountManager.name } : {}),
       creditLimitFils: row?.creditLimitFils ?? null,
     };
+  }
+
+  /**
+   * Acme's contact details, the same for every client (decision log, 11 Dec
+   * 2026 D1). Read through the client scope, where both tables are
+   * CLIENT_READABLE, and without who saved them.
+   */
+  async contact(): Promise<AcmeContact> {
+    return readAcmeContact(this.prisma, { forStaff: false });
   }
 
   /**

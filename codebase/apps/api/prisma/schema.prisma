@@ -973,3 +973,46 @@ model OrderNotification {
   @@index([status, nextAttemptAt])
   @@index([clientId])
 }
+
+// ------------------------------------------------------------------ contact
+
+/// Acme's own contact details: what the app's Contact Acme screen and the Acme
+/// Assistant's contact card show (decision log, 11 Dec 2026). One row, id
+/// "acme", for every client. Set by an Administrator in the admin panel.
+///
+/// Readable by every client and written only by staff, so it is classified
+/// CLIENT_READABLE for client scope, as Product is.
+model AcmeContact {
+  id         String @id @default("acme")
+  heading    String
+  /// Empty hides the line, as it does for hours and office.
+  subheading String @default("")
+  hours      String @default("")
+  office     String @default("")
+
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+  /// Who saved last, frozen as a name as history rows are. Empty for the
+  /// values the migration copied from the app.
+  updatedByName String   @default("")
+}
+
+enum ContactPointKind {
+  phone
+  whatsapp
+  email
+}
+
+/// One way to reach Acme, in the order the app lists them (11 Dec 2026 D2).
+/// Saved as a whole list: a save deletes every row and writes the new list,
+/// so `position` is always 0 to n-1 with no gaps.
+model ContactPoint {
+  id       String           @id @default(cuid())
+  kind     ContactPointKind
+  /// What it is for, such as "Orders desk".
+  label    String
+  /// The number in international format, or the email address.
+  value    String
+  position Int
+
+  @@index([position])
+}

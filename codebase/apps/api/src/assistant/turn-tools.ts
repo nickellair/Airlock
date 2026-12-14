@@ -32,6 +32,7 @@ export type TurnLookups = Pick<
   | "recentOrderLines"
   | "orderLines"
   | "account"
+  | "contact"
   | "client"
 >;
 
@@ -100,7 +101,13 @@ export const TOOL_DEFINITIONS: ModelToolDefinition[] = [
   {
     name: "get_account",
     description:
-      "The client's payment terms and account manager. Delivery cut-off times and Acme's contact details are not available here: show notice:see_contact for those.",
+      "The client's payment terms, account manager and credit limit. Acme's phone numbers, WhatsApp and email come from get_contact. Delivery cut-off times are not available anywhere: show notice:see_contact for those.",
+    parameters: { type: "object", additionalProperties: false, required: [], properties: {} },
+  },
+  {
+    name: "get_contact",
+    description:
+      "How to reach Acme: its phone numbers, WhatsApp numbers and email addresses, and its working hours, as Acme set them. The details are on the card; never repeat a number or address in your sentence.",
     parameters: { type: "object", additionalProperties: false, required: [], properties: {} },
   },
   {
@@ -260,6 +267,8 @@ export class TurnTools {
       }
       case "get_account":
         return this.getAccount();
+      case "get_contact":
+        return this.getContact();
       case "propose_cart": {
         const parsed = proposeArguments.safeParse(call.arguments);
         if (!parsed.success) return invalid(parsed.error);
@@ -375,6 +384,26 @@ export class TurnTools {
 
     this.blocks.set("account", { kind: "account", ...account });
     return { ref: "account", known };
+  }
+
+  /**
+   * Acme's contact details, on a card (decision log, 11 Dec 2026 D3). With no
+   * way to reach Acme set, the model is told nothing is known and shows the
+   * see_contact notice instead, as it does for get_account.
+   */
+  private async getContact() {
+    const contact = await this.lookups.contact();
+    if (contact.points.length === 0) return { known: [] };
+
+    this.blocks.set("contact", {
+      kind: "contact",
+      points: contact.points,
+      ...(contact.hours ? { hours: contact.hours } : {}),
+    });
+    return {
+      ref: "contact",
+      known: [...new Set(contact.points.map((point) => point.kind))],
+    };
   }
 
   private async proposeCart(input: z.infer<typeof proposeArguments>) {

@@ -74,6 +74,13 @@ const lookups = (): TurnLookups => ({
   recentOrderLines: async () => [],
   orderLines: async () => null,
   account: async () => ({ accountManagerName: "Alex Morgan" }),
+  contact: async () => ({
+    heading: "Acme Foods",
+    subheading: "",
+    hours: "Sunday to Friday, 8:00 AM to 6:00 PM",
+    office: "",
+    points: [{ kind: "whatsapp", label: "Orders desk", value: "+971 50 555 0100" }],
+  }),
   client: async () => ({ name: "Copper Pot Kitchen", code: "TST-B-0001" }),
 });
 
@@ -171,6 +178,24 @@ describe("a reply that behaves", () => {
 
     const told = model.requests[1]!.input.find((item) => item.type === "tool_result");
     expect(told?.type === "tool_result" && told.output).not.toMatch(/172|118|Fils/);
+  });
+});
+
+describe("reaching Acme", () => {
+  it("shows Acme's contact details on a card, never in the sentence", async () => {
+    const { turn, record } = await run(
+      [call("get_contact", {}), answer("Here is how to reach Acme.", ["contact"])],
+      request("how do I message you on whatsapp?"),
+    );
+
+    expect(turn.status).toBe("ok");
+    expect(turn.blocks[0]).toEqual({ kind: "text", text: "Here is how to reach Acme." });
+    expect(turn.blocks[1]).toEqual({
+      kind: "contact",
+      points: [{ kind: "whatsapp", label: "Orders desk", value: "+971 50 555 0100" }],
+      hours: "Sunday to Friday, 8:00 AM to 6:00 PM",
+    });
+    expect(record.toolCalls[0]?.output).toEqual({ ref: "contact", known: ["whatsapp"] });
   });
 });
 

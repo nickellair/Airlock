@@ -7,6 +7,7 @@ import { AuthModule } from "./auth/auth.module.js";
 import { AppService } from "./app.service.js";
 import { CatalogueModule } from "./catalogue/catalogue.module.js";
 import { ClientsModule } from "./clients/clients.module.js";
+import { ContactModule } from "./contact/contact.module.js";
 import { DashboardModule } from "./dashboard/dashboard.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { MailModule } from "./mail/mail.module.js";
@@ -91,6 +92,7 @@ import { pinoHttpOptions } from "./config/logger.js";
     HealthModule,
     CatalogueModule,
     ClientsModule,
+    ContactModule,
     OrdersModule,
     DashboardModule,
     SearchModule,

@@ -291,3 +291,34 @@ export async function seedOrders(
 
   return written;
 }
+
+/**
+ * Acme's contact details (decision log, 11 Dec 2026), the same values the
+ * migration copies from the app. Written only when there is no row yet, so a
+ * second seed, or a seed over details an Administrator has changed, leaves
+ * them alone. After `--reset` the row is gone and these come back.
+ */
+export async function seedContact(prisma: PrismaClient): Promise<void> {
+  const existing = await prisma.acmeContact.findUnique({ where: { id: "acme" } });
+  if (existing) return;
+
+  await prisma.$transaction([
+    prisma.acmeContact.create({
+      data: {
+        id: "acme",
+        heading: "Acme Foods",
+        subheading: "Customer Service & Orders Desk",
+        hours: "Sunday to Friday, 8:00 AM to 6:00 PM",
+        office: "Dubai Investment Park, Dubai, UAE",
+      },
+    }),
+    prisma.contactPoint.deleteMany(),
+    prisma.contactPoint.createMany({
+      data: [
+        { kind: "phone", label: "Main line", value: "+971 4 555 0101", position: 0 },
+        { kind: "whatsapp", label: "Orders desk", value: "+971 50 555 0100", position: 1 },
+        { kind: "email", label: "Orders", value: "orders@acmefoods.example", position: 2 },
+      ],
+    }),
+  ]);
+}

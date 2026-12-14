@@ -68,6 +68,15 @@ export class MeController {
     return this.repository.profile();
   }
 
+  /**
+   * Acme's contact details for the Contact Acme screen, as an Administrator set
+   * them in the admin panel (decision log, 11 Dec 2026).
+   */
+  @Get("contact")
+  async contact() {
+    return this.repository.contact();
+  }
+
   /** The ids of the products the client has marked as favourites. */
   @Get("favourites")
   async favourites() {
