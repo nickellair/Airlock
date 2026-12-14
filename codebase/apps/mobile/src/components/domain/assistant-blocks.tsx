@@ -1,6 +1,12 @@
 import { StyleSheet, View } from "react-native";
-import type { AssistantBlock, AssistantNoticeCode, AssistantTurn } from "@app/contracts";
-import { Card, PressableScale, Text } from "@/components/ui";
+import type {
+  AssistantBlock,
+  AssistantNoticeCode,
+  AssistantTurn,
+  ContactPoint,
+} from "@app/contracts";
+import { Card, Divider, GreenButton, PressableScale, Text } from "@/components/ui";
+import { MailIcon, PhoneCallIcon } from "@/components/icons";
 import { AddressCard } from "./address-card";
 import { AssistantSays } from "./assistant-bubble";
 import { AssistantCartCard } from "./assistant-cart-card";
@@ -9,12 +15,16 @@ import { OrderCard } from "./order-card";
 import { OrderRevisionNotice } from "./order-revision-notice";
 import { colors, hitSlopFor, radii, space } from "@/theme";
 import { assistantOrderCard } from "@/lib/data";
+import { useAcmeContact } from "@/lib/data/queries";
+import { contactAction, openContact } from "@/lib/contact/open-contact";
 import { formatAed } from "@/lib/format";
 import {
   ACCOUNT_CARD,
   ADDRESSES_CARD,
+  CONTACT_CARD,
   CONTACT_LINK,
   TRY_AGAIN,
+  WHATSAPP_LINK,
   moqLines,
   noticeText,
 } from "@/lib/assistant/copy";
@@ -161,6 +171,9 @@ function Block({
         </Card>
       );
 
+    case "contact":
+      return <ContactCard points={block.points} hours={block.hours} />;
+
     case "notice":
       return (
         <Notice
@@ -187,6 +200,72 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
+/**
+ * Acme's contact details, as an Administrator set them (decision log, 11 Dec
+ * 2026 D3).
+ *
+ * Each WhatsApp number is a full-width green button, because opening a chat
+ * is what most people asking "how do I reach you" want next, and a large
+ * target in the thumb's reach is the shortest way there. Phone numbers and
+ * emails are quieter rows that open the dialler or a new email. The hours
+ * close the card, since they qualify everything above them.
+ */
+function ContactCard({ points, hours }: { points: ContactPoint[]; hours?: string }) {
+  const chats = points.filter((point) => point.kind === "whatsapp");
+  const others = points.filter((point) => point.kind !== "whatsapp");
+
+  return (
+    <Card style={styles.panel}>
+      <Text variant="eyebrow" color={colors.muted}>
+        {CONTACT_CARD.title}
+      </Text>
+
+      {chats.map((point, index) => (
+        <View key={`${point.value}-${index}`} style={styles.chat}>
+          <GreenButton
+            label={chats.length > 1 ? `${CONTACT_CARD.whatsapp}, ${point.label}` : CONTACT_CARD.whatsapp}
+            onPress={() => void openContact(point)}
+          />
+          <Text variant="micro" color={colors.muted} style={styles.centre}>
+            {chats.length > 1 ? point.value : `${point.label}, ${point.value}`}
+          </Text>
+        </View>
+      ))}
+
+      {others.map((point, index) => {
+        const Icon = point.kind === "email" ? MailIcon : PhoneCallIcon;
+        return (
+          <View key={`${point.value}-${index}`}>
+            {index > 0 || chats.length > 0 ? <Divider /> : null}
+            <PressableScale
+              onPress={() => void openContact(point)}
+              accessibilityRole="link"
+              accessibilityLabel={`${contactAction(point)}, ${point.value}`}
+              style={styles.contactRow}
+            >
+              <Icon size={15} color={colors.green} />
+              <View style={styles.contactText}>
+                <Text variant="micro" color={colors.muted}>
+                  {point.label}
+                </Text>
+                <Text variant="bodyStrong" color={colors.ink}>
+                  {point.value}
+                </Text>
+              </View>
+            </PressableScale>
+          </View>
+        );
+      })}
+
+      {hours ? (
+        <Text variant="micro" color={colors.muted}>
+          {`${CONTACT_CARD.hours}: ${hours}`}
+        </Text>
+      ) : null}
+    </Card>
+  );
+}
+
 function Notice({
   code,
   turn,
@@ -202,6 +281,11 @@ function Notice({
   leave: Leave;
 }) {
   const notice = noticeText(code, turn);
+  // Acme's first WhatsApp number, offered beside "Open Contact Acme" so a client
+  // the assistant cannot help can reach a person in one tap (11 Dec 2026 D3).
+  // Cached from the Contact screen or fetched once. Offline, the hook falls
+  // back to the last details this phone received, so the link stays.
+  const whatsapp = useAcmeContact().data?.points.find((point) => point.kind === "whatsapp");
   if (!notice) return null;
   const contact = notice.contact === true && contactLink;
 
@@ -225,6 +309,9 @@ function Notice({
           ) : null}
           {contact ? (
             <Link label={CONTACT_LINK} onPress={() => leave("/account/contact")} />
+          ) : null}
+          {contact && whatsapp ? (
+            <Link label={WHATSAPP_LINK} onPress={() => void openContact(whatsapp)} />
           ) : null}
         </View>
       ) : null}
@@ -264,6 +351,10 @@ const styles = StyleSheet.create({
     borderColor: colors.alpha.hairlineOnGreen,
     backgroundColor: colors.alpha.panelOnDark,
   },
-  links: { flexDirection: "row", gap: space.lg },
+  links: { flexDirection: "row", flexWrap: "wrap", columnGap: space.lg, rowGap: space.sm },
+  chat: { gap: space.xs },
+  centre: { textAlign: "center" },
+  contactRow: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.xs },
+  contactText: { flex: 1, minWidth: 0, gap: 1 },
   quiet: { textAlign: "center", paddingHorizontal: space.lg },
 });

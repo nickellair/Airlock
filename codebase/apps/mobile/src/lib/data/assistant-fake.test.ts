@@ -97,6 +97,15 @@ describe("the stand-in assistant", () => {
     expect(turn.blocks.some((block) => block.kind === "account")).toBe(false);
   });
 
+  it("shows Acme's contact details on a card when asked how to reach Acme", () => {
+    const turn = ask("Can I message you on WhatsApp?");
+    const card = turn.blocks.find((block) => block.kind === "contact");
+    expect(card?.kind === "contact" && card.points.some((point) => point.kind === "whatsapp")).toBe(
+      true,
+    );
+    expect(turn.blocks).not.toContainEqual({ kind: "notice", code: "see_contact" });
+  });
+
   it("refuses what is not about Acme orders and products", () => {
     const turn = ask("What's the weather tomorrow?");
     expect(turn.status).toBe("refused");

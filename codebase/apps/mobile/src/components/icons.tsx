@@ -175,6 +175,18 @@ export const MessageIcon = ({ size = 16, color = colors.ink }: IconProps) => (
   </Svg>
 );
 
+/**
+ * WhatsApp's shape, a speech bubble with a handset inside, in the same
+ * stroke as the rest of the set rather than its filled logo. The row's kind
+ * has to read before its label does, and this is the shape people look for.
+ */
+export const WhatsAppIcon = ({ size = 16, color = colors.ink }: IconProps) => (
+  <Svg {...useBase(size, color)}>
+    <Path d="M3 21l1.6-4.7A9 9 0 1 1 7.9 19.6Z" />
+    <Path d="M9 8.6c0 3.3 3 6.4 6.4 6.4l1-1.4-2-1-.9.8a5 5 0 0 1-2.9-2.9l.8-.9-1-2Z" />
+  </Svg>
+);
+
 export const PhoneCallIcon = ({ size = 16, color = colors.ink }: IconProps) => (
   <Svg {...useBase(size, color)}>
     <Path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />

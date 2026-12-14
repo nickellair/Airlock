@@ -6,6 +6,7 @@ import {
   type AssistantTurn,
   type AssistantTurnRequest,
   type ClientProfile,
+  type AcmeContact,
   type Order,
   type PlaceOrderInput,
 } from "@app/contracts";
@@ -16,6 +17,7 @@ import { usesApi } from "@/lib/config";
 import {
   ADDRESSES,
   CLIENT,
+  ACME_CONTACT,
   PROFILE,
   getApprovedProducts,
   getFavourites,
@@ -24,6 +26,7 @@ import {
   type ShopProduct,
 } from "@/lib/data";
 import { fakeAssistantTurn } from "@/lib/data/assistant-fake";
+import { readSavedAcmeContact, saveAcmeContact } from "@/lib/contact/saved-contact";
 
 /**
  * Every read and write the screens do, as hooks.
@@ -94,6 +97,48 @@ export function useProfile() {
     queryFn: () => apiRequest<ClientProfile>("/me/profile"),
     ...(usesApi ? {} : { initialData: PROFILE, staleTime: FIXTURE_STALE_TIME }),
   });
+}
+
+/**
+ * Acme's contact details, as an Administrator set them in the admin panel
+ * (decision log, 11 Dec 2026). Read again whenever Contact Acme opens, so a
+ * changed number shows without an app update.
+ *
+ * Never empty because of the network. Contact Acme is where the assistant sends
+ * a client when the API is down, so a failed read falls back to the last
+ * details this phone received, and to the built-in ones before any arrived.
+ * `isOutOfDate` says the details shown may not be the latest.
+ */
+export function useAcmeContact() {
+  const live = useQuery({
+    queryKey: ["acme-contact"],
+    queryFn: async () => {
+      const contact = await apiRequest<AcmeContact>("/me/contact");
+      void saveAcmeContact(contact);
+      return contact;
+    },
+    ...(usesApi ? {} : { initialData: ACME_CONTACT, staleTime: FIXTURE_STALE_TIME }),
+  });
+
+  const failed = live.isError && live.data === undefined;
+  const saved = useQuery({
+    queryKey: ["acme-contact", "saved"],
+    queryFn: readSavedAcmeContact,
+    enabled: failed,
+    staleTime: Infinity,
+    retry: false,
+  });
+
+  const data: AcmeContact | undefined =
+    live.data ?? (failed && saved.isFetched ? (saved.data ?? ACME_CONTACT) : undefined);
+
+  return {
+    data,
+    isPending: data === undefined,
+    isOutOfDate: live.isError,
+    isRefetching: live.isFetching,
+    refetch: live.refetch,
+  };
 }
 
 const FAVOURITES = ["favourites"] as const;

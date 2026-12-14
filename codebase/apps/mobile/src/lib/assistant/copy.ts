@@ -77,6 +77,15 @@ export const CHIPS: Record<AssistantChip, { label: string; action: ChipAction }>
 };
 
 export const CONTACT_LINK = "Open Contact Acme";
+/** Beside CONTACT_LINK when Acme has a WhatsApp number (11 Dec 2026 D3). */
+export const WHATSAPP_LINK = "Chat on WhatsApp";
+
+/** The contact card: Acme's details as an Administrator set them. */
+export const CONTACT_CARD = {
+  title: "Contact Acme",
+  whatsapp: "Chat on WhatsApp",
+  hours: "Working hours",
+} as const;
 export const TRY_AGAIN = "Try again";
 
 /**
@@ -235,6 +244,8 @@ export function allCopy(): string[] {
       ..."send" in chip.action ? [chip.action.send] : [],
     ]),
     CONTACT_LINK,
+    WHATSAPP_LINK,
+    ...Object.values(CONTACT_CARD),
     TRY_AGAIN,
     ...Object.values(NOTICES).flatMap((notice) => (notice ? [notice.text] : [])),
     FALLBACK_WITH_CARDS,

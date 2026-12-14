@@ -13,7 +13,7 @@ import {
   type AssistantTurnRequest,
   type Order,
 } from "@app/contracts";
-import { ACCOUNT_MANAGER, ADDRESSES, CLIENT } from "./fixtures/client";
+import { ACCOUNT_MANAGER, ADDRESSES, CLIENT, ACME_CONTACT } from "./fixtures/client";
 import { APPROVED_PRODUCTS } from "./fixtures/products.generated";
 import { ORDERS } from "./fixtures/orders";
 import { latestRevision } from "./index";
@@ -215,8 +215,23 @@ export function scriptedTurn(request: AssistantTurnRequest): AssistantTurn {
 
   // Before the lookups: "cut-off for delivery" would otherwise be read as a
   // question about addresses.
-  if (/cut.?off|contact|call|phone|reach/.test(message)) {
+  if (/cut.?off/.test(message)) {
     return reply(request, { notices: ["see_contact"], chips: ["contact_acme"] });
+  }
+
+  // Acme's contact details, on a card (decision log, 11 Dec 2026 D3).
+  if (/contact|call|phone|reach|whats.?app|email|e-mail/.test(message)) {
+    return reply(request, {
+      text: "Here is how to reach Acme.",
+      blocks: [
+        {
+          kind: "contact",
+          points: ACME_CONTACT.points,
+          ...(ACME_CONTACT.hours ? { hours: ACME_CONTACT.hours } : {}),
+        },
+      ],
+      chips: ["contact_acme"],
+    });
   }
 
   // Not a bare "off": the hyphen in "cut-off" is a word boundary.
