@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  invoiceNumberSchema,
   orderReferenceSchema,
   soNumberSchema,
   storedSoNumberSchema,
@@ -43,17 +42,14 @@ describe("order contract", () => {
     expect(storedSoNumberSchema.parse("SO-55021")).toBe("SO-55021");
   });
 
-  it("takes invoice numbers as digits only", () => {
-    expect(invoiceNumberSchema.parse("2026118804")).toBe("2026118804");
-    for (const bad of ["", "IN-1", "12 34", "1".repeat(21)]) {
-      expect(invoiceNumberSchema.safeParse(bad).success).toBe(false);
-    }
-  });
-
   it("refuses a correction that names no number", () => {
     expect(setReferenceNumbersSchema.safeParse({}).success).toBe(false);
+    // An invoice number alone is no longer a number at all (14 Dec 2026 D1).
     expect(
       setReferenceNumbersSchema.safeParse({ invoiceNumber: "77" }).success,
+    ).toBe(false);
+    expect(
+      setReferenceNumbersSchema.safeParse({ soNumber: "AC-G-LSO/00077" }).success,
     ).toBe(true);
   });
 });

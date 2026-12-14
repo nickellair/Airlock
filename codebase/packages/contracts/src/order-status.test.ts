@@ -34,17 +34,19 @@ describe("order status flow", () => {
     ]);
   });
 
-  it("asks for one reference number at each step after Placed", () => {
+  it("asks for the SO number to acknowledge and nothing to deliver", () => {
     expect(nextStep("placed")?.asks).toEqual(["soNumber"]);
-    // 27 Nov 2026 D2: an invoice number to deliver. Picklists stay gone
-    // (9 Sep 2026 D6), and the shipment number went with Dispatched
-    // (10 Dec 2026 D2).
-    expect(nextStep("acknowledged")?.asks).toEqual(["invoiceNumber"]);
+    // 14 Dec 2026 D2: delivering is one click.
+    expect(nextStep("acknowledged")?.asks).toEqual([]);
   });
 
-  it("knows no shipment number, which was removed with Dispatched", () => {
-    expect(Object.keys(REFERENCE_NUMBERS)).toEqual(["soNumber", "invoiceNumber"]);
-    expect(orderEventKindSchema.safeParse("shipmentNumber").success).toBe(false);
+  it("knows no shipment, invoice or picklist number", () => {
+    // Shipment went with Dispatched (10 Dec 2026 D2), the invoice number on
+    // 14 Dec 2026 (D1), picklists on 9 Sep 2026 (D6).
+    expect(Object.keys(REFERENCE_NUMBERS)).toEqual(["soNumber"]);
+    for (const kind of ["shipmentNumber", "invoiceNumber", "picklistNumber"]) {
+      expect(orderEventKindSchema.safeParse(kind).success).toBe(false);
+    }
   });
 
   it("describes every number a step can ask for", () => {
@@ -64,7 +66,6 @@ describe("order status flow", () => {
 
   it("knows which status fills each number, and when it has been reached", () => {
     expect(statusSetBy("soNumber")).toBe("acknowledged");
-    expect(statusSetBy("invoiceNumber")).toBe("delivered");
     expect(hasReached("delivered", "acknowledged")).toBe(true);
     expect(hasReached("acknowledged", "acknowledged")).toBe(true);
     expect(hasReached("placed", "acknowledged")).toBe(false);

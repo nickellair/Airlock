@@ -8,8 +8,8 @@ import { z } from "zod";
  * business knowing a client lives at /clients/:id, so each client prepends its
  * pages and turns a hit into a link itself.
  *
- * Searchable keys are client name, code and email; order reference, SO and
- * invoice numbers; product name and code.
+ * Searchable keys are client name, code and email; order reference and SO
+ * number; product name and code.
  */
 export const searchGroupSchema = z.enum(["Clients", "Orders", "Products"]);
 export type SearchGroup = z.infer<typeof searchGroupSchema>;

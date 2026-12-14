@@ -5,9 +5,9 @@ import { z } from "zod";
  *
  * There is deliberately no picklist schema here: decision D6 of 9 Sep 2026
  * removed picklists from the product. Invoice numbers were removed by the
- * same decision and brought back on 27 Nov 2026 as an Acme-internal reference
- * typed when delivering, never sent to the customer app. A shipment number
- * came with it and was removed again on 10 Dec 2026 with the Dispatched step.
+ * same decision, brought back on 27 Nov 2026 as an Acme-internal reference
+ * typed when delivering, and removed again on 14 Dec 2026. A shipment number
+ * came with it and was removed on 10 Dec 2026 with the Dispatched step.
  */
 
 /** Created by the app when an order is placed, e.g. AC-841205. */
@@ -34,17 +34,6 @@ export type SoNumber = z.infer<typeof soNumberSchema>;
 
 /** An SO number as stored: any non-empty text, whatever format it was typed in. */
 export const storedSoNumberSchema = z.string().min(1);
-
-/**
- * Acme's invoice number, typed when an order is delivered. Digits only, as Acme
- * asked. No prefix and no fixed length, because it comes out of Acme's ERP and
- * we were told only that it is numeric. Twenty digits is a ceiling, not a
- * format.
- */
-export const invoiceNumberSchema = z
-  .string()
-  .regex(/^\d{1,20}$/, "Invoice number must be digits only");
-export type InvoiceNumber = z.infer<typeof invoiceNumberSchema>;
 
 /**
  * Client code, exactly as Acme's ERP writes it, e.g. GLC-1-0001. Unique, and how

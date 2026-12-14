@@ -3,7 +3,6 @@ import { addressSchema } from "./address.js";
 import { filsSchema } from "./money.js";
 import {
   clientCodeSchema,
-  invoiceNumberSchema,
   orderReferenceSchema,
   storedSoNumberSchema,
 } from "./ids.js";
@@ -88,7 +87,6 @@ export const orderEventKindSchema = z
     // One per reference number, written when it is corrected rather than
     // typed as part of a step. The names are the REFERENCE_NUMBER_KEYS.
     "soNumber",
-    "invoiceNumber",
     "revised",
   ])
   .default("status");
@@ -142,12 +140,6 @@ export const orderSchema = z.object({
   placedAt: z.iso.datetime(),
   /** Set by Acme when the order is acknowledged. The one number clients see. */
   soNumber: storedSoNumberSchema.optional(),
-  /**
-   * Set by Acme when delivering. Acme-internal: the customer API never fills it
-   * in (27 Nov 2026 D4), so on the client's side of the contract it is always
-   * absent.
-   */
-  invoiceNumber: invoiceNumberSchema.optional(),
   history: z.array(orderEventSchema).default([]),
 });
 export type Order = z.infer<typeof orderSchema>;

@@ -50,8 +50,6 @@ export interface OrderListItem {
   /** Subtotal + VAT, so the table shows what the client was quoted. */
   estimatedTotalFils: number;
   soNumber?: string;
-  /** Acme-internal, searchable and exported; not a column of its own. */
-  invoiceNumber?: string;
 }
 
 export interface ClientSummary {

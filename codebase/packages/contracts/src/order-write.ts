@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { invoiceNumberSchema, soNumberSchema } from "./ids.js";
+import { soNumberSchema } from "./ids.js";
 import { reviseOrderSchema } from "./order-revision.js";
 
 /**
@@ -15,9 +15,10 @@ import { reviseOrderSchema } from "./order-revision.js";
  * because a price arriving from a device is a price a device can change.
  */
 /**
- * The numbers Acme types, each optional here because which one a step
- * needs is the step's business (see REFERENCE_NUMBERS in order-status.ts).
- * The service requires the one its step asks for and ignores the rest.
+ * The numbers Acme types, optional here because which one a step needs is the
+ * step's business (see REFERENCE_NUMBERS in order-status.ts). The service
+ * requires the one its step asks for and ignores the rest. Only the SO number
+ * since the invoice number was removed (14 Dec 2026 D1).
  */
 const referenceNumberFields = {
   /**
@@ -26,8 +27,6 @@ const referenceNumberFields = {
    * allow a correction.
    */
   soNumber: soNumberSchema.optional(),
-  /** Typed when delivering (27 Nov 2026 D2). */
-  invoiceNumber: invoiceNumberSchema.optional(),
 };
 
 export const advanceOrderSchema = z.object({
@@ -49,7 +48,7 @@ export type AdvanceOrderInput = z.infer<typeof advanceOrderSchema>;
 
 /**
  * Correcting reference numbers after the fact, which Acme allows at any time
- * (27 Nov 2026 D3). Any subset, at least one. It never moves the order.
+ * (27 Nov 2026 D3). At least one. It never moves the order.
  */
 export const setReferenceNumbersSchema = z
   .object(referenceNumberFields)

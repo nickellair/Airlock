@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { invoiceNumberSchema, soNumberSchema } from "./ids.js";
+import { soNumberSchema } from "./ids.js";
 import type { OrderStatus } from "./order.js";
 
 /**
@@ -10,7 +10,7 @@ import type { OrderStatus } from "./order.js";
  * admin panel, emails), and the API has to enforce the same transitions the
  * admin panel offers.
  *
- * Four product decisions land here:
+ * Five product decisions land here:
  *   9 Sep D6 (agreed) removed picklist and invoice numbers, so for a while
  *       the two later steps asked for nothing.
  *   27 Nov D1 and D2 (agreed) brought invoice numbers back, asked for when
@@ -25,10 +25,14 @@ import type { OrderStatus } from "./order.js";
  *       Delivered. Acknowledging still asks for the SO number and is still
  *       where a revision lives; delivering asks for the invoice number. The
  *       shipment number was removed from the product with it.
+ *   14 Dec D1 and D2 (agreed) removed the invoice number too, so delivering
+ *       asks for nothing and is one click.
  */
 
 /**
- * The reference numbers Acme types onto an order, one per step after Placed.
+ * The reference numbers Acme types onto an order. Only the SO number since
+ * 14 Dec 2026, kept as a table so a number Acme asks for again (the invoice
+ * number's column is still in the database, D4) is one entry, not a rewrite.
  *
  * One table rather than a field name repeated through the form, the Server
  * Action, the API and the panel, which is how the SO number came to be
@@ -39,10 +43,7 @@ import type { OrderStatus } from "./order.js";
  * The key is also the OrderEvent kind written when the number is corrected,
  * so the two enums must agree (see orderEventKindSchema).
  */
-export const REFERENCE_NUMBER_KEYS = [
-  "soNumber",
-  "invoiceNumber",
-] as const;
+export const REFERENCE_NUMBER_KEYS = ["soNumber"] as const;
 export type ReferenceNumberKey = (typeof REFERENCE_NUMBER_KEYS)[number];
 
 export interface ReferenceNumberField {
@@ -62,13 +63,6 @@ export const REFERENCE_NUMBERS: Record<ReferenceNumberKey, ReferenceNumberField>
     hint: "Acme's sales order number for this order.",
     schema: soNumberSchema,
     numeric: false,
-  },
-  invoiceNumber: {
-    label: "Invoice number",
-    placeholder: "2026118804",
-    hint: "Acme's invoice number, digits only.",
-    schema: invoiceNumberSchema,
-    numeric: true,
   },
 };
 
@@ -120,7 +114,8 @@ export const ORDER_STATUS_FLOW: readonly StatusStep[] = [
     label: "Acknowledged",
     tone: "ok",
     clientLabel: "Acknowledged",
-    next: { label: "Mark as delivered", asks: ["invoiceNumber"] },
+    // One click since 14 Dec 2026 D2: nothing to ask for.
+    next: { label: "Mark as delivered", asks: [] },
   },
   {
     id: "delivered",
