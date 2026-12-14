@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { addressSchema } from "./address.js";
+import { contactPointSchema } from "./acme-contact.js";
 import { orderReferenceSchema, storedSoNumberSchema } from "./ids.js";
 import { filsSchema, orderTotalsSchema } from "./money.js";
 import { orderStatusSchema } from "./order.js";
@@ -134,7 +135,7 @@ export const assistantNoticeCodeSchema = z.enum([
   /** An item of an earlier order can no longer be ordered. */
   "no_longer_available",
   "no_order_history",
-  /** For cut-off times and how to reach Acme, see the Contact screen. */
+  /** For cut-off times, or when Acme has no contact details set, see Contact Acme. */
   "see_contact",
   "off_topic",
   /** The reply could not be shown as written. The cards still stand. */
@@ -169,6 +170,15 @@ export const assistantBlockSchema = z.discriminatedUnion("kind", [
     accountManagerName: z.string().optional(),
     /** The credit limit in fils, when Acme has set one (27 Nov 2026 D7). */
     creditLimitFils: filsSchema.optional(),
+  }),
+  /**
+   * Acme's contact details, as an Administrator set them (decision log,
+   * 11 Dec 2026 D3). The numbers live on the card, never in a sentence.
+   */
+  z.object({
+    kind: z.literal("contact"),
+    points: z.array(contactPointSchema).min(1),
+    hours: z.string().optional(),
   }),
   z.object({ kind: z.literal("notice"), code: assistantNoticeCodeSchema }),
 ]);

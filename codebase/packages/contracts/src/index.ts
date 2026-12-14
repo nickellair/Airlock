@@ -29,6 +29,7 @@ export * from "./order-write.js";
 export * from "./product-write.js";
 export * from "./client-write.js";
 export * from "./me-profile.js";
+export * from "./acme-contact.js";
 export * from "./search.js";
 export * from "./staff-write.js";
 export * from "./import.js";
