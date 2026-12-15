@@ -31,6 +31,12 @@ export class SearchController {
       ? divisionWhere(staff)
       : { division: { in: [] } };
 
-    return this.search.everything(query.q, within);
+    // The same for clients: each hit opens a client page, which needs
+    // Manage Clients.
+    return this.search.everything(
+      query.q,
+      within,
+      staff.permissions.includes("manageClients"),
+    );
   }
 }

@@ -85,4 +85,20 @@ describe("catalogue readers", () => {
     expect((await hits(sales)).some((hit) => hit.group === "Products")).toBe(true);
     expect((await hits(operations)).some((hit) => hit.group === "Products")).toBe(false);
   });
+
+  // 15 Dec 2026: a client hit opens a client page, which needs Manage Clients,
+  // so a default Operations account is offered none.
+  it("finds clients in search for Sales and not for Operations", async () => {
+    const client = await prisma.client.findFirstOrThrow({
+      orderBy: { name: "asc" },
+      select: { name: true },
+    });
+    const hits = async (http: App) =>
+      (await request(http).get("/search").query({ q: client.name }).expect(200)).body as {
+        group: string;
+      }[];
+
+    expect((await hits(sales)).some((hit) => hit.group === "Clients")).toBe(true);
+    expect((await hits(operations)).some((hit) => hit.group === "Clients")).toBe(false);
+  });
 });

@@ -20,17 +20,25 @@ import type { DivisionScope } from "../common/staff/division-access.js";
 export class SearchService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** `within` limits the product group to the divisions the reader works with. */
-  async everything(query: string, within: DivisionScope = {}): Promise<SearchHit[]> {
+  /**
+   * `within` limits the product group to the divisions the reader works with.
+   * `withClients` false leaves the client group empty, for staff whose every
+   * client hit would open a page that refuses them.
+   */
+  async everything(
+    query: string,
+    within: DivisionScope = {},
+    withClients = true,
+  ): Promise<SearchHit[]> {
     const search = contains(query);
 
     if (!search) return [];
 
     const [clients, orders, products] = await Promise.all([
       this.prisma.client.findMany({
-        where: {
-          OR: [{ name: search }, { code: search }, { email: search }],
-        },
+        where: withClients
+          ? { OR: [{ name: search }, { code: search }, { email: search }] }
+          : { id: { in: [] } },
         orderBy: { name: "asc" },
         take: SEARCH_LIMIT_PER_GROUP,
         select: { id: true, name: true, code: true },
