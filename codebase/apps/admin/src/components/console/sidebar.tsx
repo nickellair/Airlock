@@ -47,10 +47,13 @@ export interface SidebarCounts {
 
 export function Sidebar({
   counts,
+  showClients = true,
   showProducts = true,
   showUsers,
 }: {
   counts: SidebarCounts;
+  /** Clients needs Manage Clients; anyone else would be refused by the API. */
+  showClients?: boolean;
   /**
    * Products needs Manage Products or Manage Pricing (CATALOGUE_READERS).
    * Offering it to anyone else leads to a screen that refuses them.
@@ -78,7 +81,9 @@ export function Sidebar({
     {
       heading: "Catalogue & clients",
       items: [
-        { href: "/clients", label: "Clients", icon: UsersIcon, count: counts.clients },
+        ...(showClients
+          ? [{ href: "/clients", label: "Clients", icon: UsersIcon, count: counts.clients }]
+          : []),
         ...(showProducts
           ? [{ href: "/products", label: "Products", icon: BoxIcon, count: counts.products }]
           : []),
@@ -92,7 +97,7 @@ export function Sidebar({
         { href: "/contact", label: "Contact details", icon: PhoneIcon },
       ],
     },
-  ];
+  ].filter((group) => group.items.length > 0);
 
   function isActive(href: string) {
     return href === "/" ? pathname === "/" : pathname.startsWith(href);

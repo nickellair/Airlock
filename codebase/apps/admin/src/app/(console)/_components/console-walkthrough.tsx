@@ -13,5 +13,10 @@ import { can, requireSession } from "@/lib/auth/session";
 export async function ConsoleWalkthrough() {
   const session = await requireSession();
 
-  return <Walkthrough showUsers={can(session, "manageUsers")} />;
+  return (
+    <Walkthrough
+      showUsers={can(session, "manageUsers")}
+      showClients={can(session, "manageClients")}
+    />
+  );
 }

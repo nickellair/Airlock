@@ -30,10 +30,12 @@ export async function QuickActions() {
             : "Nothing waiting"}
         </ButtonLink>
 
-        <ButtonLink href="/clients/new" variant="secondary">
-          <PlusIcon size={15} />
-          Onboard client
-        </ButtonLink>
+        {can(session, "manageClients") ? (
+          <ButtonLink href="/clients/new" variant="secondary">
+            <PlusIcon size={15} />
+            Onboard client
+          </ButtonLink>
+        ) : null}
 
         {/* Only for someone who can add one. `product=new` is what opens the
             form on Products; the `new=1` this used to send opened nothing. */}

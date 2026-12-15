@@ -49,4 +49,17 @@ describe("the sidebar", () => {
       screen.getByRole("link", { name: /^products/i }).getAttribute("href"),
     ).toBe("/products");
   });
+
+  // 15 Dec 2026: a default Operations account has no Manage Clients.
+  it("offers Clients only to someone who may manage them", () => {
+    render(<Sidebar counts={COUNTS} showUsers={false} showClients={false} />);
+    expect(screen.queryByRole("link", { name: /^clients/i })).toBeNull();
+    cleanup();
+
+    render(
+      <Sidebar counts={COUNTS} showUsers={false} showClients={false} showProducts={false} />,
+    );
+    // A group with nothing in it does not leave its heading behind.
+    expect(screen.queryByRole("heading", { name: /catalogue & clients/i })).toBeNull();
+  });
 });

@@ -25,16 +25,20 @@ export async function ConsoleSidebar() {
   // Not asked for by someone the catalogue is not offered to: the API would
   // refuse the count, and the refusal would take the whole sidebar with it.
   const showProducts = canSeeCatalogue(session);
+  // The same for clients. Asking anyway is what put every console page on the
+  // error screen for a default Operations account (15 Dec 2026).
+  const showClients = can(session, "manageClients");
 
   const [awaiting, clients, products] = await Promise.all([
     countAwaitingAcknowledgement(),
-    countActiveClients(),
+    showClients ? countActiveClients() : 0,
     showProducts ? countActiveProducts() : 0,
   ]);
 
   return (
     <Sidebar
       counts={{ awaiting, clients, products }}
+      showClients={showClients}
       showProducts={showProducts}
       showUsers={can(session, "manageUsers")}
     />

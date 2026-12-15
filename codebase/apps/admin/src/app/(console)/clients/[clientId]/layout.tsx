@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Tabs } from "@/components/ui/tabs";
+import { can, requireSession } from "@/lib/auth/session";
 import { getClient, listApprovedProducts } from "@/lib/data";
 
 /**
@@ -19,6 +21,17 @@ export default async function ClientLayout({
   params,
 }: LayoutProps<"/clients/[clientId]">) {
   const { clientId } = await params;
+
+  // A client page reads nothing a default Operations account may read.
+  if (!can(await requireSession(), "manageClients")) {
+    return (
+      <EmptyState
+        title="You do not have access to Clients."
+        hint="Clients need the Manage Clients switch. Ask an Administrator if you need it."
+      />
+    );
+  }
+
   const client = await getClient(clientId);
 
   if (!client) notFound();

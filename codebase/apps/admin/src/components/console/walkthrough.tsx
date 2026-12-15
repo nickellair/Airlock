@@ -94,16 +94,23 @@ const PAD = 6;
 
 export function Walkthrough({
   showUsers,
+  showClients = true,
 }: {
   /** Whether the sidebar offers Users, which the last stop points at. */
   showUsers: boolean;
+  /** Whether the sidebar offers Clients, which needs Manage Clients. */
+  showClients?: boolean;
 }) {
   /**
    * The Users stop goes with the Users link. The sidebar offers that only to
    * someone with the Manage Users switch, and a stop pointing at a screen
    * that would answer "You do not have access" is worse than no stop.
    */
-  const steps = showUsers ? STEPS : STEPS.filter((stop) => stop.target !== "/users");
+  const steps = STEPS.filter(
+    (stop) =>
+      (showUsers || stop.target !== "/users") &&
+      (showClients || stop.target !== "/clients"),
+  );
 
   /**
    * Whether this browser has seen the tour, read the way React wants an

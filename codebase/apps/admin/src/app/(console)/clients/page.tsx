@@ -3,7 +3,9 @@ import { PlusIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { FilterSelect } from "@/components/ui/filter-select";
 import { SearchInput } from "@/components/ui/search-input";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Toolbar } from "@/components/ui/toolbar";
+import { can, requireSession } from "@/lib/auth/session";
 import { clientQuerySchema, parseQuery } from "@/lib/data";
 import { TransferBar, TransferPanel } from "@/components/domain/transfer";
 import { TableSkeleton } from "../_components/section-skeleton";
@@ -33,10 +35,9 @@ export default function ClientsPage({ searchParams }: PageProps<"/clients">) {
             <Transfer searchParams={searchParams} />
           </Suspense>
 
-          <ButtonLink href="/clients/new" variant="primary">
-            <PlusIcon size={15} />
-            Onboard client
-          </ButtonLink>
+          <Suspense fallback={<div className="h-10 w-36" />}>
+            <OnboardButton />
+          </Suspense>
         </div>
       </Toolbar>
 
@@ -53,7 +54,36 @@ export default function ClientsPage({ searchParams }: PageProps<"/clients">) {
 
 type Params = PageProps<"/clients">["searchParams"];
 
+/**
+ * Every read here needs Manage Clients, which a default Operations account
+ * does not have. Asking anyway put this screen on the error page (15 Dec
+ * 2026), so it says what is missing instead, as Products does.
+ */
+async function mayManageClients(): Promise<boolean> {
+  return can(await requireSession(), "manageClients");
+}
+
+async function OnboardButton() {
+  if (!(await mayManageClients())) return null;
+
+  return (
+    <ButtonLink href="/clients/new" variant="primary">
+      <PlusIcon size={15} />
+      Onboard client
+    </ButtonLink>
+  );
+}
+
 async function Table({ searchParams }: { searchParams: Params }) {
+  if (!(await mayManageClients())) {
+    return (
+      <EmptyState
+        title="You do not have access to Clients."
+        hint="Clients need the Manage Clients switch. Ask an Administrator if you need it."
+      />
+    );
+  }
+
   const query = parseQuery(clientQuerySchema, await searchParams);
   return <ClientTable query={query} />;
 }
@@ -65,6 +95,8 @@ async function Table({ searchParams }: { searchParams: Params }) {
  * the menu is what keeps that from being four buttons.
  */
 async function Transfer({ searchParams }: { searchParams: Params }) {
+  if (!(await mayManageClients())) return null;
+
   const query = parseQuery(clientQuerySchema, await searchParams);
 
   return (
@@ -80,6 +112,8 @@ async function Transfer({ searchParams }: { searchParams: Params }) {
 }
 
 async function ImportWindow({ searchParams }: { searchParams: Params }) {
+  if (!(await mayManageClients())) return null;
+
   const params = await searchParams;
   const query = parseQuery(clientQuerySchema, params);
 

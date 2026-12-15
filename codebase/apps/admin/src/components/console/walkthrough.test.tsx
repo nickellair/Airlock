@@ -28,4 +28,10 @@ describe("the walkthrough", () => {
 
     expect(screen.getByText(/step 1 of 3/i)).toBeTruthy();
   });
+
+  it("leaves the Clients stop out without Manage Clients", () => {
+    render(<Walkthrough showUsers={false} showClients={false} />);
+
+    expect(screen.getByText(/step 1 of 2/i)).toBeTruthy();
+  });
 });
