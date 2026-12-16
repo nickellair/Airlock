@@ -81,8 +81,8 @@ export interface ImportPreview {
  * Which client one tab of Acme's price sheet belongs to.
  *
  * The spec says Acme confirms this in the preview rather than the import
- * guessing silently, and Acme's own file shows why: it has a "HARBOUR LANE CAFE"
- * tab and no such client exists. A tab nobody assigns is skipped, not
+ * guessing silently, and the sample file shows why: it has a "HARBOUR LANE
+ * CAFE" tab and no such client exists. A tab nobody assigns is skipped, not
  * invented.
  */
 export interface SheetAssignment {

@@ -7,8 +7,8 @@ import type { Order, OrderLine } from "./order.js";
  * Acme showed us the layout as a spreadsheet row: Type, Item No., Item
  * Description, Unit of Measure, Quantity, Unit Price. It lives in the
  * contract rather than in the admin so the orders export can adopt the same
- * columns the day the layout is agreed with ERP Lead (9 Sep 2026 D2), and the
- * two can never drift apart.
+ * columns the day the export layout is settled (9 Sep 2026 D2), and the two
+ * can never drift apart.
  */
 
 /**

@@ -40,9 +40,9 @@ export const storedSoNumberSchema = z.string().min(1);
  * imports match a client.
  *
  * Three letters, then the first character of the client's name (a letter or
- * a digit), then a four-digit number within that letter: GLC-1-0001 is
- * "SAMPLE HOSPITALITY", GLC-A-0001 is "SAMPLE HOTELS". Acme supplied this format on
- * 7 Dec 2026, and 2,127 of the 2,133 customers in their export follow it.
+ * a digit), then a four-digit number within that letter: GLC-1-0001 for a
+ * client whose name starts with "1", GLC-A-0001 for one starting with "A".
+ * The format was settled on 7 Dec 2026.
  *
  * Checked where a code is typed or imported, not where one is read: a client
  * created before this rule keeps working, and is asked for a valid code the
