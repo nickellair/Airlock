@@ -1,10 +1,11 @@
 /**
  * "Today" means today in Dubai, not today on whatever host is running this.
  *
- * Acme Foods operates in the UAE and the proposal puts hosting on Azure. A
- * server in another region computing day boundaries from its own clock would
- * show staff the wrong "orders today" — orders placed during the Dubai morning
- * would land in yesterday's or tomorrow's count. This was a real bug once.
+ * Acme Foods (the fictional food pack's organisation) operates in the UAE,
+ * and the server may run anywhere. A server in another time zone computing day
+ * boundaries from its own clock would show staff the wrong "orders today":
+ * orders placed during the Dubai morning would land in yesterday's or
+ * tomorrow's count. This was a real bug once.
  *
  * Moved here from the admin app, which computed it in JavaScript over every
  * order. The database cannot be asked for a Dubai calendar date without raw

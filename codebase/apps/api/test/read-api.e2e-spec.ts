@@ -7,9 +7,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 /**
  * Cardinalities come from the fixtures, never from a number typed here. The
- * catalogue is a union of Acme's October export and the original pilot sheet and
- * grows whenever either does; a literal would make every such change look like
- * a regression in a test that is really about paging and filtering.
+ * generated catalogue can be any size; a literal would make every change to
+ * the generator look like a regression in a test that is really about paging
+ * and filtering.
  */
 const fixtures = readFixtures();
 const gourmetProducts = fixtures.products.filter(
@@ -188,9 +188,8 @@ describe("staff read API", () => {
       expect(body.rows).toHaveLength(50);
 
       // Every account code is one the contract would accept. The fixture
-      // builder keeps Acme's customer numbers verbatim and leaves out any that
-      // do not fit (C180, GBD-X101), so a code that fails here means that
-      // filter broke.
+      // generator only writes codes in the settled format, so a code that
+      // fails here means the generator broke.
       const codes = body.rows.map((row: { code: string }) => row.code);
       for (const code of codes) expect(code).toMatch(/^[A-Z]{3}-[A-Z0-9]-\d{4}$/);
     });

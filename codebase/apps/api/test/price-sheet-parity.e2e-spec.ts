@@ -14,7 +14,8 @@ import { prisma } from "./prisma-test-client.js";
 /**
  * The importer must reproduce what the seed produced.
  *
- * The database was built from this very file by scripts/build-fixtures.mjs.
+ * The fixture generator (scripts/build-fixtures.mjs) writes this file and
+ * builds the database from the same data.
  * If the importer cleans a value even slightly differently, re-importing it
  * would mark every row "Updated" — a preview full of changes that are not
  * changes, which makes the whole diff untrustworthy. This is the test that
@@ -28,7 +29,7 @@ const PRICE_SHEET_COLUMNS = {
   unit: ["REMARKS", "UNIT"],
 } as const;
 
-describe("Acme's own price sheet", () => {
+describe("the sample price sheet", () => {
   it("parses into the values already in the database", async () => {
     const file = await fs.readFile(
       path.resolve(import.meta.dirname, "../scripts/data/CUSTOMER SAMPLE.xlsx"),

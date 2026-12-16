@@ -12,8 +12,9 @@ import {
 } from "./normalise.js";
 
 /**
- * Every case here is taken from Acme's real price sheet
- * (scripts/data/CUSTOMER SAMPLE.xlsx), not invented.
+ * The cases here are the awkward values the sample price sheet
+ * (scripts/data/CUSTOMER SAMPLE.xlsx, generated synthetic data) is built to
+ * contain.
  */
 describe("cleanText", () => {
   it("collapses whitespace and trims", () => {

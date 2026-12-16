@@ -12,7 +12,7 @@ import {
 } from "./seed/steps.js";
 
 /**
- * Seeds the development database from Acme's real catalogue.
+ * Seeds the development database from the generated, synthetic fixtures.
  *
  *   pnpm db:seed                 (or automatically, via prisma migrate reset)
  *   pnpm db:seed -- --reset      wipe the tables first

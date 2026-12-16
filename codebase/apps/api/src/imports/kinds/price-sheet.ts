@@ -2,7 +2,7 @@ import type { ColumnAliases } from "../workbook.js";
 import { cleanText } from "../normalise.js";
 
 /**
- * Acme's own price-sheet format.
+ * The price-sheet format Acme keeps its client price lists in.
  *
  * Not a sixth importer: it is the approved-products import wearing different
  * clothes. One tab per client, the tab name is the client's name, and the
@@ -12,11 +12,11 @@ import { cleanText } from "../normalise.js";
  * it is not a shortcut; it is the only way the two paths cannot disagree
  * about what a price change means.
  *
- * The real file (scripts/data/CUSTOMER SAMPLE.xlsx) proves every
+ * The sample file (scripts/data/CUSTOMER SAMPLE.xlsx, synthetic) carries every
  * awkwardness this has to survive: the code column is headed "ACME PRODUCT
  * CODE" on one tab and "CODE" on the next, "PRICE AS PER UOM " carries a
- * trailing space, and there is a "HARBOUR LANE CAFE" tab for a client that does
- * not exist.
+ * trailing space, and there is a "HARBOUR LANE CAFE" tab for a client that
+ * does not exist.
  */
 export const PRICE_SHEET_COLUMNS: ColumnAliases = {
   productCode: ["CODE", "ACME PRODUCT CODE", "PRODUCT CODE"],

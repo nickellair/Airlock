@@ -1,11 +1,11 @@
 /**
- * Cleaning the values Acme's spreadsheets actually contain.
+ * Cleaning the values a price spreadsheet actually contains.
  *
- * These rules are not cosmetic. They were first written for the seed
- * generator (scripts/build-fixtures.mjs) against Acme's real price sheet, and
- * the importer has to reproduce them exactly — otherwise re-importing the very
- * file the database was built from would show every row as "Updated", which
- * makes the preview useless and the diff untrustworthy. A test pins that.
+ * These rules are not cosmetic. The fixture generator
+ * (scripts/build-fixtures.mjs) and the importer have to apply them exactly
+ * alike. Otherwise re-importing the very file the database was built from
+ * would show every row as "Updated", which makes the preview useless and the
+ * diff untrustworthy. A test pins that.
  *
  * The spec's promise is that imports are forgiving: any column order, extra
  * columns ignored, spaces trimmed, case ignored, "1x20kg" = "1 x 20kg",
@@ -102,8 +102,8 @@ export function parseMoq(value: unknown): number | undefined {
  *
  * Null rather than zero: a missing price is a row that needs attention, and
  * silently importing it as free is the worst possible reading of a blank cell.
- * Acme's real sheet carries values like 2.5646551724137931, which the spec says
- * to round to two decimals — which is what fils are.
+ * A sheet can carry values like 2.5646551724137931, which the spec says to
+ * round to two decimals, and two decimals is what fils are.
  */
 export function parsePriceFils(value: unknown): number | null {
   const raw = cleanText(value).replace(/aed/gi, "").replace(/,/g, "").trim();

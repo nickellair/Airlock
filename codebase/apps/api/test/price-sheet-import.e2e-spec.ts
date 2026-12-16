@@ -14,9 +14,9 @@ const FILE = path.resolve(
 );
 
 /**
- * Acme's own price sheet, end to end.
+ * The sample price sheet, end to end.
  *
- * This is the file the database was seeded from, so re-importing it is the
+ * This is the file the database was seeded from (generated, synthetic), so re-importing it is the
  * sharpest test the importer has: every row should come back "no change". A
  * single rounding or trimming difference would show up here as hundreds of
  * spurious updates.
@@ -59,7 +59,7 @@ describe("Acme's price-sheet import", () => {
       { sheet: "COPPER POT KITCHEN", clientCode: "TST-B-0001", matchedBy: "name", rowCount: 195 },
       { sheet: "SALTWATER FISH BAR", clientCode: "TST-B-0002", matchedBy: "name", rowCount: 59 },
       // The tab the spec's "confirm which client each tab belongs to" exists
-      // for: Acme's file carries a client that was never created.
+      // for: the file carries a client that was never created.
       { sheet: "HARBOUR LANE CAFE", clientCode: null, matchedBy: "none", rowCount: 66 },
     ]);
   });
@@ -68,10 +68,10 @@ describe("Acme's price-sheet import", () => {
     const result = await preview();
 
     // 254 rows are already in the database, to the fil. Four come back as
-    // updates, and they are a correction rather than a drift: Saltwater Fish Bar orders four
-    // products in a different unit from the catalogue's own (BAKE0072 is "PC"
-    // on their tab against a "case" product), which the schema says to record
-    // as a per-client override. The seed did not record them. See the note on
+    // updates, and they are a correction rather than a drift: Saltwater Fish
+    // Bar orders four products in a different unit from the catalogue's own
+    // (BAKE0072 is "PC" on their tab against a "case" product), which the
+    // schema says to record as a per-client override. The seed did not record them. See the note on
     // ApprovedProduct.unit.
     expect(result.counts.new).toBe(0);
     expect(result.counts.updated).toBe(4);

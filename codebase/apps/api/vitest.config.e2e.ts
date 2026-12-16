@@ -17,9 +17,9 @@ export default defineConfig({
     /**
      * Vitest's 5s default is a unit-test budget, and these are not unit tests.
      *
-     * The heaviest case walks all 17,302 approved lines back through 2,137
-     * paginated repository calls — work proportional to the dataset, which the
-     * October union grew from 2 clients to 891. It measures 4.4s on a laptop
+     * The heaviest case walks every approved line back through paginated
+     * repository calls, work proportional to the dataset. On a dataset of
+     * about 17,000 approved lines it measured 4.4s on a laptop
      * and the suite runs about twice as slow on a hosted agent, so it passed
      * here and timed out in CI.
      *

@@ -251,8 +251,9 @@ export class ImportsService {
    * Acme's price sheet: a tab per client.
    *
    * Every tab is matched to a client by name and Acme confirms or corrects it,
-   * which is the spec's rule and not a nicety — Acme's own file carries a
-   * "HARBOUR LANE CAFE" tab for a client that was never created. An unassigned
+   * which is the spec's rule and not a nicety: a sheet can carry a tab, such
+   * as the sample file's "HARBOUR LANE CAFE", for a client that was never
+   * created. An unassigned
    * tab's rows all need attention and say so, rather than being dropped
    * quietly or guessed into the wrong client's prices.
    */
