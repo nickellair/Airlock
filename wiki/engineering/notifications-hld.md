@@ -1,7 +1,8 @@
 # Order notifications: high-level design
 
-**Status:** decided 26 Nov 2026: A1, B2 and C1, on Android and iOS · **Decision it serves:**
-[Acme confirms push notifications](../decision-log/2026-11-26-order-push-notifications.md)
+**Status:** decided 26 Nov 2026: A1, B2 and C1, on Android and iOS. Updated for three order
+statuses on 10 Dec 2026 ([D4](../decision-log/2026-12-10-three-order-statuses.md)) · **Decision
+it serves:** [Push notifications](../decision-log/2026-11-26-order-push-notifications.md)
 
 This page compares the ways to deliver a push notification for every stage of an order and
 records the one chosen. It stops at the level of boxes and arrows.
@@ -18,7 +19,7 @@ Nothing is pushed today, and nothing polls. Verified against the code on 25 Nov 
 | Push | No `expo-notifications`, no Firebase project, no device-token table |
 | Background work in the API | One daily timer (assistant retention). No queue, no outbox, no scheduler |
 | Azure messaging | None. No Service Bus, Notification Hubs, Web PubSub or Event Grid |
-| Order emails | None, and mail from `acmefoods.example` is not deliverable yet |
+| Order emails | None |
 
 ```mermaid
 flowchart LR
@@ -44,15 +45,14 @@ flowchart LR
 
 | # | Requirement |
 | --- | --- |
-| R1 | A push reaches every phone signed in to the client's account for each stage: placed, acknowledged, acknowledged with changes, dispatched, delivered |
+| R1 | A push reaches every phone signed in to the client's account for each stage: placed, acknowledged, acknowledged with changes, delivered |
 | R2 | It arrives with the app closed, within seconds of the step |
 | R3 | Tapping it opens that order |
 | R4 | A step is never blocked, slowed or failed by a notification problem |
 | R5 | The same step never notifies twice, including with two API replicas and a retried request |
 | R6 | Both ways an order moves are covered: the admin panel and the Orders import |
-| R7 | The API records that a notification was sent, so Acme can be shown it |
+| R7 | The API records that a notification was sent, so staff can be shown it |
 | R8 | The existing in-app revision notice keeps working, with or without push permission |
-
 | R9 | Android and iOS both, from one integration |
 
 **Not in this design:** staff alerts, marketing or announcement pushes, order emails, SMS
@@ -66,8 +66,10 @@ change.
 | Placed | `OrdersService.place` | "We have your order AC-841205. Acme will confirm it shortly." |
 | Acknowledged | `advance` to `acknowledged`, or the import filling an SO number | "Acme has confirmed your order AC-841205." |
 | Acknowledged with changes | `advance` with a revision | "Acme changed your order AC-841205. Tap to see what is different." |
-| Dispatched | `advance` to `dispatched` | "Your order AC-841205 is on its way." |
 | Delivered | `advance` to `delivered` | "Your order AC-841205 has been delivered." |
+
+There was a fifth, "On its way", for the Dispatched status. It went with that status on
+10 Dec 2026 ([D4](../decision-log/2026-12-10-three-order-statuses.md)).
 
 ## 3. The three choices
 
@@ -269,19 +271,19 @@ sequenceDiagram
   participant FCM
   participant App as Customer app
 
-  Staff->>Admin: Mark as dispatched
+  Staff->>Admin: Mark as delivered
   Admin->>API: POST /orders/AC-841205/advance
   API->>DB: BEGIN, update Order (compare-and-swap)
   API->>DB: insert OrderEvent
   API->>DB: insert outbox row, unique on the event
   API->>DB: COMMIT
-  API-->>Admin: 200, order dispatched
+  API-->>Admin: 200, order delivered
   Note over API,Admin: The request ends here. Nothing below can fail it.
   Disp->>DB: claim due rows (SKIP LOCKED)
   Disp->>DB: read the client's device tokens
   Disp->>Expo: send to each token
   Expo->>FCM: deliver
-  FCM->>App: "Your order AC-841205 is on its way."
+  FCM->>App: "Your order AC-841205 has been delivered."
   Disp->>DB: mark sent, keep ticket ids
   App->>API: GET /me/orders (refetch)
   Disp->>Expo: later, fetch receipts
@@ -303,9 +305,13 @@ sequenceDiagram
 
 ## 5. Risks that hold for every option
 
-- **Firebase project ownership.** Somebody has to create it and it should belong to Acme, not
-  to a developer's personal account. This is the one external prerequisite.
-- **Push cannot be tested in Expo Go.** Every test needs the UAT APK on a device or an
+- **Firebase project ownership.** Somebody has to create it, and it should belong to whoever
+  runs the deployment, not to a developer's personal account. This is the one external
+  prerequisite.
+- **Expo's push service is outside the network.** A deployment with no outbound connection
+  cannot reach it. There, `PUSH_SENDER=log` selects the log adapter and the in-app notices
+  carry every change on their own.
+- **Push cannot be tested in Expo Go.** Every test needs a development or release build on a device or an
   emulator with Google Play services.
 - **Permission can be refused.** iOS and Android 13 and later ask the user. A refusal must leave the
   app fully working, which is why the in-app notices stay.
@@ -326,25 +332,24 @@ sequenceDiagram
 | 3 | How an open app refreshes | ✅ C1 · Refetch on push and on foreground |
 | 4 | Platforms | ✅ Android and iOS together |
 | 5 | Admin panel shows "Client notified" | ❓ Open. The outbox records it either way |
-| 6 | Who owns the Firebase project and Apple account | ❓ Acme, to be set up |
 
 ## 7. iOS specifics
 
 - Built by EAS in the cloud, so the local Xcode version does not matter.
 - `expo-notifications` adds the push entitlement to the build. EAS creates or reuses the
   APNs key during `eas credentials` or the first iOS build.
-- UAT installs use ad hoc distribution: each tester's iPhone is registered with
+- Test installs use ad hoc distribution: each tester's iPhone is registered with
   `eas device:create` before the build, or the build will not install on it.
 - iOS asks for permission the first time. The prompt is shown after sign-in, not at launch,
   so the client knows what it is for.
 
 ## 8. What is built, and what still needs credentials
 
-Built on 26 Nov 2026, on branch `feat/order-push-notifications`:
+Built on 26 Nov 2026:
 
 | Where | What |
 | --- | --- |
-| `packages/contracts/src/notification.ts` | The five kinds, their wording, the tap payload and the device registration schema |
+| `packages/contracts/src/notification.ts` | The kinds (placed, acknowledged, revised, delivered), their wording, the tap payload and the device registration schema |
 | `apps/api/prisma/migrations/*_add_order_notifications` | `ClientDevice` (one per session) and `OrderNotification` (the queue, unique per history entry) |
 | `apps/api/src/notifications/` | `PushSender` port with Expo and log adapters, `NotificationDispatcher`, `DevicesService` |
 | `OrdersService.place`, `advance`, the Orders importer | Queue the notification inside the same write as the history entry |
@@ -357,12 +362,12 @@ The API sends through Expo in production with no new setting, and logs everywher
 
 Nothing reaches a phone until these are in place:
 
-1. **Firebase (Android).** Create a Firebase project in Acme's name with an Android app for
+1. **Firebase (Android).** Create a Firebase project with an Android app for
    `com.example.airlock`. Download `google-services.json` and add it to the EAS project
    as a file environment variable named `GOOGLE_SERVICES_JSON`, visible to the `uat`
    profile. Then create a service-account key for FCM v1 and upload it with
    `eas credentials` under Android, Push Notifications.
-2. **Apple (iOS).** An Apple Developer account in Acme's name. `eas credentials` under iOS
+2. **Apple (iOS).** An Apple Developer account. `eas credentials` under iOS
    creates the APNs key and the ad hoc provisioning profile. Register each tester's iPhone
    with `eas device:create` before building.
 3. **Build both.** `eas build --platform all --profile uat`. Expo Go cannot receive these

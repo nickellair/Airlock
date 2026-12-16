@@ -1,9 +1,9 @@
 # Engineering
 
-How airlock is built, and why it's built that way. For *what* we're building, start at
+How airlock is built, and why it's built that way. For *what* it does, start at
 [Product › Overview](../product/01-overview.md). For getting a machine running, go to
-[Development](development/readme.md). For what stands between the customer app and a
-tester's phone, go to [UAT](uat-plan.md).
+[Development](development/readme.md). For what the model lab measures, go to
+[Model lab](../model-lab/readme.md).
 
 ## The shape of it
 
@@ -12,14 +12,13 @@ Three apps and the code they share, in `codebase/`:
 | Workspace | Stack | Role |
 | --------- | ----- | ---- |
 | `apps/api` | NestJS 12 (ESM) | Owns the database and every business rule. The only thing that touches Postgres. |
-| `apps/admin` | Next.js 16 | Admin panel for Acme staff. Talks to the API through its own route handlers. |
+| `apps/admin` | Next.js 16 | Admin panel for staff. Talks to the API from its own server only. |
 | `apps/mobile` | Expo SDK 58 / React Native | Customer app, iOS + Android. |
 | `packages/contracts` | zod | Request/response schemas and domain types shared by all three. |
-| `packages/tsconfig` | — | Shared TypeScript configs. |
+| `packages/tsconfig` | TypeScript | Shared TypeScript configs. |
 
-`prototype/` is a **frozen design reference**, not part of the build. It has its own
-lockfile and never enters the monorepo's build graph. That isolation is structural: the
-workspace root is `codebase/`, not the repo root, so no tool has to be told to avoid it.
+The workspace root is `codebase/`, not the repo root, so `wiki/` and `infra/` never enter
+the build graph.
 
 ### Why `packages/contracts` matters most
 
@@ -27,7 +26,7 @@ It is the one thing that stops the API's idea of an order drifting from the app'
 enum or a price field is defined once, validated at the API edge with that same definition,
 and inferred as a type on both clients. Rules:
 
-- **zod and nothing else.** No React, no framework imports, no Node built-ins — it has to
+- **zod and nothing else.** No React, no framework imports, no Node built-ins: it has to
   bundle under Metro for the mobile app.
 - **No shared UI package.** Sharing components between Next.js and React Native means
   `react-native-web`, which is a permanent tax for very little return here: the admin panel
@@ -43,11 +42,11 @@ and inferred as a type on both clients. Rules:
 | III Config | Env only. The API validates with zod at boot and **refuses to start** on bad config. Every variable is listed in `.env.example`. | `apps/api/src/config/env.ts` |
 | IV Backing services | Postgres and SMTP are attached resources, addressed by URL | `compose.yaml` |
 | V Build/release/run | `turbo build` builds; migrations are a separate `db:deploy`, never run on app boot; config arrives at `docker run` time | `apps/*/Dockerfile` |
-| VI Processes | Stateless; no session or upload state on disk | — |
+| VI Processes | Stateless; no session or upload state on disk | None |
 | VII Port binding | `PORT` from env, bound to `0.0.0.0` | `apps/api/src/main.ts` |
-| VIII Concurrency | Separate API and admin processes, scaled independently | — |
+| VIII Concurrency | Separate API and admin processes, scaled independently | None |
 | IX Disposability | `enableShutdownHooks()`, clean SIGTERM | `apps/api/src/main.ts` |
-| X Dev/prod parity | Pinned Postgres major; the Dockerfile is the only path to production. **With two documented exceptions — see below.** | — |
+| X Dev/prod parity | Pinned Postgres major; the Dockerfile is the only path to production. **With two documented exceptions, below.** | None |
 | XI Logs | JSON to stdout via pino. No files, no rotation, no transports. | `apps/api/src/app.module.ts` |
 | XII Admin processes | `db:migrate`, `db:deploy`, `db:studio` as one-off commands | root `package.json` |
 
@@ -68,11 +67,11 @@ hosted infrastructure.
 
 That second one has a consequence worth stating plainly: **React Native has no runtime
 environment.** Anything the bundle needs is baked in at build time, so a mobile binary is
-an environment-specific artifact — one build per environment, not one build reconfigured at
+an environment-specific artifact: one build per environment, not one build reconfigured at
 launch. This is a real departure from 12-factor's one-build-many-releases, and it is
 unavoidable because app stores distribute binaries, not config. What we keep is the part
 12-factor is actually after: each environment's config is declared in version control and
-the build is reproducible. **Never put a secret in a bundle** — anything shipped to a
+the build is reproducible. **Never put a secret in a bundle**: anything shipped to a
 device is public, so all privileged work happens in the API.
 
 ### Next.js and the `NEXT_PUBLIC_` trap
@@ -99,7 +98,7 @@ grep -r 'localhost' apps/admin/.next/routes-manifest.json
 ```
 
 The fix was to make the proxy a route handler
-(`src/app/media/products/[...path]/route.ts`), which reads the variable per request —
+(`src/app/media/products/[...path]/route.ts`), which reads the variable per request,
 the same shape the download proxy already used. The rule to carry forward: in
 `next.config.ts`, treat *every* `process.env` read as build-time, because it is.
 
@@ -109,7 +108,7 @@ Every one of these has a real downside. They're recorded with their reasoning in
 [decision log](../decision-log/2026-10-13-tooling-bootstrap.md).
 
 - **asdf** pins Node and pnpm via `codebase/.tool-versions`. It cannot manage Xcode, the
-  Android SDK, or a JDK — those are documented prerequisites, not repo-managed. Expo's
+  Android SDK, or a JDK: those are documented prerequisites, not repo-managed. Expo's
   cloud builds are what keep that gap from mattering.
 - **pnpm with `nodeLinker: hoisted`.** Metro cannot follow pnpm's symlinked `node_modules`,
   so we hoist. The honest cost: we give up pnpm's strict dependency isolation, which is
@@ -117,7 +116,7 @@ Every one of these has a real downside. They're recorded with their reasoning in
   it will work locally, then fail in Docker.
 - **Turborepo** is a task runner first and a cache second. At three apps it roughly breaks
   even; it pays off as packages multiply. Its sharpest edge is that **any env var not
-  declared in `turbo.json` is invisible to the cache hash** — forget one and you get a
+  declared in `turbo.json` is invisible to the cache hash**: forget one and you get a
   cached build carrying last week's config.
 - **Expo over bare React Native.** `ios/` and `android/` are generated build output, not
   committed, so RN upgrades stop being merge exercises. The cost is a dependency on EAS, a
@@ -142,6 +141,6 @@ Every one of these has a real downside. They're recorded with their reasoning in
   Expo because it's the least flexible consumer. Check with `pnpm why react`.
 - **pnpm settings are read from `pnpm-workspace.yaml`, not `.npmrc`,** and *not* from the
   `pnpm` field in `package.json` (pnpm 12 ignores it entirely). A setting in the wrong file
-  fails silently — which is how `nodeLinker: hoisted` can look applied while it isn't.
+  fails silently: which is how `nodeLinker: hoisted` can look applied while it isn't.
 - **A new dependency with a postinstall script** needs `pnpm approve-builds <pkg>`, which
   writes to `allowBuilds` in `pnpm-workspace.yaml`. Installs fail hard until you do.

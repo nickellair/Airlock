@@ -1,150 +1,197 @@
-# Core Concepts
+# Core concepts
 
-The building blocks of airlock. Every screen uses these.
+The building blocks of the platform. Every screen uses these. Examples come from the food
+distribution pack (Acme Foods, fictitious).
 
 ---
 
 ## Client
 
-A **business** that buys from Acme, such as a restaurant chain or a hotel. Never an individual.
+A **business** that orders, such as a restaurant group or a hotel. Never an individual, and
+never a person below the business: everyone who signs in as a client signs in as the whole
+business.
 
 | Detail | Example |
 | ------ | ------- |
 | Company name | Copper Pot Kitchen |
-| Client code | GLC-B-0001: Acme's own customer number, exactly as Acme writes it |
-| Primary contact (name, email, phone) | Store Manager · procurement@… · +971 … |
-| Payment terms (just text) | 30 days from invoice |
-| Account manager (Acme person) | Alex Morgan |
+| Client code | `GLC-B-0001` |
+| Primary contact (name, email, phone) | Store Manager · procurement@copperpot.example · +971 4 555 0200 |
+| Payment terms (free text) | 30 days from invoice |
+| Account manager (a staff member) | Alex Morgan |
+| Credit limit (optional) | A plain amount, shown to the client |
 | Status | Active / Inactive |
 
-Only Acme can create or change a client.
+- **Client code format:** three capital letters, a dash, one letter or digit, a dash and four
+  digits. It is checked when staff create or edit a client and when a Clients import is
+  checked. A client stored before the rule keeps working and is asked for a valid code the
+  next time its details are saved. A code can be changed; orders, addresses, prices and
+  sign-ins hang off the client, not the code.
+- **Credit limit** is information, not a rule. The platform holds no balances, invoices or
+  payments, so nothing blocks an order against it. Only an Administrator can set it.
+- Only staff can create or change a client.
 
-## Delivery address (branch)
+## Delivery address
 
-A client can have **many** delivery addresses, one per branch or kitchen.
+A client can have **many** delivery addresses, one per outlet or kitchen. The record is
+always called an **address**. "Branch" means the physical outlet, and survives only as a
+column header that spreadsheets use.
 
 | Detail | Example |
 | ------ | ------- |
 | Label (short name) | Karama |
 | Address line | Copper Pot Kitchen, Karama Branch, Receiving Dock |
-| Area | Karama, Dubai, UAE |
+| Area | Karama, Dubai |
 | Site contact | Store Manager, Receiving |
 | Phone | +971 4 555 0201 |
 
-- Acme adds, edits and removes addresses. Clients can only pick from them.
-- Every change is **kept in history**: what changed, who changed it and when.
+- **Only an Administrator** adds, edits or removes addresses. Clients only pick from them.
+- Every change is kept as a full snapshot, so an order always points at the exact address
+  it was placed for.
 
 ---
 
 ## Product
 
-An item Acme sells.
+An item in the catalogue.
 
 | Detail | Example |
 | ------ | ------- |
 | Name | Chicken Breast Skinless Boneless |
-| Product code | PC-BRB |
-| Division / section | Acme Frozen |
+| Product code | `PC-BRB` |
+| Division | Acme Frozen |
 | Category | Poultry & Chicken |
+| Brand (optional) | As the source data gives it |
 | Packing | 10 x 1kg / carton |
 | Unit (what you order in) | carton |
-| Base price (AED) | 172.00 |
-| Square photo | ✓ |
+| Base price | AED 172.00 |
+| Square photo (optional) | Falls back to its category's image |
 | Tag (optional) | Best seller · Premium · Chef's pick |
-| Status | Active / Inactive |
 | MOQ (optional) | 2 |
+| Status | Active / Inactive |
 
-**How products are grouped:** Division → Category → Product.
+**Grouping:** Division → Category → Product. The list of divisions is read from the products
+themselves, so a division exists while at least one product carries it.
 
-> Acme Frozen → Poultry & Chicken → Whole Chicken
-
-Inactive products are hidden from clients but kept in the system.
+Inactive products are hidden from clients but kept. An archived product leaves every
+client's range at once, and past orders keep their own copy of it.
 
 ## Approved range
 
-Each client has their **own list** of products they are allowed to order. This is the heart
-of the product.
+Each client has their **own list** of products they may order. This is the heart of the
+platform.
 
-For each product on the list, Acme sets:
+For each product on the list, staff set:
 
-- **Client price.** The fixed price for *this* client (it can differ from the base price).
+- **Client price.** The fixed price for *this* client, which can differ from the base price.
 - **MOQ** (optional). Overrides the product's MOQ for this client.
-- **Packing / unit.** Usually the same as the product, but Acme's sheets sometimes use a
-  different packing for a client.
+- **Packing and unit.** Usually the product's own, but a client's price sheet can use a
+  different packing.
 
-The same product can have **different prices for different clients**. Each client only ever
-sees their own.
+The same product can have different prices for different clients. Each client only ever
+sees their own. Every change to a range (added, repriced, removed, or taken out by an
+archive) is recorded with who, when, and the before and after.
 
 ## Fixed price
 
-- The price the client sees is final for ordering. They cannot edit it, negotiate it in the
-  app, or ask the AI to change it.
-- Only Acme staff can change it, in the Admin Panel.
-- When a client places an order, the prices are **frozen on that order**. Changing a price
-  later does not change past orders.
+- The price a client sees is final. They cannot edit it, negotiate it in the app, or ask the
+  assistant to change it.
+- Only staff with **Manage Pricing** can change it.
+- When an order is placed, its prices are **frozen on the order**. Changing a price later
+  never changes an order already placed.
+- Money is stored as integer fils (1 AED = 100 fils). Never a float.
 
-## MOQ (Minimum Order Quantity)
+## Minimums
 
-The smallest quantity a client may order of a product. It is optional.
-
-- It can be set on the product (applies to everyone).
-- It can be set per client (overrides the product's MOQ).
-- If a client tries to order less, the app shows a friendly note and bumps the quantity up
-  to the minimum. Example: "Minimum order for this item is 2 cartons."
+- **MOQ (minimum order quantity)** is counted in units. It can be set on the product or per
+  client. Asking for less raises the quantity to the minimum, with a note: "Minimum order
+  for this item is 2 cartons."
+- **MOV (minimum order value)** is one amount for every client, AED 300, measured on the
+  subtotal **before VAT**. An order cannot be placed below it, and the cart shows the
+  shortfall: "Add AED 45 more to place your order." It gates a client placing an order, not
+  staff reducing one.
 
 ---
 
 ## Cart and order
 
-- The **cart** is the client's draft. They can change it freely.
+- The **cart** is the client's draft. They can change it freely, and it survives closing the
+  app and going offline.
 - Placing the cart creates an **order**. Each order:
-  - gets a **unique reference** (format `AC-` + 6 digits, e.g. `AC-841205`)
+  - gets a **unique reference**: `AC-` and 6 digits, such as `AC-841205`
   - is tied to **one delivery address**
   - keeps a copy of each item's name, packing, price and quantity at that moment
-- Money shown: **Subtotal**, **VAT (5%)** and **Estimated total**. Always call it
-  *estimated*, because Acme's invoice is the final bill.
-- There is no payment step. The button says **Place order**, not "Pay".
+- Money shown: **Subtotal**, **VAT (5%)** and **Estimated total**. Always *estimated*,
+  because the final bill is issued outside the platform.
+- There is no payment step. The button says **Place order**.
 
-## Order journey (status)
+## Order lifecycle
 
-Use these three names **everywhere**: customer app, admin panel, emails and AI. There
-were four until Acme dropped Dispatched
-([decision log, 10 Dec 2026](../decision-log/2026-12-10-three-order-statuses.md)).
+Three statuses, with the same names everywhere: customer app, admin panel, notifications
+and the assistant. The lifecycle and what each step asks for are defined once, in
+`packages/contracts/src/order-status.ts`.
 
-| Status | What happened | Who does it | What Acme types in | Client sees |
-| ------ | ------------- | ----------- | ---------------- | ----------- |
-| 🟡 **Placed** | Client sent the order | Client | — | "Placed · waiting for Acme" |
-| 🟢 **Acknowledged** | Acme accepted it | Acme staff | **SO number** (Acme's sales order) | Status + SO number |
-| ✅ **Delivered** | Goods arrived | Acme staff | Nothing: one click | "Delivered" |
+| Status | What happened | Who moves it there | What staff type | Client sees |
+| ------ | ------------- | ------------------ | --------------- | ----------- |
+| **Placed** | The client sent the order | Client | Nothing | Placed, waiting for confirmation |
+| **Acknowledged** | Staff accepted it | Staff | **SO number** | Status and SO number |
+| **Delivered** | Goods arrived | Staff | Nothing: one click | Delivered |
 
-- Every change shows up in the client's app **straight away**, ideally with a notification:
-  "Your order AC-841205 has been acknowledged."
-- Every change is kept in the order's history (who, when).
+- Orders move one step at a time. There is no cancelled or rejected status.
+- Every step is a line in the order's history: what, who and when.
+- Every step sends the client a push notification (see
+  [Customer app › Orders](03-customer-app.md#7-orders)).
+
+### Revising an order while acknowledging it
+
+When stock is short, staff may **reduce** a Placed order as part of acknowledging it: lower a
+line's quantity or withdraw a line. Nothing else. A revision cannot raise a quantity, add a
+line, substitute a product or change a price, and it cannot empty the order. Revising and
+acknowledging are one action and one history entry, with the before and after of each line
+and of the total.
+
+The client is told three ways: a push notification ("Your order changed"), a full-screen
+notice once per device, and a permanent account of the change on the order. Nothing
+records whether the client read it.
 
 ## Reference numbers
 
-| Number | Created by | Purpose |
-| ------ | ---------- | ------- |
-| Order reference (`AC-841205`) | The app, automatically | The client's receipt for their order |
-| SO number (`AC-G-LSO/00012`) | Acme, typed in when acknowledging. Acme Gourmet's format: `AC-G-`, `ESO` or `LSO`, a slash and the number | Acme's internal sales order |
+| Number | Created by | Format | Purpose |
+| ------ | ---------- | ------ | ------- |
+| Order reference | The platform, at placement | `AC-841205` | The client's receipt |
+| SO number | Staff, typed when acknowledging | `AC-G-`, `ESO` or `LSO`, a slash and digits, such as `AC-G-LSO/00012` | The distributor's internal sales order |
 
-Both are searchable in the Admin Panel, and the SO number can be corrected later. The
-client sees both. There are no picklist, shipment or invoice numbers (decision log,
-9 Sep 2026 D6, 27 Nov 2026 D1 to D4, 10 Dec 2026 D2, the 10 Dec 2026 SO number entry, and
-14 Dec 2026 D1).
+- One SO number belongs to one order. It can be corrected at any time, and each correction
+  is a history line.
+- The format is checked where a number is typed or imported, not where one is read, so an
+  older number in another form still shows.
+- Both are searchable in the admin panel, and the client sees both.
+- There are no picklist, shipment or invoice numbers. An `invoiceNumber` column is kept in
+  the database, empty and unused.
 
 ---
 
 ## Announcements
 
-Messages from Acme to clients: special offers, new products, holiday schedules.
+Messages from the distributor to clients, such as offers, new products or holiday
+schedules: a title, a short message, an optional image, an audience (all clients or
+selected ones) and optional start and end dates.
 
-- Title, short message, optional image.
-- Sent to **all clients** or **selected clients**.
-- Optional start and end date.
-- Shown inside the Customer App (for example as a card on the home screen).
+> **Not built yet.** The customer app shows announcement cards from its fixture data. There
+> is no admin screen and no API for creating them.
 
-Example: **"5% off all Beef cuts this week."** "Discount applied by Acme at invoicing."
+## Favourites
+
+A client can mark any product in their range as a favourite and find it in the app's
+Favourites tab. Favourites belong to the **client account**, so everyone signed in as that
+client, on any phone, shares one list. A product that leaves the range drops out of the list
+and returns if it comes back.
+
+## Contact details
+
+How clients reach the distributor's people: up to twelve labelled phone numbers, WhatsApp
+numbers and email addresses in a set order, plus working hours and an office address. One
+set serves every client. An Administrator sets them in the admin panel, and the app and the
+assistant read them, so a change needs no app release.
 
 ---
 
@@ -152,20 +199,21 @@ Example: **"5% off all Beef cuts this week."** "Discount applied by Acme at invo
 
 ### Client users
 
-People at a client business who use the Customer App. They can only see and do things for
-their own company.
+People at a client business who use the customer app. They see and do things for their own
+company only.
 
-### Acme staff
+### Staff
 
-People at Acme who use the Admin Panel. Each has a **role**:
+People at the distributor who use the admin panel. Each has a **role**, defined in
+`packages/contracts/src/staff.ts`:
 
-| Role | Typical job |
-| ---- | ----------- |
-| **Administrator** | Everything, including staff accounts, delivery addresses and client credit limits |
-| **Sales** | Looks after clients: their details, their approved products and the prices they pay. Can also work orders |
-| **Operations** | Works orders from Placed to Delivered. Nothing else unless a switch is turned on |
+| Role | Starting point |
+| ---- | -------------- |
+| **Administrator** | Everything, including staff accounts, delivery addresses, client credit limits and contact details |
+| **Sales** | Looks after clients: their details, approved products and prices. Can also work orders |
+| **Operations** | Works orders from Placed to Delivered, and nothing else unless a switch is turned on |
 
-On top of the role, each person has **permission switches** that can be turned on or off:
+A role sets the starting **permission switches**, which can then be changed per person:
 
 - Manage Products
 - Manage Clients
@@ -174,74 +222,85 @@ On top of the role, each person has **permission switches** that can be turned o
 - Update Order Status
 - Manage Users
 
-There are no custom roles. The final defaults are agreed with Acme at the start.
+**Division access.** Each staff member can be limited to particular divisions. Everyone starts
+with all divisions, including ones added later. A closed division's products are hidden
+from that person everywhere the catalogue appears, and they cannot change them or the ranges
+that hold them. Clients and orders are not affected, because an order is worked as a whole.
+An Administrator always has every division.
 
-**Activity history.** For every staff member, record each sign-in: when, how (code or
-password), which device or browser, and roughly where (location / IP).
+There are no custom roles.
+
+### Sign-in history
+
+Every sign-in attempt is recorded: when, how (code or password), whether it succeeded, the
+device or browser, and the IP address. A location column exists but stays empty; no
+third-party lookup is used to fill it.
+
+Every change a staff member makes to an order, an address or a range is tied to the session,
+device and address it was made from.
 
 ---
 
-## Signing in: email + one-time code
+## Signing in: email and one-time code
 
 **Every sign-in, in both apps, works the same way:**
 
 1. Enter your email.
-2. airlock emails you a **6-digit code**.
-3. Type in the code. You're in.
+2. The platform emails a **6-digit code**.
+3. Type the code. You're in.
 
-There are **no passwords in the Customer App**. In the Admin Panel a password is
-**optional** (see below).
-
-> This replaces the password-based sign-in described in the proposal (§2.1, §2.5, §3.1, §3.6).
-> Where the proposal mentions temporary passwords, forced password changes or password
-> resets, follow this page instead. An Administrator *can* reset a password; see
-> [the decision](../decision-log/2026-11-26-admin-password-reset.md). There are still no
-> temporary passwords and no forced changes.
+There are **no passwords in the customer app**. In the admin panel a password is optional.
 
 ### The code
 
-- 6 digits, e.g. `482 913`.
+- 6 digits, such as `482 913`.
 - Works **once** and expires after **10 minutes**.
-- "Resend code" becomes available after 30 seconds.
-- After 5 wrong tries, the user must request a new code.
-- Codes are only sent to emails Acme has registered. For any other email, show the same
-  neutral message: "If this email has an airlock account, a code is on its way."
+- "Resend code" is available after 30 seconds.
+- After 5 wrong tries, a new code must be requested.
+- Codes are only sent to registered emails. Any other email gets the same neutral message:
+  "If this email has an airlock account, a code is on its way."
 
 ### Staying signed in
 
-- **Customer App:** stays signed in on that phone until the user signs out (or after a long
-  time without use, e.g. 30 days). Nobody should need a code every morning.
-- **Admin Panel:** signs out automatically after a period of inactivity.
+- **Customer app:** stays signed in on that phone until the user signs out, or after a long
+  time unused.
+- **Admin panel:** signs out automatically after a period of inactivity.
 
-### Optional password (Admin Panel only)
+### Optional password (admin panel only)
 
-- Any staff member *may* set a password from **My account** in the Admin Panel.
-- Once set, the sign-in screen offers **"Use password instead"**. The code always still
-  works.
-- Forgot your password? Just sign in with a code, then change or remove it in My account.
-- An Administrator can **remove** a staff member's password. That person then signs in with
-  a code.
-- An Administrator can **reset** a staff member's password by typing a new one twice. That
-  person is signed out everywhere and emailed. They are not made to change it.
+- Any staff member may set a password from **My account**. The sign-in screen then offers
+  "Use password instead". The code always still works.
+- Forgot it? Sign in with a code, then change or remove it in My account.
+- An Administrator with Manage Users can **remove** another staff member's password (they then
+  sign in with a code) or **reset** it by typing a new one twice. A reset signs the person out
+  everywhere and emails them, naming who did it. They are not forced to change it. Neither
+  action is offered on your own account.
 
 ### Accounts at a glance
 
-|  | Acme staff | Clients |
-| - | -------- | ------- |
-| Who creates the account | An Administrator | Acme staff |
-| Invitation | Welcome email: "Sign in with this email" | Welcome email: "Sign in with this email" |
-| Sign in with | Email + code, **or** email + password if they've set one | Email + code only |
-| Forgot password | Not a problem: sign in with a code | No passwords |
-| Auto sign-out | After inactivity | Only on sign out or after long disuse |
-| Blocked when | Deactivated by an Administrator | Client set to Inactive by Acme |
+|  | Staff | Clients |
+| - | ----- | ------- |
+| Who creates the account | An Administrator | Staff |
+| Invitation | Invitation email: "Sign in with this email" | None yet (see below) |
+| Sign in with | Email and code, or email and password if set | Email and code only |
+| Auto sign-out | After inactivity | Only on sign-out or long disuse |
+| Blocked when | Deactivated | Client set to Inactive |
+
+> **Not built yet:** a welcome email for clients. Staff get an invitation when their account
+> is created and can be sent it again; clients currently get nothing until they request a
+> code.
 
 ## Emails
 
-All emails come from Acme's own email address and carry Acme's logo, colours and footer.
+All emails carry the pack's branding. Mail goes through the `MailSender` port: logged to the
+console by default, or sent over SMTP when `SMTP_URL` is set (Mailpit locally).
 
 | Email | When |
 | ----- | ---- |
-| Welcome / invitation | A staff or client account is created (can be re-sent) |
-| Sign-in code | Someone asks for a code to sign in |
-| Password set or changed | A staff member sets, changes or removes their optional password (a security notice) |
-| Password reset | An Administrator resets a staff member's password (names who did it) |
+| Invitation | A staff account is created, or the invitation is re-sent |
+| Sign-in code | Someone asks for a code |
+| Password changed | A staff member sets or changes their own password |
+| Password removed | A password is removed |
+| Password reset | An Administrator resets a staff member's password, naming who did it |
+
+There are no order emails. Clients hear about orders through push notifications.

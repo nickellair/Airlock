@@ -1,11 +1,14 @@
-# AI Assistant ("Acme Assistant")
+# AI assistant ("Acme Assistant" in the food pack)
 
-A chat assistant inside the **Customer App only** (not in the Admin Panel). It knows the
+A chat assistant inside the **customer app only**, not the admin panel. It knows the
 client's products, prices, addresses and orders, and nothing else. Think of it as a polite,
-fast Acme sales-desk person who never gets tired.
+fast sales-desk person who never gets tired.
 
-It is an AI assistant and it is **always available**, at any hour. It is not a link to a
-WhatsApp chat and it has no working hours.
+It is **always available**. It has no working hours and is not a link to a WhatsApp chat.
+
+It is also the platform's main subject for the [model lab](../model-lab/readme.md): a
+multi-step, tool-calling agent working against real rules, where the rules that matter are
+enforced in code whatever the model does.
 
 ## Where it lives
 
@@ -25,9 +28,9 @@ WhatsApp chat and it has no working hours.
 It can also answer simple account questions from the client's record: their delivery
 addresses, their payment terms and who their account manager is. Asked how to reach Acme, it
 shows a contact card with the details an Administrator set, where "Chat on WhatsApp" opens a
-chat with Acme's number (decision log, 11 Dec 2026). For delivery cut-off times it points to
-the app's **Contact Acme** screen, because airlock does not hold those and the assistant
-never answers from memory.
+chat with that number. For delivery cut-off times it points to the app's **Contact Acme**
+screen, because the platform does not hold those and the assistant never answers from
+memory.
 
 **Reordering.** "Reorder my last order" and "reorder AC-841205" repeat that order at today's
 range and today's prices, and say which items can no longer be ordered. "My usual" means the
@@ -82,8 +85,10 @@ chat shows a **mini cart card**: what was added, the subtotal before VAT and any
 Its button, **Review and place order**, closes the chat onto the Cart screen, where the
 client chooses the address and places the order, exactly as for an order built by hand.
 The chat itself never places an order, and the assistant never says one has been placed.
-(Decided 22 Nov 2026, see the
-[chat screen entry](../decision-log/2026-11-22-assistant-chat-screen.md).)
+
+A product card in the chat has a single **Add** button that adds the minimum quantity.
+Quantities are changed on the Cart screen. The conversation lasts until the app is closed
+or the client signs out; nothing is stored on the phone.
 
 ## How it builds an order
 
@@ -173,10 +178,8 @@ guesses at a reason Acme did not record.
 - Always offers a next step with **quick-reply chips**. The chips come from a fixed list:
   "Review cart", "Browse my products", "Reorder my last order", "Where is my last order?",
   "My delivery addresses" and "Contact Acme".
-- Opening line: the prototype's was *"Hey, good to see you. I'm on your Copper Pot Kitchen
-  account (C-CPK-001). How can I help today?"* The assistant's sentences cannot name the
-  account, so a greeting that does is fixed text the app fills from the client's record.
-  Its wording is settled with the chat screen.
+- A greeting that names the account is fixed text the app fills from the client's record,
+  because the assistant's own sentences cannot name it.
 
 ## How it should feel
 
@@ -185,7 +188,20 @@ guesses at a reason Acme did not record.
 - After the assistant adds items, the cart badge on the tab bar updates right away.
 - Closing the chat never loses the cart.
 
-> In the prototype the assistant follows a fixed script (cut-off times → place an order →
-> pick a category → pick an address → submit). The real assistant must understand any wording
-> and do all three jobs above. Keep the prototype's tone, chips and "shall I place this
-> order?" moment.
+## How it works underneath
+
+- **Lookups decide what the model sees.** The model calls tools (search the range, read an
+  order, propose a cart, and so on) in `codebase/apps/api/src/assistant/`. Every tool is
+  scoped to the signed-in client in code, so the model has no way to reach another client's
+  data, whatever it is asked.
+- **Cards are filled by the platform, not the model.** The model writes the sentence and
+  chooses which cards to show. A sentence that states a figure, reference, status or name is
+  repaired or discarded before the client sees it.
+- **The model is behind a port.** With no model configured, the default, a scripted model
+  searches the client's range for whatever was typed, which is what the unit and e2e suites
+  run against. An Azure OpenAI adapter is the cloud baseline. Local model runtimes are the
+  model lab's work.
+- **The system prompt** is `codebase/apps/api/src/assistant/system-prompt.ts`, and evaluation
+  cases are in `codebase/apps/api/test/assistant-eval.cases.ts`.
+- **Records:** every conversation is kept for 90 days so what the assistant said can be
+  checked, the client is told so on the first reply, and it is never shown back to them.

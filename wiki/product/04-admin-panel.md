@@ -1,350 +1,315 @@
-# Admin Panel
+# Admin panel
 
-The web app Acme staff use on a laptop. The prototype's **Admin console** shows the look and
-the core screens; this page describes the complete version.
+The web app staff use on a laptop. Next.js, server-rendered: the browser never calls the
+API directly. Wording below is the food pack's.
+
+The panel also carries its own help pages for staff, under **Docs** in the account menu.
+Their source is `codebase/apps/admin/src/content/docs/`.
 
 ## Layout
 
-- **Left sidebar** (deep green):
-  - Dashboard
-  - Orders (gold badge = orders waiting for acknowledgement)
-  - Clients
-  - Products
-  - Announcements
-  - Users
-  - Signed-in user card at the bottom (opens **My account**, and has Sign out)
-- **Top bar:** page title and subtitle · 🔍 **Search anything (⌘K)** · theme switch · user menu
-- Staff only see menu items and buttons their permissions allow.
+- **Left sidebar:** Dashboard · Orders (badge: orders waiting for acknowledgement) · Clients ·
+  Products · Users · Contact details, with the signed-in user's card at the bottom. Its menu
+  opens **My account** and **Docs**, and has Sign out.
+- **Top bar:** page title · **Search anything (⌘K)** · theme switch · user menu.
+- Staff only see the menu items and buttons their permissions allow.
 
 ---
 
-## 1. Sign in (email + code, password optional)
+## 1. Sign in (email and code, password optional)
 
-**Step 1: Email.** "Sign in to airlock Admin" · Work email · **Send code**
+**Step 1: Email.** "Sign in to airlock Admin" · work email · **Send code**
 
 **Step 2: Code.** "We sent a 6-digit code to sam@acmefoods.example" · 6 code boxes (paste
-works; signs in on the 6th digit) · "Resend code" (after 30 s) · "Use a different email"
+works; signs in on the 6th digit) · "Resend code" after 30 seconds · "Use a different email"
 
-**Optional password.** A small link on step 1: **"Use password instead"** → email +
-password → **Sign in**.
-
-- This only works for staff who have set a password in My account. Others see: "You haven't
-  set a password yet. Sign in with a code."
-- Forgot your password? Sign in with a code instead, or ask an Administrator to reset it.
-  There is no self-service "forgot password" flow.
-
-Rules:
+**Optional password.** "Use password instead" on step 1 leads to email and password. It only
+works for staff who have set one; others see "You haven't set a password yet. Sign in with a
+code." There is no self-service "forgot password": sign in with a code, or ask an
+Administrator to reset it.
 
 - No sign-up. Staff accounts are created in **Users** by an Administrator.
-- Staff are signed out automatically after a period of inactivity.
-- Every sign-in is recorded (see Users → Sign-in history).
+- Staff are signed out after a period of inactivity.
+- Every sign-in attempt is recorded.
 
 ---
 
 ## 2. Dashboard
 
-"Good morning, Sam" plus the date.
+"Good morning, Sam" and the date.
 
 | Block | Content |
 | ----- | ------- |
-| **Key numbers** (cards) | Orders today · Orders this week · Waiting for acknowledgement · Active clients · Total products |
-| **Recent orders** | Latest orders (newest first): reference, client, branch, total, status. "View all →" |
-| **Catalogue snapshot** | Per division: number of products, active vs inactive |
-| **Quick actions** | + Onboard client · + Add product · Acknowledge orders (opens Orders filtered to *Placed*) |
+| **Key numbers** | Orders today · Orders this week · Waiting for acknowledgement · Active clients · Total products |
+| **Recent orders** | Newest first: reference, client, address, total, status. "View all →" |
+| **Catalogue snapshot** | Per division: products, active and inactive |
+| **Quick actions** | Onboard client · Add product · Acknowledge orders (Orders filtered to Placed) |
+
+Figures respect division access: a person limited to some divisions sees only their
+catalogue figures.
 
 ---
 
 ## 3. Orders
 
-The order book. This is where Acme works every day.
+The order book, where most of the daily work happens.
 
-**Top:**
+- Search by reference, client or SO number. Filter by status and client.
+- **Export** and **Import references** (see [Import and export](#8-import-and-export)).
 
-- Search box: reference, client or SO number
-- Filters: Status · Client · Date range
-- **Export** · **Import references** (see [Import & export](#9-import--export))
+**Columns:** Reference · Client · Address · Date · Items · Est. total · SO · Status · Next step
 
-**Table columns:** Reference · Client · Address · Date · Items · Est. total · SO · Status ·
-Next step
+A number not entered yet shows as a dash. Placed rows stand out: they are the to-do list.
 
-Show "—" for numbers not entered yet. The *Placed* rows should stand out. They are the
-to-do list.
+The **Next step** column offers the one action each row's status allows: **Acknowledge
+order** on a Placed row (opens a dialog for the SO number) and **Mark as delivered** on an
+Acknowledged row (one click, no dialog). Delivered rows show nothing.
 
 ### Order panel (click a row)
 
 A panel slides in from the right:
 
 1. **Header:** AC-841205 · Copper Pot Kitchen · Karama · 16 Jun 2026 · status pill
-2. **Next step button.** It changes with the status:
+2. **Next step**, the same action as the table:
 
    | Current status | Button | Asks for |
    | -------------- | ------ | -------- |
-   | Placed | **Acknowledge order** | SO number |
-   | Acknowledged | **Mark as delivered** | Nothing: one click |
+   | Placed | **Acknowledge order** | SO number, and optionally a revision |
+   | Acknowledged | **Mark as delivered** | Nothing |
 
-   The orders table has a **Next step** column offering the same button on each row.
-
-3. **Reference numbers:** the SO number, which can be corrected at any time.
+   Acknowledging a Placed order can also **revise** it: lower quantities or withdraw
+   lines, never add, raise or reprice, and never empty the order. See
+   [Core concepts › Revising an order](02-core-concepts.md#revising-an-order-while-acknowledging-it).
+3. **Reference numbers:** the SO number, correctable at any time.
 4. **Delivery address**, as it was when the order was placed.
-5. **Items:** photo, name, code, qty × price, line total. Then Subtotal, VAT (5%) and Estimated total.
-6. **History:** every change, who made it and when. Example: "Acknowledged by Sam · 16 Jun, 10:42".
+5. **Items:** photo, name, code, quantity × price, line total, then Subtotal, VAT (5%) and
+   Estimated total. **Copy order details** opens a dialog with six tab-separated columns
+   ready to paste into an ERP sales order: Type (always `item`), Item No., Item
+   Description, Unit of Measure (as ERP unit codes such as CTN, PCS, KG), Quantity and Unit
+   Price (the frozen line price).
+6. **History:** every step, correction and revision, with who and when. For example
+   "Acknowledged by Sam · 16 Jun, 10:42".
 
-Every change shows up in the client's app straight away.
+Every change reaches the client's app straight away, with a push notification.
 
 ---
 
 ## 4. Clients
 
-**List:** search · status filter · **+ Onboard client** · **Import** · **Export**
+**List:** search · status filter · **Onboard client** · **Import** · **Export**
 
-**Columns:** ☐ select · Client (initial + name + email) · Code · Contact · Approved products ·
-Addresses · Status · Invited?
-
-**Bulk action** (tick clients): **Send welcome emails**.
+**Columns:** Client (initial, name, email) · Code · Contact · Approved products · Addresses ·
+Status
 
 ### Onboard a client (step-by-step window)
 
 | Step | Fields |
 | ---- | ------ |
-| 1. Business | Company name\*, Client code\* (must be unique), Contact name, Email\*, Phone |
-| 2. Account | Payment terms (e.g. "30 days"), Account manager (pick an Acme staff member) |
-| 3. Delivery | One or more addresses: label\*, address line\*, area, site contact, phone. "+ Add another" |
-| 4. Review | Summary of everything. Tick-box **"Send welcome email now"** (on by default). **Create client** |
+| 1. Business | Company name\*, client code\* (unique, in the client code format), contact name, email\*, phone |
+| 2. Account | Payment terms, account manager (a staff member) |
+| 3. Delivery | One or more addresses: label\*, address line\*, area, site contact, phone |
+| 4. Review | Everything, then **Create client** |
 
-After creation:
-
-- The client gets a branded welcome email: "You're invited to airlock. Download the app
-  and sign in with this email." No password is involved.
-- Show "Client created. Next: add their approved products." with a button straight to the
-  Approved products tab.
+Afterwards: "Client created. Next: add their approved products." with a button to the
+Approved products tab.
 
 ### Client page
 
-Header: initial, name, code, status (Active / Inactive toggle; inactive clients can't sign
+Header: initial, name, code, and an Active / Inactive toggle (inactive clients cannot sign
 in). Four tabs:
 
-**Details.** All onboarding fields, editable. Plus a **Resend welcome email** button.
+**Details.** Every onboarding field, editable. The **credit limit** is here too: an
+Administrator can set, change or clear it; everyone else sees it read-only.
 
-**Addresses**
-
-- Address cards with Edit and Remove. **+ Add address** · **Import** · **Export**
-- **History** link: every add, edit and remove, with who and when. Old versions are never lost.
+**Addresses.** Address cards with Edit and Remove, **Add address**, **Import** and
+**Export**, for Administrators only. **History** lists every add, edit and remove with who
+and when; old versions are never lost.
 
 **Approved products** (the most important tab)
 
-- Table: photo · name · code · packing · **client price (AED)** · MOQ · remove
-- Price and MOQ can be edited right in the table. Show a small "Custom" badge when the price
-  differs from the product's base price.
-- **+ Add products** opens a two-step window:
-  1. **Select:** search the full catalogue (grouped by division › category). Tick as many as
-     you like. Products already approved are hidden.
-  2. **Review prices:** each item is pre-filled with its base price. Change any price or MOQ.
+- Table: photo · name · code · packing · **client price** · MOQ · remove. Price and MOQ are
+  edited in the table, with a "Custom" badge when the price differs from the base price.
+- **Add products** opens a two-step window:
+  1. **Select:** search the whole catalogue, grouped by division and category, 50 at a time
+     with Previous and Next. Ticks are kept while paging. Products already approved are
+     hidden.
+  2. **Review prices:** each item starts at its base price. Change any price or MOQ, then
      **Add {n} products**.
-- **Import prices** · **Export**: load or download this client's whole price list at once.
+- **Import prices** and **Export**: this client's whole price list at once.
+- **History:** every product added, repriced or removed, with who, when, before and after,
+  and the import it came from when it came from one.
 
-**Orders.** This client's orders. Clicking one opens the same order panel as on the Orders page.
+**Orders.** This client's orders, opening the same order panel.
 
 ---
 
 ## 5. Products
 
-**Top:**
+- Division tabs: All and one per division, each with a count
+- Search by name or code. Filter by category, unit and status
+- **Add product** · **Import** · **Upload photos** · **Export**
 
-- Division tabs: All · Acme Frozen · Acme Gourmet (each with a count)
-- Search: name or code
-- Filters: Category · Unit · Status (active/inactive) · Price range
-- **+ Add product** · **Import** · **Upload photos** · **Export** · **Manage sections**
-
-**Table columns:** Photo · Name · Division · Code · Category · Packing · Unit · Base price ·
-Status · Clients (how many clients have it approved)
+**Columns:** Photo · Name · Division · Code · Category · Packing · Unit · Base price ·
+Status · Clients (how many have it approved)
 
 ### Product panel (add or edit)
 
 **Details tab**
 
-- Fields: Photo, Name, Code, Division, Category, Packing, Unit (carton, bag, piece…), Base
-  price (AED), Tag (optional, e.g. "Best seller"), MOQ (optional), Active toggle.
-- **Photo upload with a built-in square crop.** The user drags or zooms to frame the product.
-  Every photo ends up square, so the catalogue always looks tidy.
-- **Remove product** (at the bottom, in red). It asks to confirm. Past orders keep their copy
-  of the product. Tip in the confirm box: "Only want to hide it? Switch it to Inactive instead."
+- Photo, name, code, division, category, packing, unit, base price and status. A new
+  division name can be typed here, which is how a division is created. Brand, tag and MOQ
+  come in through the Products import.
+- **Photo:** click it, choose a file, drag and zoom inside a square frame, review the
+  result exactly as it will be saved, then keep it. Every photo ends up square.
+- There is no Remove button. A product is switched to **Inactive**, which hides it from
+  clients; past orders keep their own copy.
 
-**Client access tab.** Which clients can order this product and at what price.
-Example: "Range: AED 160 – AED 172". Clicking a client opens their page.
-
-### Manage sections
-
-Add, rename and reorder **divisions** and their **categories**. The order you set here is the
-order clients see in the app.
+**Client access tab.** Which clients can order this product and at what price, for example
+"Range: AED 160 to AED 172". A client opens their page.
 
 ---
 
-## 6. Announcements
+## 6. Users (staff)
 
-**List:** title · audience · dates · status (Scheduled / Live / Ended) · **+ New announcement**
+**List:** name · email · role · status · last sign-in · **Add user** · **Export**
 
-**Create / edit:**
-
-- Title (e.g. "5% off all Beef cuts")
-- Message
-- Image (optional)
-- Audience: **All clients** or **Selected clients** (searchable multi-select)
-- Show from / until (optional)
-- **Live preview** of how the card will look in the app
-
----
-
-## 7. Users (Acme staff)
-
-**List:** name · email · role · status · last sign-in · **+ Add user** · **Export**
-
-**Add user:** name, work email, role → they get an invitation email ("Sign in with this
+**Add user:** name, work email, role. They get an invitation email ("Sign in with this
 email"). No password is needed.
 
 ### User panel
 
 - **Name and email** (editable)
-- **Role:** Administrator / Sales / Operations
-- **Permission switches** (on/off): Manage Products · Manage Clients · Manage Pricing · View
-  Orders · Update Order Status · Manage Users
-- **Active** toggle (deactivated users can't sign in)
-- **Password:** shows "Set" or "Not set". If set, an Administrator can **Remove password**
-  (the person then signs in with a code). An Administrator can also **Reset password**:
-  "New password" and "Confirm password", typed in a dialog. The person is signed out
-  everywhere and emailed. Not offered on your own account.
+- **Role:** Administrator, Sales or Operations, each with its one-line description
+- **Permission switches:** Manage Products · Manage Clients · Manage Pricing · View Orders ·
+  Update Order Status · Manage Users
+- **Divisions:** "All divisions, including new ones", or one switch per division. A
+  restricted account keeps at least one. Not offered for Administrators, who always have all
+- **Active** toggle. Deactivated staff cannot sign in. Asks to confirm, and you cannot
+  deactivate yourself
+- **Password:** "Set" or "Not set". An Administrator can **Remove password** or **Reset
+  password** (new password typed twice; the person is signed out everywhere and emailed).
+  Not offered on your own account
 - **Resend invitation**
-- **Sign-in history:** date and time · method (code / password) · device / browser ·
-  approximate location · IP · **Export**
+- **Sign-in history:** date and time · method · device or browser · IP · **Export**
 
-Ask "Are you sure?" before deactivating someone. Never allow deactivating yourself.
+---
 
-### Contact details
+## 7. Contact details
 
-Sets what the app's **Contact Acme** screen and the Acme Assistant show (decision log, 11 Dec
-2026). Every staff member can open it; only an Administrator can change it.
+What the app's **Contact Acme** screen and the assistant show clients. Every staff member can
+open it; only an Administrator can change it.
 
-- **Heading** and **subheading** at the top of Contact Acme
+- **Heading** and **subheading** for the top of Contact Acme
 - **Ways to reach Acme:** up to twelve phone numbers, WhatsApp numbers and email addresses,
-  each with a label ("Orders desk"), in the order the app lists them. A WhatsApp row has
-  **Test in WhatsApp** to check the number opens the right chat before saving
+  each with a label ("Orders desk"), in the order the app lists them. Numbers are in
+  international format. A WhatsApp row has **Test in WhatsApp** to check it opens the right
+  chat before saving
 - **Working hours** and **office** (left empty, the app hides the row)
-- A preview of the app's screen beside the form, updated as you type, and who saved last
+- A live preview of the app's screen beside the form, and who saved last
 
-The app shows a change the next time Contact Acme is opened. No app release is needed.
-
----
-
-## 8. My account (every staff member)
-
-Opened from the user card in the sidebar.
-
-- Name, email, role (read-only; changed by an Administrator)
-- **Theme:** Light · Dark · Semi-dark
-- **Password (optional):** Set a password · Change password · Remove password. Each change
-  sends a security email ("Your airlock password was changed").
-- **My sign-in history** (last 20)
+The app shows a change the next time Contact Acme is opened.
 
 ---
 
-## 9. Import & export
+## 8. Import and export
 
-Acme lives in Excel, and airlock has no ERP link. Import and export save hours of typing.
-**One flow, used everywhere.**
+The platform has no ERP link, so spreadsheets are how data moves in and out in bulk. **One
+flow, used everywhere.**
 
 ### Where you can import and export
 
-| Place | Import does | Export gives | Rows matched by | Columns |
-| ----- | ----------- | ------------ | --------------- | ------- |
-| **Products** | Adds new products, updates existing ones | The product list | Product code | Code · Name · Division · Category · Packing · Unit · Base price · Tag · MOQ · Status |
-| **Product photos** | Uploads many photos at once; the file name is the product code (`PC-BRB.jpg`) | — | Product code | — |
-| **Clients** | Adds or updates client accounts (bulk onboarding) | The client list | Client code | Client code · Company name · Contact name · Email · Phone · Payment terms · Account manager email · Status |
-| **Delivery addresses** | Adds or updates branches (all clients, or one client from their page) | All addresses | Client code + Label | Client code · Label · Address line · Area · Site contact · Phone |
-| **Approved products & prices** | Sets which products each client can order, at what price and MOQ (all clients from Clients, or one client from their tab) | Every client's price list | Client code + Product code | Client code · Product code · Client price · MOQ · Packing · Unit |
-| **Orders** | **Updates SO numbers only**, e.g. copied from Acme's ERP | The order book (one row per order, or one row per item) | Order reference | Order reference · SO number |
-| **Users** | — | Staff list | — | — |
-| **Sign-in history** | — | Who signed in, when, how, from where | — | — |
+| Place | Import does | Export gives | Rows matched by |
+| ----- | ----------- | ------------ | --------------- |
+| **Products** | Adds new products, updates existing ones | The product list | Product code |
+| **Product photos** | Uploads many photos at once; the file name is the product code (`PC-BRB.jpg`) | None | Product code |
+| **Clients** | Adds or updates clients (bulk onboarding) | The client list | Client code |
+| **Delivery addresses** | Adds or updates addresses, for all clients or one | All addresses | Client code + label |
+| **Approved products and prices** | Sets each client's range, price and MOQ, for all clients or one | Every client's price list | Client code + product code |
+| **Price sheet** | Reads a workbook with one tab per client in the pack's own price-sheet layout | None | Tab, then product code |
+| **Orders** | **Updates SO numbers only** | The order book, one row per order or per item | Order reference |
+| **Users** | None | Staff list | None |
+| **Sign-in history** | None | Who signed in, when, how and from where | None |
 
-> **Acme's own price-sheet format must also import.** Acme already keeps client price lists in
-> Excel (example: `prototype/data/CUSTOMER SAMPLE.xlsx`, with Copper Pot Kitchen, Saltwater
-> Fish Bar and Harbour Lane Cafe):
->
-> - **One tab per client**, and the tab name is the client's name. In the preview, Acme confirms
->   which client each tab belongs to.
-> - Columns: **CODE** (or "ACME PRODUCT CODE") · **PRODUCT** · **UOM** (= packing, e.g.
->   "1X20KG") · **PRICE** (or "PRICE AS PER UOM") · **REMARKS** (= unit, e.g. KG, PC, BAG).
-> - Values can be messy: extra spaces, long decimals (2.5646…). Clean them up and round
->   prices to 2 decimals.
+**Price sheets.** Distributors often keep each client's prices as one tab per client in a
+workbook. The price-sheet import reads that layout: the tab name suggests the client and
+staff confirm it in the preview (a tab with no matching client must be assigned or left
+out). Columns are CODE (or "ACME PRODUCT CODE") · PRODUCT · UOM (the packing, such as
+"1X20KG") · PRICE (or "PRICE AS PER UOM") · REMARKS (the unit, such as KG, PC, BAG). Messy
+values are cleaned: spaces trimmed, long decimals rounded to 2 places.
 
 ### How every import works
 
-1. **Download template.** An Excel file with the right columns and 2 example rows.
-2. **Upload** a filled-in Excel (.xlsx) or CSV file. Drag-and-drop or browse.
-3. **Preview.** Nothing is saved yet. Rows are sorted into groups, with counts:
-   - 🟢 **New**: will be added
-   - 🔵 **Updated**: already exists; changed cells are highlighted (old → new)
-   - ⚪ **No change**: identical, will be skipped
-   - 🟠 **Needs attention**: something's wrong, with a plain reason ("Price is missing",
-     "Unknown client code C-CPK-002", "Email already used by another client"). These rows
-     are skipped.
-4. **Confirm import.** You see a result: "Added 120 · Updated 34 · Skipped 3". Then
-   **Download skipped rows** to fix and re-upload.
-5. **Import history.** Each import window lists past imports: file name, who, when and the
-   result.
+1. **Download template:** a spreadsheet with the right columns and example rows.
+2. **Upload** an Excel (.xlsx) or CSV file.
+3. **Preview.** Nothing is saved yet. Rows are grouped, with counts:
+   - **New**: will be added
+   - **Updated**: already exists; changed cells shown old → new
+   - **No change**: identical, skipped
+   - **Needs attention**: something is wrong, with a plain reason ("Price is missing",
+     "Unknown client code", "Email already used by another client"). Skipped, never guessed
+4. **Confirm.** A result such as "Added 120 · Updated 34 · Skipped 3", then **Download
+   skipped rows** to fix and re-upload.
+5. **History:** past imports with file name, who, when and the result.
 
 ### Import rules
 
-- **Imports never delete anything.** Removing is always done on screen, on purpose.
-- **Forgiving:** any column order, extra columns ignored, spaces trimmed, upper/lower case
-  doesn't matter, "1x20kg" = "1 x 20kg", prices with or without "AED".
-- **New categories** under a known division are created automatically (shown in the
-  preview). An unknown division needs attention.
-- **Price safety:** in the prices preview, flag any price that changes by more than 20%
-  ("AED 172 → AED 17.20. Typo?").
-- **Clients import:** a tick-box "Send welcome emails now" (off by default), so Acme can set
-  everything up first and invite later.
-- **Orders import:** filling the SO moves a *Placed* order to *Acknowledged*. An SO
-  number can be corrected, but an import never marks an order delivered.
-  Items and prices can never be changed by import. Clients see the updates straight away.
-- **Permissions apply:** for example, importing prices needs *Manage Pricing*.
-- Handles thousands of rows, with a progress bar.
+- **Imports never delete anything.** Removing is always done on screen.
+- **Forgiving:** any column order, extra columns ignored, spaces trimmed, case ignored,
+  "1x20kg" = "1 x 20kg", prices with or without the currency. Old columns that no longer
+  exist (shipment number, invoice number) are accepted and ignored.
+- **New categories** under a known division are created automatically and shown in the
+  preview. An unknown division needs attention.
+- **Division access applies:** rows for a division you cannot see are held back with the
+  reason.
+- **Permissions apply:** importing prices needs Manage Pricing, for example.
+- **Orders import:** filling an SO number moves a Placed order to Acknowledged and notifies
+  the client. An SO number can be corrected. An import never marks an order delivered, and
+  never changes items or prices.
 
 ### Product photos upload
 
-1. Drop many photos at once (JPG / PNG).
-2. Each one is matched by file name to a product code. Each is auto-cropped square.
-3. The preview grid shows matched photos (click one to adjust its crop), plus **Unmatched
-   files** and **Products that already have a photo** (choose to replace or keep).
-4. **Confirm**.
+1. Drop many photos at once (JPG or PNG).
+2. Each is matched to a product code by file name and cropped square.
+3. The preview shows matched photos (each crop adjustable), unmatched files, and products
+   that already have a photo (replace or keep).
+4. **Confirm.**
 
 ### How every export works
 
-- The **Export** button → choose **Excel** or **CSV** → **This view** (current search and
-  filters) or **Everything**.
-- The columns are the same as the import template, so you can **export → edit in Excel →
-  import back**.
-- File names are clear: `airlock-orders-2026-10-11.xlsx`.
-- Dates are readable (11 Oct 2026) and money is plain numbers in AED.
+- **Export** → **Excel** or **CSV** → **This view** (current search and filters) or
+  **Everything**.
+- Columns match the import template, so you can export, edit and import back.
+- File names are clear: `airlock-orders-2026-10-11.xlsx`. Dates are readable and money is
+  plain numbers.
+
+---
+
+## 9. My account (every staff member)
+
+- Name, email and role (read-only)
+- **Theme:** Light · Dark · Semi-dark
+- **Password (optional):** set, change or remove. Each change sends a security email
+- **My sign-in history** (last 20)
 
 ---
 
 ## Everywhere in the panel
 
-**Global search (⌘K / Ctrl+K).** One box that finds anything. Results are grouped:
+**Global search (⌘K / Ctrl+K).** One box, results grouped: Pages · Clients (name or code,
+for staff with Manage Clients) · Orders (reference or SO number) · Products (name or code,
+within your divisions). Arrow keys and Enter.
 
-| Group | Type this… |
-| ----- | ---------- |
-| Pages | "users", "dashboard" |
-| Clients | name or client code |
-| Orders | order reference or SO number |
-| Products | name or product code |
+**Themes.** Light · Dark · Semi-dark (green sidebar, light content). Remembered per person.
 
-Move with the arrow keys and press Enter to open.
+**Small things that matter:** confirm before deleting anything, a short "Saved" after every
+change, and a helpful empty state on every table.
 
-**Themes.** Light · Dark · Semi-dark (green sidebar with light content). Switch from the top
-bar or My account; it's remembered for each person.
+---
 
-**Small things that matter:**
+## Not built yet
 
-- Confirm before deleting anything.
-- Show a short "Saved" message after every change.
-- Show a helpful empty state on every table, e.g. "No orders match these filters."
+- **Announcements:** no screen and no API. The customer app shows fixture cards.
+- **Welcome emails for clients**, and a bulk "Send welcome emails" action.
+- **Manage sections:** renaming and reordering divisions and categories.
+- **A date-range filter** on the order book.
+- **A price-jump warning** in the prices preview, for a price that changes by more than 20%.

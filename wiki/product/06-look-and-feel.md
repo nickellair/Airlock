@@ -1,8 +1,13 @@
-# Look & Feel
+# Look and feel
 
-Acme approved the prototype's look. Match it, then polish it.
+The food pack's visual language. Another pack can bring its own palette and photography; the
+principles at the end of this page hold for all of them.
 
-**The vibe:** a five-star hotel kitchen. Deep emerald green, warm gold and soft cream. Calm,
+The source of truth for colours is code: `codebase/apps/admin/src/app/globals.css` for the
+admin panel (the only file there allowed a hex colour) and
+`codebase/apps/mobile/src/theme/colors.ts` for the app. This page describes them.
+
+**The feel:** a five-star hotel kitchen. Deep emerald green, warm gold and soft cream. Calm,
 confident and expensive-looking, never loud.
 
 ---
@@ -53,7 +58,7 @@ confident and expensive-looking, never loud.
 - Product photos are **square**, bright and on clean backgrounds.
 - Category tiles use big, appetising photos with the category name on top.
 - If a product has no photo, use its category photo, never a broken image.
-- Real Acme product photos and partner-brand logos are in `prototype/public/media/`.
+- Sample data ships without product photos for now, so the fallback is what you will see.
 
 ## Buttons and controls
 
@@ -78,19 +83,18 @@ confident and expensive-looking, never loud.
 
 | Theme | Description |
 | ----- | ----------- |
-| **Light** | Warm grey background, white cards, green sidebar (the prototype look) |
+| **Light** | Warm grey background, white cards, green sidebar |
 | **Semi-dark** | Green sidebar and top bar, light content area |
 | **Dark** | Deep green and near-black surfaces, cream text, gold accents |
 
 ## Emails
 
-Same brand: Acme logo at the top, a cream background, one gold button
-(e.g. "Sign in to airlock"), and Acme's address and contact details in the footer. Keep
-them short.
+Same brand: the pack's logo at the top, a cream background, one gold button (such as "Sign
+in to airlock"), and a short footer. Keep them short.
 
 The **sign-in code email** is the one people see most:
 
-- Subject: "Your airlock code: 482913"
+- Subject: "482913 is your airlock sign-in code"
 - The code is huge and spaced out (**482 913**) in Playfair, centred
 - One line under it: "Expires in 10 minutes. Didn't ask for this? You can ignore it."
 
@@ -107,7 +111,7 @@ The **sign-in code email** is the one people see most:
 
 ## Before calling a screen done
 
-- [ ] Uses only the Acme colours above
+- [ ] Uses only the colours above, through the tokens
 - [ ] Playfair for titles, Inter for text
 - [ ] One clear main action
 - [ ] Every button responds to a tap
