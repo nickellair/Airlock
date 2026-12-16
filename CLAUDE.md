@@ -4,18 +4,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-airlock: ordering software for Acme Foods, a UAE food distributor. Four
-top-level directories, and only one of them is code.
+airlock: a local-first ordering platform with a model lab (`wiki/model-lab/`).
+The business domain is a swappable pack; the first and only one is food
+distribution for Acme Foods, a fictitious organization. Three top-level
+directories, and only one of them is code.
 
-| Directory | What it is |
-|---|---|
-| `codebase/` | The pnpm + Turborepo monorepo. Everything runnable |
-| `wiki/` | What the product is and what Acme agreed to. Prose, no code |
-| `infra/` | Bicep templates and the infrastructure decision log |
-| `prototype/` | A frozen design reference. Never built or deployed |
+| Directory   | What it is                                                  |
+| ----------- | ----------------------------------------------------------- |
+| `codebase/` | The pnpm + Turborepo monorepo. Everything runnable          |
+| `wiki/`     | What the product does and why. Prose, no code               |
+| `infra/`    | Bicep templates and the infrastructure decision log         |
 
 Clients are businesses who order through a mobile app. Acme staff work the orders
 in a web admin panel. There is no public catalogue and no self sign-up.
+
+**All data is synthetic.** No real person, company, phone number, address or
+customer record goes anywhere in the repository: fixtures, tests, comments or
+the wiki.
 
 ## Commands
 
@@ -40,10 +45,6 @@ The API's e2e suite needs a database and is **not** part of `pnpm test`:
 DATABASE_URL=... NODE_ENV=test pnpm --filter api test:e2e
 pnpm db:verify          # schema drift check plus the whole e2e suite
 ```
-
-Seed fixtures are **generated**. `apps/api/prisma/seed-data/*.json` is output,
-not source. Edit `apps/api/scripts/build-fixtures.mjs` and run `pnpm fixtures`;
-hand edits to the JSON are overwritten.
 
 Passwords are never in fixtures. A sign-in account comes from
 `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm --filter api admin:bootstrap`.
@@ -72,24 +73,22 @@ never alters an order already placed.
 
 ## Rules that are easy to get wrong
 
-**The decision log beats the product pages.** `wiki/decision-log/` is newer than
-`wiki/product/`, and the wiki says so itself: "Newest decisions win." No entry
-has ever been marked "Wiki updated", so the product pages still describe rules
-that were removed. Read the decision log first. Concretely:
+**Product pages say what is true; the decision log says why.** `wiki/product/`
+describes current behaviour, with a "Not built yet" list on the admin panel
+page. `wiki/decision-log/` keeps dated entries that are superseded rather than
+rewritten. Code comments cite them as "14 Dec 2026 D2", so keep filenames and
+D numbers stable. If code and a product page disagree, one of them is a bug.
+Concretely:
 
-- Picklist numbers were deleted from the product entirely. Invoice numbers
-  were deleted too, brought back on 27 Nov 2026 as an Acme-internal reference
-  typed when delivering, and removed again on 14 Dec 2026, so Mark as
-  delivered is one click. The `Order.invoiceNumber` column is kept, empty and
-  unused, in case Acme wants it back. A shipment number came with it and was
-  removed on 10 Dec 2026 together with the Dispatched status. The wiki's
-  product pages may still describe an older state in places.
+- The order lifecycle is Placed, Acknowledged, Delivered. Picklist, shipment
+  and invoice numbers are all gone, and Mark as delivered is one click. The
+  `Order.invoiceNumber` column is kept, empty and unused.
 - Only an Administrator may add, edit or remove a client's delivery address.
 - The record is called an **address**. "Branch" means a physical outlet, or a
   column header in Acme's own spreadsheets, and nothing else.
 
-`apps/admin/src/lib/config/decisions.ts` is the fastest ground truth for
-decisions Acme has not yet settled.
+`apps/admin/src/lib/config/decisions.ts` holds the product decisions still
+open, as flags.
 
 **Next.js here does not behave like training data.** The admin runs Next 16 with
 `cacheComponents: true`. `apps/admin/AGENTS.md` requires reading the bundled docs
@@ -117,7 +116,8 @@ comments or commit messages. Restructure the sentence instead.
 
 ## Deployment
 
-Azure, via `azure-pipelines.yml`: Check, Database, Image, Migrate, Deploy. The
+Nothing in the platform requires a cloud service. Azure is one deployment
+target, and the cloud baseline for model tests, via `azure-pipelines.yml`: Check, Database, Image, Migrate, Deploy. The
 pipeline rolls container images only. `infra/main.bicep` creates role
 assignments, which Contributor cannot do, so **infrastructure is deployed by a
 human with Owner**, not by CI. Reasoning for every forced choice is in
