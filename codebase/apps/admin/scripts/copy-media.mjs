@@ -4,9 +4,13 @@
  *
  *   node scripts/copy-media.mjs
  *
- * The prototype's public/media is 66MB across 219 files; the fixtures point at
- * roughly 23 of them. Copying the folder wholesale would put 66MB into every
- * `docker build` of the admin image, forever, for files nothing renders.
+ * It copies from SOURCE, a media folder far larger than what the fixtures
+ * point at, so copying it wholesale would bloat every `docker build` of the
+ * admin image for files nothing renders.
+ *
+ * SOURCE (prototype/public at the repository root) is no longer in the
+ * repository, so this script stops with an error until a media source is
+ * chosen. Product photos are off for now and products show their placeholder.
  *
  * Run after the API's build-fixtures.mjs. Safe to re-run.
  */

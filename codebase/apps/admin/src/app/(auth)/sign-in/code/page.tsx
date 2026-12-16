@@ -9,9 +9,9 @@ export const metadata = { title: "Enter your code — airlock Admin" };
 /**
  * Step 2 of sign-in: the 6-digit code.
  *
- * This screen has no prototype design — it comes from the spec, which
- * supersedes the proposal's password-only flow — so it follows step 1's
- * treatment: the same glass panel, type scale and gold accents.
+ * Email plus a one-time code is how every sign-in works (product/02-core-concepts),
+ * and this screen follows step 1's treatment: the same glass panel, type scale
+ * and gold accents.
  *
  * Reading the email out of the URL is request-time work, so the panel's
  * frame stays in the prerendered shell and only the address streams in. The

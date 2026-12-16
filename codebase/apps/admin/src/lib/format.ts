@@ -57,7 +57,7 @@ export function formatDateTime(iso: string): string {
   return DATE_TIME.format(new Date(iso)).replace(/(\w) (\d{2}:)/, "$1, $2");
 }
 
-/** "Copper Pot Kitchen" -> "B". Used for the client and staff avatars. */
+/** "Copper Pot Kitchen" -> "C". Used for the client and staff avatars. */
 export function initial(name: string): string {
   return name.trim().charAt(0).toUpperCase() || "?";
 }

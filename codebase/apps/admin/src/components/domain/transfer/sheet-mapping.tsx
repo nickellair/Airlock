@@ -8,9 +8,9 @@ import { Eyebrow } from "@/components/ui/eyebrow";
  * Which client each tab of Acme's price sheet belongs to.
  *
  * The spec: "In the preview, Acme confirms which client each tab belongs to."
- * Confirming rather than trusting is not a formality — Acme's own file carries
- * a HARBOUR LANE CAFE tab for a client that was never created, and guessing
- * would have written one client's prices onto another.
+ * Confirming rather than trusting is not a formality: a sheet can carry a tab,
+ * such as the sample file's HARBOUR LANE CAFE, for a client that was never
+ * created, and guessing would write one client's prices onto another.
  *
  * Changing a tab re-runs the preview. That is free: a preview writes nothing.
  */

@@ -38,8 +38,8 @@ describe("dates and initials", () => {
   });
 
   it("takes the first letter for an avatar", () => {
-    expect(initial("Copper Pot Kitchen")).toBe("B");
-    expect(initial("  sam")).toBe("A");
+    expect(initial("Copper Pot Kitchen")).toBe("C");
+    expect(initial("  sam")).toBe("S");
     expect(initial("")).toBe("?");
   });
 });
