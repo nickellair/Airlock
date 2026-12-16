@@ -1,9 +1,9 @@
 /**
  * Spacing and radii, measured from the approved design.
  *
- * The radius scale is from prototype/acme-premium-design/SKILL.md: "cards 15px,
+ * The radius scale is from the original design notes: "cards 15px,
  * buttons/inputs 12-14px, chips/pills 30px, icon buttons 11px, bottom sheets
- * 26px top corners". The 54px phone-frame radius is deliberately absent — it
+ * 26px top corners". The 54px phone-frame radius is deliberately absent: it
  * was web device simulation.
  */
 export const space = {

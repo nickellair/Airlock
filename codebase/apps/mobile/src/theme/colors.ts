@@ -1,8 +1,7 @@
 import type { StatusTone } from "@app/contracts";
 
 /**
- * The Acme palette, ported from prototype/src/app/globals.css (@theme block) and
- * wiki/product/06-look-and-feel.md.
+ * The Acme palette, as set out in wiki/product/06-look-and-feel.md.
  *
  * This file and its siblings in src/theme/ are the ONLY place a colour literal
  * may appear. scripts/check-tokens.mjs enforces that.

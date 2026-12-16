@@ -7,7 +7,7 @@ import { Easing } from "react-native";
  * The app honours the OS reduce-motion setting — see src/lib/use-reduce-motion.
  */
 export const motion = {
-  /** The signature Acme ease, from prototype/src/lib/motion.ts. */
+  /** The signature Acme ease, carried over from the original design. */
   ease: Easing.bezier(0.2, 0.8, 0.2, 1),
   /** Entrances: the design's .5-.7s fade + slide. */
   entrance: 600,

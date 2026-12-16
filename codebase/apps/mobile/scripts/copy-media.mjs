@@ -11,7 +11,7 @@
  * the symptom would be a blank product image rather than an error. So this
  * script writes both and they are always in step.
  *
- * WHY A CURATED SUBSET. prototype/public/media is 219 files and 66MB. Bundling
+ * WHY A CURATED SUBSET. The source folder was 219 files and 66MB. Bundling
  * it would add 66MB to every IPA and APK for files nothing renders.
  * apps/admin set the precedent: its public/media ships 23 files. The selection
  * below is ~79 files and ~4.4MB.
@@ -21,7 +21,12 @@
  * builds each category tile from its first product's photo, not a hero.
  *
  * Safe to re-run. The output is committed, so an EAS build never needs the
- * prototype folder.
+ * source folder.
+ *
+ * SOURCE (prototype/public/media at the repository root) is no longer in the
+ * repository, and neither are the 80 images src/lib/media.generated.ts still
+ * requires. Until a media source is chosen this script cannot run; the
+ * registry is to be regenerated (or emptied) by it, never by hand.
  */
 import fs from "node:fs";
 import path from "node:path";

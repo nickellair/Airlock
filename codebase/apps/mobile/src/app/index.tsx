@@ -16,7 +16,7 @@ import { useReduceMotion } from "@/lib/use-reduce-motion";
 import { readToken } from "@/lib/auth/session";
 
 /**
- * Splash. Port of prototype/src/components/mobile/Splash.tsx.
+ * Splash.
  *
  * Gold Acme mark, the wordmark, "Food Group · Dubai", and a short loading
  * animation; advances to Sign in after ~2s or on tap. The prototype's 2600ms

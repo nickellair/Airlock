@@ -2,8 +2,7 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { colors } from "@/theme";
 
 /**
- * The Acme icon set, ported 1:1 from
- * prototype/src/components/mobile/icons.tsx.
+ * The Acme icon set, carried over 1:1 from the original design.
  *
  * Hand-drawn rather than taken from a library: these are Lucide-*styled* but
  * not Lucide glyphs (ShopIcon is a house, CartIcon has 1.4r wheels), so
