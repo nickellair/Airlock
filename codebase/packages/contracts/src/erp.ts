@@ -2,12 +2,12 @@ import type { Order, OrderLine } from "./order.js";
 
 /**
  * An order's lines in the shape Acme's ERP takes a sales line, for Copy order details
- * in the admin's order panel (decision log, 27 Nov 2026 D6).
+ * in the admin's order panel.
  *
  * Acme showed us the layout as a spreadsheet row: Type, Item No., Item
  * Description, Unit of Measure, Quantity, Unit Price. It lives in the
  * contract rather than in the admin so the orders export can adopt the same
- * columns the day the export layout is settled (9 Sep 2026 D2), and the two
+ * columns the day the export layout is settled, and the two
  * can never drift apart.
  */
 

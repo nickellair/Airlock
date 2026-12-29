@@ -68,8 +68,8 @@ function without(lines: CartLine[], productId: string): CartLine[] {
 /**
  * Takes in a cart proposal from the Acme Assistant.
  *
- * The assistant may add to a cart and never take away (decision D11 of the
- * assistant scope entry), so this is the one rule that matters here: a line
+ * The assistant may add to a cart and never take away,
+ * so this is the one rule that matters here: a line
  * only ever goes up. A proposed line already in the cart ends at the larger
  * of the two quantities; one that is not is appended, at no less than its
  * minimum. A line the proposal does not mention is left exactly as it was,

@@ -31,7 +31,7 @@ import { productImage } from "@/lib/media";
  * it comes to.
  *
  * SO number only, and only once it exists. Picklists were removed from the
- * product (9 Sep 2026 D6) and invoice numbers on 14 Dec 2026 (D1).
+ * product and invoice numbers on 14 Dec 2026.
  */
 export default function OrderDetail() {
   const { reference } = useLocalSearchParams<{ reference: string }>();

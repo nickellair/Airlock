@@ -3,7 +3,7 @@ import * as Haptics from "expo-haptics";
 /**
  * Haptics, kept behind one module so the policy lives in one place.
  *
- * wiki/product/03-customer-app.md asks for "a slight press effect, plus a
+ * The product documentation asks for "a slight press effect, plus a
  * gentle buzz on + ADD and on Place order" — those two actions only. A phone
  * that buzzes on every tap feels broken, not premium.
  *

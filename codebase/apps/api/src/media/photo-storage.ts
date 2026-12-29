@@ -18,8 +18,8 @@ export abstract class PhotoStorage {
    *
    * The same in both adapters, deliberately: the API serves the bytes either
    * way, so moving photos into Blob Storage does not rewrite a single
-   * `Product.imageUrl` already in the database. See the decision log for what
-   * that costs and when to revisit it.
+   * `Product.imageUrl` already in the database. The cost is that
+   * every photo request goes through the API.
    */
   urlFor(key: string): string {
     return `/media/products/${key}`;

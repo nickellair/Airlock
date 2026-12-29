@@ -443,7 +443,7 @@ describe("imports", () => {
       });
     });
 
-    // 14 Dec 2026 D1: an older sheet still carrying the column imports as if
+    // 14 Dec 2026: an older sheet still carrying the column imports as if
     // it were not there.
     it("ignores an Invoice number column from an older sheet", async () => {
       const order = await prisma.order.findFirstOrThrow({
@@ -470,7 +470,7 @@ describe("imports", () => {
    *
    * A second app acts as a Sales member: a real account, downgraded. Sales
    * holds manageClients and managePricing but not manageProducts, and is not
-   * an Administrator, which decision D3 requires for addresses.
+   * an Administrator, which addresses require.
    */
   describe("who may act on a run", () => {
     let sales: App;

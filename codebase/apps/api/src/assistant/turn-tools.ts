@@ -387,7 +387,7 @@ export class TurnTools {
   }
 
   /**
-   * Acme's contact details, on a card (decision log, 11 Dec 2026 D3). With no
+   * Acme's contact details, on a card. With no
    * way to reach Acme set, the model is told nothing is known and shows the
    * see_contact notice instead, as it does for get_account.
    */

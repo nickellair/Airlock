@@ -4,7 +4,7 @@ import { z } from "zod";
  * A delivery address, called a "branch" in conversation. A client has one or
  * more; an order is tied to exactly one.
  *
- * Clients cannot edit these — Acme does, and per decision D3 only an
+ * Clients cannot edit these — Acme does, and only an
  * Administrator may add, edit or remove one.
  */
 export const addressSchema = z.object({

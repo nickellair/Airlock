@@ -118,7 +118,7 @@ describe("order writes", () => {
     it("rejects a malformed SO number and names the field", async () => {
       const reference = await referenceWithStatus("placed");
 
-      // The old SO-55021 form is refused too (10 Dec 2026 D1).
+      // The old SO-55021 form is refused too.
       for (const soNumber of ["nope", "SO-55021"]) {
         const { body } = await request(http)
           .post(`/orders/${reference}/advance`)
@@ -129,7 +129,7 @@ describe("order writes", () => {
       }
     });
 
-    // 14 Dec 2026 D2: one click, nothing to type.
+    // 14 Dec 2026: one click, nothing to type.
     it("delivers an acknowledged order with nothing asked for", async () => {
       const reference = await referenceWithStatus("acknowledged");
 
@@ -146,7 +146,7 @@ describe("order writes", () => {
       });
     });
 
-    // 14 Dec 2026 D4: the column stays, empty, and nothing writes it, even
+    // 14 Dec 2026: the column stays, empty, and nothing writes it, even
     // a stale admin page still sending the old field.
     it("ignores an invoice number sent by an old form", async () => {
       const reference = await referenceWithStatus("acknowledged");

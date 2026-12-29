@@ -10,7 +10,7 @@ import { toneColors } from "@/theme";
  * names stay identical across the customer app, the admin panel and Acme's
  * emails — the wiki is explicit that they are shared vocabulary.
  *
- * Keyed by TONE rather than by status: if decision D7 collapses the flow to
+ * Keyed by TONE rather than by status: if the flow ever collapses to
  * Placed and Delivered, that array shrinks and nothing here changes.
  *
  * It uses `label`, not `clientLabel`. The latter reads "Placed · waiting for

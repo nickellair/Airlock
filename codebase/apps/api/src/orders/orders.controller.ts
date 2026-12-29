@@ -115,8 +115,7 @@ export class OrdersController {
   }
 
   /**
-   * Correcting reference numbers, which Acme allows at any time (27 Nov 2026
-   * D3). Any subset of the three; it never moves the order.
+   * Correcting reference numbers, which Acme allows at any time. Any subset of the three; it never moves the order.
    */
   @Post(":reference/reference-numbers")
   @HttpCode(HttpStatus.OK)

@@ -48,8 +48,7 @@ export function AddUserDialog() {
           required
         />
         {/* Each role with what it is for, since Sales and Operations are
-            otherwise two words with nothing between them (decision log,
-            27 Nov 2026 D8). The description is the role's starting switches;
+            otherwise two words with nothing between them. The description is the role's starting switches;
             the person's own switches are set on their page afterwards. */}
         <ChoiceCards
           legend="Role"

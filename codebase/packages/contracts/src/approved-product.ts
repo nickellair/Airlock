@@ -15,7 +15,7 @@ export const approvedProductSchema = z.object({
   productId: z.string().min(1),
   /** May differ from the product's base price. That is the point. */
   clientPriceFils: filsSchema,
-  /** Overrides the product's own MOQ when set. In units (decision D4). */
+  /** Overrides the product's own MOQ when set. In units. */
   moq: z.number().int().positive().optional(),
   /**
    * Per-client packing and unit overrides.

@@ -219,7 +219,7 @@ describe("addresses and account", () => {
     expect(await as(sfbId).account()).toEqual({
       paymentTerms: "30 days from invoice",
       accountManagerName: "Acme Admin",
-      // The pilot fixture's limit (decision log, 27 Nov 2026 D7).
+      // The pilot fixture's limit.
       creditLimitFils: 1_000_000,
     });
   });

@@ -112,7 +112,7 @@ const CLIENT_OWNED: Record<string, ScopePath> = {
  * price, which lives on ApprovedProduct and is scoped.
  *
  * AcmeContact and ContactPoint, because Acme's contact details are the same for
- * every client (decision log, 11 Dec 2026 D1).
+ * every client.
  */
 const CLIENT_READABLE = new Set(["Product", "AcmeContact", "ContactPoint"]);
 

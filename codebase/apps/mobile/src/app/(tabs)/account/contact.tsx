@@ -35,13 +35,13 @@ const KIND_ICON: Record<ContactPointKind, typeof PhoneCallIcon> = {
  * Contact Acme.
  *
  * Every way to reach Acme, in the order and with the labels an Administrator
- * set on the admin panel's Contact details page (decision log, 11 Dec 2026).
+ * set on the admin panel's Contact details page.
  * Read each time the screen opens, so a changed number needs no app update.
  * When that read fails it shows the last details the phone received, because
  * this is where the app sends a client when it cannot help them.
  *
  * A number or address hands off to the phone: the dialler, a WhatsApp chat
- * (wa.me, empty, D4) or a new email. Working hours and the office are plain
+ * (wa.me, empty) or a new email. Working hours and the office are plain
  * rows, because tapping an opening time promises something that does not
  * happen.
  */

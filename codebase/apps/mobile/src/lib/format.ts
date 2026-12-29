@@ -13,7 +13,7 @@
  * `expect(...).toContain("172.00")` rather than pinning the string, which tells
  * you the output was never stable.
  *
- * wiki/product/03-customer-app.md pins it exactly: "Numbers are always
+ * The product documentation pins it exactly: "Numbers are always
  * formatted: 'AED 1,843.80', never '1843.8'." So the grouping is hand-rolled.
  * Six lines, zero platform risk, one guaranteed string.
  *

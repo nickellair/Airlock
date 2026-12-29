@@ -168,12 +168,11 @@ export const assistantBlockSchema = z.discriminatedUnion("kind", [
     kind: z.literal("account"),
     paymentTerms: z.string().optional(),
     accountManagerName: z.string().optional(),
-    /** The credit limit in fils, when Acme has set one (27 Nov 2026 D7). */
+    /** The credit limit in fils, when Acme has set one. */
     creditLimitFils: filsSchema.optional(),
   }),
   /**
-   * Acme's contact details, as an Administrator set them (decision log,
-   * 11 Dec 2026 D3). The numbers live on the card, never in a sentence.
+   * Acme's contact details, as an Administrator set them. The numbers live on the card, never in a sentence.
    */
   z.object({
     kind: z.literal("contact"),

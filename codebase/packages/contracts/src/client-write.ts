@@ -9,9 +9,9 @@ import { clientStatusSchema } from "./client.js";
  *
  * Four different gates guard these in the API, which is why they are four
  * different shapes rather than one big client object: contact details are
- * `manageClients`, branches are Administrator-only under decision D3, prices
- * are `managePricing`, and the credit limit is Administrator-only under the
- * 27 Nov 2026 entry (D7).
+ * `manageClients`, branches are Administrator-only, prices
+ * are `managePricing`, and the credit limit is Administrator-only since
+ * 27 Nov 2026.
  */
 export const clientDetailsSchema = z.object({
   code: clientCodeSchema,

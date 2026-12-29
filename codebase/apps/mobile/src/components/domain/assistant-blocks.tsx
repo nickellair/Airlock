@@ -201,8 +201,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * Acme's contact details, as an Administrator set them (decision log, 11 Dec
- * 2026 D3).
+ * Acme's contact details, as an Administrator set them.
  *
  * Each WhatsApp number is a full-width green button, because opening a chat
  * is what most people asking "how do I reach you" want next, and a large
@@ -282,7 +281,7 @@ function Notice({
 }) {
   const notice = noticeText(code, turn);
   // Acme's first WhatsApp number, offered beside "Open Contact Acme" so a client
-  // the assistant cannot help can reach a person in one tap (11 Dec 2026 D3).
+  // the assistant cannot help can reach a person in one tap.
   // Cached from the Contact screen or fetched once. Offline, the hook falls
   // back to the last details this phone received, so the link stays.
   const whatsapp = useAcmeContact().data?.points.find((point) => point.kind === "whatsapp");

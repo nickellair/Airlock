@@ -41,7 +41,7 @@ export const addressesImporter: Importer<AddressValues, Loaded> = {
     label: ["Label", "Branch", "Branch name"],
     // Not "Code": that is already this sheet's word for the CLIENT code, and
     // taking it would silently repoint every file Acme has already sent.
-    // Additive aliases only, which is what decision D2 asks for.
+    // Additive aliases only, so files already sent keep working.
     code: ["Address code", "Ship-to code", "Ship-to"],
     line: ["Address line", "Address", "Line"],
     area: ["Area"],

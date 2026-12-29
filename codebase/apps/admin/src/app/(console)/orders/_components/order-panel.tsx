@@ -196,8 +196,7 @@ export async function OrderPanel({
           title={`Items (${order.lines.length})`}
           action={
             /*
-              Acme retypes these lines into their ERP (decision log, 27 Nov 2026
-              D6). A ghost link rather than a button with weight: the gold
+              Acme retypes these lines into their ERP. A ghost link rather than a button with weight: the gold
               button above is the one action on this panel, and this is a
               convenience beside a list. The -my-1 keeps the header's height
               what it was without the control.

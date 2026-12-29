@@ -119,7 +119,7 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
     permission: "manageClients",
     // The credit limit rides along as a column the import ignores, like the
     // totals on the order book: it is set by an Administrator in the panel
-    // and must not arrive through a manageClients import (27 Nov 2026 D7).
+    // and must not arrive through a manageClients import.
     header: [...clientsImporter.template.header, "Credit limit (AED)"],
     async rows(prisma, filters) {
       const search = like(filters.q);
@@ -290,7 +290,7 @@ export const EXPORTERS: Record<ExportKind, Exporter> = {
       const lines = await prisma.orderLine.findMany({
         /**
          * Withdrawn lines are excluded, and that is what makes this export
-         * uploadable: decision D2 requires the orders CSV to be ready for Acme's
+         * uploadable: the orders CSV has to be ready for Acme's
          * ERP, so it has to say what Acme is actually shipping rather than what
          * the customer first asked for. The withdrawal itself is on the
          * order's history.

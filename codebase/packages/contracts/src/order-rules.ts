@@ -3,12 +3,11 @@ import type { OrderTotals } from "./money.js";
 /**
  * Rules about whether an order may be placed at all.
  *
- * Decision D4 introduces a Minimum Order Value: "the client can't place an
+ * There is a Minimum Order Value: "the client can't place an
  * order until the cart reaches it", with the cart showing "Add AED 45 more to
  * place your order".
  *
- * Both open parts of D4 were settled on 13 Nov 2026 (see
- * wiki/decision-log/2026-11-13-assistant-scope.md):
+ * Two parts were left open at first and settled on 13 Nov 2026:
  *   - one amount for every client. There is no per-client override.
  *   - measured before VAT, on the subtotal.
  *

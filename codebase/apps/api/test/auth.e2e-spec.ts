@@ -760,7 +760,7 @@ describe("authentication", () => {
     });
 
     /**
-     * Acme asked for this (decision log, 26 Nov 2026): an Administrator types a
+     * Acme asked for this: an Administrator types a
      * new password twice. Same gates as removal, and every one of the
      * person's sessions ends, as it does there.
      */

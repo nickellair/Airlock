@@ -76,7 +76,7 @@ function SaveButton({ unchanged }: { unchanged: boolean }) {
 }
 
 /**
- * Acme's contact details, for an Administrator (decision log, 11 Dec 2026).
+ * Acme's contact details, for an Administrator.
  *
  * One draft drives both the form and the preview beside it, so every
  * keystroke shows what a client will see before anything is saved. The list

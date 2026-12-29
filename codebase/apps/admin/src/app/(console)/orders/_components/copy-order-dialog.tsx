@@ -7,7 +7,7 @@ import { ordersHref } from "./order-urls";
 
 /**
  * Copy order details: an order's lines in the six columns Acme's ERP takes a sales
- * line in (decision log, 27 Nov 2026 D6), shown so they can be checked, and
+ * line in, shown so they can be checked, and
  * copied tab-separated so they paste straight into a grid.
  *
  * Opened from the Items section of the order panel with ?copy=1 beside the

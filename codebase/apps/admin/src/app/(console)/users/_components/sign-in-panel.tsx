@@ -15,7 +15,7 @@ import { resendInvitationAction } from "../actions";
  * An Administrator can remove a colleague's password, leaving the code as
  * their way in, or reset it to one they type twice. Acme asked for the reset
  * knowing it means Acme knows that password until its owner changes it
- * (decision log, 26 Nov 2026). Your own is managed from My account.
+ *. Your own is managed from My account.
  */
 export function SignInPanel({
   staffId,

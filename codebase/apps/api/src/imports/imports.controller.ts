@@ -34,7 +34,7 @@ import { ImportsService } from "./imports.service.js";
  *
  * The spec is explicit that permissions apply — "importing prices needs
  * Manage Pricing" — so an import is gated exactly as the screen it replaces.
- * Addresses are the exception: decision D3 makes them Administrator-only,
+ * Addresses are the exception: they are Administrator-only,
  * which is a role rather than a switch.
  */
 const PERMISSION: Record<Exclude<ImportKind, "addresses" | "photos">, Permission> = {

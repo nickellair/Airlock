@@ -73,7 +73,7 @@ export async function advanceOrder(
 
 /**
  * Correct one or more reference numbers after the fact. Acme allows this at any
- * status (decision log, 27 Nov 2026 D3); it never moves the order.
+ * status; it never moves the order.
  */
 export async function setOrderReferenceNumbers(
   reference: string,

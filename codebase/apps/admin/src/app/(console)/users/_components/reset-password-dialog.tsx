@@ -22,7 +22,7 @@ function ResetButton() {
 /**
  * An Administrator resets a colleague's password to one they type twice.
  *
- * Acme asked for this (decision log, 26 Nov 2026). The person is not made to
+ * Acme asked for this. The person is not made to
  * change it at their next sign-in, so the dialog says plainly that they are
  * signed out and emailed, and that telling them the new one is on whoever
  * set it.

@@ -14,8 +14,8 @@ import { formatDateTime } from "@/lib/format";
  *
  * DERIVED FROM ORDER_STATUS_FLOW, never a local list of four names. The
  * contract's own comment says consumers should "read the flow from their own
- * config module rather than branching on these values directly", and D7 is
- * written as a deletion from that array — so collapsing to two statuses
+ * config module rather than branching on these values directly", and a status is
+ * removed by deleting it from that array, so collapsing to two statuses
  * requires no change here at all.
  *
  * Each state carries a shape as well as a colour: a done step holds a tick, the

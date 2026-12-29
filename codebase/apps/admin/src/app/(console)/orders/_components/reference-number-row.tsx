@@ -21,8 +21,8 @@ function SaveButton() {
 /**
  * One of Acme's reference numbers in the order panel, with its correction.
  *
- * Acme allows a reference number to be corrected at any status (decision log,
- * 27 Nov 2026 D3; the SO number is the only one since 14 Dec 2026). The row reads as a plain label and value until Edit is
+ * Acme allows a reference number to be corrected at any status (the SO number
+ * is the only one since 14 Dec 2026). The row reads as a plain label and value until Edit is
  * pressed, then becomes a one-field form in place, so a correction happens
  * where the wrong value is seen rather than on another screen. Each row is
  * its own form on purpose, so a mistyped number never resubmits another.

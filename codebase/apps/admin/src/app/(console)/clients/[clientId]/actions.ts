@@ -73,8 +73,7 @@ export async function saveClientAction(
 }
 
 /**
- * Set or clear a client's credit limit. Administrator only (decision log,
- * 27 Nov 2026 D7), checked here as well as hidden in the UI, and again by
+ * Set or clear a client's credit limit. Administrator only, checked here as well as hidden in the UI, and again by
  * the API. "Clear" arrives as its own button, so an empty box is a mistake
  * to point out rather than a quiet way to remove the limit.
  */
@@ -123,7 +122,7 @@ const addressSchema = z.object({
 });
 
 /**
- * Decision D3: only an Administrator may add, edit or remove an address.
+ * Only an Administrator may add, edit or remove an address.
  * Checked here as well as hidden in the UI.
  */
 export async function addAddressAction(

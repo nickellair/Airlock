@@ -50,7 +50,7 @@ export interface CategoryProducts {
 export interface AccountBasics {
   paymentTerms?: string;
   accountManagerName?: string;
-  /** In fils, when Acme has set one (decision log, 27 Nov 2026 D7). */
+  /** In fils, when Acme has set one. */
   creditLimitFils?: number;
 }
 
@@ -388,8 +388,7 @@ export class AssistantLookups {
   }
 
   /**
-   * Acme's contact details, as an Administrator set them (decision log,
-   * 11 Dec 2026). The same for every client, and without who saved them.
+   * Acme's contact details, as an Administrator set them. The same for every client, and without who saved them.
    */
   async contact(): Promise<AcmeContact> {
     return readAcmeContact(this.prisma, { forStaff: false });

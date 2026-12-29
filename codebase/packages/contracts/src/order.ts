@@ -9,10 +9,10 @@ import {
 import { orderRevisionSchema } from "./order-revision.js";
 
 /**
- * Order lifecycle, in the wording the wiki uses (wiki/product/02-core-concepts).
+ * Order lifecycle, in the wording the product documentation uses.
  * These three names are used everywhere: admin panel, customer app, emails.
  *
- * There were four until Acme dropped Dispatched (decision log, 10 Dec 2026 D1).
+ * There were four until Acme dropped Dispatched.
  * Consumers should read the flow from order-status.ts rather than branching on
  * these values directly, which is what made removing one a contained change.
  */

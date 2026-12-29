@@ -7,7 +7,7 @@ import {
 } from "./order-rules.js";
 
 /**
- * Decision D4's Minimum Order Value: one amount for every client, measured
+ * The Minimum Order Value: one amount for every client, measured
  * before VAT. It lives in a function so the cart, the assistant and order
  * placement all ask the same question.
  */

@@ -95,8 +95,7 @@ export default function Account() {
         </Card>
 
         {/*
-          The client's terms, from GET /me/profile (decision log, 27 Nov 2026
-          D7). Three facts of equal standing, so one row style for all three,
+          The client's terms, from GET /me/profile. Three facts of equal standing, so one row style for all three,
           the same label and value pair as the order summary. The note covers
           the whole account (limit and payment terms alike), so it closes the
           card under a hairline rather than sitting beside one row. It is

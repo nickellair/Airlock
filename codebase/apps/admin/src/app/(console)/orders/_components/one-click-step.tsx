@@ -26,7 +26,7 @@ function Submit({ label, reference }: { label: string; reference: string }) {
 /**
  * A step that asks for nothing, done from the order book in one click.
  *
- * Mark as delivered since 14 Dec 2026 (decision log, D2): Acme asked for one
+ * Mark as delivered since 14 Dec 2026: Acme asked for one
  * click and no confirmation. The proof that it worked is the row itself,
  * which re-renders with the Delivered pill and no button, so nothing else
  * announces success. A failure stays under the button until the next try,

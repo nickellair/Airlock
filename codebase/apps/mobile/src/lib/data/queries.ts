@@ -101,7 +101,7 @@ export function useProfile() {
 
 /**
  * Acme's contact details, as an Administrator set them in the admin panel
- * (decision log, 11 Dec 2026). Read again whenever Contact Acme opens, so a
+ *. Read again whenever Contact Acme opens, so a
  * changed number shows without an app update.
  *
  * Never empty because of the network. Contact Acme is where the assistant sends

@@ -56,7 +56,7 @@ describe("client-owned reads are scoped", () => {
   it("the client row itself, which carries the credit limit, is scoped", async () => {
     // GET /me/profile is a findFirst on the scoped client model and nothing
     // more, so this is the whole guarantee that one client cannot read
-    // another's terms (decision log, 27 Nov 2026 D7).
+    // another's terms.
     const mine = await asCpk().client.findFirst({
       select: { id: true, creditLimitFils: true },
     });
@@ -180,7 +180,7 @@ describe("the scope fails closed", () => {
     expect(products.length).toBe(5);
   });
   it("lets every client read Acme's contact details and none change them", async () => {
-    // The same details for every client (decision log, 11 Dec 2026 D1).
+    // The same details for every client.
     const mine = await asCpk().contactPoint.findMany({ orderBy: { position: "asc" } });
     const theirs = await asSfb().contactPoint.findMany({ orderBy: { position: "asc" } });
     expect(mine.length).toBeGreaterThan(0);

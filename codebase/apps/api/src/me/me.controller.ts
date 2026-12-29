@@ -70,7 +70,7 @@ export class MeController {
 
   /**
    * Acme's contact details for the Contact Acme screen, as an Administrator set
-   * them in the admin panel (decision log, 11 Dec 2026).
+   * them in the admin panel.
    */
   @Get("contact")
   async contact() {

@@ -8,7 +8,7 @@ import { prisma } from "./prisma-test-client.js";
 import { ACTING, startApp } from "./test-app.js";
 
 /**
- * Acme's contact details (decision log, 11 Dec 2026).
+ * Acme's contact details.
  *
  * An Administrator saves them as one list; any staff member reads them; a
  * client reads them from /me/contact without who saved them. Every test puts

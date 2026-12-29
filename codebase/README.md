@@ -1,7 +1,6 @@
 # airlock
 
-The airlock monorepo: three apps and the code they share. The product itself is
-described in the wiki (`../wiki/`); how and why this repo is put together is in
+The airlock monorepo: three apps and the code they share. How and why this repo is put together is in
 [`../wiki/engineering/readme.md`](../wiki/engineering/readme.md), and the full setup
 runbook is in
 [`../wiki/engineering/development/readme.md`](../wiki/engineering/development/readme.md).

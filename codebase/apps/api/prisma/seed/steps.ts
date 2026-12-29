@@ -292,7 +292,7 @@ export async function seedOrders(
 }
 
 /**
- * Acme's contact details (decision log, 11 Dec 2026), the same values the
+ * Acme's contact details, the same values the
  * migration copies from the app. Written only when there is no row yet, so a
  * second seed, or a seed over details an Administrator has changed, leaves
  * them alone. After `--reset` the row is gone and these come back.

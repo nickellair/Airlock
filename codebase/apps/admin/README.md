@@ -2,8 +2,7 @@
 
 The web panel Acme staff use to manage clients, the catalogue and the order book.
 
-The product is described in [`wiki/product/04-admin-panel.md`](../../../wiki/product/04-admin-panel.md);
-how the monorepo is put together is in [`wiki/engineering`](../../../wiki/engineering/readme.md).
+How the monorepo is put together is in [`wiki/engineering`](../../../wiki/engineering/readme.md).
 This file covers only what is specific to this app.
 
 ## Running it
@@ -117,14 +116,14 @@ route out of prerendering — a deliberate trade when the time comes.
 
 Settled decisions are applied directly in the code:
 
-- **Picklist, shipment and invoice numbers are gone** (9 Sep D6, 10 Dec D2
-  and 14 Dec 2026 D1). The SO number is the one reference number Acme types.
+- **Picklist, shipment and invoice numbers are gone** (9 Sep, 10 Dec
+  and 14 Dec 2026). The SO number is the one reference number Acme types.
   Mark as delivered asks for nothing and is one click from the order book.
   Which number a step asks for is read from `REFERENCE_NUMBERS` in the
   contracts, not spelled out in any form.
-- **D3 — only an Administrator may change a delivery address.** Enforced in the
+- **Only an Administrator may change a delivery address.** Enforced in the
   Server Action, not just hidden in the UI.
-- **D1 (settled 11 Dec 2026): two divisions, Acme Frozen and Acme Gourmet.** Acme
+- **Two divisions, Acme Frozen and Acme Gourmet (settled 11 Dec 2026).** Acme
   Pantry's products moved to Acme Gourmet. Divisions are read from the products,
   so no list of them is kept in code.
 
@@ -132,7 +131,7 @@ Unresolved decisions are isolated so flipping one is a located edit:
 
 | Decision | Where it lives | To flip |
 | -------- | -------------- | ------- |
-| D5 · SO number system-generated | `lib/config/decisions.ts` | `SO_NUMBER_IS_STAFF_ENTERED` |
+| SO number system-generated | `lib/config/decisions.ts` | `SO_NUMBER_IS_STAFF_ENTERED` |
 
 The order status flow is also the one business rule this app enforces: the
 server recomputes the next status rather than accepting one from the form, so a
@@ -239,7 +238,7 @@ for them, so there was nothing to port:
 
 - **Announcements** (§6).
 - The **date-range filter** on the order book.
-- **MOV** (decision D4).
+- **MOV**.
 
 ## Testing
 

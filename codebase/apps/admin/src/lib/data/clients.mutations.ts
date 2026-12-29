@@ -71,7 +71,7 @@ export async function setClientStatus(
 }
 
 // --- addresses -------------------------------------------------------------
-// Decision D3: only an Administrator may change these. The API enforces it as
+// Only an Administrator may change these. The API enforces it as
 // well as the Server Action, so a stale page cannot get past it.
 
 export async function addAddress(

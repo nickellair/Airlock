@@ -156,8 +156,7 @@ async function Overlays({
   }
 
   /**
-   * Acme's reset: an Administrator types the new password twice (decision log,
-   * 26 Nov 2026). Offered whether or not one is set, never on your own, and
+   * Acme's reset: an Administrator types the new password twice. Offered whether or not one is set, never on your own, and
    * only to an Administrator. The API enforces all three; this only decides
    * whether a stale link opens the dialog or lands on the panel.
    */

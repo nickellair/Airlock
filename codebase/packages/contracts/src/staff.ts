@@ -36,7 +36,7 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
 /**
  * What a role is for, in one line, shown wherever a role is chosen or read.
  *
- * Acme asked (decision log, 27 Nov 2026 D8) because Sales and Operations looked
+ * Acme asked because Sales and Operations looked
  * the same in the admin panel. Each line describes the role's starting
  * switches below, not what a particular person can do after an Administrator
  * changes theirs: changing the role never resets the switches.
@@ -71,8 +71,7 @@ export const DEFAULT_PERMISSIONS: Record<Role, Permission[]> = {
 
 /**
  * Who may set, change or clear a client's credit limit: the role, not a
- * switch, because Acme said "Administrator only" (decision log, 27 Nov 2026
- * D7). Shared so the admin deciding whether to offer the form and the API
+ * switch, because Acme said "Administrator only". Shared so the admin deciding whether to offer the form and the API
  * deciding whether to accept it read the same rule, as MAY_MANAGE_PASSWORDS
  * in auth.ts does.
  */

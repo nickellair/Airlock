@@ -22,7 +22,7 @@ const STATES = ["default", "invalid-email", "sending"] as const;
  * Sign in, step 1: the work email.
  *
  * The approved prototype's Login.tsx is a DEMO screen — it picks between two
- * sample clients and takes a password. wiki/product/03-customer-app.md
+ * sample clients and takes a password. The product documentation
  * overrides it explicitly: "The real app signs in with email + code." So only
  * the chrome is ported here (gradient, gold mark, field treatment, footer);
  * the client picker and password field are gone.

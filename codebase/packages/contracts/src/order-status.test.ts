@@ -15,7 +15,7 @@ import { orderEventKindSchema } from "./order.js";
 
 /**
  * The flow moved here from the admin app because the API enforces the same
- * transitions. These tests are the guard on decision D7: collapsing the
+ * transitions. These tests are the guard on the flow changing: collapsing the
  * statuses should mean editing one array, and anything that hardcodes a status
  * elsewhere will fail here first.
  */
@@ -36,13 +36,13 @@ describe("order status flow", () => {
 
   it("asks for the SO number to acknowledge and nothing to deliver", () => {
     expect(nextStep("placed")?.asks).toEqual(["soNumber"]);
-    // 14 Dec 2026 D2: delivering is one click.
+    // 14 Dec 2026: delivering is one click.
     expect(nextStep("acknowledged")?.asks).toEqual([]);
   });
 
   it("knows no shipment, invoice or picklist number", () => {
-    // Shipment went with Dispatched (10 Dec 2026 D2), the invoice number on
-    // 14 Dec 2026 (D1), picklists on 9 Sep 2026 (D6).
+    // Shipment went with Dispatched, the invoice number on
+    // 14 Dec 2026, picklists on 9 Sep 2026.
     expect(Object.keys(REFERENCE_NUMBERS)).toEqual(["soNumber"]);
     for (const kind of ["shipmentNumber", "invoiceNumber", "picklistNumber"]) {
       expect(orderEventKindSchema.safeParse(kind).success).toBe(false);
@@ -85,7 +85,7 @@ describe("order status flow", () => {
 
   it("derives the awaiting-action list rather than hardcoding it", () => {
     // The sidebar badge and dashboard card read this. Derived from the flow so
-    // D7 cannot leave a stale literal behind.
+    // a change to the flow cannot leave a stale literal behind.
     expect(STATUSES_AWAITING_ACTION).toEqual(["placed", "acknowledged"]);
     expect(STATUSES_AWAITING_ACTION).not.toContain("delivered");
   });

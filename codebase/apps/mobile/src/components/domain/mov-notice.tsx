@@ -7,9 +7,9 @@ import { formatAed } from "@/lib/format";
 /**
  * The minimum-order-value shortfall.
  *
- * Decision D4 introduced an MOV and the copy it asks for: "Add AED 45 more to
+ * The MOV rule fixes the copy too: "Add AED 45 more to
  * place your order". The figure is computed from the contract's own helper,
- * not written into the string. Both parts of D4 were settled on 13 Nov 2026:
+ * not written into the string. Its two open parts were settled on 13 Nov 2026:
  * one amount for every client, measured before VAT. The Cart screen, order
  * placement and the Acme Assistant all ask the same helper in @app/contracts.
  *

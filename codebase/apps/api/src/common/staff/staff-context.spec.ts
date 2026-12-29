@@ -36,7 +36,7 @@ describe("staff permissions", () => {
     expect(() => requirePermission(sales, "managePricing")).not.toThrow();
   });
 
-  it("limits address changes to an Administrator, per decision D3", () => {
+  it("limits address changes to an Administrator", () => {
     expect(() => requireAddressAdministrator(administrator)).not.toThrow();
     expect(() => requireAddressAdministrator(sales)).toThrow(ForbiddenException);
   });

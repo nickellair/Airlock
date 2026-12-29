@@ -133,7 +133,7 @@ export class StaffService {
   /**
    * An Administrator resets somebody's password to one they typed twice.
    *
-   * Acme asked for this (decision log, 26 Nov 2026). Refused on your own for
+   * Acme asked for this. Refused on your own for
    * the reason removal is: My account changes yours and keeps the session
    * you are using, where this would sign you out mid-click.
    */

@@ -13,8 +13,7 @@ import {
  *
  * It exists because ingress went public: those three are the whole
  * unauthenticated surface, and before the flip none of it was reachable from
- * outside the container environment. See
- * infra/decision-log/2026-11-02-api-public-ingress.md.
+ * outside the container environment.
  *
  * This suite is the only one that runs with the limiter switched on.
  * app.module.ts leaves it inert under NODE_ENV=test because `auth.e2e-spec`

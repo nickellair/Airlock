@@ -21,7 +21,7 @@ function one(value: string | string[] | undefined): string | undefined {
 /**
  * Tab 2: delivery addresses.
  *
- * Decision D3 (agreed): only an Administrator may add, edit or remove one.
+ * Only an Administrator may add, edit or remove one.
  * Everyone else sees the list read-only, with a line saying why.
  */
 export default async function ClientAddressesPage({

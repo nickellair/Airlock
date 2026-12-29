@@ -15,7 +15,7 @@ export function contactAction(point: ContactPoint): string {
 
 /**
  * Hand a contact point to the phone: the dialler, a WhatsApp chat or a new
- * email (decision log, 11 Dec 2026). The WhatsApp link is wa.me, which opens
+ * email. The WhatsApp link is wa.me, which opens
  * the app when it is installed and WhatsApp's own page when it is not.
  *
  * When nothing can open the link (an emulator with no dialler, a phone with

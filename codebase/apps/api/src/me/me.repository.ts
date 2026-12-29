@@ -48,7 +48,7 @@ export class MeRepository {
 
   /**
    * The client's own commercial terms: payment terms, account manager and
-   * credit limit (decision log, 27 Nov 2026 D7). What the Account tab shows
+   * credit limit. What the Account tab shows
    * under the profile card. The scope narrows `client` to the one row, so
    * findFirst is the whole lookup.
    */
@@ -69,8 +69,7 @@ export class MeRepository {
   }
 
   /**
-   * Acme's contact details, the same for every client (decision log, 11 Dec
-   * 2026 D1). Read through the client scope, where both tables are
+   * Acme's contact details, the same for every client. Read through the client scope, where both tables are
    * CLIENT_READABLE, and without who saved them.
    */
   async contact(): Promise<AcmeContact> {
@@ -294,7 +293,7 @@ export function toOrder(row: {
     })),
     placedAt: row.placedAt.toISOString(),
     // The SO number is the one reference number an order carries
-    // (14 Dec 2026 D1). The empty invoice number column is never read.
+    //. The empty invoice number column is never read.
     soNumber: row.soNumber ?? undefined,
     history: toHistory(row.events),
   };

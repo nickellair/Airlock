@@ -18,11 +18,11 @@ import { reviseOrderSchema } from "./order-revision.js";
  * The numbers Acme types, optional here because which one a step needs is the
  * step's business (see REFERENCE_NUMBERS in order-status.ts). The service
  * requires the one its step asks for and ignores the rest. Only the SO number
- * since the invoice number was removed (14 Dec 2026 D1).
+ * since the invoice number was removed.
  */
 const referenceNumberFields = {
   /**
-   * Typed when acknowledging. Decision D5 may make this generated rather than
+   * Typed when acknowledging. An open decision may make this generated rather than
    * typed; it stays in the body either way, because a generator still has to
    * allow a correction.
    */
@@ -48,7 +48,7 @@ export type AdvanceOrderInput = z.infer<typeof advanceOrderSchema>;
 
 /**
  * Correcting reference numbers after the fact, which Acme allows at any time
- * (27 Nov 2026 D3). At least one. It never moves the order.
+ *. At least one. It never moves the order.
  */
 export const setReferenceNumbersSchema = z
   .object(referenceNumberFields)

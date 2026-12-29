@@ -5,7 +5,7 @@ import type { OrderStatus } from "./order.js";
 /**
  * Push notifications for an order's life.
  *
- * Decided 26 Nov 2026 (wiki/decision-log/2026-11-26-order-push-notifications.md):
+ * Decided 26 Nov 2026:
  * one notification per step, to every phone signed in to the client's
  * account. The wording lives here, beside the statuses it describes, so the
  * API that sends it and the app that receives it cannot disagree about what a
@@ -14,7 +14,7 @@ import type { OrderStatus } from "./order.js";
 
 /**
  * Which step a notification announces. There was a `dispatched` kind, "On its
- * way", until the Dispatched step was removed (decision log, 10 Dec 2026 D4).
+ * way", until the Dispatched step was removed.
  *
  * `revised` is an acknowledgement that carried a revision. It replaces the
  * `acknowledged` notification for that step rather than adding a second one,

@@ -11,28 +11,28 @@ import type { OrderStatus } from "./order.js";
  * admin panel offers.
  *
  * Five product decisions land here:
- *   9 Sep D6 (agreed) removed picklist and invoice numbers, so for a while
+ *   9 Sep (agreed) removed picklist and invoice numbers, so for a while
  *       the two later steps asked for nothing.
- *   27 Nov D1 and D2 (agreed) brought invoice numbers back, asked for when
+ *   27 Nov (agreed) brought invoice numbers back, asked for when
  *       delivering, and added a shipment number asked for when dispatching.
  *       Picklists stay gone. Both were Acme-internal and never reached the
  *       customer app.
- *   8 Nov D5 (agreed) Acme had asked to collapse this to Placed and Delivered
+ *   8 Nov (agreed) Acme had asked to collapse this to Placed and Delivered
  *       and it was settled the other way: all four stay. Acknowledging is the
  *       step at which Acme decides what it can actually supply, so it is where
  *       a revision lives.
- *   10 Dec D1 to D3 (agreed) then removed Dispatched: Placed, Acknowledged,
+ *   10 Dec (agreed) then removed Dispatched: Placed, Acknowledged,
  *       Delivered. Acknowledging still asks for the SO number and is still
  *       where a revision lives; delivering asks for the invoice number. The
  *       shipment number was removed from the product with it.
- *   14 Dec D1 and D2 (agreed) removed the invoice number too, so delivering
+ *   14 Dec (agreed) removed the invoice number too, so delivering
  *       asks for nothing and is one click.
  */
 
 /**
  * The reference numbers Acme types onto an order. Only the SO number since
  * 14 Dec 2026, kept as a table so a number Acme asks for again (the invoice
- * number's column is still in the database, D4) is one entry, not a rewrite.
+ * number's column is still in the database) is one entry, not a rewrite.
  *
  * One table rather than a field name repeated through the form, the Server
  * Action, the API and the panel, which is how the SO number came to be
@@ -114,7 +114,7 @@ export const ORDER_STATUS_FLOW: readonly StatusStep[] = [
     label: "Acknowledged",
     tone: "ok",
     clientLabel: "Acknowledged",
-    // One click since 14 Dec 2026 D2: nothing to ask for.
+    // One click since 14 Dec 2026: nothing to ask for.
     next: { label: "Mark as delivered", asks: [] },
   },
   {
@@ -174,7 +174,7 @@ export function hasReached(status: OrderStatus, other: OrderStatus): boolean {
 
 /**
  * Statuses that are waiting on Acme to do something — the sidebar badge and the
- * dashboard's "waiting for acknowledgement" card. Derived, so D7 cannot leave
+ * dashboard's "waiting for acknowledgement" card. Derived, so a change to the flow cannot leave
  * a stale literal behind.
  */
 export const STATUSES_AWAITING_ACTION: readonly OrderStatus[] =

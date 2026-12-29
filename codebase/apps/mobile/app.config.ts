@@ -51,7 +51,7 @@ const config: ExpoConfig = {
   // One approved design, and it is light: cream surfaces, white cards, green
   // headers. The dark treatment on Splash and Sign in is part of that design,
   // not a theme. "automatic" would let an OS dark setting wash it out, so the
-  // app opts out. The three themes in wiki/product/06-look-and-feel.md are
+  // app opts out. The three themes in the look-and-feel documentation are
   // Admin Panel themes.
   userInterfaceStyle: "light",
   plugins: [

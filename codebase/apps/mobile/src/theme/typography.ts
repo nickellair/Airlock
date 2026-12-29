@@ -2,7 +2,7 @@ import type { TextStyle } from "react-native";
 
 /**
  * Playfair Display for titles, the brand mark and big numerals; Inter for
- * everything else (wiki/product/06-look-and-feel.md).
+ * everything else (see the look-and-feel documentation).
  *
  * THE RULE THAT MATTERS: never set `fontWeight` alongside a custom
  * `fontFamily`. On Android that either synthesises a fake bold or is ignored

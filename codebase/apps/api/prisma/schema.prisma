@@ -1,5 +1,5 @@
 // The airlock data model. Mirrors @app/contracts; the product itself is
-// described in wiki/product/02-core-concepts.md.
+// described in the product documentation.
 //
 // The rules this schema is built on:
 //  - surrogate cuid keys; business codes are unique columns, never keys,
@@ -34,8 +34,7 @@ enum RecordStatus {
   inactive
 }
 
-/// Mirrors orderStatusSchema. Three since Acme dropped Dispatched (decision log,
-/// 10 Dec 2026); the transitions live in @app/contracts/order-status, not here.
+/// Mirrors orderStatusSchema. Three since Acme dropped Dispatched; the transitions live in @app/contracts/order-status, not here.
 enum OrderStatus {
   placed
   acknowledged
@@ -196,8 +195,7 @@ model Client {
   /// Free text, e.g. "30 days from invoice".
   paymentTerms String @default("")
   /// In fils. Set by an Administrator only, shown to the client in their app,
-  /// never enforced: the app holds no balance to enforce it against (decision
-  /// log, 27 Nov 2026 D7). Null until Acme sets one.
+  /// never enforced: the app holds no balance to enforce it against. Null until Acme sets one.
   creditLimitFils Int?
 
   accountManagerId String?
@@ -228,7 +226,7 @@ model Client {
 }
 
 /// A delivery address, called a branch in conversation. An order is tied to
-/// exactly one. Only an Administrator may change these (decision D3).
+/// exactly one. Only an Administrator may change these.
 model Address {
   id       String @id @default(cuid())
   clientId String
@@ -347,7 +345,7 @@ model Product {
   /// Validated by productTagSchema at the edge. Nothing queries or groups by
   /// it, and no real product uses it yet.
   tag      String?
-  /// In units (decision D4). A client's own MOQ overrides this.
+  /// In units. A client's own MOQ overrides this.
   moq      Int?
 
   /// Inactive products are hidden from clients but kept.
@@ -502,14 +500,14 @@ model Order {
   /// numbers above self-describing if the UAE rate ever moves.
   vatRateBps   Int @default(500)
 
-  /// Typed by Acme when acknowledging. Unique so a future generator (decision
-  /// D5) cannot collide with a hand-typed value; nullable and mutable because
+  /// Typed by Acme when acknowledging. Unique so a future generator
+  /// cannot collide with a hand-typed value; nullable and mutable because
   /// reference numbers "can be corrected at any time".
   soNumber String? @unique
   /// Unused and always empty. The invoice number was typed when delivering
-  /// from 27 Nov 2026 until Acme removed it on 14 Dec 2026 (decision log, D1);
-  /// the stored values were cleared then (D3). The column is kept, empty, at
-  /// Acme's request in case it returns (D4). Nothing reads or writes it: not
+  /// from 27 Nov 2026 until Acme removed it on 14 Dec 2026;
+  /// the stored values were cleared then. The column is kept, empty, at
+  /// Acme's request in case it returns. Nothing reads or writes it: not
   /// the API, the admin panel, the app or the assistant. (A shipment number
   /// beside it was removed on 10 Dec 2026 with the Dispatched step.)
   invoiceNumber String? @unique
@@ -977,7 +975,7 @@ model OrderNotification {
 // ------------------------------------------------------------------ contact
 
 /// Acme's own contact details: what the app's Contact Acme screen and the Acme
-/// Assistant's contact card show (decision log, 11 Dec 2026). One row, id
+/// Assistant's contact card show. One row, id
 /// "acme", for every client. Set by an Administrator in the admin panel.
 ///
 /// Readable by every client and written only by staff, so it is classified
@@ -1002,7 +1000,7 @@ enum ContactPointKind {
   email
 }
 
-/// One way to reach Acme, in the order the app lists them (11 Dec 2026 D2).
+/// One way to reach Acme, in the order the app lists them.
 /// Saved as a whole list: a save deletes every row and writes the new list,
 /// so `position` is always 0 to n-1 with no gaps.
 model ContactPoint {

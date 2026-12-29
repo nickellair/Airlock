@@ -13,7 +13,7 @@ import { UserForm } from "./user-form";
  *
  * A password is shown but never set here: it is optional, admin-panel only,
  * and normally chosen by its owner in My account. An Administrator can
- * remove one, or reset it to one they type twice (decision log, 26 Nov 2026).
+ * remove one, or reset it to one they type twice.
  *
  * The sign-in history is behind its own Suspense boundary: it is the one
  * read on this panel that grows without bound, and the form above it should

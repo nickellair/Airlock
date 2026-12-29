@@ -138,7 +138,7 @@ export class ClientsController {
   }
 
   /**
-   * The credit limit (decision log, 27 Nov 2026 D7). Administrator only, as
+   * The credit limit. Administrator only, as
    * a role rather than a switch, because that is what Acme said. It is shown
    * to the client and never enforced here.
    */
@@ -154,9 +154,9 @@ export class ClientsController {
   }
 
   // --- branches ----------------------------------------------------------
-  // Decision D3: an Administrator and nobody else, not even someone who can
+  // An Administrator and nobody else, not even someone who can
   // otherwise manage clients. A role check rather than a permission switch,
-  // because that is what the decision says.
+  // because that is what was decided.
 
   @Post(":clientId/addresses")
   async addAddress(

@@ -22,7 +22,7 @@ import type { TurnFailure } from "./conversation";
  * compile here until it has words.
  *
  * Voice: plain, brief, sentence case. No apologies, no em dashes, and
- * "address", never "branch" (decision D3 of the assistant scope entry).
+ * "address", never "branch".
  */
 
 export const HEADER = {
@@ -77,7 +77,7 @@ export const CHIPS: Record<AssistantChip, { label: string; action: ChipAction }>
 };
 
 export const CONTACT_LINK = "Open Contact Acme";
-/** Beside CONTACT_LINK when Acme has a WhatsApp number (11 Dec 2026 D3). */
+/** Beside CONTACT_LINK when Acme has a WhatsApp number. */
 export const WHATSAPP_LINK = "Chat on WhatsApp";
 
 /** The contact card: Acme's details as an Administrator set them. */

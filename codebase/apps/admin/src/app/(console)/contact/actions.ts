@@ -7,7 +7,7 @@ import { saveAcmeContact } from "@/lib/data/contact.mutations";
 import { actionError, actionSuccess, type ActionState } from "@/lib/forms";
 
 /**
- * Save Acme's contact details (decision log, 11 Dec 2026). Administrator only,
+ * Save Acme's contact details. Administrator only,
  * checked here as well as hidden in the UI, and again by the API.
  *
  * The editor posts the whole draft as one JSON field, because the list is

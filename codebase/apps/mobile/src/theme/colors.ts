@@ -1,7 +1,7 @@
 import type { StatusTone } from "@app/contracts";
 
 /**
- * The Acme palette, as set out in wiki/product/06-look-and-feel.md.
+ * The Acme palette, as set out in the look-and-feel documentation.
  *
  * This file and its siblings in src/theme/ are the ONLY place a colour literal
  * may appear. scripts/check-tokens.mjs enforces that.
@@ -103,7 +103,7 @@ export const colors = {
 /**
  * Status tone -> pill colours, keyed by the contract's own StatusTone.
  *
- * Keyed by tone rather than by OrderStatus on purpose: if decision D7 collapses
+ * Keyed by tone rather than by OrderStatus on purpose: if a decision ever collapses
  * the flow to two statuses, ORDER_STATUS_FLOW shrinks and nothing here needs
  * touching. A Record<OrderStatus, ...> would be a second place to remember.
  */

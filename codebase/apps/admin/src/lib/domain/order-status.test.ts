@@ -17,7 +17,7 @@ describe("order status flow", () => {
   it("uses the wiki's exact wording, not the prototype's", () => {
     // The prototype displayed "Requested" and "Confirmed", which the product
     // spec forbids: these names are used everywhere. Three since Acme dropped
-    // Dispatched (decision log, 10 Dec 2026).
+    // Dispatched.
     expect(ORDER_STATUS_FLOW.map((step) => step.label)).toEqual([
       "Placed",
       "Acknowledged",
@@ -27,8 +27,8 @@ describe("order status flow", () => {
 
   it("asks for the SO number to acknowledge and nothing to deliver", () => {
     expect(nextStep("placed")?.asks).toEqual(["soNumber"]);
-    // One click since 14 Dec 2026 D2. Picklist, shipment and invoice numbers
-    // are all gone (9 Sep D6, 10 Dec D2, 14 Dec D1).
+    // One click since 14 Dec 2026. Picklist, shipment and invoice numbers
+    // are all gone (9 Sep, 10 Dec, 14 Dec.
     expect(nextStep("acknowledged")?.asks).toEqual([]);
   });
 

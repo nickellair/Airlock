@@ -92,7 +92,7 @@ describe("the approved range matches the spec's Shop examples", () => {
     expect(poultry?.count).toBe(9);
   });
 
-  it("has two divisions, per decision D1", () => {
+  it("has two divisions", () => {
     expect(divisions(APPROVED_PRODUCTS).map((d) => d.name)).toEqual([
       "Acme Frozen",
       "Acme Gourmet",

@@ -170,7 +170,7 @@ export class OrdersRepository {
 
   /**
    * The sidebar badge. Reads the statuses that are waiting on Acme from
-   * @app/contracts rather than hardcoding "placed", so decision D7 stays a
+   * @app/contracts rather than hardcoding "placed", so a change to the flow stays a
    * single-array edit.
    */
   async countAwaitingAcknowledgement(): Promise<number> {

@@ -10,7 +10,7 @@ import {
 
 describe("formatAed", () => {
   it("renders the exact strings the spec pins", () => {
-    // wiki/product/03-customer-app.md: "AED 1,843.80", never "1843.8".
+    // The product documentation: "AED 1,843.80", never "1843.8".
     expect(formatAed(184380)).toBe("AED 1,843.80");
     // The product card's own example.
     expect(formatAed(17200)).toBe("AED 172.00");

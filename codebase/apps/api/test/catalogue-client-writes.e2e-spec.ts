@@ -229,7 +229,7 @@ describe("catalogue and client writes", () => {
   });
 
   /**
-   * The credit limit (decision log, 27 Nov 2026 D7): Administrator only, as
+   * The credit limit: Administrator only, as
    * a role rather than a switch, so a Sales account holding every switch is
    * still refused.
    */

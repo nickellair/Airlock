@@ -8,7 +8,7 @@ import { roleSchema, staffSchema } from "./staff.js";
  * password as an optional extra for staff only. There is no sign-up and no
  * self-service "forgot password": a code is the recovery path. An
  * Administrator may also remove a colleague's password, or reset it to one
- * they type in (decision log, 26 Nov 2026).
+ * they type in.
  *
  * Nothing here is specific to a mail provider. A code is sent through a port
  * (see MailSender in the API), so the choice between a log line, Mailpit and

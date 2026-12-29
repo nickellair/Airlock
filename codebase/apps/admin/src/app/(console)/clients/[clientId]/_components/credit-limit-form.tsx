@@ -32,7 +32,7 @@ function Buttons({ hasLimit }: { hasLimit: boolean }) {
 }
 
 /**
- * The credit limit, for an Administrator (decision log, 27 Nov 2026 D7).
+ * The credit limit, for an Administrator.
  *
  * Its own form rather than a field on the details form above, because it has
  * its own gate: Sales may save the details and may not touch this. One box in

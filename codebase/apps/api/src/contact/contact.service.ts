@@ -5,7 +5,7 @@ import type { StaffContext } from "../common/staff/staff-context.js";
 import { ACME_CONTACT_ID, readAcmeContact } from "./contact-read.js";
 
 /**
- * Acme's contact details for staff (decision log, 11 Dec 2026).
+ * Acme's contact details for staff.
  *
  * A save replaces the whole set in one transaction: the singleton row, then
  * every contact point deleted and the new list written in its new order. The

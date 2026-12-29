@@ -158,7 +158,7 @@ export function requireRoleIn(
 }
 
 /**
- * Decision D3 (agreed): delivery addresses may only be changed by an
+ * Delivery addresses may only be changed by an
  * Administrator, not by Sales (who can otherwise manage clients) or
  * Operations. A role check, not a permission switch, because it is not one.
  */

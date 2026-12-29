@@ -9,8 +9,7 @@ import { ContactService } from "./contact.service.js";
 /**
  * Acme's contact details, as the admin panel's Contact details page reads and
  * saves them. Any staff member may read them; only an Administrator may
- * change them, as a role rather than a switch (decision log, 11 Dec 2026
- * D1). Clients read the same details from GET /me/contact.
+ * change them, as a role rather than a switch. Clients read the same details from GET /me/contact.
  */
 @Controller("contact")
 @UseGuards(StaffGuard)

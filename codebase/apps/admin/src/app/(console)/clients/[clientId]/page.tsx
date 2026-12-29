@@ -40,8 +40,8 @@ export default async function ClientDetailsPage({
       />
 
       {/*
-        Apart from the details form because it answers to a different gate
-        (decision log, 27 Nov 2026 D7): Sales saves the details above and only
+        Apart from the details form because it answers to a different gate:
+        Sales saves the details above and only
         reads this. The read-only version says who can change it, so nobody
         goes looking for a switch.
       */}

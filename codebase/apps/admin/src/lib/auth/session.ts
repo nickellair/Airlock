@@ -79,7 +79,7 @@ export function canSeeCatalogue(session: Session): boolean {
 }
 
 /**
- * Decision D3 (agreed): delivery addresses may only be added, edited or
+ * Delivery addresses may only be added, edited or
  * removed by an Administrator, not by Sales (who can otherwise manage
  * clients) or Operations.
  */
@@ -88,7 +88,7 @@ export function canManageAddresses(session: Session): boolean {
 }
 
 /**
- * Decision log, 27 Nov 2026 D7: a client's credit limit is set by an
+ * A client's credit limit is set by an
  * Administrator only. The API refuses anyone else; this decides whether the
  * form is offered or the value shown read-only.
  */
@@ -97,7 +97,7 @@ export function canSetCreditLimits(session: Session): boolean {
 }
 
 /**
- * Decision log, 11 Dec 2026 D1: Acme's contact details, as the app shows them,
+ * Acme's contact details, as the app shows them,
  * are changed by an Administrator only. Everyone else sees them read-only.
  */
 export function canEditAcmeContact(session: Session): boolean {

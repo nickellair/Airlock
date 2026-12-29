@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * The reference numbers Acme uses. All of them are searchable in the admin panel.
  *
- * There is deliberately no picklist schema here: decision D6 of 9 Sep 2026
+ * There is deliberately no picklist schema here: a decision of 9 Sep 2026
  * removed picklists from the product. Invoice numbers were removed by the
  * same decision, brought back on 27 Nov 2026 as an Acme-internal reference
  * typed when delivering, and removed again on 14 Dec 2026. A shipment number

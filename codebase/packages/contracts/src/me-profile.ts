@@ -16,8 +16,7 @@ export const clientProfileSchema = z.object({
   /** The Acme staff member who looks after the account, by display name. */
   accountManagerName: z.string().optional(),
   /**
-   * The credit limit in fils, or null when Acme has not set one (decision log,
-   * 27 Nov 2026 D7). Information for the client, not a rule the app applies.
+   * The credit limit in fils, or null when Acme has not set one. Information for the client, not a rule the app applies.
    */
   creditLimitFils: filsSchema.nullable().default(null),
 });

@@ -10,7 +10,7 @@ export const metadata = { title: "Contact details, airlock Admin" };
 
 /**
  * Acme's contact details, as the app's Contact Acme screen and the Acme Assistant
- * show them (decision log, 11 Dec 2026).
+ * show them.
  *
  * Every staff member can open it, because the people answering Acme's phones
  * should know what clients have been told to call. Only an Administrator

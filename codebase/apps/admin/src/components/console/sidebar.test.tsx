@@ -12,7 +12,7 @@ const COUNTS = { awaiting: 0, clients: 0, products: 0 };
  * The Administration group is the one part of the nav that depends on who
  * is signed in: Users is a 403 for anyone without the Manage Users switch,
  * so the link goes with the switch. Contact details stays for everyone,
- * read-only for all but an Administrator (decision log, 11 Dec 2026). That decision arrives as one boolean,
+ * read-only for all but an Administrator. That decision arrives as one boolean,
  * which an inverted condition or a dropped prop would silently flip for
  * every Administrator while everything else stayed green.
  */

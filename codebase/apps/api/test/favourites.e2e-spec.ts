@@ -6,7 +6,7 @@ import { prisma } from "./prisma-test-client.js";
 import { startApp } from "./test-app.js";
 
 /**
- * Favourites in the customer app (decision log, 7 Dec 2026 D4).
+ * Favourites in the customer app.
  *
  * Signed in as TST-B-0002. Every write is checked against the database as
  * well as the API, because the guarantee that matters is whose row it is.

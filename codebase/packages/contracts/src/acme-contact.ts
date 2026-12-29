@@ -4,11 +4,11 @@ import type { Role } from "./staff.js";
 
 /**
  * Acme's own contact details: what the app's Contact Acme screen and the Acme
- * Assistant's contact card show (decision log, 11 Dec 2026).
+ * Assistant's contact card show.
  *
  * One set for every client, set by an Administrator in the admin panel. The
  * ways to reach Acme are a labelled, ordered list rather than fixed fields, so
- * Acme can add a second WhatsApp line without a code change (D2).
+ * Acme can add a second WhatsApp line without a code change.
  *
  * Read and write shapes differ on purpose, as SO numbers do: a write is held
  * to the format rules below, a read accepts whatever is stored, so tightening
@@ -123,7 +123,7 @@ export type AcmeContact = z.infer<typeof acmeContactSchema>;
 /**
  * The link a contact point opens: the dialler, a WhatsApp chat, or a new
  * email. WhatsApp's wa.me takes digits only, with no plus, and opens an
- * empty chat: the client writes the first message (D4).
+ * empty chat: the client writes the first message.
  */
 export function contactHref(point: Pick<ContactPoint, "kind" | "value">): string {
   const digits = point.value.replace(/\D/g, "");
@@ -139,6 +139,6 @@ export function contactHref(point: Pick<ContactPoint, "kind" | "value">): string
 
 /**
  * Who may change Acme's contact details. A role rule, as credit limits are: a
- * wrong number reaches every client at once (D1).
+ * wrong number reaches every client at once.
  */
 export const MAY_EDIT_ACME_CONTACT: ReadonlySet<Role> = new Set<Role>(["Administrator"]);

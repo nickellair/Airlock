@@ -80,8 +80,8 @@ export class ClientsService {
 
   /**
    * Set or clear the credit limit. Not audited: client details have no
-   * history yet (audit layer entry, D3), and the 27 Nov 2026 entry accepts
-   * that for now rather than building the first piece of it here.
+   * history yet, which was accepted on 27 Nov 2026
+   * for now rather than building the first piece of it here.
    */
   async setCreditLimit(
     clientId: string,
@@ -113,7 +113,7 @@ export class ClientsService {
   }
 
   // --- branches ------------------------------------------------------------
-  // Decision D3: Administrator only. The controller enforces that; these
+  // Administrator only. The controller enforces that; these
   // assume it has passed.
 
   /**

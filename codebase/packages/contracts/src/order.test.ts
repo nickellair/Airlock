@@ -17,11 +17,11 @@ describe("order contract", () => {
     expect(() => orderReferenceSchema.parse("841205")).toThrow();
   });
 
-  it("knows the three statuses Acme settled on (10 Dec 2026 D1)", () => {
+  it("knows the three statuses Acme settled on", () => {
     expect(orderStatusSchema.options).toEqual(["placed", "acknowledged", "delivered"]);
   });
 
-  it("takes SO numbers in Acme Gourmet's format only (10 Dec 2026 D1)", () => {
+  it("takes SO numbers in Acme Gourmet's format only", () => {
     for (const good of ["AC-G-LSO/00012", "AC-G-ESO/00018", "AC-G-LSO/000012", "AC-G-LSO/7"]) {
       expect(soNumberSchema.parse(good)).toBe(good);
     }
@@ -38,13 +38,13 @@ describe("order contract", () => {
     }
   });
 
-  it("still reads an order holding an SO number in the old format (10 Dec 2026 D2)", () => {
+  it("still reads an order holding an SO number in the old format", () => {
     expect(storedSoNumberSchema.parse("SO-55021")).toBe("SO-55021");
   });
 
   it("refuses a correction that names no number", () => {
     expect(setReferenceNumbersSchema.safeParse({}).success).toBe(false);
-    // An invoice number alone is no longer a number at all (14 Dec 2026 D1).
+    // An invoice number alone is no longer a number at all.
     expect(
       setReferenceNumbersSchema.safeParse({ invoiceNumber: "77" }).success,
     ).toBe(false);

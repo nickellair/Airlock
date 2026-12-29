@@ -24,7 +24,7 @@ export const clientSchema = z.object({
   paymentTerms: z.string().default(""),
   /**
    * The client's credit limit in fils, or null when Acme has not set one
-   * (decision log, 27 Nov 2026 D7). Set by an Administrator only, shown to
+   *. Set by an Administrator only, shown to
    * the client in their app, and never enforced here: airlock holds no
    * balance to enforce it against. Defaulted so fixtures written before the
    * field existed still parse.

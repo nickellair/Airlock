@@ -1,8 +1,7 @@
 import { THEMES, type Theme } from "@app/contracts";
 
 /**
- * The three admin themes: Light, Semi-dark and Dark
- * (wiki/product/04-admin-panel §8 and 06-look-and-feel).
+ * The three admin themes: Light, Semi-dark and Dark.
  *
  * All three exist in the token layer in globals.css. A component never asks
  * which theme it is in; it reads semantic tokens, and the theme redefines

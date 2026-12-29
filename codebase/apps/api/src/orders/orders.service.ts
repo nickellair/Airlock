@@ -349,7 +349,7 @@ export class OrdersService {
   }
 
   /**
-   * Correct reference numbers at any time, which Acme allows (27 Nov 2026 D3).
+   * Correct reference numbers at any time, which Acme allows.
    *
    * Separate from `advance` because it is not a transition: it does not move
    * the order and it is valid on an order that has already been delivered.

@@ -219,7 +219,7 @@ export function scriptedTurn(request: AssistantTurnRequest): AssistantTurn {
     return reply(request, { notices: ["see_contact"], chips: ["contact_acme"] });
   }
 
-  // Acme's contact details, on a card (decision log, 11 Dec 2026 D3).
+  // Acme's contact details, on a card.
   if (/contact|call|phone|reach|whats.?app|email|e-mail/.test(message)) {
     return reply(request, {
       text: "Here is how to reach Acme.",

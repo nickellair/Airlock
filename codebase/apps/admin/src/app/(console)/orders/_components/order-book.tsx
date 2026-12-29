@@ -20,8 +20,8 @@ const addressOf = (order: OrderListItem) =>
 /**
  * The order book.
  *
- * No Picklist or Invoice column: picklists were removed on 9 Sep 2026 (D6)
- * and invoice numbers on 14 Dec 2026 (D1). The SO number is the one Acme number
+ * No Picklist or Invoice column: picklists were removed on 9 Sep 2026
+ * and invoice numbers on 14 Dec 2026. The SO number is the one Acme number
  * an order carries.
  */
 const COLUMNS: Column<OrderListItem>[] = [
@@ -123,7 +123,7 @@ const COLUMNS: Column<OrderListItem>[] = [
 ];
 
 /**
- * The Next step column Acme asked for (decision log, 27 Nov 2026 D5), beside
+ * The Next step column Acme asked for, beside
  * the status it follows from: a Placed row offers Acknowledge order, an
  * Acknowledged row Mark as delivered, and a Delivered row nothing (three
  * statuses since 10 Dec 2026).
@@ -131,7 +131,7 @@ const COLUMNS: Column<OrderListItem>[] = [
  * A step that asks for a number opens a dialog for it: Acknowledge order needs
  * the SO number, and may carry a change to the quantities. A step that asks
  * for nothing happens on the spot: Mark as delivered is one click since
- * 14 Dec 2026 (D2), as Acme first asked on 27 Nov.
+ * 14 Dec 2026, as Acme first asked on 27 Nov.
  *
  * Quiet by design: an outlined button in the row's own type size, so fifty
  * rows do not become fifty calls to action. The status pill beside it is

@@ -8,7 +8,7 @@ import { colors, gradients, radii, space } from "@/theme";
 /**
  * The Acme Assistant entry points.
  *
- * Both open the chat (decision D1 of the assistant scope entry: the AI
+ * Both open the chat (the AI
  * assistant, always available, not a hand-off to WhatsApp). The ✨ sits in
  * every tab header and the card on Shop, so this one file is all four tabs.
  */
