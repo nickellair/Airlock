@@ -192,17 +192,18 @@ Create a staff account with
 | Path | What it is |
 | ---- | ---------- |
 | [`codebase/`](codebase/) | The pnpm and Turborepo monorepo: `apps/api`, `apps/admin`, `apps/mobile`, `packages/contracts` |
-| [`wiki/`](wiki/) | The lab, the decision log and engineering notes. Product pages are being rewritten |
+| [`wiki/`](wiki/) | Product pages, the lab, the decision log and engineering notes |
 
 ## Documentation
 
+- [Product overview](wiki/product/01-overview.md): core and pack, the golden rules and what the platform is not
+- [Core concepts](wiki/product/02-core-concepts.md): clients, ranges, prices, orders, roles, sign-in
+- [AI assistant](wiki/product/05-ai-assistant.md): what it does and the rules it cannot break
+- [Domain packs](wiki/product/07-domain-packs.md): what a pack supplies, and the two packs
 - [The lab](wiki/lab/readme.md): what is measured, what exists today and how a run is recorded
 - [Decision log](wiki/decision-log/README.md): why the platform is the way it is
 - [Engineering](wiki/engineering/readme.md): how the codebase is built, and why
 - [Development](wiki/engineering/development/readme.md): set up a machine and run the apps
-
-The product pages that described the earlier food distribution framing have been removed.
-Their replacements are being written in phase 0.
 
 ## Licence
 
