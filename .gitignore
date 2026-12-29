@@ -5,6 +5,9 @@ node_modules/
 # Claude
 .claude/
 
+# Plans and idea dumps. Local working notes, not project documentation.
+/philosophy/
+
 # Build output
 dist/
 build/
