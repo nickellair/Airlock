@@ -1,9 +1,8 @@
 # Engineering
 
-How airlock is built, and why it's built that way. For *what* it does, start at
-[Product › Overview](../product/01-overview.md). For getting a machine running, go to
-[Development](development/readme.md). For what the model lab measures, go to
-[Model lab](../model-lab/readme.md).
+How airlock is built, and why it's built that way. For *what* it is for, start at the
+[root README](../../README.md). For getting a machine running, go to
+[Development](development/readme.md).
 
 ## The shape of it
 
@@ -17,7 +16,7 @@ Three apps and the code they share, in `codebase/`:
 | `packages/contracts` | zod | Request/response schemas and domain types shared by all three. |
 | `packages/tsconfig` | TypeScript | Shared TypeScript configs. |
 
-The workspace root is `codebase/`, not the repo root, so `wiki/` and `infra/` never enter
+The workspace root is `codebase/`, not the repo root, so `wiki/` never enters
 the build graph.
 
 ### Why `packages/contracts` matters most
@@ -104,8 +103,7 @@ the same shape the download proxy already used. The rule to carry forward: in
 
 ## Tooling decisions and their costs
 
-Every one of these has a real downside. They're recorded with their reasoning in the
-[decision log](../decision-log/2026-10-13-tooling-bootstrap.md).
+Every one of these has a real downside. The reasoning is given with each one below.
 
 - **asdf** pins Node and pnpm via `codebase/.tool-versions`. It cannot manage Xcode, the
   Android SDK, or a JDK: those are documented prerequisites, not repo-managed. Expo's

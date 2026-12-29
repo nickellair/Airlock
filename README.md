@@ -192,22 +192,15 @@ Create a staff account with
 | Path | What it is |
 | ---- | ---------- |
 | [`codebase/`](codebase/) | The pnpm and Turborepo monorepo: `apps/api`, `apps/admin`, `apps/mobile`, `packages/contracts` |
-| [`wiki/`](wiki/) | What the platform does and why: product pages, the model lab, engineering notes, the decision log |
-| [`infra/`](infra/) | Bicep templates and infrastructure decisions for Azure, one optional deployment target |
-| `azure-pipelines.yml` | CI for that target |
+| [`wiki/`](wiki/) | Engineering notes today. Product documentation and a fresh decision log are being written |
 
 ## Documentation
 
-> These pages describe the platform as a food distribution ordering app, the framing before
-> this one. They are being rewritten in phase 0. The behaviour they describe is still what
-> the code does.
-
-- [Product overview](wiki/product/01-overview.md): the golden rules and what the platform is not
-- [Core concepts](wiki/product/02-core-concepts.md): clients, ranges, prices, orders, roles, sign-in
-- [AI assistant](wiki/product/05-ai-assistant.md): what it does and the rules it cannot break
-- [Model lab](wiki/model-lab/readme.md): what the lab tests and what exists today
 - [Engineering](wiki/engineering/readme.md): how the codebase is built, and why
-- [Decision log](wiki/decision-log/): why the platform works the way it does
+- [Development](wiki/engineering/development/readme.md): set up a machine and run the apps
+
+The product pages and decision log that described the earlier food distribution framing
+have been removed. Documentation for this direction is being written in phase 0.
 
 ## Licence
 

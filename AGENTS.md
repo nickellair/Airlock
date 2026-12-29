@@ -1,12 +1,59 @@
 # AGENTS.md
 
-airlock: a local-first ordering platform with a model lab. Only `codebase/` is code
+airlock: a local-first procurement platform that proves what local models can do for
+organisations that cannot send data to a hosted model. The model lab leads; the platform is
+the workload that makes its measurements credible. Only `codebase/` is code
 (pnpm + Turborepo: NestJS API, Next 16 admin, Expo mobile, shared `packages/contracts`).
-`wiki/` is product prose and the decision log; `infra/` is Bicep plus its own decision log.
-The domain pack is food distribution for "Acme Foods", a fictitious company.
 
-**All data is synthetic.** No real person, company, phone, address or customer record
-anywhere: fixtures, tests, comments or wiki.
+Say **procurement** or **requisitioning**, never commerce. The core is data agnostic, not
+domain free: it always runs with a concrete domain pack.
+
+## Direction change in progress (29 Dec 2026)
+
+The repository is mid-way between two framings. Until phase 0 finishes, parts of it still
+describe a food distribution ordering app. Where this file and those parts disagree, this
+file wins.
+
+- **Read first:** `README.md`. If `philosophy/` exists locally, read `philosophy/plan.md`
+  too: it holds the phased plan and every decision made. It is ignored by git on purpose;
+  never stage it or copy its contents into a tracked file.
+- **Deleted on 29 Dec 2026:** `wiki/product/`, `wiki/decision-log/`, `wiki/model-lab/`, all
+  of `infra/`, `azure-pipelines.yml` and `.azure/`. They are in git history. New product
+  pages, a lab page and a fresh decision log are still to be written under `wiki/`.
+- **No CI at present.** The Azure pipeline went with the rest. `pnpm check` is run by hand
+  until a replacement workflow exists.
+- **Citations of the old log** ("14 Dec 2026 D2") were removed from the source. Do not add
+  new ones. Applied migration files still carry a few in SQL comments: leave them, because
+  Prisma checksums applied migrations.
+- **Still true of the code:** the behaviour the old wiki described. Only the framing
+  changed.
+
+## Data
+
+- **No real person, company, phone, address or customer record anywhere:** fixtures,
+  tests, comments or docs. Contact emails stay on reserved domains (`.example`, `.invalid`).
+- **Products may come from an open dataset** (USDA FoodData Central, public domain) with
+  every brand replaced by an invented one. Clients, people, addresses, prices and order
+  history are always generated, from a fixed random seed.
+- **Domain packs:** food distribution for "Acme Foods", a fictitious company, is the first
+  and its vocabulary is still spread through the code. Maintenance parts is the second.
+  Build generators and seams for two packs, not one.
+
+## Local-first rules
+
+- The running system makes no outbound connection: database, API, admin, mobile app and
+  model. This is a run-time property. Build-time dependencies (package installs, image
+  pulls, EAS mobile builds) do not break it.
+- A new run-time dependency on an outside service needs a port with a local adapter that
+  is the default.
+- The Azure adapters in the API (`azure-model.ts`, blob storage, `@azure/*`) stay as
+  optional adapters. Do not extend or remove them, and do not add cloud or frontier-model
+  adapters, until the local-first work (phases 0 to 2) is complete.
+- A hosted baseline, when built, is off unless configured and is labelled as hosted in its
+  run record.
+- **The reference machine is a MacBook Air M1 with 8 GB.** Plan for models of roughly 1B to
+  3B at 4-bit, one model in memory at a time, on Ollama, llama.cpp or MLX. Do not start
+  heavy local jobs (model downloads, training, native mobile builds) without asking.
 
 ## Commands (run from `codebase/`)
 
@@ -15,14 +62,15 @@ pnpm bootstrap          # first run: install, docker, migrate, seed, build
 pnpm dev                # admin :3000, API :3001 (mobile excluded, never in pnpm build either)
 pnpm dev:mobile         # Expo, separately
 pnpm services           # Postgres on :5433 (not 5432) and Mailpit on :8025
-pnpm check              # exactly what CI runs: lint, typecheck, test, build, node version
+pnpm check              # the full gate: lint, typecheck, test, build, node version
 pnpm --filter admin exec vitest run src/lib/format.test.ts    # one file
 pnpm --filter api exec vitest run -t "refuses a code"         # one test by name
 DATABASE_URL=... NODE_ENV=test pnpm --filter api test:e2e     # e2e: needs DB, NOT in pnpm test
 ```
 
-Current state (stage 0): the seed fixtures were removed with the original data, so
+Current state (phase 0): the seed fixtures were removed with the original data, so
 `pnpm bootstrap` stops at the seed step and fixture-reading e2e suites cannot run.
+`pnpm fixtures` points at a script that no longer exists.
 Staff sign-in accounts come from `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm --filter api admin:bootstrap`;
 passwords are never in fixtures. With no `SMTP_URL`, sign-in codes print in the API log.
 Do not uncomment the `SMTP_URL` line in `.env.example`: that is a real relay that sends
@@ -59,12 +107,9 @@ before writing admin code; this Next (`cacheComponents: true`) differs from trai
 - Only an Administrator may add, edit or remove a client's delivery address.
 - The record is an **address**; "branch" means a physical outlet or a spreadsheet column
   header, nothing else.
-- `wiki/product/` says what is true; `wiki/decision-log/` says why, in dated entries that
-  are superseded, never rewritten. Code cites them as "14 Dec 2026 D2"; keep filenames
-  and D numbers stable. Open product decisions are flags in
-  `apps/admin/src/lib/config/decisions.ts`.
-- Infrastructure decisions go in `infra/decision-log/`, not the wiki. `infra/main.bicep`
-  is deployed by a human with Owner, never by CI; the pipeline rolls container images only.
+- Open product decisions are flags in `apps/admin/src/lib/config/decisions.ts`.
+- The new decision log uses dated entries that are superseded, never rewritten.
+- Nothing is deployed from this repository by an agent, and no `az` command is run.
 
 ## Style
 

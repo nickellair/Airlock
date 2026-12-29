@@ -59,11 +59,11 @@ pnpm bootstrap     # install, start services, migrate, seed, build
 pnpm dev
 ```
 
-> **Seeding is broken until stage 0 lands.** The seed reads generated fixtures from
+> **Seeding is broken until phase 0 lands.** The seed reads generated fixtures from
 > `apps/api/prisma/seed-data/`, and the generator that wrote them was removed along with
-> the original data. Until a synthetic generator replaces it, `pnpm bootstrap` stops at the
+> the original data. Until a new generator replaces it, `pnpm bootstrap` stops at the
 > seed step and the e2e suites that read fixtures cannot run. See
-> [Model lab › Roadmap](../../model-lab/readme.md#roadmap).
+> the roadmap in the [root README](../../../README.md#roadmap).
 
 Sign-in accounts never come from fixtures. Create one with
 `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm --filter api admin:bootstrap`, then read sign-in
@@ -127,9 +127,8 @@ was typed and shows what it finds. Unit and e2e tests use the same model with re
 queued by each test, so none of them need a model or a network.
 
 **Evaluate the assistant against a model.** Not part of `pnpm check`. The only real adapter
-today is Azure OpenAI, the cloud baseline; local runtimes are the
-[model lab](../../model-lab/readme.md)'s next step. With a model deployed, `az login` as
-someone who has been given access (see `infra/decision-log/2026-11-15-assistant-model.md`),
+today is Azure OpenAI, an optional hosted adapter; a local runtime adapter is the next
+step. With a model deployed, `az login` as someone who has been given access,
 then from `codebase/`:
 
 ```bash

@@ -1,8 +1,12 @@
 # Order notifications: high-level design
 
 **Status:** decided 26 Nov 2026: A1, B2 and C1, on Android and iOS. Updated for three order
-statuses on 10 Dec 2026 ([D4](../decision-log/2026-12-10-three-order-statuses.md)) · **Decision
-it serves:** [Push notifications](../decision-log/2026-11-26-order-push-notifications.md)
+statuses on 10 Dec 2026 · **Decision it serves:** push notifications for every stage of an
+order, decided 26 Nov 2026
+
+> This page was written when Azure was the deployment target, and it weighs Azure services
+> as options. The Azure infrastructure has since been removed. The choices recorded here
+> still stand.
 
 This page compares the ways to deliver a push notification for every stage of an order and
 records the one chosen. It stops at the level of boxes and arrows.
@@ -69,7 +73,7 @@ change.
 | Delivered | `advance` to `delivered` | "Your order AC-841205 has been delivered." |
 
 There was a fifth, "On its way", for the Dispatched status. It went with that status on
-10 Dec 2026 ([D4](../decision-log/2026-12-10-three-order-statuses.md)).
+10 Dec 2026.
 
 ## 3. The three choices
 
@@ -301,7 +305,7 @@ sequenceDiagram
 | Mobile | `expo-notifications`, Firebase config, permission prompt, token registration after sign-in, tap handling into the order, foreground refetch. New Android and iOS builds |
 | Admin | The order panel's history shows that the client was notified for each step |
 | Infra | No new Azure resource. One optional secret (Expo access token). Outbound HTTPS to Expo already allowed |
-| Wiki | Product pages updated once wording is agreed. Delivery route recorded in `infra/decision-log/` |
+| Wiki | Product pages updated once wording is agreed. Delivery route recorded on this page |
 
 ## 5. Risks that hold for every option
 
