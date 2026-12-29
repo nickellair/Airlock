@@ -18,8 +18,8 @@ file wins.
   too: it holds the phased plan and every decision made. It is ignored by git on purpose;
   never stage it or copy its contents into a tracked file.
 - **Deleted on 29 Dec 2026:** `wiki/product/`, `wiki/decision-log/`, `wiki/model-lab/`, all
-  of `infra/`, `azure-pipelines.yml` and `.azure/`. They are in git history. New product
-  pages, a lab page and a fresh decision log are still to be written under `wiki/`.
+  of `infra/`, `azure-pipelines.yml` and `.azure/`. They are in git history. `wiki/lab/` and a
+  fresh `wiki/decision-log/` replace them. New product pages are still to be written.
 - **No CI at present.** The Azure pipeline went with the rest. `pnpm check` is run by hand
   until a replacement workflow exists.
 - **Citations of the old log** ("14 Dec 2026 D2") were removed from the source. Do not add

@@ -192,15 +192,17 @@ Create a staff account with
 | Path | What it is |
 | ---- | ---------- |
 | [`codebase/`](codebase/) | The pnpm and Turborepo monorepo: `apps/api`, `apps/admin`, `apps/mobile`, `packages/contracts` |
-| [`wiki/`](wiki/) | Engineering notes today. Product documentation and a fresh decision log are being written |
+| [`wiki/`](wiki/) | The lab, the decision log and engineering notes. Product pages are being rewritten |
 
 ## Documentation
 
+- [The lab](wiki/lab/readme.md): what is measured, what exists today and how a run is recorded
+- [Decision log](wiki/decision-log/README.md): why the platform is the way it is
 - [Engineering](wiki/engineering/readme.md): how the codebase is built, and why
 - [Development](wiki/engineering/development/readme.md): set up a machine and run the apps
 
-The product pages and decision log that described the earlier food distribution framing
-have been removed. Documentation for this direction is being written in phase 0.
+The product pages that described the earlier food distribution framing have been removed.
+Their replacements are being written in phase 0.
 
 ## Licence
 

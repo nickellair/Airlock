@@ -8,16 +8,21 @@ states the problem, what the platform is and the roadmap.
 
 | Page | What's in it |
 | ---- | ------------ |
+| [The lab](lab/readme.md) | What is measured, what exists today, how a run is recorded |
+| [Decision log](decision-log/README.md) | Why the platform is the way it is |
 | [Engineering](engineering/readme.md) | How the codebase is built, and why |
 | [Engineering › Development](engineering/development/readme.md) | Set up a machine and run the apps |
 | [Engineering › Order notifications](engineering/notifications-hld.md) | The design behind push notifications |
 
+## How the pages relate
+
+- **Product pages say what the platform does today.** If code and a product page disagree,
+  one of them is a bug.
+- **The decision log says why.** Entries are dated and superseded, never rewritten.
+- **The lab page says what is measured,** and holds the results.
+- **Engineering pages say how.**
+
 ## Being written
 
-The pages that described the earlier food distribution framing were removed on
-29 Dec 2026. Their replacements are phase 0 work:
-
-- **Product pages:** what the platform does, in terms that hold for any domain pack.
-- **The lab:** what is measured, how a run is recorded, and the results.
-- **A decision log:** dated entries that are superseded, never rewritten. Its first entry
-  records this direction.
+The product pages that described the earlier food distribution framing were removed on
+29 Dec 2026. Their replacements, in terms that hold for any domain pack, are phase 0 work.
