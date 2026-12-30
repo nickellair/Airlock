@@ -8,7 +8,7 @@ import { MailSender, type MailMessage } from "./mail-sender.js";
  * Sends over SMTP.
  *
  * Used whenever SMTP_URL is set. In development that is Mailpit from
- * compose.yaml, which accepts anything and shows it at localhost:8025 —
+ * compose.yaml, which accepts anything and shows it at localhost:8026 —
  * deliberately a mail server that cannot reach a real Acme client from a
  * laptop.
  */

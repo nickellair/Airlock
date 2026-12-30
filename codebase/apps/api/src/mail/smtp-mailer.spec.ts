@@ -16,7 +16,7 @@ function mailer() {
 
   const config = {
     get: (key: string) =>
-      key === "MAIL_FROM" ? "airlock <no-reply@acmefoods.example>" : "smtp://localhost:1025",
+      key === "MAIL_FROM" ? "airlock <no-reply@acmefoods.example>" : "smtp://localhost:1026",
   } as unknown as ConfigService<Env, true>;
 
   const sent = new SmtpMailer(config);

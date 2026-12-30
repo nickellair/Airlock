@@ -86,8 +86,8 @@ export const envSchema = z.object({
    * Absent means the log adapter, which prints the message instead of
    * sending it — the right default for a machine with no mail server, and
    * the reason the auth layer needed no third-party service to be built.
-   * compose.yaml runs Mailpit on 1025 for when you want to see real
-   * messages: SMTP_URL=smtp://localhost:1025.
+   * compose.yaml runs Mailpit on 1026 for when you want to see real
+   * messages: SMTP_URL=smtp://localhost:1026.
    */
   SMTP_URL: z.string().url().optional(),
 

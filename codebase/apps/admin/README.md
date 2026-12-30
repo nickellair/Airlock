@@ -15,7 +15,7 @@ pnpm dev           # admin on http://localhost:3000
 ```
 
 If something else already owns port 3000, set `PORT_ADMIN=3002` in `.env`.
-Postgres is on **5433**, not 5432 — the engineering wiki explains why.
+Postgres is on **5434**, not 5432 — the engineering wiki explains why.
 
 | Command | What it does |
 | ------- | ------------ |

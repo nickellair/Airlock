@@ -19,9 +19,10 @@ services:
       POSTGRES_PASSWORD: acme_local_dev_only
       POSTGRES_DB: airlock
     ports:
-      # 5433 on the host: an unrelated dev_postgres container on this machine
-      # already owns 5432. Inside the compose network the port is still 5432.
-      - "5433:5432"
+      # 5434 on the host, so this never collides with another project's
+      # Postgres on 5432 or 5433 and can never be mistaken for one. Inside the
+      # compose network the port is still 5432.
+      - "5434:5432"
     volumes:
       # Postgres 18+ wants a single mount at /var/lib/postgresql (not .../data),
       # which keeps pg_upgrade --link working across major versions.
@@ -33,13 +34,14 @@ services:
       retries: 10
 
   # Catches the OTP emails the product needs, so nobody can accidentally mail a
-  # real Acme client from a dev machine. UI at http://localhost:8025
+  # real Acme client from a dev machine. UI at http://localhost:8026
   mailpit:
     image: axllent/mailpit:v1.27
     restart: unless-stopped
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      # Host ports are one above Mailpit's defaults, for the same reason.
+      - "1026:1025"
+      - "8026:8025"
     environment:
       MP_MAX_MESSAGES: 500
       MP_SMTP_AUTH_ACCEPT_ANY: 1

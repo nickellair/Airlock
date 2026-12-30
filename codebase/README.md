@@ -86,10 +86,10 @@ message to its own log rather than sending it. A sign-in code shows up in the `p
 output.
 
 To read messages as mail instead, point the API at the Mailpit container that
-`pnpm services` already starts, and open <http://localhost:8025>:
+`pnpm services` already starts, and open <http://localhost:8026>:
 
 ```bash
-SMTP_URL=smtp://localhost:1025
+SMTP_URL=smtp://localhost:1026
 ```
 
 Set that yourself rather than uncommenting the `SMTP_URL` line in `.env.example`. That
@@ -98,8 +98,9 @@ Mailpit is the only local setting that cannot leave the machine.
 
 ## Two things to know
 
-1. **Postgres is on port 5433**, not 5432 — an unrelated container on the original dev
-   machine already held 5432.
+1. **Postgres is on port 5434**, not 5432, and Mailpit is on 1026 and 8026. Each is off
+   its default so this project never collides with another one's containers, and can
+   never be pointed at another project's database by accident.
 2. **`pnpm dev` does not run the mobile app**, and `pnpm build` never builds it either.
    Native builds go through Expo and EAS, never through Turborepo. See the engineering
    wiki for why.
