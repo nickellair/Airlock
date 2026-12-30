@@ -59,18 +59,18 @@ pnpm bootstrap     # install, start services, migrate, seed, build
 pnpm dev
 ```
 
-> **Seeding is broken until phase 0 lands.** The seed reads generated fixtures from
-> `apps/api/prisma/seed-data/`, and the generator that wrote them was removed along with
-> the original data. Until a new generator replaces it, `pnpm bootstrap` stops at the
-> seed step and the e2e suites that read fixtures cannot run. See
-> the roadmap in the [root README](../../../README.md#roadmap).
+> **The seed is generated.** `pnpm --filter api fixtures` writes
+> `apps/api/prisma/seed-data/` and the sample price sheet from the food pack in
+> `packs/food/`. Both are committed, so a fresh clone seeds without running it. The mobile
+> app's demo data and the product photography are still to be regenerated, so the mobile
+> app does not build yet. See the roadmap in the [root README](../../../README.md#roadmap).
 
 Sign-in accounts never come from fixtures. Create one with
 `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm --filter api admin:bootstrap`, then read sign-in
 codes in Mailpit.
 
 The admin panel is on <http://localhost:3000>, the API on <http://localhost:3001>, and
-Mailpit's inbox on <http://localhost:8025>.
+Mailpit's inbox on <http://localhost:8026>.
 
 The customer app runs separately, because Expo takes over the terminal:
 
@@ -163,7 +163,7 @@ be set to an API the phone can reach before any profile other than development i
 | `ERR_PNPM_IGNORED_BUILDS` | New dependency with a postinstall. `pnpm approve-builds <pkg>`. |
 | A pnpm setting seems ignored | It's probably in the wrong file. pnpm 12 reads its settings from `pnpm-workspace.yaml` only: not `.npmrc`, not `package.json`. |
 | API exits immediately | Config validation failed. The error names the variable. Compare against `.env.example`. |
-| `Can't reach database server` | `pnpm services` and check `docker compose ps`. Postgres is on **5433**. |
-| Port 5432 already allocated | Another project's Postgres container owns it. Ours is deliberately on 5433. |
+| `Can't reach database server` | `pnpm services` and check `docker compose ps`. Postgres is on **5434**. |
+| Port 5432 already allocated | Another project's Postgres container owns it. Ours is deliberately on 5434. |
 | Stale types after a schema change | `pnpm db:generate`. |
 | Metro resolution weirdness | Run `pnpm --filter mobile exec expo-doctor`: it checks monorepo and duplicate-dependency issues specifically. Don't hand-edit `metro.config.js`: Expo's default config already handles this monorepo. |

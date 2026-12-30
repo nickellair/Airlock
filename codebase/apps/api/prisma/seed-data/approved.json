@@ -1,0 +1,7308 @@
+[
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0001",
+    "clientPriceFils": 1980
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-BAKE0005",
+    "clientPriceFils": 2650
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0003",
+    "clientPriceFils": 5900,
+    "moq": 10
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-BAKE0003",
+    "clientPriceFils": 8875
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-BAKE0072",
+    "clientPriceFils": 6300
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0010",
+    "clientPriceFils": 6950
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0016",
+    "clientPriceFils": 5965
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0004",
+    "clientPriceFils": 6000
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0006",
+    "clientPriceFils": 2000
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0002",
+    "clientPriceFils": 5600
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0013",
+    "clientPriceFils": 2995
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0003",
+    "clientPriceFils": 3000
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0015",
+    "clientPriceFils": 7700
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0011",
+    "clientPriceFils": 5800
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0007",
+    "clientPriceFils": 5455
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0012",
+    "clientPriceFils": 9240
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEX0005",
+    "clientPriceFils": 7115
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0034",
+    "clientPriceFils": 1620
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0006",
+    "clientPriceFils": 7150
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0017",
+    "clientPriceFils": 6270
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0013",
+    "clientPriceFils": 18000
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0003",
+    "clientPriceFils": 2600
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0010",
+    "clientPriceFils": 2000
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0004",
+    "clientPriceFils": 8650
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0018",
+    "clientPriceFils": 3750
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0021",
+    "clientPriceFils": 18260
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0034",
+    "clientPriceFils": 18700
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0036",
+    "clientPriceFils": 3900
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0019",
+    "clientPriceFils": 28250
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0016",
+    "clientPriceFils": 3685
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0013",
+    "clientPriceFils": 25705
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0042",
+    "clientPriceFils": 4850
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0015",
+    "clientPriceFils": 16250
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0045",
+    "clientPriceFils": 3300
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0035",
+    "clientPriceFils": 9730
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0031",
+    "clientPriceFils": 5900
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0004",
+    "clientPriceFils": 3685
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0040",
+    "clientPriceFils": 27800
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0044",
+    "clientPriceFils": 9200
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0033",
+    "clientPriceFils": 11545
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0021",
+    "clientPriceFils": 15595
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0016",
+    "clientPriceFils": 17025
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0007",
+    "clientPriceFils": 3700
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0028",
+    "clientPriceFils": 5850
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0043",
+    "clientPriceFils": 1935
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0028",
+    "clientPriceFils": 2650
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0032",
+    "clientPriceFils": 3650
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0004",
+    "clientPriceFils": 5620
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0048",
+    "clientPriceFils": 2400
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0008",
+    "clientPriceFils": 11195
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0033",
+    "clientPriceFils": 850
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0036",
+    "clientPriceFils": 8650
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0029",
+    "clientPriceFils": 24350
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0046",
+    "clientPriceFils": 19600
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0004",
+    "clientPriceFils": 11900
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0006",
+    "clientPriceFils": 13400
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0047",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0044",
+    "clientPriceFils": 12850
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0023",
+    "clientPriceFils": 11750
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0033",
+    "clientPriceFils": 7400
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0046",
+    "clientPriceFils": 1690
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0046",
+    "clientPriceFils": 10070
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0030",
+    "clientPriceFils": 15575
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0002",
+    "clientPriceFils": 18695
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0011",
+    "clientPriceFils": 4805
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0029",
+    "clientPriceFils": 22250
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0028",
+    "clientPriceFils": 3720
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0025",
+    "clientPriceFils": 6650
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0002",
+    "clientPriceFils": 3300
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0005",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0029",
+    "clientPriceFils": 5250
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0044",
+    "clientPriceFils": 3585
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0048",
+    "clientPriceFils": 8500
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0032",
+    "clientPriceFils": 12750
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0007",
+    "clientPriceFils": 7155
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0044",
+    "clientPriceFils": 18150
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0030",
+    "clientPriceFils": 19305
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0021",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0023",
+    "clientPriceFils": 1155
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0007",
+    "clientPriceFils": 12550
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0026",
+    "clientPriceFils": 12465
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0016",
+    "clientPriceFils": 8050
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0040",
+    "clientPriceFils": 1400
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0020",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0040",
+    "clientPriceFils": 15120
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0022",
+    "clientPriceFils": 2700
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0007",
+    "clientPriceFils": 9540
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0012",
+    "clientPriceFils": 27250
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0045",
+    "clientPriceFils": 4465
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0022",
+    "clientPriceFils": 17700
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0014",
+    "clientPriceFils": 7005
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0035",
+    "clientPriceFils": 7040
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0010",
+    "clientPriceFils": 7450
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0040",
+    "clientPriceFils": 18550
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0045",
+    "clientPriceFils": 5060
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0037",
+    "clientPriceFils": 12300
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0023",
+    "clientPriceFils": 3600
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0017",
+    "clientPriceFils": 25700
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0036",
+    "clientPriceFils": 3245
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0005",
+    "clientPriceFils": 5600
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0007",
+    "clientPriceFils": 9650
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0048",
+    "clientPriceFils": 25050
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0024",
+    "clientPriceFils": 5900
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0013",
+    "clientPriceFils": 7300
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0042",
+    "clientPriceFils": 9600
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0032",
+    "clientPriceFils": 7950
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0013",
+    "clientPriceFils": 2180
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0033",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0026",
+    "clientPriceFils": 14190
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0047",
+    "clientPriceFils": 9545
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0034",
+    "clientPriceFils": 11950
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0016",
+    "clientPriceFils": 8350
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0019",
+    "clientPriceFils": 7000
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0027",
+    "clientPriceFils": 7705
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0039",
+    "clientPriceFils": 21950
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-RICE0001",
+    "clientPriceFils": 10100
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0023",
+    "clientPriceFils": 18900
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0047",
+    "clientPriceFils": 6650
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0010",
+    "clientPriceFils": 10000
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0029",
+    "clientPriceFils": 7650
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0009",
+    "clientPriceFils": 4150
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0037",
+    "clientPriceFils": 9115
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0006",
+    "clientPriceFils": 2885
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0025",
+    "clientPriceFils": 9900
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0016",
+    "clientPriceFils": 25610
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0007",
+    "clientPriceFils": 13800
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0048",
+    "clientPriceFils": 3050
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0040",
+    "clientPriceFils": 1450
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0025",
+    "clientPriceFils": 19900
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0024",
+    "clientPriceFils": 3050
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0008",
+    "clientPriceFils": 26250
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0021",
+    "clientPriceFils": 10100
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0017",
+    "clientPriceFils": 7545
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0044",
+    "clientPriceFils": 3250
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0004",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0031",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0006",
+    "clientPriceFils": 25600
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0046",
+    "clientPriceFils": 5990
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0024",
+    "clientPriceFils": 14200
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0002",
+    "clientPriceFils": 2900
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0046",
+    "clientPriceFils": 5050
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0021",
+    "clientPriceFils": 4095
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0043",
+    "clientPriceFils": 7000
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0037",
+    "clientPriceFils": 1800
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0002",
+    "clientPriceFils": 9180
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0019",
+    "clientPriceFils": 8500
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-RICE0005",
+    "clientPriceFils": 4620
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0028",
+    "clientPriceFils": 12250
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0015",
+    "clientPriceFils": 8950
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0014",
+    "clientPriceFils": 5550
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0044",
+    "clientPriceFils": 5105
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0045",
+    "clientPriceFils": 5565
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0025",
+    "clientPriceFils": 15400
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0009",
+    "clientPriceFils": 5700
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-RICE0008",
+    "clientPriceFils": 6400
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0032",
+    "clientPriceFils": 3665
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0015",
+    "clientPriceFils": 5995
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0043",
+    "clientPriceFils": 2475
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0032",
+    "clientPriceFils": 14500
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0028",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0012",
+    "clientPriceFils": 15950
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0024",
+    "clientPriceFils": 4220
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0024",
+    "clientPriceFils": 19050
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0024",
+    "clientPriceFils": 11050
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0005",
+    "clientPriceFils": 19745
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0045",
+    "clientPriceFils": 1300
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0010",
+    "clientPriceFils": 5860
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0036",
+    "clientPriceFils": 16850
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0040",
+    "clientPriceFils": 5050
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0029",
+    "clientPriceFils": 9100
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0012",
+    "clientPriceFils": 6200
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0007",
+    "clientPriceFils": 14250
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-CANN0012",
+    "clientPriceFils": 2800
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0035",
+    "clientPriceFils": 15000
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0045",
+    "clientPriceFils": 10950
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0044",
+    "clientPriceFils": 14100
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0040",
+    "clientPriceFils": 1665
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0036",
+    "clientPriceFils": 3105
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-MEAT0022",
+    "clientPriceFils": 16640
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0005",
+    "clientPriceFils": 3910
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0003",
+    "clientPriceFils": 3450
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-EVE0042",
+    "clientPriceFils": 10700
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0034",
+    "clientPriceFils": 11950
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0022",
+    "clientPriceFils": 3350
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-JHP0001",
+    "clientPriceFils": 5900
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PNS0019",
+    "clientPriceFils": 12600
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0048",
+    "clientPriceFils": 17650
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0028",
+    "clientPriceFils": 28600
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-PLT0017",
+    "clientPriceFils": 11100
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0036",
+    "clientPriceFils": 1540
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-OIL0029",
+    "clientPriceFils": 12610
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-VEG0035",
+    "clientPriceFils": 4600
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0038",
+    "clientPriceFils": 15000
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-SEA0047",
+    "clientPriceFils": 20550
+  },
+  {
+    "clientId": "C-CPK-001",
+    "productId": "P-FRT0014",
+    "clientPriceFils": 7950
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-PNS0003",
+    "clientPriceFils": 3300
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-JHP0012",
+    "clientPriceFils": 6200
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-RICE0010",
+    "clientPriceFils": 7800
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-BAKE0012",
+    "clientPriceFils": 5400
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-CANN0044",
+    "clientPriceFils": 3650
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-CANN0041",
+    "clientPriceFils": 5850
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-CANN0020",
+    "clientPriceFils": 4250
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-CANN0001",
+    "clientPriceFils": 2710
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-CANN0017",
+    "clientPriceFils": 8200
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-CANN0021",
+    "clientPriceFils": 3900
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-CANN0004",
+    "clientPriceFils": 3470
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-CANN0035",
+    "clientPriceFils": 1500
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-OIL0020",
+    "clientPriceFils": 12090
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-OIL0040",
+    "clientPriceFils": 18365
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-OIL0044",
+    "clientPriceFils": 16515
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-OIL0009",
+    "clientPriceFils": 5700
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-OIL0003",
+    "clientPriceFils": 2600
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-OIL0039",
+    "clientPriceFils": 4250
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-OIL0030",
+    "clientPriceFils": 19500
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-OIL0034",
+    "clientPriceFils": 8500
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-RICE0004",
+    "clientPriceFils": 4060
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-RICE0003",
+    "clientPriceFils": 6850
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-RICE0007",
+    "clientPriceFils": 9600
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-RICE0006",
+    "clientPriceFils": 9945
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0043",
+    "clientPriceFils": 24500
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0034",
+    "clientPriceFils": 11590
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0002",
+    "clientPriceFils": 17385
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0005",
+    "clientPriceFils": 21700
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0020",
+    "clientPriceFils": 16900
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0017",
+    "clientPriceFils": 11700
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0016",
+    "clientPriceFils": 13600
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0029",
+    "clientPriceFils": 22250
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0041",
+    "clientPriceFils": 16950
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0019",
+    "clientPriceFils": 14050
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0015",
+    "clientPriceFils": 23750
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0048",
+    "clientPriceFils": 22795
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0031",
+    "clientPriceFils": 22950
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0009",
+    "clientPriceFils": 16020
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0010",
+    "clientPriceFils": 10050
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0038",
+    "clientPriceFils": 15750
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0026",
+    "clientPriceFils": 18000
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0023",
+    "clientPriceFils": 18900
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0036",
+    "clientPriceFils": 2900
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0004",
+    "clientPriceFils": 8650
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0037",
+    "clientPriceFils": 29375
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-SEA0033",
+    "clientPriceFils": 11100
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-VEG0031",
+    "clientPriceFils": 4650
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-VEG0007",
+    "clientPriceFils": 6750
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-VEG0037",
+    "clientPriceFils": 6235
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-VEG0015",
+    "clientPriceFils": 4130
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-VEG0010",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-VEG0012",
+    "clientPriceFils": 2850
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-VEG0009",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-VEG0029",
+    "clientPriceFils": 5000
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-JHP0001",
+    "clientPriceFils": 5900
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-JHP0008",
+    "clientPriceFils": 3415
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-JHP0034",
+    "clientPriceFils": 1800
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-JHP0016",
+    "clientPriceFils": 4015
+  },
+  {
+    "clientId": "C-SFB-001",
+    "productId": "P-JHP0002",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-EVE0007",
+    "clientPriceFils": 14250
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-RICE0007",
+    "clientPriceFils": 9600
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-PNS0033",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-FRT0021",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-SEA0018",
+    "clientPriceFils": 3050
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-CANN0005",
+    "clientPriceFils": 5600
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-CANN0042",
+    "clientPriceFils": 8010
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-OIL0004",
+    "clientPriceFils": 9250
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-VEG0017",
+    "clientPriceFils": 5935
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-FRT0046",
+    "clientPriceFils": 1900
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-CANN0041",
+    "clientPriceFils": 5850
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-JHP0040",
+    "clientPriceFils": 1400
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-PNS0013",
+    "clientPriceFils": 8950
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-BAKE0046",
+    "clientPriceFils": 5500
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-PLT0040",
+    "clientPriceFils": 4400
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-EVE0023",
+    "clientPriceFils": 3600
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-MEAT0047",
+    "clientPriceFils": 11400
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-VEG0001",
+    "clientPriceFils": 2650
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-RICE0005",
+    "clientPriceFils": 5250
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-BAKE0031",
+    "clientPriceFils": 2500
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-PNS0040",
+    "clientPriceFils": 1500
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-SEA0019",
+    "clientPriceFils": 14050
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-SEA0023",
+    "clientPriceFils": 20980
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-BAKE0043",
+    "clientPriceFils": 6805
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-FRT0043",
+    "clientPriceFils": 2750
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-CANN0006",
+    "clientPriceFils": 2630
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-MEAT0017",
+    "clientPriceFils": 25185
+  },
+  {
+    "clientId": "C-0003",
+    "productId": "P-MEX0010",
+    "clientPriceFils": 6950
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-EVE0045",
+    "clientPriceFils": 10950
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-BAKE0039",
+    "clientPriceFils": 6800
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-CANN0046",
+    "clientPriceFils": 5050
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-MEAT0035",
+    "clientPriceFils": 14850
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-OIL0046",
+    "clientPriceFils": 18165
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-SEA0016",
+    "clientPriceFils": 13600
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-PNS0027",
+    "clientPriceFils": 6410
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-PNS0007",
+    "clientPriceFils": 10810
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-FRT0003",
+    "clientPriceFils": 5300
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-OIL0035",
+    "clientPriceFils": 11150
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-EVE0044",
+    "clientPriceFils": 12850
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-PNS0042",
+    "clientPriceFils": 4000
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-FRT0033",
+    "clientPriceFils": 935
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-MEAT0007",
+    "clientPriceFils": 13800
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-CANN0036",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-PNS0019",
+    "clientPriceFils": 12600
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-FRT0005",
+    "clientPriceFils": 1315
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-MEAT0047",
+    "clientPriceFils": 11400
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-FRT0013",
+    "clientPriceFils": 2000
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-VEG0019",
+    "clientPriceFils": 7000
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-EVE0011",
+    "clientPriceFils": 10000
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-MEAT0019",
+    "clientPriceFils": 28250
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-MEAT0032",
+    "clientPriceFils": 6750
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-OIL0002",
+    "clientPriceFils": 10610
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-BAKE0015",
+    "clientPriceFils": 3025
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-JHP0029",
+    "clientPriceFils": 5715
+  },
+  {
+    "clientId": "C-0004",
+    "productId": "P-CANN0016",
+    "clientPriceFils": 4895
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-SEA0020",
+    "clientPriceFils": 16900
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-CANN0044",
+    "clientPriceFils": 3650
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-FRT0007",
+    "clientPriceFils": 6860
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-CANN0025",
+    "clientPriceFils": 4960
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-VEG0030",
+    "clientPriceFils": 5455
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-PLT0028",
+    "clientPriceFils": 5850
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-SEA0024",
+    "clientPriceFils": 18290
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-JHP0025",
+    "clientPriceFils": 5800
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-BAKE0023",
+    "clientPriceFils": 7630
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-PNS0001",
+    "clientPriceFils": 1850
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-FRT0029",
+    "clientPriceFils": 7650
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-FRT0034",
+    "clientPriceFils": 2970
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-MEX0001",
+    "clientPriceFils": 5900
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-CANN0003",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-EVE0029",
+    "clientPriceFils": 10050
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-JHP0003",
+    "clientPriceFils": 3500
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-OIL0011",
+    "clientPriceFils": 8550
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-PLT0029",
+    "clientPriceFils": 11450
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-JHP0006",
+    "clientPriceFils": 6500
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-BAKE0039",
+    "clientPriceFils": 6800
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-JHP0008",
+    "clientPriceFils": 3750
+  },
+  {
+    "clientId": "C-0005",
+    "productId": "P-JHP0016",
+    "clientPriceFils": 3900
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-EVE0020",
+    "clientPriceFils": 7905
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-VEG0005",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-BAKE0037",
+    "clientPriceFils": 7750
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-PNS0029",
+    "clientPriceFils": 9100
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-CANN0017",
+    "clientPriceFils": 8200
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-MEAT0009",
+    "clientPriceFils": 26400
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-PNS0037",
+    "clientPriceFils": 11450
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-FRT0034",
+    "clientPriceFils": 2860
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-EVE0037",
+    "clientPriceFils": 9310
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-JHP0014",
+    "clientPriceFils": 1595
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-CANN0024",
+    "clientPriceFils": 3050
+  },
+  {
+    "clientId": "C-0006",
+    "productId": "P-PNS0036",
+    "clientPriceFils": 10650
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-JHP0014",
+    "clientPriceFils": 1550
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-MEAT0048",
+    "clientPriceFils": 20100
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-PLT0020",
+    "clientPriceFils": 18550
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-CANN0021",
+    "clientPriceFils": 3900
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-VEG0017",
+    "clientPriceFils": 6160
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-PLT0044",
+    "clientPriceFils": 9290
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-FRT0017",
+    "clientPriceFils": 7600
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-PNS0013",
+    "clientPriceFils": 8950
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-OIL0006",
+    "clientPriceFils": 18350
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-VEG0016",
+    "clientPriceFils": 6250
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-SEA0001",
+    "clientPriceFils": 14750
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-BAKE0043",
+    "clientPriceFils": 6550
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-FRT0020",
+    "clientPriceFils": 7350
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-FRT0014",
+    "clientPriceFils": 7950
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-OIL0009",
+    "clientPriceFils": 5585
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-MEAT0016",
+    "clientPriceFils": 26400
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-BAKE0018",
+    "clientPriceFils": 5200
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-JHP0002",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-BAKE0027",
+    "clientPriceFils": 7600
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-VEG0009",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-EVE0008",
+    "clientPriceFils": 12545
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-MEX0015",
+    "clientPriceFils": 7700
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-OIL0015",
+    "clientPriceFils": 4150
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-FRT0007",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-PNS0010",
+    "clientPriceFils": 5800
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-SEA0039",
+    "clientPriceFils": 15600
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-FRT0029",
+    "clientPriceFils": 7880
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-RICE0003",
+    "clientPriceFils": 6850
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-OIL0046",
+    "clientPriceFils": 17300
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-FRT0034",
+    "clientPriceFils": 2750
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-FRT0003",
+    "clientPriceFils": 5300
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-SEA0009",
+    "clientPriceFils": 18000
+  },
+  {
+    "clientId": "C-0007",
+    "productId": "P-PLT0048",
+    "clientPriceFils": 17650
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-FRT0023",
+    "clientPriceFils": 1300
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-MEAT0017",
+    "clientPriceFils": 25700
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-PNS0006",
+    "clientPriceFils": 5200
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-PLT0046",
+    "clientPriceFils": 9150
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-CANN0003",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-BAKE0026",
+    "clientPriceFils": 10190
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-MEAT0033",
+    "clientPriceFils": 9405
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-BAKE0017",
+    "clientPriceFils": 7130
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-MEAT0020",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-JHP0036",
+    "clientPriceFils": 3900
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-PLT0007",
+    "clientPriceFils": 10600
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-SEA0015",
+    "clientPriceFils": 25890
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-PNS0033",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-BAKE0072",
+    "clientPriceFils": 6805
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-FRT0042",
+    "clientPriceFils": 1835
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-RICE0003",
+    "clientPriceFils": 6850
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-BAKE0033",
+    "clientPriceFils": 3700
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-PNS0002",
+    "clientPriceFils": 2900
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-MEAT0028",
+    "clientPriceFils": 25450
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-PNS0038",
+    "clientPriceFils": 2790
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-CANN0024",
+    "clientPriceFils": 2775
+  },
+  {
+    "clientId": "C-0008",
+    "productId": "P-EVE0016",
+    "clientPriceFils": 15200
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-CANN0030",
+    "clientPriceFils": 1350
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-EVE0034",
+    "clientPriceFils": 7300
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-JHP0013",
+    "clientPriceFils": 7300
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-EVE0007",
+    "clientPriceFils": 14250
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-OIL0046",
+    "clientPriceFils": 17300
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-EVE0021",
+    "clientPriceFils": 5250
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-BAKE0035",
+    "clientPriceFils": 6050
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-RICE0007",
+    "clientPriceFils": 9600
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-PLT0015",
+    "clientPriceFils": 15925
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-PLT0040",
+    "clientPriceFils": 4270
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-FRT0029",
+    "clientPriceFils": 7650
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-VEG0032",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-BAKE0016",
+    "clientPriceFils": 8900
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-JHP0037",
+    "clientPriceFils": 4185
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-FRT0021",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-PLT0023",
+    "clientPriceFils": 11750
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-FRT0026",
+    "clientPriceFils": 2300
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-FRT0007",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-EVE0015",
+    "clientPriceFils": 13415
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-PLT0025",
+    "clientPriceFils": 9900
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-CANN0017",
+    "clientPriceFils": 7870
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-VEG0029",
+    "clientPriceFils": 5000
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-FRT0034",
+    "clientPriceFils": 2450
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-SEA0005",
+    "clientPriceFils": 21700
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-SEA0008",
+    "clientPriceFils": 26250
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-VEG0022",
+    "clientPriceFils": 2700
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-PNS0001",
+    "clientPriceFils": 1850
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-EVE0043",
+    "clientPriceFils": 3345
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-PLT0021",
+    "clientPriceFils": 10100
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-VEG0016",
+    "clientPriceFils": 6250
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-FRT0028",
+    "clientPriceFils": 1850
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-CANN0004",
+    "clientPriceFils": 3395
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-SEA0014",
+    "clientPriceFils": 26750
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-MEX0011",
+    "clientPriceFils": 5800
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-MEAT0012",
+    "clientPriceFils": 27250
+  },
+  {
+    "clientId": "C-0009",
+    "productId": "P-OIL0006",
+    "clientPriceFils": 17800
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-MEAT0021",
+    "clientPriceFils": 16600
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-SEA0008",
+    "clientPriceFils": 26250
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-VEG0040",
+    "clientPriceFils": 4900
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-MEAT0043",
+    "clientPriceFils": 25000
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-VEG0039",
+    "clientPriceFils": 4300
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-PNS0035",
+    "clientPriceFils": 11075
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-PNS0044",
+    "clientPriceFils": 4600
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-CANN0029",
+    "clientPriceFils": 5325
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-MEAT0005",
+    "clientPriceFils": 13300
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-EVE0009",
+    "clientPriceFils": 17415
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-MEAT0024",
+    "clientPriceFils": 14200
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-PLT0032",
+    "clientPriceFils": 3870
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-JHP0045",
+    "clientPriceFils": 4750
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-EVE0027",
+    "clientPriceFils": 16515
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-FRT0045",
+    "clientPriceFils": 1290
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-EVE0040",
+    "clientPriceFils": 15450
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-MEAT0030",
+    "clientPriceFils": 17325
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-VEG0016",
+    "clientPriceFils": 6250
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-PNS0013",
+    "clientPriceFils": 7965
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-FRT0014",
+    "clientPriceFils": 7950
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-BAKE0021",
+    "clientPriceFils": 2500
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-FRT0013",
+    "clientPriceFils": 1860
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-MEX0008",
+    "clientPriceFils": 3400
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-VEG0023",
+    "clientPriceFils": 2450
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-JHP0044",
+    "clientPriceFils": 3410
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-MEX0001",
+    "clientPriceFils": 5900
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-PLT0026",
+    "clientPriceFils": 13850
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-FRT0046",
+    "clientPriceFils": 1845
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-BAKE0020",
+    "clientPriceFils": 7300
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-JHP0006",
+    "clientPriceFils": 6500
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-FRT0032",
+    "clientPriceFils": 3300
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-CANN0019",
+    "clientPriceFils": 8500
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-FRT0043",
+    "clientPriceFils": 2750
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-PLT0023",
+    "clientPriceFils": 11750
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-SEA0038",
+    "clientPriceFils": 13500
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-CANN0014",
+    "clientPriceFils": 6935
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-VEG0017",
+    "clientPriceFils": 5210
+  },
+  {
+    "clientId": "C-0010",
+    "productId": "P-VEG0003",
+    "clientPriceFils": 1950
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-BAKE0012",
+    "clientPriceFils": 5400
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-JHP0047",
+    "clientPriceFils": 7100
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-RICE0006",
+    "clientPriceFils": 9750
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-MEX0011",
+    "clientPriceFils": 5800
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-PNS0023",
+    "clientPriceFils": 8200
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-MEAT0004",
+    "clientPriceFils": 14650
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-JHP0046",
+    "clientPriceFils": 1700
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-OIL0016",
+    "clientPriceFils": 1650
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-JHP0029",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-EVE0033",
+    "clientPriceFils": 6150
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-VEG0030",
+    "clientPriceFils": 5580
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-FRT0046",
+    "clientPriceFils": 1880
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-FRT0001",
+    "clientPriceFils": 6600
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-JHP0030",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-EVE0015",
+    "clientPriceFils": 12330
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-PNS0008",
+    "clientPriceFils": 10100
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-MEX0016",
+    "clientPriceFils": 6230
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-PLT0027",
+    "clientPriceFils": 9250
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-MEX0010",
+    "clientPriceFils": 6950
+  },
+  {
+    "clientId": "C-0011",
+    "productId": "P-MEAT0028",
+    "clientPriceFils": 25200
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-CANN0002",
+    "clientPriceFils": 8010
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-SEA0034",
+    "clientPriceFils": 11950
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-EVE0026",
+    "clientPriceFils": 15040
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-JHP0015",
+    "clientPriceFils": 1420
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-JHP0033",
+    "clientPriceFils": 7750
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-SEA0038",
+    "clientPriceFils": 15000
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-BAKE0028",
+    "clientPriceFils": 7250
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-SEA0044",
+    "clientPriceFils": 2860
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-CANN0035",
+    "clientPriceFils": 1500
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-OIL0039",
+    "clientPriceFils": 4250
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-CANN0046",
+    "clientPriceFils": 5050
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-EVE0013",
+    "clientPriceFils": 5850
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-CANN0045",
+    "clientPriceFils": 1315
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-EVE0015",
+    "clientPriceFils": 12465
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-SEA0036",
+    "clientPriceFils": 2930
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-PLT0023",
+    "clientPriceFils": 10695
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-EVE0032",
+    "clientPriceFils": 7710
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-SEA0025",
+    "clientPriceFils": 19900
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-BAKE0012",
+    "clientPriceFils": 5400
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-PNS0031",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-FRT0012",
+    "clientPriceFils": 5350
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-PLT0013",
+    "clientPriceFils": 16850
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-MEAT0016",
+    "clientPriceFils": 25870
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-OIL0036",
+    "clientPriceFils": 11900
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-FRT0006",
+    "clientPriceFils": 2200
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-CANN0019",
+    "clientPriceFils": 8500
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-BAKE0038",
+    "clientPriceFils": 8250
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-MEX0002",
+    "clientPriceFils": 5600
+  },
+  {
+    "clientId": "C-0012",
+    "productId": "P-SEA0039",
+    "clientPriceFils": 16350
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-VEG0026",
+    "clientPriceFils": 3000
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-PNS0013",
+    "clientPriceFils": 8950
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-MEAT0027",
+    "clientPriceFils": 19655
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-SEA0047",
+    "clientPriceFils": 20550
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-EVE0029",
+    "clientPriceFils": 10050
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-JHP0005",
+    "clientPriceFils": 4080
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-PLT0033",
+    "clientPriceFils": 7325
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-MEAT0018",
+    "clientPriceFils": 14800
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-BAKE0045",
+    "clientPriceFils": 3950
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-PNS0005",
+    "clientPriceFils": 3000
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-BAKE0034",
+    "clientPriceFils": 2800
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-MEX0002",
+    "clientPriceFils": 5600
+  },
+  {
+    "clientId": "C-0013",
+    "productId": "P-CANN0025",
+    "clientPriceFils": 4140
+  },
+  {
+    "clientId": "C-0014",
+    "productId": "P-PLT0001",
+    "clientPriceFils": 17440
+  },
+  {
+    "clientId": "C-0014",
+    "productId": "P-FRT0046",
+    "clientPriceFils": 1900
+  },
+  {
+    "clientId": "C-0014",
+    "productId": "P-FRT0005",
+    "clientPriceFils": 1300
+  },
+  {
+    "clientId": "C-0014",
+    "productId": "P-CANN0027",
+    "clientPriceFils": 2750
+  },
+  {
+    "clientId": "C-0014",
+    "productId": "P-PNS0036",
+    "clientPriceFils": 10010
+  },
+  {
+    "clientId": "C-0014",
+    "productId": "P-SEA0034",
+    "clientPriceFils": 11710
+  },
+  {
+    "clientId": "C-0014",
+    "productId": "P-SEA0017",
+    "clientPriceFils": 11700
+  },
+  {
+    "clientId": "C-0014",
+    "productId": "P-PLT0043",
+    "clientPriceFils": 8190
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-PNS0032",
+    "clientPriceFils": 12495
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-EVE0044",
+    "clientPriceFils": 12850
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-CANN0020",
+    "clientPriceFils": 4380
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-FRT0003",
+    "clientPriceFils": 5300
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-CANN0002",
+    "clientPriceFils": 6985
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-VEG0041",
+    "clientPriceFils": 3245
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-CANN0023",
+    "clientPriceFils": 1250
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-OIL0035",
+    "clientPriceFils": 11150
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-PLT0032",
+    "clientPriceFils": 3650
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-JHP0013",
+    "clientPriceFils": 6645
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-PNS0012",
+    "clientPriceFils": 9375
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-PLT0028",
+    "clientPriceFils": 5850
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-VEG0005",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-BAKE0024",
+    "clientPriceFils": 2000
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-OIL0023",
+    "clientPriceFils": 9500
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-CANN0047",
+    "clientPriceFils": 6650
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-PLT0007",
+    "clientPriceFils": 10600
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-CANN0042",
+    "clientPriceFils": 7350
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-VEG0004",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-MEAT0047",
+    "clientPriceFils": 11400
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-CANN0011",
+    "clientPriceFils": 5400
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-BAKE0038",
+    "clientPriceFils": 8250
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-EVE0023",
+    "clientPriceFils": 3565
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-EVE0020",
+    "clientPriceFils": 8150
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-PLT0027",
+    "clientPriceFils": 9250
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-SEA0012",
+    "clientPriceFils": 5490
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-CANN0044",
+    "clientPriceFils": 3650
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-VEG0013",
+    "clientPriceFils": 6270
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-FRT0016",
+    "clientPriceFils": 8535
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-SEA0010",
+    "clientPriceFils": 10050
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-VEG0038",
+    "clientPriceFils": 4140
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-VEG0046",
+    "clientPriceFils": 700
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-CANN0005",
+    "clientPriceFils": 5600
+  },
+  {
+    "clientId": "C-0015",
+    "productId": "P-FRT0043",
+    "clientPriceFils": 2750
+  },
+  {
+    "clientId": "C-0016",
+    "productId": "P-VEG0018",
+    "clientPriceFils": 5850
+  },
+  {
+    "clientId": "C-0016",
+    "productId": "P-MEAT0030",
+    "clientPriceFils": 17500
+  },
+  {
+    "clientId": "C-0016",
+    "productId": "P-EVE0047",
+    "clientPriceFils": 4930
+  },
+  {
+    "clientId": "C-0016",
+    "productId": "P-PLT0047",
+    "clientPriceFils": 10600
+  },
+  {
+    "clientId": "C-0016",
+    "productId": "P-JHP0034",
+    "clientPriceFils": 1800
+  },
+  {
+    "clientId": "C-0016",
+    "productId": "P-SEA0002",
+    "clientPriceFils": 15950
+  },
+  {
+    "clientId": "C-0016",
+    "productId": "P-SEA0047",
+    "clientPriceFils": 20550
+  },
+  {
+    "clientId": "C-0016",
+    "productId": "P-VEG0023",
+    "clientPriceFils": 2450
+  },
+  {
+    "clientId": "C-0016",
+    "productId": "P-FRT0007",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-OIL0035",
+    "clientPriceFils": 10260
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-VEG0043",
+    "clientPriceFils": 700
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-PLT0013",
+    "clientPriceFils": 16850
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-PLT0041",
+    "clientPriceFils": 14350
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-EVE0005",
+    "clientPriceFils": 4170
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-CANN0030",
+    "clientPriceFils": 1350
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-BAKE0038",
+    "clientPriceFils": 8830
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-PLT0018",
+    "clientPriceFils": 10450
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-OIL0024",
+    "clientPriceFils": 12155
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-CANN0002",
+    "clientPriceFils": 7350
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-OIL0047",
+    "clientPriceFils": 7570
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-CANN0016",
+    "clientPriceFils": 4750
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-MEAT0032",
+    "clientPriceFils": 6750
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-VEG0015",
+    "clientPriceFils": 4415
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-JHP0030",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-OIL0006",
+    "clientPriceFils": 18350
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-VEG0004",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-EVE0044",
+    "clientPriceFils": 11950
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-PNS0020",
+    "clientPriceFils": 5200
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-FRT0044",
+    "clientPriceFils": 7880
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-FRT0033",
+    "clientPriceFils": 885
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-PNS0025",
+    "clientPriceFils": 1980
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-BAKE0048",
+    "clientPriceFils": 5000
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-VEG0028",
+    "clientPriceFils": 1300
+  },
+  {
+    "clientId": "C-0017",
+    "productId": "P-BAKE0046",
+    "clientPriceFils": 6250
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-EVE0010",
+    "clientPriceFils": 7600
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-FRT0042",
+    "clientPriceFils": 1800
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-MEAT0001",
+    "clientPriceFils": 19450
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-FRT0033",
+    "clientPriceFils": 780
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-BAKE0048",
+    "clientPriceFils": 5000
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-PLT0030",
+    "clientPriceFils": 11470
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-FRT0043",
+    "clientPriceFils": 2750
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-MEAT0027",
+    "clientPriceFils": 20520
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-CANN0005",
+    "clientPriceFils": 5600
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-MEAT0044",
+    "clientPriceFils": 12410
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-EVE0001",
+    "clientPriceFils": 11950
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-FRT0023",
+    "clientPriceFils": 1275
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-MEAT0035",
+    "clientPriceFils": 14850
+  },
+  {
+    "clientId": "C-0018",
+    "productId": "P-MEAT0016",
+    "clientPriceFils": 27455
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-VEG0009",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-VEG0015",
+    "clientPriceFils": 3565
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-SEA0035",
+    "clientPriceFils": 10870
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-CANN0037",
+    "clientPriceFils": 8800
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-JHP0021",
+    "clientPriceFils": 2950
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-JHP0023",
+    "clientPriceFils": 2400
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-EVE0044",
+    "clientPriceFils": 12210
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-BAKE0039",
+    "clientPriceFils": 6190
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-CANN0016",
+    "clientPriceFils": 5035
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-BAKE0044",
+    "clientPriceFils": 1950
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-CANN0026",
+    "clientPriceFils": 6400
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-VEG0018",
+    "clientPriceFils": 5850
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-PNS0024",
+    "clientPriceFils": 9070
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-MEAT0027",
+    "clientPriceFils": 21600
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-JHP0020",
+    "clientPriceFils": 1645
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-EVE0040",
+    "clientPriceFils": 15150
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-BAKE0014",
+    "clientPriceFils": 8850
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-PNS0035",
+    "clientPriceFils": 9510
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-CANN0040",
+    "clientPriceFils": 5050
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-OIL0037",
+    "clientPriceFils": 3160
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-EVE0010",
+    "clientPriceFils": 7600
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-SEA0007",
+    "clientPriceFils": 28950
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-PNS0009",
+    "clientPriceFils": 9500
+  },
+  {
+    "clientId": "C-0019",
+    "productId": "P-SEA0025",
+    "clientPriceFils": 18110
+  },
+  {
+    "clientId": "C-0020",
+    "productId": "P-CANN0005",
+    "clientPriceFils": 6270
+  },
+  {
+    "clientId": "C-0020",
+    "productId": "P-MEAT0036",
+    "clientPriceFils": 8650
+  },
+  {
+    "clientId": "C-0020",
+    "productId": "P-VEG0004",
+    "clientPriceFils": 3400
+  },
+  {
+    "clientId": "C-0020",
+    "productId": "P-CANN0032",
+    "clientPriceFils": 7200
+  },
+  {
+    "clientId": "C-0020",
+    "productId": "P-MEX0009",
+    "clientPriceFils": 4150
+  },
+  {
+    "clientId": "C-0020",
+    "productId": "P-CANN0002",
+    "clientPriceFils": 7940
+  },
+  {
+    "clientId": "C-0020",
+    "productId": "P-MEAT0005",
+    "clientPriceFils": 13300
+  },
+  {
+    "clientId": "C-0020",
+    "productId": "P-OIL0022",
+    "clientPriceFils": 7195
+  },
+  {
+    "clientId": "C-0020",
+    "productId": "P-OIL0035",
+    "clientPriceFils": 11150
+  },
+  {
+    "clientId": "C-0020",
+    "productId": "P-EVE0024",
+    "clientPriceFils": 4250
+  },
+  {
+    "clientId": "C-0020",
+    "productId": "P-BAKE0045",
+    "clientPriceFils": 3950
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-VEG0003",
+    "clientPriceFils": 1950
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-SEA0001",
+    "clientPriceFils": 14455
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-OIL0044",
+    "clientPriceFils": 18150
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-VEG0028",
+    "clientPriceFils": 1390
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-OIL0042",
+    "clientPriceFils": 16850
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-EVE0012",
+    "clientPriceFils": 17095
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-VEG0012",
+    "clientPriceFils": 2765
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-CANN0035",
+    "clientPriceFils": 1560
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-FRT0025",
+    "clientPriceFils": 6585
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-VEG0016",
+    "clientPriceFils": 6190
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-CANN0047",
+    "clientPriceFils": 6650
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-MEAT0012",
+    "clientPriceFils": 29430
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-RICE0006",
+    "clientPriceFils": 9555
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-EVE0006",
+    "clientPriceFils": 13400
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-JHP0027",
+    "clientPriceFils": 7000
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-MEAT0040",
+    "clientPriceFils": 16800
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-CANN0020",
+    "clientPriceFils": 4250
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-BAKE0035",
+    "clientPriceFils": 6230
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-VEG0006",
+    "clientPriceFils": 2445
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-MEAT0020",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-PNS0019",
+    "clientPriceFils": 11465
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-PNS0046",
+    "clientPriceFils": 9500
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-CANN0006",
+    "clientPriceFils": 2800
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-EVE0044",
+    "clientPriceFils": 12850
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-BAKE0047",
+    "clientPriceFils": 8125
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-PLT0007",
+    "clientPriceFils": 10600
+  },
+  {
+    "clientId": "C-0021",
+    "productId": "P-PLT0032",
+    "clientPriceFils": 3650
+  },
+  {
+    "clientId": "C-0022",
+    "productId": "P-CANN0038",
+    "clientPriceFils": 6215
+  },
+  {
+    "clientId": "C-0022",
+    "productId": "P-JHP0002",
+    "clientPriceFils": 4295
+  },
+  {
+    "clientId": "C-0022",
+    "productId": "P-OIL0038",
+    "clientPriceFils": 15750
+  },
+  {
+    "clientId": "C-0022",
+    "productId": "P-MEAT0014",
+    "clientPriceFils": 7550
+  },
+  {
+    "clientId": "C-0022",
+    "productId": "P-BAKE0007",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-0022",
+    "productId": "P-VEG0048",
+    "clientPriceFils": 2400
+  },
+  {
+    "clientId": "C-0022",
+    "productId": "P-JHP0012",
+    "clientPriceFils": 6200
+  },
+  {
+    "clientId": "C-0022",
+    "productId": "P-PLT0045",
+    "clientPriceFils": 16295
+  },
+  {
+    "clientId": "C-0023",
+    "productId": "P-JHP0038",
+    "clientPriceFils": 1950
+  },
+  {
+    "clientId": "C-0023",
+    "productId": "P-BAKE0015",
+    "clientPriceFils": 2750
+  },
+  {
+    "clientId": "C-0023",
+    "productId": "P-EVE0048",
+    "clientPriceFils": 8500
+  },
+  {
+    "clientId": "C-0023",
+    "productId": "P-SEA0026",
+    "clientPriceFils": 18900
+  },
+  {
+    "clientId": "C-0023",
+    "productId": "P-JHP0005",
+    "clientPriceFils": 4760
+  },
+  {
+    "clientId": "C-0023",
+    "productId": "P-CANN0022",
+    "clientPriceFils": 6825
+  },
+  {
+    "clientId": "C-0023",
+    "productId": "P-VEG0033",
+    "clientPriceFils": 6200
+  },
+  {
+    "clientId": "C-0023",
+    "productId": "P-OIL0011",
+    "clientPriceFils": 8550
+  },
+  {
+    "clientId": "C-0023",
+    "productId": "P-PLT0019",
+    "clientPriceFils": 3450
+  },
+  {
+    "clientId": "C-0023",
+    "productId": "P-JHP0026",
+    "clientPriceFils": 5200
+  },
+  {
+    "clientId": "C-0023",
+    "productId": "P-PLT0007",
+    "clientPriceFils": 10600
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-PNS0022",
+    "clientPriceFils": 12075
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-JHP0044",
+    "clientPriceFils": 3550
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-SEA0008",
+    "clientPriceFils": 29140
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-PNS0011",
+    "clientPriceFils": 11100
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-BAKE0065",
+    "clientPriceFils": 5250
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-MEX0011",
+    "clientPriceFils": 5800
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-EVE0011",
+    "clientPriceFils": 8900
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-PNS0015",
+    "clientPriceFils": 4195
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-PNS0006",
+    "clientPriceFils": 5250
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-PLT0018",
+    "clientPriceFils": 11495
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-PLT0009",
+    "clientPriceFils": 6020
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-VEG0039",
+    "clientPriceFils": 3870
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-EVE0046",
+    "clientPriceFils": 5950
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-BAKE0036",
+    "clientPriceFils": 9380
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-JHP0029",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-CANN0027",
+    "clientPriceFils": 2750
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-BAKE0021",
+    "clientPriceFils": 2500
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-FRT0013",
+    "clientPriceFils": 2000
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-PLT0030",
+    "clientPriceFils": 11950
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-MEX0012",
+    "clientPriceFils": 9155
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-FRT0009",
+    "clientPriceFils": 6300
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-CANN0008",
+    "clientPriceFils": 6880
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-BAKE0048",
+    "clientPriceFils": 5000
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-VEG0038",
+    "clientPriceFils": 4450
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-JHP0032",
+    "clientPriceFils": 1250
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-PNS0046",
+    "clientPriceFils": 9120
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-MEAT0006",
+    "clientPriceFils": 10375
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-FRT0008",
+    "clientPriceFils": 8545
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-MEAT0018",
+    "clientPriceFils": 14355
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-CANN0046",
+    "clientPriceFils": 4645
+  },
+  {
+    "clientId": "C-0024",
+    "productId": "P-MEAT0038",
+    "clientPriceFils": 24495
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-PNS0010",
+    "clientPriceFils": 5800
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-JHP0018",
+    "clientPriceFils": 6600
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-PLT0043",
+    "clientPriceFils": 9200
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-JHP0045",
+    "clientPriceFils": 4750
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-MEX0011",
+    "clientPriceFils": 5800
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-PLT0013",
+    "clientPriceFils": 14995
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-BAKE0016",
+    "clientPriceFils": 8900
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-VEG0023",
+    "clientPriceFils": 2450
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-MEAT0037",
+    "clientPriceFils": 10945
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-EVE0028",
+    "clientPriceFils": 2805
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-MEX0007",
+    "clientPriceFils": 4915
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-SEA0028",
+    "clientPriceFils": 28600
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-MEAT0013",
+    "clientPriceFils": 18000
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-VEG0001",
+    "clientPriceFils": 2570
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-EVE0011",
+    "clientPriceFils": 10000
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-OIL0037",
+    "clientPriceFils": 2900
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-PLT0020",
+    "clientPriceFils": 18180
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-MEAT0001",
+    "clientPriceFils": 19450
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-BAKE0001",
+    "clientPriceFils": 3550
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-SEA0031",
+    "clientPriceFils": 24555
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-JHP0033",
+    "clientPriceFils": 8450
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-OIL0031",
+    "clientPriceFils": 5900
+  },
+  {
+    "clientId": "C-0025",
+    "productId": "P-PNS0022",
+    "clientPriceFils": 12450
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-JHP0003",
+    "clientPriceFils": 3535
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-BAKE0006",
+    "clientPriceFils": 8950
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-FRT0011",
+    "clientPriceFils": 3710
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-CANN0021",
+    "clientPriceFils": 3550
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-JHP0008",
+    "clientPriceFils": 3750
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-PLT0041",
+    "clientPriceFils": 14350
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-MEAT0026",
+    "clientPriceFils": 16150
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-FRT0003",
+    "clientPriceFils": 5300
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-PNS0012",
+    "clientPriceFils": 9465
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-PNS0007",
+    "clientPriceFils": 9650
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-JHP0039",
+    "clientPriceFils": 6050
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-PLT0001",
+    "clientPriceFils": 18750
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-BAKE0042",
+    "clientPriceFils": 5915
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-JHP0004",
+    "clientPriceFils": 5400
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-OIL0012",
+    "clientPriceFils": 6550
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-VEG0032",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-RICE0005",
+    "clientPriceFils": 5250
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-CANN0020",
+    "clientPriceFils": 4250
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-VEG0045",
+    "clientPriceFils": 5500
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-SEA0047",
+    "clientPriceFils": 20550
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-BAKE0047",
+    "clientPriceFils": 9235
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-PNS0046",
+    "clientPriceFils": 9500
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-VEG0038",
+    "clientPriceFils": 4850
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-OIL0006",
+    "clientPriceFils": 18350
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-CANN0018",
+    "clientPriceFils": 7650
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-SEA0021",
+    "clientPriceFils": 14700
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-EVE0029",
+    "clientPriceFils": 10050
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-CANN0040",
+    "clientPriceFils": 4545
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-MEAT0018",
+    "clientPriceFils": 14800
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-OIL0016",
+    "clientPriceFils": 1650
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-SEA0028",
+    "clientPriceFils": 30600
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-PNS0032",
+    "clientPriceFils": 12240
+  },
+  {
+    "clientId": "C-0026",
+    "productId": "P-SEA0044",
+    "clientPriceFils": 3250
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-OIL0005",
+    "clientPriceFils": 13700
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-VEG0032",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-EVE0029",
+    "clientPriceFils": 10250
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-SEA0006",
+    "clientPriceFils": 24830
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-JHP0004",
+    "clientPriceFils": 6000
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-BAKE0021",
+    "clientPriceFils": 2500
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-EVE0013",
+    "clientPriceFils": 6650
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-PNS0047",
+    "clientPriceFils": 13300
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-VEG0030",
+    "clientPriceFils": 6200
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-PNS0008",
+    "clientPriceFils": 10100
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-PNS0012",
+    "clientPriceFils": 9100
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-PLT0043",
+    "clientPriceFils": 9015
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-JHP0006",
+    "clientPriceFils": 6500
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-JHP0029",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-MEAT0024",
+    "clientPriceFils": 14200
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-MEAT0016",
+    "clientPriceFils": 26400
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-CANN0020",
+    "clientPriceFils": 4250
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-PNS0004",
+    "clientPriceFils": 7650
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-PLT0041",
+    "clientPriceFils": 15640
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-OIL0047",
+    "clientPriceFils": 8600
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-BAKE0006",
+    "clientPriceFils": 9040
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-VEG0003",
+    "clientPriceFils": 1890
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-BAKE0033",
+    "clientPriceFils": 3700
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-MEAT0011",
+    "clientPriceFils": 22705
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-EVE0039",
+    "clientPriceFils": 9165
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-MEAT0046",
+    "clientPriceFils": 5875
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-PLT0011",
+    "clientPriceFils": 5800
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-BAKE0039",
+    "clientPriceFils": 6800
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-PNS0006",
+    "clientPriceFils": 5200
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-PLT0022",
+    "clientPriceFils": 10580
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-SEA0025",
+    "clientPriceFils": 19900
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-MEX0013",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-VEG0045",
+    "clientPriceFils": 5500
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-MEAT0022",
+    "clientPriceFils": 15700
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-CANN0007",
+    "clientPriceFils": 3665
+  },
+  {
+    "clientId": "C-0027",
+    "productId": "P-BAKE0037",
+    "clientPriceFils": 7750
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-BAKE0038",
+    "clientPriceFils": 8250
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-OIL0004",
+    "clientPriceFils": 9250
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-BAKE0042",
+    "clientPriceFils": 6100
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-CANN0006",
+    "clientPriceFils": 2800
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-OIL0010",
+    "clientPriceFils": 9800
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-MEAT0025",
+    "clientPriceFils": 21550
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-VEG0039",
+    "clientPriceFils": 4685
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-EVE0036",
+    "clientPriceFils": 13650
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-CANN0008",
+    "clientPriceFils": 6950
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-JHP0005",
+    "clientPriceFils": 4210
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-RICE0010",
+    "clientPriceFils": 7800
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-SEA0007",
+    "clientPriceFils": 29820
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-PNS0046",
+    "clientPriceFils": 9500
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-OIL0009",
+    "clientPriceFils": 5700
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-SEA0006",
+    "clientPriceFils": 24065
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-CANN0004",
+    "clientPriceFils": 3320
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-BAKE0035",
+    "clientPriceFils": 6050
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-BAKE0045",
+    "clientPriceFils": 3515
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-PLT0027",
+    "clientPriceFils": 8880
+  },
+  {
+    "clientId": "C-0028",
+    "productId": "P-FRT0027",
+    "clientPriceFils": 8635
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-EVE0028",
+    "clientPriceFils": 2865
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-CANN0036",
+    "clientPriceFils": 3400
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-RICE0008",
+    "clientPriceFils": 6400
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-FRT0042",
+    "clientPriceFils": 1800
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-PNS0026",
+    "clientPriceFils": 9650
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-JHP0035",
+    "clientPriceFils": 7075
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-MEAT0016",
+    "clientPriceFils": 26400
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-SEA0029",
+    "clientPriceFils": 22250
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-RICE0004",
+    "clientPriceFils": 4100
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-BAKE0009",
+    "clientPriceFils": 9100
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-BAKE0038",
+    "clientPriceFils": 7840
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-MEX0013",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-CANN0025",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-FRT0029",
+    "clientPriceFils": 7955
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-PNS0005",
+    "clientPriceFils": 3000
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-PNS0034",
+    "clientPriceFils": 11950
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-SEA0043",
+    "clientPriceFils": 24500
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-VEG0020",
+    "clientPriceFils": 5600
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-BAKE0003",
+    "clientPriceFils": 8700
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-FRT0028",
+    "clientPriceFils": 1960
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-PLT0026",
+    "clientPriceFils": 13435
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-FRT0048",
+    "clientPriceFils": 3050
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-BAKE0072",
+    "clientPriceFils": 6300
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-CANN0015",
+    "clientPriceFils": 5550
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-PNS0033",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-VEG0042",
+    "clientPriceFils": 5140
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-EVE0013",
+    "clientPriceFils": 6785
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-PNS0004",
+    "clientPriceFils": 7270
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-VEG0040",
+    "clientPriceFils": 5440
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-FRT0044",
+    "clientPriceFils": 7100
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-JHP0020",
+    "clientPriceFils": 1550
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-FRT0019",
+    "clientPriceFils": 3350
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-BAKE0008",
+    "clientPriceFils": 7650
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-OIL0031",
+    "clientPriceFils": 5900
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-OIL0009",
+    "clientPriceFils": 5700
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-FRT0004",
+    "clientPriceFils": 5970
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-CANN0028",
+    "clientPriceFils": 2980
+  },
+  {
+    "clientId": "C-0029",
+    "productId": "P-SEA0017",
+    "clientPriceFils": 11700
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-FRT0011",
+    "clientPriceFils": 3500
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-JHP0026",
+    "clientPriceFils": 4940
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-SEA0007",
+    "clientPriceFils": 28950
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-MEX0015",
+    "clientPriceFils": 7700
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-OIL0013",
+    "clientPriceFils": 14650
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-MEAT0020",
+    "clientPriceFils": 4995
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-OIL0043",
+    "clientPriceFils": 7000
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-PLT0011",
+    "clientPriceFils": 5800
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-MEX0017",
+    "clientPriceFils": 5300
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-VEG0037",
+    "clientPriceFils": 6805
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-SEA0037",
+    "clientPriceFils": 26950
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-FRT0018",
+    "clientPriceFils": 3750
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-OIL0010",
+    "clientPriceFils": 10600
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-EVE0017",
+    "clientPriceFils": 12195
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-MEAT0032",
+    "clientPriceFils": 6750
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-FRT0008",
+    "clientPriceFils": 7700
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-PLT0034",
+    "clientPriceFils": 18700
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-CANN0036",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-MEAT0044",
+    "clientPriceFils": 14100
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-OIL0002",
+    "clientPriceFils": 10200
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-SEA0036",
+    "clientPriceFils": 3045
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-MEAT0001",
+    "clientPriceFils": 19450
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-PNS0047",
+    "clientPriceFils": 13300
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-FRT0033",
+    "clientPriceFils": 765
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-BAKE0028",
+    "clientPriceFils": 7400
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-PNS0036",
+    "clientPriceFils": 9585
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-CANN0003",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-MEAT0026",
+    "clientPriceFils": 15990
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-PLT0013",
+    "clientPriceFils": 16850
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-JHP0019",
+    "clientPriceFils": 3750
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-PLT0001",
+    "clientPriceFils": 16875
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-SEA0029",
+    "clientPriceFils": 24255
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-OIL0033",
+    "clientPriceFils": 6130
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-PLT0019",
+    "clientPriceFils": 3035
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-MEAT0023",
+    "clientPriceFils": 20250
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-RICE0001",
+    "clientPriceFils": 10100
+  },
+  {
+    "clientId": "C-0030",
+    "productId": "P-SEA0032",
+    "clientPriceFils": 17050
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-CANN0030",
+    "clientPriceFils": 1350
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-RICE0002",
+    "clientPriceFils": 3700
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-EVE0034",
+    "clientPriceFils": 6860
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-PNS0042",
+    "clientPriceFils": 4000
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-FRT0034",
+    "clientPriceFils": 2750
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-PNS0010",
+    "clientPriceFils": 6030
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-PLT0003",
+    "clientPriceFils": 16680
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-PLT0036",
+    "clientPriceFils": 16850
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-BAKE0023",
+    "clientPriceFils": 7000
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-OIL0003",
+    "clientPriceFils": 2600
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-CANN0015",
+    "clientPriceFils": 5550
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-JHP0004",
+    "clientPriceFils": 6360
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-FRT0009",
+    "clientPriceFils": 6300
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-FRT0019",
+    "clientPriceFils": 3350
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-BAKE0002",
+    "clientPriceFils": 9050
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-SEA0024",
+    "clientPriceFils": 19050
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-BAKE0036",
+    "clientPriceFils": 8850
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-OIL0019",
+    "clientPriceFils": 5045
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-BAKE0022",
+    "clientPriceFils": 8500
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-MEX0006",
+    "clientPriceFils": 2000
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-FRT0033",
+    "clientPriceFils": 925
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-MEAT0031",
+    "clientPriceFils": 16265
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-FRT0028",
+    "clientPriceFils": 1850
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-SEA0006",
+    "clientPriceFils": 25600
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-EVE0042",
+    "clientPriceFils": 10700
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-VEG0046",
+    "clientPriceFils": 630
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-EVE0028",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-VEG0038",
+    "clientPriceFils": 4450
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-PLT0045",
+    "clientPriceFils": 14950
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-EVE0018",
+    "clientPriceFils": 11845
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-MEAT0009",
+    "clientPriceFils": 26400
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-BAKE0020",
+    "clientPriceFils": 7300
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-PNS0026",
+    "clientPriceFils": 9650
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-MEX0013",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-JHP0046",
+    "clientPriceFils": 1650
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-JHP0001",
+    "clientPriceFils": 5900
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-SEA0029",
+    "clientPriceFils": 24700
+  },
+  {
+    "clientId": "C-0031",
+    "productId": "P-FRT0013",
+    "clientPriceFils": 2060
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-PNS0045",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-PNS0026",
+    "clientPriceFils": 9650
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-SEA0035",
+    "clientPriceFils": 10350
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-BAKE0038",
+    "clientPriceFils": 8250
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-BAKE0042",
+    "clientPriceFils": 6040
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-PNS0044",
+    "clientPriceFils": 4600
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-VEG0008",
+    "clientPriceFils": 2745
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-CANN0025",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-PNS0037",
+    "clientPriceFils": 11450
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-JHP0019",
+    "clientPriceFils": 3750
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-MEAT0005",
+    "clientPriceFils": 13165
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-PLT0044",
+    "clientPriceFils": 9200
+  },
+  {
+    "clientId": "C-0032",
+    "productId": "P-OIL0024",
+    "clientPriceFils": 11605
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-BAKE0001",
+    "clientPriceFils": 3550
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-PLT0030",
+    "clientPriceFils": 11950
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-VEG0015",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-OIL0031",
+    "clientPriceFils": 5900
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-PNS0043",
+    "clientPriceFils": 2330
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-CANN0035",
+    "clientPriceFils": 1500
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-OIL0013",
+    "clientPriceFils": 14795
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-MEAT0036",
+    "clientPriceFils": 8650
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-EVE0041",
+    "clientPriceFils": 12300
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-CANN0037",
+    "clientPriceFils": 9330
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-MEAT0013",
+    "clientPriceFils": 16200
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-JHP0004",
+    "clientPriceFils": 6000
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-PNS0024",
+    "clientPriceFils": 9650
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-SEA0015",
+    "clientPriceFils": 23750
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-CANN0005",
+    "clientPriceFils": 5600
+  },
+  {
+    "clientId": "C-0033",
+    "productId": "P-JHP0013",
+    "clientPriceFils": 8175
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-MEAT0010",
+    "clientPriceFils": 7695
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-PNS0032",
+    "clientPriceFils": 13515
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-VEG0017",
+    "clientPriceFils": 5600
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-FRT0020",
+    "clientPriceFils": 7350
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-JHP0018",
+    "clientPriceFils": 6600
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-SEA0042",
+    "clientPriceFils": 9600
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-BAKE0021",
+    "clientPriceFils": 2500
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-VEG0048",
+    "clientPriceFils": 2400
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-FRT0047",
+    "clientPriceFils": 4100
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-PLT0018",
+    "clientPriceFils": 10450
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-CANN0040",
+    "clientPriceFils": 5050
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-MEAT0017",
+    "clientPriceFils": 25700
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-VEG0004",
+    "clientPriceFils": 3435
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-CANN0045",
+    "clientPriceFils": 1250
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-SEA0016",
+    "clientPriceFils": 14415
+  },
+  {
+    "clientId": "C-0034",
+    "productId": "P-EVE0016",
+    "clientPriceFils": 15200
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-PNS0001",
+    "clientPriceFils": 1850
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-SEA0022",
+    "clientPriceFils": 17700
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-VEG0012",
+    "clientPriceFils": 2850
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-EVE0048",
+    "clientPriceFils": 8500
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-PNS0018",
+    "clientPriceFils": 6250
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-SEA0030",
+    "clientPriceFils": 28250
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-OIL0013",
+    "clientPriceFils": 14650
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-PNS0048",
+    "clientPriceFils": 6355
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-EVE0004",
+    "clientPriceFils": 5250
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-JHP0035",
+    "clientPriceFils": 6550
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-CANN0037",
+    "clientPriceFils": 8185
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-PLT0040",
+    "clientPriceFils": 4400
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-BAKE0028",
+    "clientPriceFils": 7400
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-OIL0032",
+    "clientPriceFils": 14935
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-JHP0021",
+    "clientPriceFils": 2950
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-BAKE0012",
+    "clientPriceFils": 5290
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-OIL0020",
+    "clientPriceFils": 13000
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-PNS0024",
+    "clientPriceFils": 8685
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-BAKE0047",
+    "clientPriceFils": 7780
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-JHP0029",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-OIL0022",
+    "clientPriceFils": 6600
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-JHP0027",
+    "clientPriceFils": 7000
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-JHP0043",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-SEA0025",
+    "clientPriceFils": 18310
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-BAKE0048",
+    "clientPriceFils": 5000
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-BAKE0036",
+    "clientPriceFils": 8850
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-CANN0023",
+    "clientPriceFils": 1250
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-OIL0007",
+    "clientPriceFils": 12550
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-VEG0043",
+    "clientPriceFils": 750
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-CANN0040",
+    "clientPriceFils": 5050
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-JHP0030",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-BAKE0029",
+    "clientPriceFils": 2500
+  },
+  {
+    "clientId": "C-0035",
+    "productId": "P-PNS0031",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-PNS0014",
+    "clientPriceFils": 3800
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-VEG0017",
+    "clientPriceFils": 6270
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-PLT0048",
+    "clientPriceFils": 17650
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-VEG0015",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-SEA0044",
+    "clientPriceFils": 3250
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-PNS0030",
+    "clientPriceFils": 5350
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-PLT0035",
+    "clientPriceFils": 3800
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-EVE0017",
+    "clientPriceFils": 14385
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-CANN0044",
+    "clientPriceFils": 3650
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-JHP0005",
+    "clientPriceFils": 4250
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-BAKE0046",
+    "clientPriceFils": 6250
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-JHP0012",
+    "clientPriceFils": 6140
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-PLT0020",
+    "clientPriceFils": 18550
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-PNS0016",
+    "clientPriceFils": 3800
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-JHP0028",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-PNS0021",
+    "clientPriceFils": 13100
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-EVE0032",
+    "clientPriceFils": 8110
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-OIL0045",
+    "clientPriceFils": 3300
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-PNS0035",
+    "clientPriceFils": 9405
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-MEAT0005",
+    "clientPriceFils": 13300
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-BAKE0001",
+    "clientPriceFils": 3550
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-CANN0025",
+    "clientPriceFils": 4550
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-MEX0008",
+    "clientPriceFils": 3400
+  },
+  {
+    "clientId": "C-0036",
+    "productId": "P-VEG0019",
+    "clientPriceFils": 7000
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-PNS0041",
+    "clientPriceFils": 6435
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-RICE0010",
+    "clientPriceFils": 7100
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-BAKE0002",
+    "clientPriceFils": 9050
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-CANN0020",
+    "clientPriceFils": 4380
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-PNS0040",
+    "clientPriceFils": 1500
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-CANN0016",
+    "clientPriceFils": 4750
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-MEX0005",
+    "clientPriceFils": 7180
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-PNS0025",
+    "clientPriceFils": 2150
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-EVE0009",
+    "clientPriceFils": 15550
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-JHP0017",
+    "clientPriceFils": 6000
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-BAKE0014",
+    "clientPriceFils": 8850
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-FRT0034",
+    "clientPriceFils": 3000
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-PNS0045",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-BAKE0045",
+    "clientPriceFils": 3950
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-VEG0029",
+    "clientPriceFils": 5400
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-OIL0001",
+    "clientPriceFils": 11000
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-JHP0042",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-FRT0042",
+    "clientPriceFils": 1870
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-PLT0036",
+    "clientPriceFils": 16850
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-CANN0037",
+    "clientPriceFils": 8800
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-PLT0040",
+    "clientPriceFils": 4750
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-VEG0006",
+    "clientPriceFils": 2755
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-JHP0016",
+    "clientPriceFils": 3900
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-CANN0007",
+    "clientPriceFils": 3995
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-PLT0026",
+    "clientPriceFils": 13990
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-RICE0001",
+    "clientPriceFils": 10100
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-MEAT0029",
+    "clientPriceFils": 27030
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-FRT0010",
+    "clientPriceFils": 5045
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-PNS0024",
+    "clientPriceFils": 9650
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-CANN0013",
+    "clientPriceFils": 7950
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-VEG0036",
+    "clientPriceFils": 1750
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-VEG0013",
+    "clientPriceFils": 6400
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-MEX0017",
+    "clientPriceFils": 5300
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-EVE0039",
+    "clientPriceFils": 10300
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-MEX0004",
+    "clientPriceFils": 6000
+  },
+  {
+    "clientId": "C-0037",
+    "productId": "P-EVE0030",
+    "clientPriceFils": 11850
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-SEA0026",
+    "clientPriceFils": 18000
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-BAKE0011",
+    "clientPriceFils": 8300
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-MEX0009",
+    "clientPriceFils": 3860
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-MEX0008",
+    "clientPriceFils": 3400
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-PNS0016",
+    "clientPriceFils": 3420
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-JHP0040",
+    "clientPriceFils": 1400
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-PNS0005",
+    "clientPriceFils": 3000
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-CANN0031",
+    "clientPriceFils": 5345
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-CANN0035",
+    "clientPriceFils": 1590
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-PNS0022",
+    "clientPriceFils": 12450
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-EVE0018",
+    "clientPriceFils": 12220
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-RICE0004",
+    "clientPriceFils": 4100
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-FRT0018",
+    "clientPriceFils": 3750
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-MEAT0025",
+    "clientPriceFils": 20475
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-PNS0045",
+    "clientPriceFils": 3890
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-EVE0011",
+    "clientPriceFils": 11200
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-SEA0008",
+    "clientPriceFils": 26515
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-VEG0003",
+    "clientPriceFils": 2010
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-EVE0025",
+    "clientPriceFils": 17095
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-FRT0021",
+    "clientPriceFils": 5095
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-BAKE0021",
+    "clientPriceFils": 2500
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-MEAT0030",
+    "clientPriceFils": 17500
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-VEG0043",
+    "clientPriceFils": 700
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-PLT0015",
+    "clientPriceFils": 16250
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-EVE0012",
+    "clientPriceFils": 15400
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-PLT0001",
+    "clientPriceFils": 18750
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-SEA0022",
+    "clientPriceFils": 17700
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-CANN0018",
+    "clientPriceFils": 7575
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-PLT0005",
+    "clientPriceFils": 10710
+  },
+  {
+    "clientId": "C-0038",
+    "productId": "P-JHP0021",
+    "clientPriceFils": 2950
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-OIL0047",
+    "clientPriceFils": 8600
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-CANN0017",
+    "clientPriceFils": 8200
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-BAKE0072",
+    "clientPriceFils": 6615
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-SEA0042",
+    "clientPriceFils": 10270
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-MEAT0044",
+    "clientPriceFils": 13395
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-EVE0045",
+    "clientPriceFils": 10950
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-JHP0014",
+    "clientPriceFils": 1550
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-JHP0008",
+    "clientPriceFils": 3750
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-JHP0034",
+    "clientPriceFils": 1800
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-FRT0031",
+    "clientPriceFils": 5405
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-PNS0030",
+    "clientPriceFils": 5350
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-MEAT0021",
+    "clientPriceFils": 16600
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-VEG0048",
+    "clientPriceFils": 2400
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-CANN0008",
+    "clientPriceFils": 6950
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-VEG0024",
+    "clientPriceFils": 3800
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-MEAT0009",
+    "clientPriceFils": 29305
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-SEA0007",
+    "clientPriceFils": 28950
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-SEA0024",
+    "clientPriceFils": 19050
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-PLT0023",
+    "clientPriceFils": 11750
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-VEG0015",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-PNS0037",
+    "clientPriceFils": 11450
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-EVE0016",
+    "clientPriceFils": 15200
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-BAKE0003",
+    "clientPriceFils": 8700
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-MEAT0005",
+    "clientPriceFils": 13300
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-BAKE0010",
+    "clientPriceFils": 5000
+  },
+  {
+    "clientId": "C-0039",
+    "productId": "P-CANN0018",
+    "clientPriceFils": 7650
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-EVE0039",
+    "clientPriceFils": 10300
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-SEA0039",
+    "clientPriceFils": 15000
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-MEAT0040",
+    "clientPriceFils": 16800
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-JHP0029",
+    "clientPriceFils": 5715
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-PNS0047",
+    "clientPriceFils": 13165
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-SEA0024",
+    "clientPriceFils": 19050
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-EVE0027",
+    "clientPriceFils": 15150
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-PNS0030",
+    "clientPriceFils": 5350
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-PNS0017",
+    "clientPriceFils": 13250
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-CANN0005",
+    "clientPriceFils": 5600
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-OIL0006",
+    "clientPriceFils": 18350
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-FRT0018",
+    "clientPriceFils": 3340
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-FRT0002",
+    "clientPriceFils": 1150
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-OIL0019",
+    "clientPriceFils": 4755
+  },
+  {
+    "clientId": "C-0040",
+    "productId": "P-VEG0001",
+    "clientPriceFils": 2890
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-BAKE0006",
+    "clientPriceFils": 8950
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-CANN0015",
+    "clientPriceFils": 5550
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-SEA0040",
+    "clientPriceFils": 25855
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-OIL0022",
+    "clientPriceFils": 6600
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-BAKE0043",
+    "clientPriceFils": 6300
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-FRT0039",
+    "clientPriceFils": 2700
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-JHP0017",
+    "clientPriceFils": 6250
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-CANN0008",
+    "clientPriceFils": 6950
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-SEA0004",
+    "clientPriceFils": 8650
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-PLT0022",
+    "clientPriceFils": 10120
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-FRT0025",
+    "clientPriceFils": 6050
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-PLT0020",
+    "clientPriceFils": 16695
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-PNS0042",
+    "clientPriceFils": 4160
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-PNS0033",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-SEA0014",
+    "clientPriceFils": 25680
+  },
+  {
+    "clientId": "C-0041",
+    "productId": "P-PNS0048",
+    "clientPriceFils": 6550
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-PNS0042",
+    "clientPriceFils": 4000
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-JHP0017",
+    "clientPriceFils": 6250
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-SEA0015",
+    "clientPriceFils": 24700
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-OIL0043",
+    "clientPriceFils": 7000
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-RICE0002",
+    "clientPriceFils": 3960
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-PNS0019",
+    "clientPriceFils": 12600
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-JHP0045",
+    "clientPriceFils": 5320
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-FRT0004",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-PNS0017",
+    "clientPriceFils": 14180
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-FRT0027",
+    "clientPriceFils": 9080
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-OIL0005",
+    "clientPriceFils": 13700
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-JHP0019",
+    "clientPriceFils": 3940
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-OIL0033",
+    "clientPriceFils": 6010
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-VEG0018",
+    "clientPriceFils": 5850
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-PNS0032",
+    "clientPriceFils": 11730
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-SEA0019",
+    "clientPriceFils": 14050
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-CANN0039",
+    "clientPriceFils": 5100
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-JHP0023",
+    "clientPriceFils": 2640
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-MEAT0037",
+    "clientPriceFils": 12425
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-JHP0031",
+    "clientPriceFils": 5550
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-EVE0037",
+    "clientPriceFils": 9800
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-RICE0006",
+    "clientPriceFils": 9750
+  },
+  {
+    "clientId": "C-0042",
+    "productId": "P-SEA0020",
+    "clientPriceFils": 16900
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-FRT0046",
+    "clientPriceFils": 2090
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-MEAT0024",
+    "clientPriceFils": 15620
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-PLT0007",
+    "clientPriceFils": 10600
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-PLT0030",
+    "clientPriceFils": 10995
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-OIL0026",
+    "clientPriceFils": 14050
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-EVE0024",
+    "clientPriceFils": 4250
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-MEAT0003",
+    "clientPriceFils": 12040
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-OIL0024",
+    "clientPriceFils": 10830
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-PNS0002",
+    "clientPriceFils": 2960
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-CANN0010",
+    "clientPriceFils": 2000
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-JHP0029",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-BAKE0015",
+    "clientPriceFils": 2505
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-PLT0027",
+    "clientPriceFils": 9250
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-PNS0014",
+    "clientPriceFils": 3800
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-BAKE0011",
+    "clientPriceFils": 8300
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-MEX0009",
+    "clientPriceFils": 4150
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-PLT0037",
+    "clientPriceFils": 9200
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-MEAT0013",
+    "clientPriceFils": 18000
+  },
+  {
+    "clientId": "C-0043",
+    "productId": "P-SEA0035",
+    "clientPriceFils": 10350
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-JHP0032",
+    "clientPriceFils": 1250
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-PNS0041",
+    "clientPriceFils": 5325
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-PNS0020",
+    "clientPriceFils": 5200
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-MEAT0037",
+    "clientPriceFils": 12300
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-VEG0010",
+    "clientPriceFils": 5150
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-CANN0032",
+    "clientPriceFils": 8000
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-VEG0023",
+    "clientPriceFils": 2450
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-JHP0005",
+    "clientPriceFils": 4380
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-MEAT0012",
+    "clientPriceFils": 30250
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-MEAT0042",
+    "clientPriceFils": 11900
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-SEA0009",
+    "clientPriceFils": 18000
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-JHP0026",
+    "clientPriceFils": 4940
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-EVE0005",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-EVE0034",
+    "clientPriceFils": 7300
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-VEG0038",
+    "clientPriceFils": 4450
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-SEA0008",
+    "clientPriceFils": 24415
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-FRT0048",
+    "clientPriceFils": 3020
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-FRT0009",
+    "clientPriceFils": 6300
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-VEG0030",
+    "clientPriceFils": 6200
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-BAKE0037",
+    "clientPriceFils": 7750
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-JHP0023",
+    "clientPriceFils": 2400
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-PNS0014",
+    "clientPriceFils": 3800
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-CANN0040",
+    "clientPriceFils": 5000
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-RICE0010",
+    "clientPriceFils": 7880
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-JHP0045",
+    "clientPriceFils": 4610
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-OIL0045",
+    "clientPriceFils": 3300
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-EVE0004",
+    "clientPriceFils": 5250
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-PLT0017",
+    "clientPriceFils": 11100
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-RICE0007",
+    "clientPriceFils": 9600
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-PNS0045",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-PNS0008",
+    "clientPriceFils": 9090
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-EVE0012",
+    "clientPriceFils": 15400
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-MEAT0030",
+    "clientPriceFils": 17500
+  },
+  {
+    "clientId": "C-0044",
+    "productId": "P-FRT0004",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-OIL0014",
+    "clientPriceFils": 4995
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-PNS0009",
+    "clientPriceFils": 9500
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-VEG0045",
+    "clientPriceFils": 5500
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-MEAT0027",
+    "clientPriceFils": 21600
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-SEA0006",
+    "clientPriceFils": 25600
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-MEAT0037",
+    "clientPriceFils": 13530
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-JHP0046",
+    "clientPriceFils": 1650
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-MEAT0013",
+    "clientPriceFils": 18000
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-PNS0030",
+    "clientPriceFils": 4815
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-MEX0013",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-VEG0001",
+    "clientPriceFils": 2545
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-BAKE0015",
+    "clientPriceFils": 2750
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-BAKE0010",
+    "clientPriceFils": 5000
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-JHP0008",
+    "clientPriceFils": 3750
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-VEG0027",
+    "clientPriceFils": 3300
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-RICE0008",
+    "clientPriceFils": 7105
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-FRT0033",
+    "clientPriceFils": 945
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-EVE0041",
+    "clientPriceFils": 12300
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-PLT0040",
+    "clientPriceFils": 4400
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-JHP0022",
+    "clientPriceFils": 3350
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-MEAT0042",
+    "clientPriceFils": 11900
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-MEAT0008",
+    "clientPriceFils": 18100
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-BAKE0035",
+    "clientPriceFils": 6050
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-CANN0001",
+    "clientPriceFils": 2850
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-OIL0010",
+    "clientPriceFils": 10000
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-MEX0002",
+    "clientPriceFils": 5545
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-CANN0041",
+    "clientPriceFils": 5790
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-SEA0023",
+    "clientPriceFils": 18900
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-FRT0025",
+    "clientPriceFils": 6650
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-PNS0039",
+    "clientPriceFils": 8880
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-VEG0022",
+    "clientPriceFils": 2700
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-JHP0005",
+    "clientPriceFils": 4250
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-FRT0032",
+    "clientPriceFils": 3035
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-EVE0039",
+    "clientPriceFils": 10300
+  },
+  {
+    "clientId": "C-0045",
+    "productId": "P-OIL0015",
+    "clientPriceFils": 4150
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-PNS0018",
+    "clientPriceFils": 6250
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-VEG0008",
+    "clientPriceFils": 3325
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-FRT0046",
+    "clientPriceFils": 1730
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-JHP0033",
+    "clientPriceFils": 7750
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-MEX0006",
+    "clientPriceFils": 2060
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-OIL0028",
+    "clientPriceFils": 12250
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-CANN0037",
+    "clientPriceFils": 8800
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-JHP0036",
+    "clientPriceFils": 3900
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-CANN0022",
+    "clientPriceFils": 7500
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-PLT0003",
+    "clientPriceFils": 16850
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-CANN0030",
+    "clientPriceFils": 1350
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-MEAT0030",
+    "clientPriceFils": 17500
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-BAKE0002",
+    "clientPriceFils": 7965
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-PNS0047",
+    "clientPriceFils": 13300
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-FRT0041",
+    "clientPriceFils": 2495
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-VEG0015",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-PNS0034",
+    "clientPriceFils": 11950
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-FRT0042",
+    "clientPriceFils": 1710
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-PNS0010",
+    "clientPriceFils": 6440
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-MEAT0027",
+    "clientPriceFils": 21600
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-OIL0033",
+    "clientPriceFils": 5950
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-CANN0023",
+    "clientPriceFils": 1250
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-SEA0004",
+    "clientPriceFils": 8650
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-VEG0030",
+    "clientPriceFils": 6075
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-FRT0040",
+    "clientPriceFils": 1450
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-JHP0027",
+    "clientPriceFils": 7840
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-FRT0002",
+    "clientPriceFils": 1150
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-VEG0020",
+    "clientPriceFils": 5095
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-MEAT0039",
+    "clientPriceFils": 21950
+  },
+  {
+    "clientId": "C-0046",
+    "productId": "P-OIL0017",
+    "clientPriceFils": 6810
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-PLT0029",
+    "clientPriceFils": 11450
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-MEAT0042",
+    "clientPriceFils": 11900
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-MEX0012",
+    "clientPriceFils": 8400
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-PLT0046",
+    "clientPriceFils": 9150
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-BAKE0020",
+    "clientPriceFils": 7300
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-PLT0041",
+    "clientPriceFils": 14350
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-SEA0014",
+    "clientPriceFils": 25145
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-SEA0037",
+    "clientPriceFils": 24795
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-BAKE0030",
+    "clientPriceFils": 6550
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-PNS0039",
+    "clientPriceFils": 9940
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-CANN0037",
+    "clientPriceFils": 8800
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-PNS0048",
+    "clientPriceFils": 6810
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-EVE0020",
+    "clientPriceFils": 7500
+  },
+  {
+    "clientId": "C-0047",
+    "productId": "P-MEAT0011",
+    "clientPriceFils": 23650
+  },
+  {
+    "clientId": "C-0048",
+    "productId": "P-JHP0002",
+    "clientPriceFils": 4090
+  },
+  {
+    "clientId": "C-0048",
+    "productId": "P-FRT0016",
+    "clientPriceFils": 8050
+  },
+  {
+    "clientId": "C-0048",
+    "productId": "P-MEAT0030",
+    "clientPriceFils": 18375
+  },
+  {
+    "clientId": "C-0048",
+    "productId": "P-PLT0005",
+    "clientPriceFils": 10500
+  },
+  {
+    "clientId": "C-0048",
+    "productId": "P-BAKE0029",
+    "clientPriceFils": 2500
+  },
+  {
+    "clientId": "C-0048",
+    "productId": "P-OIL0027",
+    "clientPriceFils": 9650
+  },
+  {
+    "clientId": "C-0048",
+    "productId": "P-MEAT0003",
+    "clientPriceFils": 11250
+  },
+  {
+    "clientId": "C-0048",
+    "productId": "P-BAKE0026",
+    "clientPriceFils": 9350
+  },
+  {
+    "clientId": "C-0048",
+    "productId": "P-JHP0025",
+    "clientPriceFils": 5800
+  },
+  {
+    "clientId": "C-0048",
+    "productId": "P-FRT0017",
+    "clientPriceFils": 7600
+  },
+  {
+    "clientId": "C-0048",
+    "productId": "P-BAKE0030",
+    "clientPriceFils": 6550
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-CANN0036",
+    "clientPriceFils": 3370
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-EVE0008",
+    "clientPriceFils": 13405
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-MEAT0019",
+    "clientPriceFils": 29100
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-BAKE0041",
+    "clientPriceFils": 7350
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-BAKE0026",
+    "clientPriceFils": 9535
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-VEG0028",
+    "clientPriceFils": 1300
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-PLT0039",
+    "clientPriceFils": 6100
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-FRT0012",
+    "clientPriceFils": 5350
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-VEG0006",
+    "clientPriceFils": 2600
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-OIL0003",
+    "clientPriceFils": 2600
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-BAKE0039",
+    "clientPriceFils": 6595
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-VEG0033",
+    "clientPriceFils": 6635
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-JHP0040",
+    "clientPriceFils": 1400
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-SEA0037",
+    "clientPriceFils": 26950
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-MEAT0027",
+    "clientPriceFils": 21600
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-MEX0009",
+    "clientPriceFils": 4150
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-PNS0042",
+    "clientPriceFils": 4000
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-OIL0042",
+    "clientPriceFils": 16850
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-OIL0002",
+    "clientPriceFils": 10610
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-PNS0047",
+    "clientPriceFils": 13435
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-RICE0004",
+    "clientPriceFils": 4100
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-OIL0025",
+    "clientPriceFils": 6050
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-PNS0014",
+    "clientPriceFils": 3800
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-CANN0041",
+    "clientPriceFils": 6495
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-CANN0047",
+    "clientPriceFils": 7250
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-PLT0047",
+    "clientPriceFils": 11130
+  },
+  {
+    "clientId": "C-0049",
+    "productId": "P-VEG0042",
+    "clientPriceFils": 5430
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-RICE0008",
+    "clientPriceFils": 6400
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-MEAT0030",
+    "clientPriceFils": 15925
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-OIL0033",
+    "clientPriceFils": 5770
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-JHP0026",
+    "clientPriceFils": 5200
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-PNS0028",
+    "clientPriceFils": 2650
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-VEG0041",
+    "clientPriceFils": 2950
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-BAKE0006",
+    "clientPriceFils": 8950
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-MEX0006",
+    "clientPriceFils": 2000
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-JHP0041",
+    "clientPriceFils": 7280
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-OIL0017",
+    "clientPriceFils": 7650
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-PNS0032",
+    "clientPriceFils": 12750
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-VEG0009",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-PNS0045",
+    "clientPriceFils": 3805
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-MEAT0042",
+    "clientPriceFils": 11900
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-PNS0002",
+    "clientPriceFils": 2985
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-BAKE0012",
+    "clientPriceFils": 5400
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-CANN0029",
+    "clientPriceFils": 5850
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-MEAT0013",
+    "clientPriceFils": 18000
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-MEAT0003",
+    "clientPriceFils": 11250
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-PLT0005",
+    "clientPriceFils": 9555
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-RICE0007",
+    "clientPriceFils": 9215
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-JHP0030",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-FRT0027",
+    "clientPriceFils": 8900
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-BAKE0021",
+    "clientPriceFils": 2500
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-SEA0034",
+    "clientPriceFils": 11950
+  },
+  {
+    "clientId": "C-0050",
+    "productId": "P-FRT0045",
+    "clientPriceFils": 1190
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-MEAT0045",
+    "clientPriceFils": 5780
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-PLT0030",
+    "clientPriceFils": 11950
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-VEG0028",
+    "clientPriceFils": 1300
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-JHP0015",
+    "clientPriceFils": 1350
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-JHP0013",
+    "clientPriceFils": 7300
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-JHP0045",
+    "clientPriceFils": 4750
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-MEAT0024",
+    "clientPriceFils": 13350
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-SEA0029",
+    "clientPriceFils": 22475
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-EVE0034",
+    "clientPriceFils": 7300
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-EVE0009",
+    "clientPriceFils": 14775
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-JHP0002",
+    "clientPriceFils": 4050
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-PNS0032",
+    "clientPriceFils": 13135
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-PLT0046",
+    "clientPriceFils": 9150
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-CANN0045",
+    "clientPriceFils": 1250
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-VEG0008",
+    "clientPriceFils": 3050
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-BAKE0041",
+    "clientPriceFils": 6690
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-PLT0013",
+    "clientPriceFils": 17695
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-OIL0028",
+    "clientPriceFils": 12250
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-SEA0028",
+    "clientPriceFils": 28885
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-VEG0012",
+    "clientPriceFils": 2850
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-OIL0047",
+    "clientPriceFils": 8770
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-OIL0002",
+    "clientPriceFils": 11320
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-MEAT0021",
+    "clientPriceFils": 16765
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-VEG0042",
+    "clientPriceFils": 4850
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-PLT0022",
+    "clientPriceFils": 10235
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-BAKE0023",
+    "clientPriceFils": 7000
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-SEA0018",
+    "clientPriceFils": 3325
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-MEX0003",
+    "clientPriceFils": 3000
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-JHP0042",
+    "clientPriceFils": 3150
+  },
+  {
+    "clientId": "C-0051",
+    "productId": "P-BAKE0016",
+    "clientPriceFils": 8900
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-PLT0021",
+    "clientPriceFils": 10100
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-EVE0014",
+    "clientPriceFils": 12425
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-MEX0001",
+    "clientPriceFils": 6020
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-VEG0040",
+    "clientPriceFils": 5390
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-PLT0014",
+    "clientPriceFils": 8750
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-MEX0006",
+    "clientPriceFils": 2000
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-CANN0041",
+    "clientPriceFils": 5850
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-MEX0016",
+    "clientPriceFils": 6700
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-EVE0036",
+    "clientPriceFils": 14740
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-VEG0043",
+    "clientPriceFils": 700
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-PNS0005",
+    "clientPriceFils": 3000
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-EVE0007",
+    "clientPriceFils": 14250
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-PNS0044",
+    "clientPriceFils": 4645
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-MEX0017",
+    "clientPriceFils": 5830
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-SEA0032",
+    "clientPriceFils": 17050
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-FRT0046",
+    "clientPriceFils": 2070
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-PNS0008",
+    "clientPriceFils": 11010
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-SEA0031",
+    "clientPriceFils": 22950
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-PLT0016",
+    "clientPriceFils": 8350
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-EVE0017",
+    "clientPriceFils": 13700
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-BAKE0042",
+    "clientPriceFils": 6100
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-FRT0004",
+    "clientPriceFils": 6350
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-MEAT0019",
+    "clientPriceFils": 28250
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-CANN0021",
+    "clientPriceFils": 3900
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-PLT0013",
+    "clientPriceFils": 16175
+  },
+  {
+    "clientId": "C-0052",
+    "productId": "P-EVE0044",
+    "clientPriceFils": 13620
+  }
+]

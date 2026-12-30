@@ -178,12 +178,13 @@ pnpm dev:mobile    # the customer app, through Expo
 pnpm check         # lint, typecheck, test and build, exactly as CI runs them
 ```
 
-> **Seeding does not work yet.** The seed fixtures and their generator were removed with
-> the original data, and replacing them with a domain-pack-driven generator is
-> phase 0. Until it lands, `pnpm bootstrap` stops at the seed step and the e2e suites that
-> read fixtures cannot run.
+> **The mobile app does not build yet.** The API and admin panel run on generated data: the
+> food pack's generator writes the seed, and the API's unit and end-to-end suites pass
+> against it. The mobile app's demo data and the product photography were removed with the
+> original data and are still to be regenerated, so mobile lint and typecheck fail and
+> `pnpm check` is red until they are.
 
-Sign-in uses an emailed one-time code; read codes in Mailpit at <http://localhost:8025>.
+Sign-in uses an emailed one-time code; read codes in Mailpit at <http://localhost:8026>.
 Create a staff account with
 `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm --filter api admin:bootstrap`.
 

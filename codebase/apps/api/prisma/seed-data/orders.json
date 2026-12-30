@@ -1,0 +1,459 @@
+[
+  {
+    "reference": "AC-841205",
+    "status": "placed",
+    "clientId": "C-CPK-001",
+    "addressId": "A-CPK-01",
+    "address": {
+      "id": "A-CPK-01",
+      "label": "Karama",
+      "line": "Copper Pot Kitchen, Karama, Receiving Dock",
+      "area": "Karama, Dubai",
+      "siteContact": "Store Manager, Receiving",
+      "phone": "+999 4 555 0201"
+    },
+    "lines": [
+      {
+        "productId": "P-SEA0006",
+        "name": "PANTRY FISH SEA BASS MIXED SPECIES RAW 1KG",
+        "brand": "Pantry",
+        "packing": "10 x 1kg",
+        "unit": "case",
+        "quantity": 8,
+        "unitPriceFils": 25600
+      },
+      {
+        "productId": "P-MEAT0035",
+        "name": "THISTLEWICK LAMB VARIETY MEATS AND BY-PRODUCTS BRAIN RAW 10KG",
+        "brand": "Thistlewick",
+        "packing": "1 x 10kg",
+        "unit": "case",
+        "quantity": 4,
+        "unitPriceFils": 15000
+      },
+      {
+        "productId": "P-OIL0026",
+        "name": "THISTLEWICK SALAD DRESSING RUSSIAN DRESSING 1L",
+        "brand": "Thistlewick",
+        "packing": "12 x 1L",
+        "unit": "tin",
+        "quantity": 4,
+        "unitPriceFils": 14190
+      },
+      {
+        "productId": "P-OIL0044",
+        "name": "QUILLFIELD SALAD DRESSING BLUE OR ROQUEFORT CHEESE DRESSING LIGHT 5L",
+        "brand": "Quillfield",
+        "packing": "1 x 5L",
+        "unit": "bottle",
+        "quantity": 2,
+        "unitPriceFils": 18150
+      },
+      {
+        "productId": "P-MEAT0017",
+        "name": "PANTRY LAMB VARIETY MEATS AND BY-PRODUCTS TONGUE RAW 10KG",
+        "brand": "Pantry",
+        "packing": "1 x 10kg",
+        "unit": "kg",
+        "quantity": 2,
+        "unitPriceFils": 25700
+      },
+      {
+        "productId": "P-MEX0013",
+        "name": "DUNMERE CHEESE FRESH QUESO FRESCO 500G",
+        "brand": "Dunmere",
+        "packing": "12 x 500g",
+        "unit": "case",
+        "quantity": 4,
+        "unitPriceFils": 2995
+      }
+    ],
+    "placedAt": "2026-06-16T09:12:00.000Z",
+    "history": [
+      {
+        "at": "2026-06-16T09:12:00.000Z",
+        "by": "Copper Pot Kitchen",
+        "action": "Placed"
+      }
+    ]
+  },
+  {
+    "reference": "AC-841301",
+    "status": "acknowledged",
+    "clientId": "C-CPK-001",
+    "addressId": "A-CPK-02",
+    "address": {
+      "id": "A-CPK-02",
+      "label": "Harbour Road",
+      "line": "Copper Pot Kitchen, Harbour Road, Receiving Dock",
+      "area": "Deira, Dubai",
+      "siteContact": "Store Manager, Receiving",
+      "phone": "+999 4 555 0202"
+    },
+    "lines": [
+      {
+        "productId": "P-CANN0046",
+        "name": "QUILLFIELD SOUP BEAN WITH HAM CHUNKY READY-TO-SERVE 400G",
+        "brand": "Quillfield",
+        "packing": "24 x 400g",
+        "unit": "tin",
+        "quantity": 3,
+        "unitPriceFils": 5050
+      },
+      {
+        "productId": "P-OIL0009",
+        "name": "PANTRY OIL APRICOT KERNEL 1L",
+        "brand": "Pantry",
+        "packing": "12 x 1L",
+        "unit": "pail",
+        "quantity": 7,
+        "unitPriceFils": 5700
+      },
+      {
+        "productId": "P-JHP0006",
+        "name": "DUNMERE SOUP CREAM OF VEGETABLE DRY POWDER 700G",
+        "brand": "Dunmere",
+        "packing": "12 x 700g",
+        "unit": "case",
+        "quantity": 3,
+        "unitPriceFils": 7150
+      },
+      {
+        "productId": "P-SEA0024",
+        "name": "EVERMILL FISH BURBOT RAW 5KG",
+        "brand": "Evermill",
+        "packing": "1 x 5kg",
+        "unit": "kg",
+        "quantity": 6,
+        "unitPriceFils": 19050
+      },
+      {
+        "productId": "P-CANN0019",
+        "name": "THISTLEWICK TURKEY MEAT ONLY WITH BROTH 400G",
+        "brand": "Thistlewick",
+        "packing": "24 x 400g",
+        "unit": "case",
+        "quantity": 7,
+        "unitPriceFils": 8500
+      }
+    ],
+    "placedAt": "2026-06-14T09:12:00.000Z",
+    "history": [
+      {
+        "at": "2026-06-14T09:12:00.000Z",
+        "by": "Copper Pot Kitchen",
+        "action": "Placed"
+      },
+      {
+        "at": "2026-06-14T10:42:00.000Z",
+        "by": "Acme Admin",
+        "action": "Acknowledged"
+      }
+    ],
+    "soNumber": "AC-G-LSO/55021"
+  },
+  {
+    "reference": "AC-840992",
+    "status": "acknowledged",
+    "clientId": "C-CPK-001",
+    "addressId": "A-CPK-03",
+    "address": {
+      "id": "A-CPK-03",
+      "label": "Old Souk",
+      "line": "Copper Pot Kitchen, Old Souk, Receiving Dock",
+      "area": "Al Nahda, Sharjah",
+      "siteContact": "Store Manager, Receiving",
+      "phone": "+999 4 555 0203"
+    },
+    "lines": [
+      {
+        "productId": "P-PLT0017",
+        "name": "PANTRY CHICKEN STEWING MEAT ONLY RAW 1KG",
+        "brand": "Pantry",
+        "packing": "10 x 1kg",
+        "unit": "case",
+        "quantity": 6,
+        "unitPriceFils": 11100
+      },
+      {
+        "productId": "P-FRT0018",
+        "name": "PANTRY ROWAL RAW 10KG",
+        "brand": "Pantry",
+        "packing": "1 x 10kg",
+        "unit": "case",
+        "quantity": 4,
+        "unitPriceFils": 3750
+      },
+      {
+        "productId": "P-OIL0029",
+        "name": "THISTLEWICK SALAD DRESSING HONEY MUSTARD DRESSING REDUCED CALORIE 20L",
+        "brand": "Thistlewick",
+        "packing": "1 x 20L",
+        "unit": "pail",
+        "quantity": 3,
+        "unitPriceFils": 12610
+      },
+      {
+        "productId": "P-FRT0024",
+        "name": "BRACKENBY POMEGRANATES RAW 10KG",
+        "brand": "Brackenby",
+        "packing": "1 x 10kg",
+        "unit": "case",
+        "quantity": 2,
+        "unitPriceFils": 5900
+      }
+    ],
+    "placedAt": "2026-06-11T09:12:00.000Z",
+    "history": [
+      {
+        "at": "2026-06-11T09:12:00.000Z",
+        "by": "Copper Pot Kitchen",
+        "action": "Placed"
+      },
+      {
+        "at": "2026-06-11T10:42:00.000Z",
+        "by": "Acme Admin",
+        "action": "Acknowledged"
+      }
+    ],
+    "soNumber": "AC-G-LSO/55890"
+  },
+  {
+    "reference": "AC-840701",
+    "status": "delivered",
+    "clientId": "C-CPK-001",
+    "addressId": "A-CPK-01",
+    "address": {
+      "id": "A-CPK-01",
+      "label": "Karama",
+      "line": "Copper Pot Kitchen, Karama, Receiving Dock",
+      "area": "Karama, Dubai",
+      "siteContact": "Store Manager, Receiving",
+      "phone": "+999 4 555 0201"
+    },
+    "lines": [
+      {
+        "productId": "P-PLT0036",
+        "name": "PANTRY TURKEY GIZZARD ALL CLASSES RAW 1KG",
+        "brand": "Pantry",
+        "packing": "10 x 1kg",
+        "unit": "case",
+        "quantity": 8,
+        "unitPriceFils": 16850
+      },
+      {
+        "productId": "P-CANN0014",
+        "name": "THISTLEWICK PEACHES HEAVY SYRUP PACK SOLIDS AND LIQUIDS 400G",
+        "brand": "Thistlewick",
+        "packing": "24 x 400g",
+        "unit": "case",
+        "quantity": 4,
+        "unitPriceFils": 7005
+      },
+      {
+        "productId": "P-SEA0048",
+        "name": "EVERMILL FISH SALMON CHINOOK RAW 1KG",
+        "brand": "Evermill",
+        "packing": "1 x 1kg",
+        "unit": "kg",
+        "quantity": 8,
+        "unitPriceFils": 25050
+      },
+      {
+        "productId": "P-CANN0010",
+        "name": "PANTRY OLIVES PICKLED OR BOTTLED GREEN 400G",
+        "brand": "Pantry",
+        "packing": "24 x 400g",
+        "unit": "tin",
+        "quantity": 7,
+        "unitPriceFils": 2000
+      },
+      {
+        "productId": "P-FRT0014",
+        "name": "PANTRY GOJI BERRIES DRIED 1KG",
+        "brand": "Pantry",
+        "packing": "1 x 1kg",
+        "unit": "case",
+        "quantity": 4,
+        "unitPriceFils": 7950
+      },
+      {
+        "productId": "P-SEA0035",
+        "name": "BRACKENBY FISH ROCKFISH PACIFIC MIXED SPECIES RAW 5KG",
+        "brand": "Brackenby",
+        "packing": "1 x 5kg",
+        "unit": "kg",
+        "quantity": 8,
+        "unitPriceFils": 9730
+      },
+      {
+        "productId": "P-OIL0026",
+        "name": "THISTLEWICK SALAD DRESSING RUSSIAN DRESSING 1L",
+        "brand": "Thistlewick",
+        "packing": "12 x 1L",
+        "unit": "tin",
+        "quantity": 2,
+        "unitPriceFils": 14190
+      }
+    ],
+    "placedAt": "2026-06-04T09:12:00.000Z",
+    "history": [
+      {
+        "at": "2026-06-04T09:12:00.000Z",
+        "by": "Copper Pot Kitchen",
+        "action": "Placed"
+      },
+      {
+        "at": "2026-06-04T10:42:00.000Z",
+        "by": "Acme Admin",
+        "action": "Acknowledged"
+      },
+      {
+        "at": "2026-06-05T15:05:00.000Z",
+        "by": "Acme Admin",
+        "action": "Delivered"
+      }
+    ],
+    "soNumber": "AC-G-ESO/55340"
+  },
+  {
+    "reference": "AC-841108",
+    "status": "placed",
+    "clientId": "C-SFB-001",
+    "addressId": "A-SFB-01",
+    "address": {
+      "id": "A-SFB-01",
+      "label": "Marina",
+      "line": "Saltwater Fish Bar, Marina Walk, Service Entrance",
+      "area": "Dubai Marina, Dubai",
+      "siteContact": "Head Chef",
+      "phone": "+999 4 555 0301"
+    },
+    "lines": [
+      {
+        "productId": "P-RICE0010",
+        "name": "DUNMERE BASMATI RICE 5KG",
+        "brand": "Dunmere",
+        "packing": "4 x 5kg",
+        "unit": "bag",
+        "quantity": 3,
+        "unitPriceFils": 7800
+      },
+      {
+        "productId": "P-SEA0041",
+        "name": "PANTRY FISH OCEAN PERCH ATLANTIC RAW 1KG",
+        "brand": "Pantry",
+        "packing": "1 x 1kg",
+        "unit": "case",
+        "quantity": 3,
+        "unitPriceFils": 16950
+      },
+      {
+        "productId": "P-VEG0007",
+        "name": "PANTRY MUSHROOMS SHIITAKE DRIED 2.5KG",
+        "brand": "Pantry",
+        "packing": "4 x 2.5kg",
+        "unit": "case",
+        "quantity": 8,
+        "unitPriceFils": 6750
+      },
+      {
+        "productId": "P-SEA0033",
+        "name": "QUILLFIELD FISH WHITEFISH MIXED SPECIES SMOKED 1KG",
+        "brand": "Quillfield",
+        "packing": "1 x 1kg",
+        "unit": "case",
+        "quantity": 8,
+        "unitPriceFils": 11100
+      },
+      {
+        "productId": "P-BAKE0012",
+        "name": "PANTRY TEMPURA FLOUR 1KG",
+        "brand": "Pantry",
+        "packing": "10 x 1kg",
+        "unit": "bag",
+        "quantity": 6,
+        "unitPriceFils": 5400
+      }
+    ],
+    "placedAt": "2026-06-15T09:12:00.000Z",
+    "history": [
+      {
+        "at": "2026-06-15T09:12:00.000Z",
+        "by": "Saltwater Fish Bar",
+        "action": "Placed"
+      }
+    ]
+  },
+  {
+    "reference": "AC-840845",
+    "status": "delivered",
+    "clientId": "C-SFB-001",
+    "addressId": "A-SFB-02",
+    "address": {
+      "id": "A-SFB-02",
+      "label": "Creek",
+      "line": "Saltwater Fish Bar, Creekside, Loading Bay",
+      "area": "Deira, Dubai",
+      "siteContact": "Kitchen Manager",
+      "phone": "+999 4 555 0302"
+    },
+    "lines": [
+      {
+        "productId": "P-RICE0010",
+        "name": "DUNMERE BASMATI RICE 5KG",
+        "brand": "Dunmere",
+        "packing": "4 x 5kg",
+        "unit": "bag",
+        "quantity": 2,
+        "unitPriceFils": 7800
+      },
+      {
+        "productId": "P-VEG0009",
+        "name": "BRACKENBY TARO SHOOTS RAW 10KG",
+        "brand": "Brackenby",
+        "packing": "1 x 10kg",
+        "unit": "case",
+        "quantity": 3,
+        "unitPriceFils": 3150
+      },
+      {
+        "productId": "P-OIL0039",
+        "name": "THISTLEWICK SALAD DRESSING ITALIAN DRESSING COMMERCIAL REGULAR 5L",
+        "brand": "Thistlewick",
+        "packing": "1 x 5L",
+        "unit": "bottle",
+        "quantity": 2,
+        "unitPriceFils": 4250
+      },
+      {
+        "productId": "P-SEA0002",
+        "name": "PANTRY MOLLUSKS SQUID MIXED SPECIES RAW 1KG",
+        "brand": "Pantry",
+        "packing": "1 x 1kg",
+        "unit": "kg",
+        "quantity": 6,
+        "unitPriceFils": 17385
+      }
+    ],
+    "placedAt": "2026-06-07T09:12:00.000Z",
+    "history": [
+      {
+        "at": "2026-06-07T09:12:00.000Z",
+        "by": "Saltwater Fish Bar",
+        "action": "Placed"
+      },
+      {
+        "at": "2026-06-07T10:42:00.000Z",
+        "by": "Acme Admin",
+        "action": "Acknowledged"
+      },
+      {
+        "at": "2026-06-08T15:05:00.000Z",
+        "by": "Acme Admin",
+        "action": "Delivered"
+      }
+    ],
+    "soNumber": "AC-G-ESO/55702"
+  }
+]

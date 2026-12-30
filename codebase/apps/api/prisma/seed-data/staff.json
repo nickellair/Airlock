@@ -1,0 +1,19 @@
+[
+  {
+    "id": "S-ADMIN-001",
+    "name": "Acme Admin",
+    "email": "admin@acmefoods.example",
+    "role": "Administrator",
+    "permissions": [
+      "manageProducts",
+      "manageClients",
+      "managePricing",
+      "viewOrders",
+      "updateOrderStatus",
+      "manageUsers"
+    ],
+    "status": "active",
+    "hasPassword": true,
+    "lastSignInAt": "2026-06-16T07:55:00.000Z"
+  }
+]

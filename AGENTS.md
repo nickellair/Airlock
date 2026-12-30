@@ -62,20 +62,25 @@ file wins.
 pnpm bootstrap          # first run: install, docker, migrate, seed, build
 pnpm dev                # admin :3000, API :3001 (mobile excluded, never in pnpm build either)
 pnpm dev:mobile         # Expo, separately
-pnpm services           # Postgres on :5433 (not 5432) and Mailpit on :8025
+pnpm services           # Postgres on :5434 (not 5432) and Mailpit on :8026
 pnpm check              # the full gate: lint, typecheck, test, build, node version
 pnpm --filter admin exec vitest run src/lib/format.test.ts    # one file
 pnpm --filter api exec vitest run -t "refuses a code"         # one test by name
 DATABASE_URL=... NODE_ENV=test pnpm --filter api test:e2e     # e2e: needs DB, NOT in pnpm test
 ```
 
-Current state (phase 0): the seed fixtures were removed with the original data, so
-`pnpm bootstrap` stops at the seed step and fixture-reading e2e suites cannot run.
-`pnpm fixtures` points at a script that no longer exists.
+Current state (phase 0): the seed is generated. `pnpm --filter api fixtures` runs
+`packs/food/generate.mjs` and writes `apps/api/prisma/seed-data/*.json` and the sample
+price sheet. Both are committed. The JSON is byte-for-byte deterministic and the workbook
+is rewritten only when a cell changes, so edit the pack and regenerate, never the output. The pack holds hand-written anchors the tests name (clients, product
+codes, order references) plus bulk built from `packs/food/source/usda-sr-legacy.csv`.
+The API unit and e2e suites pass on it. Still missing: the mobile demo data
+(`apps/mobile/src/lib/data/fixtures/`) and product photos, so mobile lint and typecheck
+fail, `pnpm check` is red, and the root `pnpm fixtures` stops at its media step.
 Staff sign-in accounts come from `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm --filter api admin:bootstrap`;
 passwords are never in fixtures. With no `SMTP_URL`, sign-in codes print in the API log.
 Do not uncomment the `SMTP_URL` line in `.env.example`: that is a real relay that sends
-for real. Use `smtp://localhost:1025` (Mailpit) instead.
+for real. Use `smtp://localhost:1026` (Mailpit) instead.
 
 ## Architecture rules
 

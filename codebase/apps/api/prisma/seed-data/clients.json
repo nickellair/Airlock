@@ -1,0 +1,1602 @@
+[
+  {
+    "id": "C-CPK-001",
+    "code": "TST-B-0001",
+    "name": "Copper Pot Kitchen",
+    "contactName": "Store Manager",
+    "email": "procurement@copperpot.example",
+    "phone": "+999 4 555 0200",
+    "paymentTerms": "30 days from invoice",
+    "creditLimitFils": 2500000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-CPK-01",
+        "label": "Karama",
+        "line": "Copper Pot Kitchen, Karama, Receiving Dock",
+        "area": "Karama, Dubai",
+        "siteContact": "Store Manager, Receiving",
+        "phone": "+999 4 555 0201"
+      },
+      {
+        "id": "A-CPK-02",
+        "label": "Harbour Road",
+        "line": "Copper Pot Kitchen, Harbour Road, Receiving Dock",
+        "area": "Deira, Dubai",
+        "siteContact": "Store Manager, Receiving",
+        "phone": "+999 4 555 0202"
+      },
+      {
+        "id": "A-CPK-03",
+        "label": "Old Souk",
+        "line": "Copper Pot Kitchen, Old Souk, Receiving Dock",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Store Manager, Receiving",
+        "phone": "+999 4 555 0203"
+      },
+      {
+        "id": "A-CPK-04",
+        "label": "Garden Quarter",
+        "line": "Copper Pot Kitchen, Garden Quarter, Receiving Dock",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Store Manager, Receiving",
+        "phone": "+999 4 555 0204"
+      },
+      {
+        "id": "A-CPK-05",
+        "label": "North Gate",
+        "line": "Copper Pot Kitchen, North Gate, Receiving Dock",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Store Manager, Receiving",
+        "phone": "+999 4 555 0205"
+      },
+      {
+        "id": "A-CPK-06",
+        "label": "Lakeside",
+        "line": "Copper Pot Kitchen, Lakeside, Receiving Dock",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Store Manager, Receiving",
+        "phone": "+999 4 555 0206"
+      },
+      {
+        "id": "A-CPK-07",
+        "label": "Station Square",
+        "line": "Copper Pot Kitchen, Station Square, Receiving Dock",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Store Manager, Receiving",
+        "phone": "+999 4 555 0207"
+      }
+    ]
+  },
+  {
+    "id": "C-SFB-001",
+    "code": "TST-B-0002",
+    "name": "Saltwater Fish Bar",
+    "contactName": "Head Chef",
+    "email": "kitchen@saltwaterfishbar.example",
+    "phone": "+999 4 555 0300",
+    "paymentTerms": "30 days from invoice",
+    "creditLimitFils": 1000000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-SFB-01",
+        "label": "Marina",
+        "line": "Saltwater Fish Bar, Marina Walk, Service Entrance",
+        "area": "Dubai Marina, Dubai",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0301"
+      },
+      {
+        "id": "A-SFB-02",
+        "label": "Creek",
+        "line": "Saltwater Fish Bar, Creekside, Loading Bay",
+        "area": "Deira, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0302"
+      }
+    ]
+  },
+  {
+    "id": "C-0003",
+    "code": "TST-M-0003",
+    "name": "Mulberry Deli",
+    "contactName": "Purchasing Officer",
+    "email": "orders@mulberrydeli.example",
+    "phone": "+999 4 555 0400",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "inactive",
+    "addresses": [
+      {
+        "id": "A-0003-1",
+        "label": "Main",
+        "line": "Mulberry Deli, Main Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0500"
+      }
+    ]
+  },
+  {
+    "id": "C-0004",
+    "code": "TST-W-0004",
+    "name": "Willow Deli",
+    "contactName": "Purchasing Officer",
+    "email": "orders@willowdeli.example",
+    "phone": "+999 4 555 0407",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0004-1",
+        "label": "Main",
+        "line": "Willow Deli, Main Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0511"
+      },
+      {
+        "id": "A-0004-2",
+        "label": "Site 2",
+        "line": "Willow Deli, Site 2 Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0512"
+      }
+    ]
+  },
+  {
+    "id": "C-0005",
+    "code": "TST-O-0005",
+    "name": "Olive Larder",
+    "contactName": "Head Chef",
+    "email": "orders@olivelarder.example",
+    "phone": "+999 4 555 0414",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0005-1",
+        "label": "Main",
+        "line": "Olive Larder, Main Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0522"
+      },
+      {
+        "id": "A-0005-2",
+        "label": "Site 2",
+        "line": "Olive Larder, Site 2 Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0523"
+      }
+    ]
+  },
+  {
+    "id": "C-0006",
+    "code": "TST-M-0006",
+    "name": "Marble Tavern",
+    "contactName": "Purchasing Officer",
+    "email": "orders@marbletavern.example",
+    "phone": "+999 4 555 0421",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0006-1",
+        "label": "Main",
+        "line": "Marble Tavern, Main Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0533"
+      }
+    ]
+  },
+  {
+    "id": "C-0007",
+    "code": "TST-C-0007",
+    "name": "Clove Catering",
+    "contactName": "Head Chef",
+    "email": "orders@clovecatering.example",
+    "phone": "+999 4 555 0428",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": 850000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0007-1",
+        "label": "Main",
+        "line": "Clove Catering, Main Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0544"
+      }
+    ]
+  },
+  {
+    "id": "C-0008",
+    "code": "TST-S-0008",
+    "name": "Saffron Grill",
+    "contactName": "Receiving Clerk",
+    "email": "orders@saffrongrill.example",
+    "phone": "+999 4 555 0435",
+    "paymentTerms": "30 days from invoice",
+    "creditLimitFils": 800000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0008-1",
+        "label": "Main",
+        "line": "Saffron Grill, Main Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0555"
+      },
+      {
+        "id": "A-0008-2",
+        "label": "Site 2",
+        "line": "Saffron Grill, Site 2 Kitchen, Goods In",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0556"
+      }
+    ]
+  },
+  {
+    "id": "C-0009",
+    "code": "TST-I-0009",
+    "name": "Indigo Brasserie",
+    "contactName": "Receiving Clerk",
+    "email": "orders@indigobrasserie.example",
+    "phone": "+999 4 555 0442",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0009-1",
+        "label": "Main",
+        "line": "Indigo Brasserie, Main Kitchen, Goods In",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0566"
+      },
+      {
+        "id": "A-0009-2",
+        "label": "Site 2",
+        "line": "Indigo Brasserie, Site 2 Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0567"
+      }
+    ]
+  },
+  {
+    "id": "C-0010",
+    "code": "TST-E-0010",
+    "name": "Ember Grill",
+    "contactName": "Store Manager",
+    "email": "orders@embergrill.example",
+    "phone": "+999 4 555 0449",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0010-1",
+        "label": "Main",
+        "line": "Ember Grill, Main Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0577"
+      },
+      {
+        "id": "A-0010-2",
+        "label": "Site 2",
+        "line": "Ember Grill, Site 2 Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0578"
+      }
+    ]
+  },
+  {
+    "id": "C-0011",
+    "code": "TST-C-0011",
+    "name": "Cedar Canteen",
+    "contactName": "Store Manager",
+    "email": "orders@cedarcanteen.example",
+    "phone": "+999 4 555 0456",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0011-1",
+        "label": "Main",
+        "line": "Cedar Canteen, Main Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0588"
+      }
+    ]
+  },
+  {
+    "id": "C-0012",
+    "code": "TST-P-0012",
+    "name": "Pepper Grill",
+    "contactName": "Purchasing Officer",
+    "email": "orders@peppergrill.example",
+    "phone": "+999 4 555 0463",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0012-1",
+        "label": "Main",
+        "line": "Pepper Grill, Main Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0599"
+      },
+      {
+        "id": "A-0012-2",
+        "label": "Site 2",
+        "line": "Pepper Grill, Site 2 Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0600"
+      },
+      {
+        "id": "A-0012-3",
+        "label": "Site 3",
+        "line": "Pepper Grill, Site 3 Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0601"
+      }
+    ]
+  },
+  {
+    "id": "C-0013",
+    "code": "TST-S-0013",
+    "name": "Sorrel Larder",
+    "contactName": "Head Chef",
+    "email": "orders@sorrellarder.example",
+    "phone": "+999 4 555 0470",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": 1600000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0013-1",
+        "label": "Main",
+        "line": "Sorrel Larder, Main Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0610"
+      },
+      {
+        "id": "A-0013-2",
+        "label": "Site 2",
+        "line": "Sorrel Larder, Site 2 Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0611"
+      }
+    ]
+  },
+  {
+    "id": "C-0014",
+    "code": "TST-M-0014",
+    "name": "Marble Canteen",
+    "contactName": "Store Manager",
+    "email": "orders@marblecanteen.example",
+    "phone": "+999 4 555 0477",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": 1050000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0014-1",
+        "label": "Main",
+        "line": "Marble Canteen, Main Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0621"
+      },
+      {
+        "id": "A-0014-2",
+        "label": "Site 2",
+        "line": "Marble Canteen, Site 2 Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0622"
+      },
+      {
+        "id": "A-0014-3",
+        "label": "Site 3",
+        "line": "Marble Canteen, Site 3 Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0623"
+      }
+    ]
+  },
+  {
+    "id": "C-0015",
+    "code": "TST-C-0015",
+    "name": "Clove Dining Room",
+    "contactName": "Receiving Clerk",
+    "email": "orders@clovediningroom.example",
+    "phone": "+999 4 555 0484",
+    "paymentTerms": "30 days from invoice",
+    "creditLimitFils": 550000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0015-1",
+        "label": "Main",
+        "line": "Clove Dining Room, Main Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0632"
+      },
+      {
+        "id": "A-0015-2",
+        "label": "Site 2",
+        "line": "Clove Dining Room, Site 2 Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0633"
+      },
+      {
+        "id": "A-0015-3",
+        "label": "Site 3",
+        "line": "Clove Dining Room, Site 3 Kitchen, Goods In",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0634"
+      }
+    ]
+  },
+  {
+    "id": "C-0016",
+    "code": "TST-T-0016",
+    "name": "Thyme Dining Room",
+    "contactName": "Purchasing Officer",
+    "email": "orders@thymediningroom.example",
+    "phone": "+999 4 555 0491",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0016-1",
+        "label": "Main",
+        "line": "Thyme Dining Room, Main Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0643"
+      }
+    ]
+  },
+  {
+    "id": "C-0017",
+    "code": "TST-I-0017",
+    "name": "Indigo Canteen",
+    "contactName": "Store Manager",
+    "email": "orders@indigocanteen.example",
+    "phone": "+999 4 555 0498",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0017-1",
+        "label": "Main",
+        "line": "Indigo Canteen, Main Kitchen, Goods In",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0654"
+      },
+      {
+        "id": "A-0017-2",
+        "label": "Site 2",
+        "line": "Indigo Canteen, Site 2 Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0655"
+      }
+    ]
+  },
+  {
+    "id": "C-0018",
+    "code": "TST-P-0018",
+    "name": "Pepper Tavern",
+    "contactName": "Receiving Clerk",
+    "email": "orders@peppertavern.example",
+    "phone": "+999 4 555 0505",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0018-1",
+        "label": "Main",
+        "line": "Pepper Tavern, Main Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0665"
+      },
+      {
+        "id": "A-0018-2",
+        "label": "Site 2",
+        "line": "Pepper Tavern, Site 2 Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0666"
+      }
+    ]
+  },
+  {
+    "id": "C-0019",
+    "code": "TST-W-0019",
+    "name": "Willow Bakehouse",
+    "contactName": "Store Manager",
+    "email": "orders@willowbakehouse.example",
+    "phone": "+999 4 555 0512",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "inactive",
+    "addresses": [
+      {
+        "id": "A-0019-1",
+        "label": "Main",
+        "line": "Willow Bakehouse, Main Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0676"
+      },
+      {
+        "id": "A-0019-2",
+        "label": "Site 2",
+        "line": "Willow Bakehouse, Site 2 Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0677"
+      }
+    ]
+  },
+  {
+    "id": "C-0020",
+    "code": "TST-M-0020",
+    "name": "Mulberry Bistro",
+    "contactName": "Receiving Clerk",
+    "email": "orders@mulberrybistro.example",
+    "phone": "+999 4 555 0519",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0020-1",
+        "label": "Main",
+        "line": "Mulberry Bistro, Main Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0687"
+      },
+      {
+        "id": "A-0020-2",
+        "label": "Site 2",
+        "line": "Mulberry Bistro, Site 2 Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0688"
+      },
+      {
+        "id": "A-0020-3",
+        "label": "Site 3",
+        "line": "Mulberry Bistro, Site 3 Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0689"
+      }
+    ]
+  },
+  {
+    "id": "C-0021",
+    "code": "TST-S-0021",
+    "name": "Sorrel Dining Room",
+    "contactName": "Store Manager",
+    "email": "orders@sorreldiningroom.example",
+    "phone": "+999 4 555 0526",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0021-1",
+        "label": "Main",
+        "line": "Sorrel Dining Room, Main Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0698"
+      }
+    ]
+  },
+  {
+    "id": "C-0022",
+    "code": "TST-J-0022",
+    "name": "Juniper Tavern",
+    "contactName": "Receiving Clerk",
+    "email": "orders@junipertavern.example",
+    "phone": "+999 4 555 0533",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "inactive",
+    "addresses": [
+      {
+        "id": "A-0022-1",
+        "label": "Main",
+        "line": "Juniper Tavern, Main Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0709"
+      },
+      {
+        "id": "A-0022-2",
+        "label": "Site 2",
+        "line": "Juniper Tavern, Site 2 Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0710"
+      },
+      {
+        "id": "A-0022-3",
+        "label": "Site 3",
+        "line": "Juniper Tavern, Site 3 Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0711"
+      }
+    ]
+  },
+  {
+    "id": "C-0023",
+    "code": "TST-H-0023",
+    "name": "Harvest Catering",
+    "contactName": "Store Manager",
+    "email": "orders@harvestcatering.example",
+    "phone": "+999 4 555 0540",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0023-1",
+        "label": "Main",
+        "line": "Harvest Catering, Main Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0720"
+      },
+      {
+        "id": "A-0023-2",
+        "label": "Site 2",
+        "line": "Harvest Catering, Site 2 Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0721"
+      },
+      {
+        "id": "A-0023-3",
+        "label": "Site 3",
+        "line": "Harvest Catering, Site 3 Kitchen, Goods In",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0722"
+      }
+    ]
+  },
+  {
+    "id": "C-0024",
+    "code": "TST-C-0024",
+    "name": "Clove Eatery",
+    "contactName": "Store Manager",
+    "email": "orders@cloveeatery.example",
+    "phone": "+999 4 555 0547",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0024-1",
+        "label": "Main",
+        "line": "Clove Eatery, Main Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0731"
+      },
+      {
+        "id": "A-0024-2",
+        "label": "Site 2",
+        "line": "Clove Eatery, Site 2 Kitchen, Goods In",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0732"
+      },
+      {
+        "id": "A-0024-3",
+        "label": "Site 3",
+        "line": "Clove Eatery, Site 3 Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0733"
+      }
+    ]
+  },
+  {
+    "id": "C-0025",
+    "code": "TST-M-0025",
+    "name": "Marble Dining Room",
+    "contactName": "Purchasing Officer",
+    "email": "orders@marblediningroom.example",
+    "phone": "+999 4 555 0554",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "inactive",
+    "addresses": [
+      {
+        "id": "A-0025-1",
+        "label": "Main",
+        "line": "Marble Dining Room, Main Kitchen, Goods In",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0742"
+      },
+      {
+        "id": "A-0025-2",
+        "label": "Site 2",
+        "line": "Marble Dining Room, Site 2 Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0743"
+      },
+      {
+        "id": "A-0025-3",
+        "label": "Site 3",
+        "line": "Marble Dining Room, Site 3 Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0744"
+      }
+    ]
+  },
+  {
+    "id": "C-0026",
+    "code": "TST-H-0026",
+    "name": "Harvest Grill",
+    "contactName": "Purchasing Officer",
+    "email": "orders@harvestgrill.example",
+    "phone": "+999 4 555 0561",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": 1750000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0026-1",
+        "label": "Main",
+        "line": "Harvest Grill, Main Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0753"
+      }
+    ]
+  },
+  {
+    "id": "C-0027",
+    "code": "TST-J-0027",
+    "name": "Juniper Bakehouse",
+    "contactName": "Receiving Clerk",
+    "email": "orders@juniperbakehouse.example",
+    "phone": "+999 4 555 0568",
+    "paymentTerms": "30 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0027-1",
+        "label": "Main",
+        "line": "Juniper Bakehouse, Main Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0764"
+      },
+      {
+        "id": "A-0027-2",
+        "label": "Site 2",
+        "line": "Juniper Bakehouse, Site 2 Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0765"
+      }
+    ]
+  },
+  {
+    "id": "C-0028",
+    "code": "TST-L-0028",
+    "name": "Lantern Catering",
+    "contactName": "Receiving Clerk",
+    "email": "orders@lanterncatering.example",
+    "phone": "+999 4 555 0575",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0028-1",
+        "label": "Main",
+        "line": "Lantern Catering, Main Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0775"
+      },
+      {
+        "id": "A-0028-2",
+        "label": "Site 2",
+        "line": "Lantern Catering, Site 2 Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0776"
+      }
+    ]
+  },
+  {
+    "id": "C-0029",
+    "code": "TST-H-0029",
+    "name": "Harvest Table",
+    "contactName": "Head Chef",
+    "email": "orders@harvesttable.example",
+    "phone": "+999 4 555 0582",
+    "paymentTerms": "30 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0029-1",
+        "label": "Main",
+        "line": "Harvest Table, Main Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0786"
+      },
+      {
+        "id": "A-0029-2",
+        "label": "Site 2",
+        "line": "Harvest Table, Site 2 Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0787"
+      }
+    ]
+  },
+  {
+    "id": "C-0030",
+    "code": "TST-W-0030",
+    "name": "Willow Larder",
+    "contactName": "Kitchen Manager",
+    "email": "orders@willowlarder.example",
+    "phone": "+999 4 555 0589",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0030-1",
+        "label": "Main",
+        "line": "Willow Larder, Main Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0797"
+      },
+      {
+        "id": "A-0030-2",
+        "label": "Site 2",
+        "line": "Willow Larder, Site 2 Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0798"
+      }
+    ]
+  },
+  {
+    "id": "C-0031",
+    "code": "TST-L-0031",
+    "name": "Lantern Bakehouse",
+    "contactName": "Head Chef",
+    "email": "orders@lanternbakehouse.example",
+    "phone": "+999 4 555 0596",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0031-1",
+        "label": "Main",
+        "line": "Lantern Bakehouse, Main Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0808"
+      },
+      {
+        "id": "A-0031-2",
+        "label": "Site 2",
+        "line": "Lantern Bakehouse, Site 2 Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0809"
+      },
+      {
+        "id": "A-0031-3",
+        "label": "Site 3",
+        "line": "Lantern Bakehouse, Site 3 Kitchen, Goods In",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0810"
+      }
+    ]
+  },
+  {
+    "id": "C-0032",
+    "code": "TST-J-0032",
+    "name": "Juniper Canteen",
+    "contactName": "Head Chef",
+    "email": "orders@junipercanteen.example",
+    "phone": "+999 4 555 0603",
+    "paymentTerms": "30 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0032-1",
+        "label": "Main",
+        "line": "Juniper Canteen, Main Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0819"
+      }
+    ]
+  },
+  {
+    "id": "C-0033",
+    "code": "TST-S-0033",
+    "name": "Sorrel Table",
+    "contactName": "Kitchen Manager",
+    "email": "orders@sorreltable.example",
+    "phone": "+999 4 555 0610",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0033-1",
+        "label": "Main",
+        "line": "Sorrel Table, Main Kitchen, Goods In",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0830"
+      },
+      {
+        "id": "A-0033-2",
+        "label": "Site 2",
+        "line": "Sorrel Table, Site 2 Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0831"
+      }
+    ]
+  },
+  {
+    "id": "C-0034",
+    "code": "TST-A-0034",
+    "name": "Amber Eatery",
+    "contactName": "Store Manager",
+    "email": "orders@ambereatery.example",
+    "phone": "+999 4 555 0617",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0034-1",
+        "label": "Main",
+        "line": "Amber Eatery, Main Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0841"
+      },
+      {
+        "id": "A-0034-2",
+        "label": "Site 2",
+        "line": "Amber Eatery, Site 2 Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0842"
+      }
+    ]
+  },
+  {
+    "id": "C-0035",
+    "code": "TST-C-0035",
+    "name": "Cedar Larder",
+    "contactName": "Kitchen Manager",
+    "email": "orders@cedarlarder.example",
+    "phone": "+999 4 555 0624",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0035-1",
+        "label": "Main",
+        "line": "Cedar Larder, Main Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0852"
+      },
+      {
+        "id": "A-0035-2",
+        "label": "Site 2",
+        "line": "Cedar Larder, Site 2 Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0853"
+      },
+      {
+        "id": "A-0035-3",
+        "label": "Site 3",
+        "line": "Cedar Larder, Site 3 Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0854"
+      }
+    ]
+  },
+  {
+    "id": "C-0036",
+    "code": "TST-Q-0036",
+    "name": "Quince Hotel",
+    "contactName": "Receiving Clerk",
+    "email": "orders@quincehotel.example",
+    "phone": "+999 4 555 0631",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0036-1",
+        "label": "Main",
+        "line": "Quince Hotel, Main Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0863"
+      },
+      {
+        "id": "A-0036-2",
+        "label": "Site 2",
+        "line": "Quince Hotel, Site 2 Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0864"
+      }
+    ]
+  },
+  {
+    "id": "C-0037",
+    "code": "TST-E-0037",
+    "name": "Ember Canteen",
+    "contactName": "Kitchen Manager",
+    "email": "orders@embercanteen.example",
+    "phone": "+999 4 555 0638",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": 1000000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0037-1",
+        "label": "Main",
+        "line": "Ember Canteen, Main Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0874"
+      },
+      {
+        "id": "A-0037-2",
+        "label": "Site 2",
+        "line": "Ember Canteen, Site 2 Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0875"
+      },
+      {
+        "id": "A-0037-3",
+        "label": "Site 3",
+        "line": "Ember Canteen, Site 3 Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0876"
+      }
+    ]
+  },
+  {
+    "id": "C-0038",
+    "code": "TST-S-0038",
+    "name": "Sorrel Tavern",
+    "contactName": "Kitchen Manager",
+    "email": "orders@sorreltavern.example",
+    "phone": "+999 4 555 0645",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0038-1",
+        "label": "Main",
+        "line": "Sorrel Tavern, Main Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0885"
+      },
+      {
+        "id": "A-0038-2",
+        "label": "Site 2",
+        "line": "Sorrel Tavern, Site 2 Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0886"
+      }
+    ]
+  },
+  {
+    "id": "C-0039",
+    "code": "TST-S-0039",
+    "name": "Sorrel Grill",
+    "contactName": "Store Manager",
+    "email": "orders@sorrelgrill.example",
+    "phone": "+999 4 555 0652",
+    "paymentTerms": "30 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0039-1",
+        "label": "Main",
+        "line": "Sorrel Grill, Main Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0896"
+      },
+      {
+        "id": "A-0039-2",
+        "label": "Site 2",
+        "line": "Sorrel Grill, Site 2 Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0897"
+      }
+    ]
+  },
+  {
+    "id": "C-0040",
+    "code": "TST-A-0040",
+    "name": "Amber Larder",
+    "contactName": "Receiving Clerk",
+    "email": "orders@amberlarder.example",
+    "phone": "+999 4 555 0659",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": 1500000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0040-1",
+        "label": "Main",
+        "line": "Amber Larder, Main Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0907"
+      }
+    ]
+  },
+  {
+    "id": "C-0041",
+    "code": "TST-J-0041",
+    "name": "Juniper Deli",
+    "contactName": "Head Chef",
+    "email": "orders@juniperdeli.example",
+    "phone": "+999 4 555 0666",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "inactive",
+    "addresses": [
+      {
+        "id": "A-0041-1",
+        "label": "Main",
+        "line": "Juniper Deli, Main Kitchen, Goods In",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0918"
+      }
+    ]
+  },
+  {
+    "id": "C-0042",
+    "code": "TST-C-0042",
+    "name": "Clove Canteen",
+    "contactName": "Receiving Clerk",
+    "email": "orders@clovecanteen.example",
+    "phone": "+999 4 555 0673",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": 950000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0042-1",
+        "label": "Main",
+        "line": "Clove Canteen, Main Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0929"
+      },
+      {
+        "id": "A-0042-2",
+        "label": "Site 2",
+        "line": "Clove Canteen, Site 2 Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 0930"
+      }
+    ]
+  },
+  {
+    "id": "C-0043",
+    "code": "TST-Q-0043",
+    "name": "Quince Larder",
+    "contactName": "Store Manager",
+    "email": "orders@quincelarder.example",
+    "phone": "+999 4 555 0680",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0043-1",
+        "label": "Main",
+        "line": "Quince Larder, Main Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 0940"
+      },
+      {
+        "id": "A-0043-2",
+        "label": "Site 2",
+        "line": "Quince Larder, Site 2 Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0941"
+      }
+    ]
+  },
+  {
+    "id": "C-0044",
+    "code": "TST-L-0044",
+    "name": "Lantern Larder",
+    "contactName": "Purchasing Officer",
+    "email": "orders@lanternlarder.example",
+    "phone": "+999 4 555 0687",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0044-1",
+        "label": "Main",
+        "line": "Lantern Larder, Main Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0951"
+      },
+      {
+        "id": "A-0044-2",
+        "label": "Site 2",
+        "line": "Lantern Larder, Site 2 Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0952"
+      },
+      {
+        "id": "A-0044-3",
+        "label": "Site 3",
+        "line": "Lantern Larder, Site 3 Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0953"
+      }
+    ]
+  },
+  {
+    "id": "C-0045",
+    "code": "TST-E-0045",
+    "name": "Ember Catering",
+    "contactName": "Kitchen Manager",
+    "email": "orders@embercatering.example",
+    "phone": "+999 4 555 0694",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": 900000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0045-1",
+        "label": "Main",
+        "line": "Ember Catering, Main Kitchen, Goods In",
+        "area": "Jumeirah, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0962"
+      },
+      {
+        "id": "A-0045-2",
+        "label": "Site 2",
+        "line": "Ember Catering, Site 2 Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0963"
+      },
+      {
+        "id": "A-0045-3",
+        "label": "Site 3",
+        "line": "Ember Catering, Site 3 Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0964"
+      }
+    ]
+  },
+  {
+    "id": "C-0046",
+    "code": "TST-T-0046",
+    "name": "Thyme Hotel",
+    "contactName": "Store Manager",
+    "email": "orders@thymehotel.example",
+    "phone": "+999 4 555 0701",
+    "paymentTerms": "30 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0046-1",
+        "label": "Main",
+        "line": "Thyme Hotel, Main Kitchen, Goods In",
+        "area": "Business Bay, Dubai",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0973"
+      }
+    ]
+  },
+  {
+    "id": "C-0047",
+    "code": "TST-I-0047",
+    "name": "Indigo Table",
+    "contactName": "Purchasing Officer",
+    "email": "orders@indigotable.example",
+    "phone": "+999 4 555 0708",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": 1650000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0047-1",
+        "label": "Main",
+        "line": "Indigo Table, Main Kitchen, Goods In",
+        "area": "Al Nahda, Sharjah",
+        "siteContact": "Store Manager",
+        "phone": "+999 4 555 0984"
+      },
+      {
+        "id": "A-0047-2",
+        "label": "Site 2",
+        "line": "Indigo Table, Site 2 Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 0985"
+      }
+    ]
+  },
+  {
+    "id": "C-0048",
+    "code": "TST-B-0048",
+    "name": "Basil Eatery",
+    "contactName": "Kitchen Manager",
+    "email": "orders@basileatery.example",
+    "phone": "+999 4 555 0715",
+    "paymentTerms": "45 days from invoice",
+    "creditLimitFils": 1550000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0048-1",
+        "label": "Main",
+        "line": "Basil Eatery, Main Kitchen, Goods In",
+        "area": "Mussafah, Abu Dhabi",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 0995"
+      }
+    ]
+  },
+  {
+    "id": "C-0049",
+    "code": "TST-C-0049",
+    "name": "Cedar Catering",
+    "contactName": "Receiving Clerk",
+    "email": "orders@cedarcatering.example",
+    "phone": "+999 4 555 0722",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": 1150000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "inactive",
+    "addresses": [
+      {
+        "id": "A-0049-1",
+        "label": "Main",
+        "line": "Cedar Catering, Main Kitchen, Goods In",
+        "area": "Al Reem Island, Abu Dhabi",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 1006"
+      },
+      {
+        "id": "A-0049-2",
+        "label": "Site 2",
+        "line": "Cedar Catering, Site 2 Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 1007"
+      }
+    ]
+  },
+  {
+    "id": "C-0050",
+    "code": "TST-A-0050",
+    "name": "Amber Table",
+    "contactName": "Receiving Clerk",
+    "email": "orders@ambertable.example",
+    "phone": "+999 4 555 0729",
+    "paymentTerms": "15 days from invoice",
+    "creditLimitFils": 800000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0050-1",
+        "label": "Main",
+        "line": "Amber Table, Main Kitchen, Goods In",
+        "area": "Ajman Corniche, Ajman",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 1017"
+      },
+      {
+        "id": "A-0050-2",
+        "label": "Site 2",
+        "line": "Amber Table, Site 2 Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Receiving Clerk",
+        "phone": "+999 4 555 1018"
+      }
+    ]
+  },
+  {
+    "id": "C-0051",
+    "code": "TST-J-0051",
+    "name": "Juniper Eatery",
+    "contactName": "Kitchen Manager",
+    "email": "orders@junipereatery.example",
+    "phone": "+999 4 555 0736",
+    "paymentTerms": "30 days from invoice",
+    "creditLimitFils": null,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0051-1",
+        "label": "Main",
+        "line": "Juniper Eatery, Main Kitchen, Goods In",
+        "area": "Al Quoz, Dubai",
+        "siteContact": "Head Chef",
+        "phone": "+999 4 555 1028"
+      },
+      {
+        "id": "A-0051-2",
+        "label": "Site 2",
+        "line": "Juniper Eatery, Site 2 Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Purchasing Officer",
+        "phone": "+999 4 555 1029"
+      }
+    ]
+  },
+  {
+    "id": "C-0052",
+    "code": "TST-M-0052",
+    "name": "Marble Table",
+    "contactName": "Store Manager",
+    "email": "orders@marbletable.example",
+    "phone": "+999 4 555 0743",
+    "paymentTerms": "Cash on delivery",
+    "creditLimitFils": 1200000,
+    "accountManagerId": "S-ADMIN-001",
+    "status": "active",
+    "addresses": [
+      {
+        "id": "A-0052-1",
+        "label": "Main",
+        "line": "Marble Table, Main Kitchen, Goods In",
+        "area": "Deira, Dubai",
+        "siteContact": "Kitchen Manager",
+        "phone": "+999 4 555 1039"
+      }
+    ]
+  }
+]
