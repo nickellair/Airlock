@@ -46,7 +46,7 @@ describe("product search", () => {
     const [byName, byCode, byBrand] = await lookups.searchProducts([
       "almond powder",
       "pns0003",
-      "everest",
+      "evermill",
     ]);
     expect(byName?.products.map((p) => p.code)).toContain("PNS0003");
     expect(byCode?.products.map((p) => p.code)).toEqual(["PNS0003"]);
@@ -64,7 +64,7 @@ describe("product search", () => {
   });
 
   it("matches words given in a different order from the name", async () => {
-    const [group] = await as(sfbId).searchProducts(["powder almond pantry"]);
+    const [group] = await as(sfbId).searchProducts(["powder almond evermill"]);
     expect(group?.products.map((p) => p.code)).toContain("PNS0003");
   });
 
@@ -97,13 +97,13 @@ describe("product search", () => {
     // Acme's names say ATTA and MAIDA where a client says flour.
     const [flours] = await as(cpkId).searchProducts(["flours"]);
     expect(flours?.exact).toBe(true);
-    expect(flours?.products.map((p) => p.name)).toContain("PILLSBURY CHAKKI FRESH ATTA 10KG");
+    expect(flours?.products.map((p) => p.name)).toContain("DUNMERE CHAKKI FRESH ATTA 10KG");
   });
 
   it("falls back to the closest products when none matches every word", async () => {
     const [group] = await as(sfbId).searchProducts(["premium basmati rice"]);
     expect(group?.exact).toBe(false);
-    expect(group?.products.map((p) => p.name)).toContain("AL REMI BASMATI RICE");
+    expect(group?.products.map((p) => p.name)).toContain("DUNMERE BASMATI RICE 5KG");
     // Matching basmati and rice ranks above matching rice alone.
     expect(group?.products[0]?.name).toContain("BASMATI RICE");
   });

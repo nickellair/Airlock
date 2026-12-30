@@ -48,8 +48,8 @@ describe("formatDate", () => {
 
 describe("initial", () => {
   it("takes the first letter, uppercased", () => {
-    expect(initial("Copper Pot Kitchen")).toBe("B");
-    expect(initial("  saltwater fish bar")).toBe("B");
+    expect(initial("Copper Pot Kitchen")).toBe("C");
+    expect(initial("  saltwater fish bar")).toBe("S");
   });
 
   it("never renders an empty avatar", () => {

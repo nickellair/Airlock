@@ -42,17 +42,17 @@ describe("the sample price sheet", () => {
       "HARBOUR LANE CAFE",
     ]);
 
-    const barbecue = readSheet(workbook.worksheets[0]!, PRICE_SHEET_COLUMNS, [
+    const copperPot = readSheet(workbook.worksheets[0]!, PRICE_SHEET_COLUMNS, [
       "code",
       "price",
     ]);
 
-    expect(barbecue.missing).toEqual([]);
-    expect(barbecue.rows).toHaveLength(195);
+    expect(copperPot.missing).toEqual([]);
+    expect(copperPot.rows).toHaveLength(195);
 
     // Every product in the sheet exists, and its cleaned name and packing are
     // exactly what the seed wrote.
-    const codes = barbecue.rows.map((row) => row.values.code!);
+    const codes = copperPot.rows.map((row) => row.values.code!);
     const products = await prisma.product.findMany({
       where: { code: { in: codes } },
     });
@@ -60,7 +60,7 @@ describe("the sample price sheet", () => {
 
     expect(byCode.size).toBe(codes.length);
 
-    for (const row of barbecue.rows) {
+    for (const row of copperPot.rows) {
       const product = byCode.get(row.values.code!)!;
 
       expect(cleanProductName(row.values.name), product.code).toBe(product.name);

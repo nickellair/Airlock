@@ -203,12 +203,12 @@ describe("staff read API", () => {
       expect(body.code).toBe("TST-B-0001");
       expect(body.addresses.map((a: { label: string }) => a.label)).toEqual([
         "Karama",
-        "Al Barsha 2",
-        "Sahara Center",
-        "Dubai Silicon Oasis",
-        "Sharjah Central Mall",
-        "Al Wahda Mall",
-        "Dalma Mall",
+        "Harbour Road",
+        "Old Souk",
+        "Garden Quarter",
+        "North Gate",
+        "Lakeside",
+        "Station Square",
       ]);
     });
 

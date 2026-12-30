@@ -70,7 +70,7 @@ describe("Acme's price-sheet import", () => {
     // 254 rows are already in the database, to the fil. Four come back as
     // updates, and they are a correction rather than a drift: Saltwater Fish
     // Bar orders four products in a different unit from the catalogue's own
-    // (BAKE0072 is "PC" on their tab against a "case" product), which the
+    // ("PC" on their tab against a "case" product), which the
     // schema says to record as a per-client override. The seed did not record them. See the note on
     // ApprovedProduct.unit.
     expect(result.counts.new).toBe(0);
@@ -86,8 +86,8 @@ describe("Acme's price-sheet import", () => {
   it("keeps a minimum written into the remarks column", async () => {
     const result = await preview();
 
-    const everest = result.rows.find((row) => row.label.includes("EVE0003"));
-    expect(everest?.verdict).toBe("unchanged");
+    const minimum = result.rows.find((row) => row.label.includes("EVE0003"));
+    expect(minimum?.verdict).toBe("unchanged");
   });
 
   it("asks which client the unmatched tab belongs to, rather than guessing", async () => {

@@ -282,7 +282,11 @@ describe("order writes", () => {
     /** A client, a live branch, and an approved product dear enough to clear the MOV. */
     async function cart() {
       const approved = await prisma.approvedProduct.findFirstOrThrow({
-        where: { clientPriceFils: { gte: 1_000 }, product: { status: "active" } },
+        where: {
+          clientPriceFils: { gte: 1_000 },
+          product: { status: "active" },
+          client: { status: "active" },
+        },
         include: { product: true, client: { include: { addresses: true } } },
       });
 
@@ -390,6 +394,8 @@ describe("order writes", () => {
           clientPriceFils: { gt: 0, lt: MOV_FILS },
           moq: null,
           product: { status: "active", moq: null },
+          // An inactive account is refused before its cart is looked at.
+          client: { status: "active" },
         },
         include: { client: { include: { addresses: true } } },
       });

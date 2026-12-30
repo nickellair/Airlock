@@ -162,7 +162,7 @@ describe("listClients", () => {
     expect((await clients.list({ status: "active" })).total).toBe(
       fixtures.clients.filter((client) => client.status === "active").length,
     );
-    expect((await clients.list({ q: "barbecue" })).total).toBe(1);
+    expect((await clients.list({ q: "copper pot" })).total).toBe(1);
     expect((await clients.list({ q: "TST-B-0002" })).total).toBe(1);
   });
 });
@@ -311,7 +311,7 @@ describe("listOrders", () => {
   it("searches by reference, either of Acme's numbers, and client name", async () => {
     expect((await orders.list({ q: "AC-841205" })).total).toBe(1);
     expect((await orders.list({ q: "AC-G-LSO/55890" })).total).toBe(1);
-    expect((await orders.list({ q: "barbecue" })).total).toBe(
+    expect((await orders.list({ q: "copper pot" })).total).toBe(
       fixtures.orders.filter((order) => order.clientId === "C-CPK-001").length,
     );
   });

@@ -49,8 +49,8 @@ describe("ERP sales lines", () => {
     const [header, first, second, ...rest] = erpLinesTsv({ lines }).split("\n");
 
     expect(header).toBe(ERP_LINE_HEADER.join("\t"));
-    expect(first).toBe("item\tCANN0136\tAMAR COCONUT MILK 400ML\tCTN\t1\t49.28");
-    expect(second).toBe("item\tBAK0001\tAMAR CORN FLOUR IN PKT 1KG\tKG\t10\t35.00");
+    expect(first).toBe("item\tCANN0136\tPANTRY COCONUT MILK 400ML\tCTN\t1\t49.28");
+    expect(second).toBe("item\tBAK0001\tPANTRY CORN FLOUR IN PKT 1KG\tKG\t10\t35.00");
     expect(rest).toEqual([]);
   });
 
