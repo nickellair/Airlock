@@ -73,7 +73,7 @@ const MONEY_WORDS =
   /\b(aed|dhs?|dirhams?|fils|percent|discounts?|discounted|free|cheaper|cheapest)\b|%/i;
 
 /** An order or sales order reference, with or without its number. */
-const REFERENCES = /\b(acme|so)\s?-/i;
+const REFERENCES = /\b(ac|so)\s?-/i;
 
 /**
  * Words that say what state an order is in.
