@@ -16,6 +16,7 @@ Why airlock is the way it is. The product pages say what is true today; this log
 | Date | Entry |
 | ---- | ----- |
 | 29 Dec 2026 | [Airlock is a local-first procurement platform for air-gapped organisations](2026-12-29-air-gapped-procurement.md) |
+| 30 Dec 2026 | [How the food pack's data is generated](2026-12-30-generated-data.md) |
 
 ## Before this log
 

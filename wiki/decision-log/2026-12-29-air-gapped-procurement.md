@@ -57,6 +57,7 @@ could reach and what stopped it.
   record anywhere in the repository.
 - **Why that dataset:** it is in the public domain, so it carries no licence conditions.
 - **Status:** Agreed
+- **Refined by** [30 Dec 2026 D1](2026-12-30-generated-data.md): branded rows are dropped, not rebranded.
 
 ### D5 · Local-first is a property of the running system
 - **Decision:** the running system makes no outbound connection: database, API, admin
